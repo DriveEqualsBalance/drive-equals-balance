@@ -114,7 +114,7 @@ ${getSiteNavHtml({
       <div class="mission__media">
         <div class="r1-series__fact-card" role="presentation">
           <ul class="r1-series__fact-list">
-            <li><span class="r1-series__fact-label">Format</span> Five episodes, London-based</li>
+            <li><span class="r1-series__fact-label">Format</span> Seven episodes, London-based</li>
             <li><span class="r1-series__fact-label">Tests</span> Mod 1 &amp; Mod 2 (full licence path)</li>
             <li><span class="r1-series__fact-label">Bike</span> Yamaha R1 (supersport)</li>
             <li><span class="r1-series__fact-label">Schedule</span> Episodes rolling through May and June 2026</li>
