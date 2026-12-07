@@ -3,9 +3,12 @@ export function initSiteNav() {
   const siteNav = document.querySelector('.site-nav')
   const siteNavToggle = document.querySelector('.site-nav__toggle')
   const siteNavMenu = document.querySelector('.site-nav__menu')
+  /** Pages without a hero (e.g. /test-plan/) opt in with <body data-nav-theme="dark"> for a solid dark bar. */
+  const solidDark = document.body.dataset.navTheme === 'dark'
+  if (siteNav && solidDark) siteNav.classList.add('site-nav--solid-dark')
 
   function syncSiteNavScrollFade() {
-    if (!siteNav) return
+    if (!siteNav || solidDark) return
     if (window.matchMedia('(min-width: 769px)').matches) {
       siteNav.style.removeProperty('--site-nav-bg-alpha')
       siteNav.style.removeProperty('--site-nav-blur')
@@ -20,7 +23,7 @@ export function initSiteNav() {
   }
 
   function syncSiteNavPageTheme() {
-    if (!siteNav) return
+    if (!siteNav || solidDark) return
     const hero = document.querySelector('#center')
     const footer = document.querySelector('.site-footer')
     if (!hero) return

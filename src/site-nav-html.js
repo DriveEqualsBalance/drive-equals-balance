@@ -4,7 +4,7 @@
  * @param {string} opts.heroImg Resolved URL from import of logo
  * @param {string} opts.homeUrl Trailing slash, e.g. `/` or `/repo/`
  * @param {string} opts.r1SeriesPageUrl e.g. `/r1-series.html`
- * @param {'home' | 'project-r1'} opts.currentPage Highlights Project R1 when on that page
+ * @param {'home' | 'project-r1' | 'test-plan'} opts.currentPage Highlights Project R1 when on that page. The Test feedback page (/test-plan/) is beta and reachable by direct link only, so it has no nav entry.
  */
 export function getSiteNavHtml({ heroImg, homeUrl, r1SeriesPageUrl, currentPage }) {
   const projectR1Current =

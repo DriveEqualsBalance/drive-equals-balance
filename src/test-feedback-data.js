@@ -1,0 +1,250 @@
+/**
+ * Test feedback tool content (/test-plan/).
+ *
+ * Category names and order mirror the DVSA test reports. Mod 2 is checked against the
+ * blank MC-Mod2 form (Version 1.0/022020). Mod 1 is still a DRAFT until checked against a
+ * real Mod 1 report.
+ * The "lookingFor" and "drills" copy is placeholder advice for Dan (ideally with a
+ * qualified instructor) to review. See docs/specs/test-feedback-fix.md §4.3.
+ *
+ * @typedef {object} ReportItem
+ * @property {string} id Stable kebab-case id (used in saved plans, so don't rename casually)
+ * @property {string} label Row label as written on the report (sub-item label when grouped)
+ * @property {string} [group] Parent heading on the report, e.g. "Junctions"
+ * @property {string} lookingFor What the examiner wants to see (1–2 sentences)
+ * @property {string[]} drills 1–3 concrete practice ideas
+ * @property {boolean} [common] Shown in the shorter "common faults" view
+ * @property {Array<'riding' | 'serious' | 'dangerous'>} [marks] Boxes the report has for this item (default: all three)
+ * @property {keyof typeof videos} [video] Best-matching channel video; falls back to defaultVideo for the module
+ */
+
+/**
+ * Drive Equals Balance YouTube videos used by the plan (youtube.com/@driveequalsbalance).
+ * Titles are tidied versions of the YouTube titles. Add new videos here, then point items at them.
+ * An optional `start` (seconds) links to a chapter; use a separate key for each timestamped use.
+ */
+export const videos = {
+  // Mod 1
+  mod1Tips: { id: '9nMNcVSNirk', title: 'Pass your Mod 1 first time: 16 tips' },
+  manualHandling: { id: 'NJ5Tj8oeJBc', title: 'Mod 1 manual handling' },
+  slalomFigureEight: { id: '42WVzo9OBtU', title: 'Slalom and figure of 8 for the Mod 1 test' },
+  slowControl: { id: 'hETF6-u5HWQ', title: 'Slow control Mod 1 exercise explained' },
+  uTurn: { id: 'f2rfOIckHlA', title: 'Master the U-turn in 5 minutes' },
+  controlledStop: { id: '6rhTLAgyv_E', title: 'Mod 1: Controlled stop explained' },
+  emergencyStop: { id: '7MFGcqXNNSQ', title: 'Mod 1: Emergency stop explained' },
+  avoidance: { id: 'uDNUTPWyJFo', title: 'Mod 1: Avoidance explained' },
+  counterSteering: { id: 'uDNUTPWyJFo', title: 'Mod 1: Avoidance explained (counter-steering)', start: 10 },
+  mod1Observations: { id: 'hT9yL29KX5A', title: 'Mod 1: You’re still being marked' },
+  // Controls
+  controls: { id: 'zDgrKI7jG9g', title: 'Motorcycle controls explained' },
+  throttle: { id: 'yLqY9RBxPM4', title: 'Moto controls: Throttle' },
+  clutch: { id: 'icX1C5pw2v8', title: 'Moto controls: Use the clutch' },
+  rearBrakeSlow: { id: '0d8RCvi-tWo', title: 'Moto controls: Less is more (rear brake)' },
+  gears: { id: 'cJLLzgq4lzY', title: 'Stop guessing! Know when to change gear' },
+  // Mod 2
+  showMeTellMe: { id: 'FxTKuOzO-vU', title: 'Show me, tell me (part 1)' },
+  lifesavers: { id: 'Ut5UfP4HY9I', title: 'Why motorcyclists need lifesavers' },
+  mod2Junctions: { id: 'vtoilikFYng', title: 'Mod 2 junctions explained' },
+  junctionsLeft: { id: 'vtoilikFYng', title: 'Mod 2 junctions explained (turning left)', start: 29 },
+  junctionsMajorMinorRight: { id: 'vtoilikFYng', title: 'Mod 2 junctions explained (turning right, major to minor)', start: 107 },
+  junctionsIndicators: { id: 'vtoilikFYng', title: 'Mod 2 junctions explained (leaving your indicators on)', start: 467 },
+  driverFollowingDistance: { id: 'oSPGhqg6iWE', title: 'Driver to motorcyclist: Common mistakes (following distance)', start: 106 },
+  driverClearance: { id: 'oSPGhqg6iWE', title: 'Driver to motorcyclist: Common mistakes (clearance from parked cars)', start: 144 },
+  driverSpeedLimits: { id: 'oSPGhqg6iWE', title: 'Driver to motorcyclist: Common mistakes (speed limits and signs)', start: 240 },
+  driverPositioning: { id: 'oSPGhqg6iWE', title: 'Driver to motorcyclist: Common mistakes (road positioning)', start: 324 },
+  driverProgress: { id: 'oSPGhqg6iWE', title: 'Driver to motorcyclist: Common mistakes (making progress)', start: 374 },
+  mod2Route: { id: 'kMJP8ZeJJ1Q', title: 'Mitcham Mod 2 test route explained' },
+  mitchamStopLeft: { id: 'kMJP8ZeJJ1Q', title: 'Mitcham Mod 2 test route explained (stopping on the left)', start: 240 },
+  mitchamHillStart: { id: 'kMJP8ZeJJ1Q', title: 'Mitcham Mod 2 test route explained (hill and angled starts)', start: 758 },
+  mitchamRoundaboutLanes: { id: 'kMJP8ZeJJ1Q', title: 'Mitcham Mod 2 test route explained (roundabout lane positioning)', start: 1274 },
+  enfieldYellowBox: { id: 'hsbBJNQRsak', title: 'Enfield Mod 2 test route (yellow box junction)', start: 237 },
+  tolworthBends: { id: 'N9mx7dkJZvg', title: 'Tolworth Mod 2 commentary ride (reading bends)', start: 622 },
+  tolworthMeeting: { id: 'N9mx7dkJZvg', title: 'Tolworth Mod 2 commentary ride (meeting traffic on narrow roads)', start: 702 },
+  tolworthCommentary: { id: 'N9mx7dkJZvg', title: 'Tolworth Mod 2 commentary ride (commentary riding)', start: 1517 },
+  tolworthTrafficLights: { id: 'N9mx7dkJZvg', title: 'Tolworth Mod 2 commentary ride (traffic light decisions)', start: 1720 },
+  tolworthCrossings: { id: 'N9mx7dkJZvg', title: 'Tolworth Mod 2 commentary ride (pedestrian crossings)', start: 1882 },
+  tolworthFiltering: { id: 'N9mx7dkJZvg', title: 'Tolworth Mod 2 commentary ride (safe filtering)', start: 2167 },
+}
+
+/** Used when an item has no specific video. */
+export const defaultVideo = { mod1: 'mod1Tips', mod2: 'mod2Route' }
+
+export const CHANNEL_URL = 'https://www.youtube.com/@driveequalsbalance/videos'
+
+const OFF_ROAD = 'Practise in a safe off-road area or at your training school’s site.'
+
+/** @type {{ mod1: ReportItem[], mod2: ReportItem[] }} */
+export const reportItems = {
+  mod1: [
+    {
+      id: 'm1-stand',
+      label: 'Use of stand',
+      lookingFor: 'Taking the bike on and off its stand safely and under control, without dropping it or strain.',
+      drills: ['Practise rolling the bike off and onto the centre stand ten times in a row, using body weight rather than arm strength.'],
+    },
+    {
+      id: 'm1-manual-handling', video: 'manualHandling',
+      label: 'Manual handling',
+      lookingFor: 'Wheeling the bike in a semicircle and into a bay without the engine, keeping it upright and balanced.',
+      drills: ['Walk the bike in figure-of-eights with the engine off, holding the bars and leaning it slightly into you.', 'Use the front brake gently to stop it rolling, without snatching.'],
+    },
+    {
+      id: 'm1-slalom', video: 'slalomFigureEight',
+      label: 'Slalom',
+      common: true,
+      lookingFor: 'Smooth, rhythmic steering through the cones with steady speed, eyes up and looking ahead to the next gap.',
+      drills: ['Set five markers about 4 m apart and ride through them, looking two cones ahead.', 'Keep a little throttle on and control speed with the clutch and rear brake. ' + OFF_ROAD],
+    },
+    {
+      id: 'm1-figure-eight', video: 'slalomFigureEight',
+      label: 'Figure of eight',
+      common: true,
+      lookingFor: 'Tight, controlled turns in both directions without putting a foot down, using head turn and clutch control.',
+      drills: ['Ride figure-of-eights around two markers, starting wide and tightening gradually.', 'Turn your head fully to look at where you want to go next. ' + OFF_ROAD],
+    },
+    {
+      id: 'm1-slow-ride', video: 'slowControl',
+      label: 'Slow ride',
+      common: true,
+      lookingFor: 'Riding at walking pace in a straight line, upright and balanced, without stopping or putting a foot down.',
+      drills: ['Ride a 10 m straight line as slowly as you can, slipping the clutch with a touch of rear brake.', 'Look at the end of the line, not the ground in front of the wheel.'],
+    },
+    {
+      id: 'm1-u-turn', video: 'uTurn',
+      label: 'U-turn',
+      common: true,
+      lookingFor: 'A full U-turn within the marked area, with observation before starting and without touching the lines or putting a foot down.',
+      drills: ['Mark a 6 m wide area and practise U-turns in both directions, rear observation first.', 'Turn your head early, keep the revs steady and control speed with the clutch and rear brake. ' + OFF_ROAD],
+    },
+    {
+      id: 'm1-cornering', video: 'counterSteering',
+      label: 'Cornering',
+      common: true,
+      lookingFor: 'Riding the circuit bend at a steady speed, set up before the bend, with the bike leant smoothly and under control.',
+      drills: ['Practise slow-in, look-through, roll-on-throttle on a marked curve, building speed only when it feels smooth.', OFF_ROAD],
+    },
+    {
+      id: 'm1-controlled-stop', video: 'controlledStop',
+      label: 'Controlled stop',
+      common: true,
+      lookingFor: 'A planned, progressive stop with the front wheel inside the box, using both brakes smoothly.',
+      drills: ['From about 20 mph, practise stopping with your front wheel on a chosen line, squeezing both brakes progressively.'],
+    },
+    {
+      id: 'm1-emergency-stop', video: 'emergencyStop',
+      label: 'Emergency stop',
+      common: true,
+      lookingFor: 'A quick, controlled stop in a straight line from at least 50 km/h (about 32 mph), using both brakes without locking up or losing control.',
+      drills: ['Build up from 20 mph to test speed, squeezing the front brake progressively and keeping the bars straight and eyes up.', 'Get the timing and speed checked by your instructor. ' + OFF_ROAD],
+    },
+    {
+      id: 'm1-avoidance', video: 'avoidance',
+      label: 'Avoidance',
+      common: true,
+      lookingFor: 'A decisive swerve around the obstacle at at least 50 km/h (about 32 mph), without braking during the swerve, then stabilising the bike.',
+      drills: ['Practise the swerve at lower speed, pressing the bar firmly in the direction you want to go and looking through the gap.', 'Increase speed only once the swerve is clean. ' + OFF_ROAD],
+    },
+    {
+      id: 'm1-rear-observation', video: 'mod1Observations',
+      label: 'Rear observation',
+      common: true,
+      lookingFor: 'Clear, well-timed shoulder checks before moving off and before each exercise that needs one.',
+      drills: ['Say “mirrors, shoulder” out loud before every move-off in practice until it becomes automatic.'],
+    },
+    { id: 'm1-control-throttle', video: 'throttle', group: 'Control', label: 'Throttle', lookingFor: 'Smooth, steady throttle with no jerky surges, especially at low speed.', drills: ['Ride slow straight lines holding a fixed engine speed while you work the clutch.'] },
+    { id: 'm1-control-clutch', video: 'clutch', group: 'Control', label: 'Clutch', common: true, lookingFor: 'Fine clutch control at the friction point to manage speed and balance.', drills: ['Practise slow walking-pace riding using only the clutch friction point to change speed.'] },
+    { id: 'm1-control-front-brake', video: 'controlledStop', group: 'Control', label: 'Front brake', lookingFor: 'Progressive use of the front brake, not grabbed and not used while turning at low speed.', drills: ['Practise squeeze-then-increase front brake stops from 15–20 mph in a straight line.'] },
+    { id: 'm1-control-rear-brake', video: 'rearBrakeSlow', group: 'Control', label: 'Rear brake', lookingFor: 'Light rear brake to steady the bike at low speed and to help with stops.', drills: ['Ride slow circles with a little rear brake dragging to feel how it stabilises the bike.'] },
+    { id: 'm1-control-balance', video: 'slowControl', group: 'Control', label: 'Balance', common: true, lookingFor: 'Keeping the bike upright and stable without putting a foot down.', drills: ['Keep your knees against the tank, head up and eyes on the far point during slow exercises.'] },
+  ],
+
+  // Mod 2 matches the DVSA MC-Mod2 report (Version 1.0/022020), read column by column.
+  mod2: [
+    { id: 'm2-eyesight', label: 'Eyesight test', marks: ['serious'], lookingFor: 'Reading a number plate from 20 m in good daylight, with glasses or contact lenses if you need them. Failing it ends the test.', drills: ['Check you can read a number plate from 20 m (about five car lengths) before your next test, and get your eyes tested if you can’t.'] },
+
+    { id: 'm2-safety-questions', video: 'showMeTellMe', group: 'Safety questions', label: 'Safety / Balance questions', lookingFor: 'Correct answers to the safety questions and the balance (pillion) question.', drills: ['Go through the DVSA safety and balance questions and practise each one on your own bike.'] },
+    { id: 'm2-precautions', group: 'Safety questions', label: 'Precautions', lookingFor: 'Checking the bike is safe and set up (stand up, neutral, mirrors) before starting the engine.', drills: ['Use the same routine every time you get on: stand up, neutral, ignition, mirrors, start.'] },
+
+    { id: 'm2-move-away-safety', video: 'lifesavers', group: 'Move away', label: 'Safety', common: true, lookingFor: 'Mirrors and a shoulder check before moving away, and only going when it is safe.', drills: ['Make the routine “mirrors, signal if needed, shoulder check, go” on every single move-away.'] },
+    { id: 'm2-move-away-control', video: 'mitchamHillStart', group: 'Move away', label: 'Control', lookingFor: 'Moving away smoothly without stalling, rolling back or wobbling, including on hills and at angles.', drills: ['Practise uphill starts and moving away from behind a parked car.'] },
+
+    { id: 'm2-control-throttle', video: 'throttle', group: 'Control', label: 'Throttle', lookingFor: 'Smooth throttle with no snatching on or off, matched to the road and traffic.', drills: ['On quiet roads, practise rolling the throttle on smoothly out of bends and junctions.'] },
+    { id: 'm2-control-clutch', video: 'controls', group: 'Control', label: 'Clutch', lookingFor: 'Smooth clutch use for moving away and changing gear, without stalling or jerking.', drills: ['Practise hill starts and slow-traffic clutch control in a quiet street.'] },
+    { id: 'm2-control-gears', video: 'gears', group: 'Control', label: 'Gears', common: true, lookingFor: 'The right gear for your speed and the road, and changing at the right time.', drills: ['Plan gear changes before junctions and bends: brake and gear down before, not during.'] },
+    { id: 'm2-control-front-brake', video: 'controls', group: 'Control', label: 'Front brake', lookingFor: 'Progressive front braking in good time, not left late or grabbed.', drills: ['Practise early, gentle braking for every stop so you never need to brake hard.'] },
+    { id: 'm2-control-rear-brake', video: 'controls', group: 'Control', label: 'Rear brake', lookingFor: 'Using the rear brake with the front, and for low-speed control.', drills: ['Use both brakes on every stop during practice rides.'] },
+    { id: 'm2-control-steering', video: 'counterSteering', group: 'Control', label: 'Steering', lookingFor: 'Steady, accurate steering with a smooth line through bends and turns.', drills: ['Look through bends to the exit and use gentle counter-steering to set your line.'] },
+    { id: 'm2-control-balance', video: 'slowControl', group: 'Control', label: 'Balance / slow control', common: true, lookingFor: 'Keeping the bike stable at low speed (in queues, at junctions and when stopping) without wobbling or putting a foot down early.', drills: ['Practise slow riding and tight turns in a car park, using the clutch friction point and a touch of rear brake.', 'In slow traffic, keep your head up and eyes ahead, not on the ground.'] },
+    { id: 'm2-control-ancillary', video: 'controls', group: 'Control', label: 'Ancillary controls', lookingFor: 'Using the indicators, horn, lights and kill switch correctly when needed.', drills: ['Find and use each control without looking down while stationary.'] },
+
+    { id: 'm2-rear-obs-signalling', video: 'mod2Junctions', group: 'Rear observation', label: 'Signalling', common: true, lookingFor: 'Checking mirrors before giving a signal.', drills: ['On every practice ride, say “mirrors” out loud before touching the indicator.'] },
+    { id: 'm2-rear-obs-direction', video: 'lifesavers', group: 'Rear observation', label: 'Change direction', common: true, lookingFor: 'Mirrors and a shoulder check before turning, changing lanes or moving out.', drills: ['Before every turn and lane change, check the blind spot on the side you are moving to.'] },
+    { id: 'm2-rear-obs-speed', video: 'mod2Junctions', group: 'Rear observation', label: 'Change speed', common: true, lookingFor: 'Checking mirrors before slowing down or speeding up.', drills: ['Make a mirror check before every brake or throttle change a habit you could do without thinking.'] },
+
+    { id: 'm2-signals-necessary', group: 'Signals', label: 'Necessary', lookingFor: 'Signalling when it helps or warns another road user, and not when it could confuse.', drills: ['On practice rides, ask yourself before each manoeuvre: who would benefit from a signal?'] },
+    { id: 'm2-signals-correctly', video: 'junctionsIndicators', group: 'Signals', label: 'Correctly', common: true, lookingFor: 'The right signal, cancelled after the manoeuvre.', drills: ['Glance at the indicator light after every turn until cancelling is automatic.'] },
+    { id: 'm2-signals-timed', group: 'Signals', label: 'Timed', lookingFor: 'Signals given early enough to be useful, and not so early they mislead (e.g. before the wrong side road).', drills: ['Practise timing signals for side roads, starting just after the last junction you are not taking.'] },
+
+    { id: 'm2-clearance', video: 'driverClearance', label: 'Clearance / obstructions', lookingFor: 'Enough room when passing parked cars, cyclists and obstructions, around a door’s width.', drills: ['On practice rides, aim for at least a car door’s width when passing parked vehicles.'] },
+
+    { id: 'm2-signs-traffic-signs', video: 'driverSpeedLimits', group: 'Response to signs / signals', label: 'Traffic signs', common: true, lookingFor: 'Seeing and obeying speed limits, no-entry, give-way and other signs.', drills: ['Name every sign out loud as you pass it on a practice ride.'] },
+    { id: 'm2-signs-road-markings', video: 'enfieldYellowBox', group: 'Response to signs / signals', label: 'Road markings', lookingFor: 'Following lane arrows, stop lines and box junction rules.', drills: ['On a route with multi-lane junctions, read the lane arrows early and pick your lane in good time.'] },
+    { id: 'm2-signs-traffic-lights', video: 'tolworthTrafficLights', group: 'Response to signs / signals', label: 'Traffic lights', lookingFor: 'Stopping at the stop line on red and amber when safe, and moving on green only when the way is clear.', drills: ['Approach lights expecting them to change, so you are ready to stop smoothly.'] },
+    { id: 'm2-signs-traffic-controllers', group: 'Response to signs / signals', label: 'Traffic controllers', lookingFor: 'Obeying police, school crossing patrols and roadworks staff.', drills: ['Talk through with your instructor how to respond to each type of controller.'] },
+    { id: 'm2-signs-other-road-users', group: 'Response to signs / signals', label: 'Other road users', lookingFor: 'Reading and responding to signals from other road users, without assuming what they mean.', drills: ['Treat a flashing headlight as information, not an invitation: check it is safe before you go.'] },
+
+    { id: 'm2-use-of-speed', video: 'driverSpeedLimits', label: 'Use of speed', common: true, lookingFor: 'Keeping to the speed limit and riding at a safe speed for the conditions.', drills: ['Glance at the speedometer after every speed limit change, and on any downhill stretch.'] },
+    { id: 'm2-following-distance', video: 'driverFollowingDistance', label: 'Following distance', common: true, lookingFor: 'At least a two-second gap in good conditions, more in the wet, and space when stopped in traffic.', drills: ['Practise the two-second rule: say “only a fool breaks the two-second rule” as the vehicle ahead passes a marker.'] },
+
+    { id: 'm2-progress-speed', video: 'driverProgress', group: 'Progress', label: 'Appropriate speed', common: true, lookingFor: 'Riding at a speed that keeps up with traffic where safe, not too slowly.', drills: ['On faster roads you know, practise reaching the limit promptly when it is safe.'] },
+    { id: 'm2-progress-hesitation', group: 'Progress', label: 'Undue hesitation', common: true, lookingFor: 'Taking safe gaps at junctions and roundabouts without waiting unnecessarily.', drills: ['At roundabouts, watch the traffic as you approach and plan to keep moving if a safe gap appears.'] },
+
+    { id: 'm2-junctions-approach', video: 'mod2Junctions', group: 'Junctions', label: 'Approach speed', common: true, lookingFor: 'Slowing down early enough to look properly and stop if needed.', drills: ['Brake earlier than you think you need to on the approach to every junction for one whole ride.'] },
+    { id: 'm2-junctions-observation', video: 'mod2Junctions', group: 'Junctions', label: 'Observation', common: true, lookingFor: 'Looking properly right, left and right again before emerging, especially where the view is limited.', drills: ['At closed junctions, creep and peep: stop, then edge forward until you can see.'] },
+    { id: 'm2-junctions-right', video: 'junctionsMajorMinorRight', group: 'Junctions', label: 'Turning right', common: true, lookingFor: 'The correct position (just left of centre), and waiting for a safe gap in oncoming traffic.', drills: ['Practise right turns on a quiet loop, focusing on position and a lifesaver check.'] },
+    { id: 'm2-junctions-left', video: 'junctionsLeft', group: 'Junctions', label: 'Turning left', lookingFor: 'Keeping to the left, checking for cyclists and pedestrians, and not swinging wide.', drills: ['Check your left mirror and shoulder for cyclists before every left turn.'] },
+    { id: 'm2-junctions-corners', video: 'mod2Junctions', group: 'Junctions', label: 'Cutting corners', lookingFor: 'Not cutting across the corner when turning right.', drills: ['Pick a point in the new road and ride to it, keeping to your side.'] },
+
+    { id: 'm2-judgement-overtaking', video: 'tolworthFiltering', group: 'Judgement', label: 'Overtaking / Filtering', common: true, lookingFor: 'Only overtaking or filtering when it is safe, legal and necessary, at a sensible speed, with enough space to finish and rejoin.', drills: ['Talk through overtakes with your instructor before doing them: view, space, plan and return.', 'When filtering, keep your speed low and watch for gaps where cars might change lane or pedestrians might cross.'] },
+    { id: 'm2-judgement-meeting', video: 'tolworthMeeting', group: 'Judgement', label: 'Meeting', lookingFor: 'Dealing with oncoming traffic safely in narrow roads or past parked cars.', drills: ['In narrow streets, plan where to wait before you reach the gap.'] },
+    { id: 'm2-judgement-crossing', video: 'junctionsMajorMinorRight', group: 'Judgement', label: 'Crossing', lookingFor: 'Turning across oncoming traffic only when it is safe, without making others slow down or swerve.', drills: ['At right turns, judge the gap by the oncoming vehicle’s speed and distance, not just its distance.'] },
+
+    { id: 'm2-positioning-normal', video: 'driverPositioning', group: 'Positioning', label: 'Normal riding', common: true, lookingFor: 'A safe, sensible position, usually in the centre of the lane, adjusting for view and hazards.', drills: ['On practice rides, choose a position that lets you see furthest and be seen best.'] },
+    { id: 'm2-positioning-lanes', video: 'mitchamRoundaboutLanes', group: 'Positioning', label: 'Lane discipline', lookingFor: 'Staying in the right lane and not straddling lanes, especially on roundabouts and multi-lane roads.', drills: ['Study roundabouts on your test routes and practise lane choice for each exit.'] },
+
+    { id: 'm2-pedestrian-crossings', video: 'tolworthCrossings', label: 'Pedestrian crossings', lookingFor: 'Spotting crossings early and stopping for people on or waiting at zebras.', drills: ['Scan the pavement as you approach every crossing and cover the brakes.'] },
+    { id: 'm2-normal-stop', video: 'mitchamStopLeft', label: 'Position / normal stop', lookingFor: 'Pulling up safely and legally when asked, with mirror and shoulder checks.', drills: ['Practise pulling up on the left in different streets, picking a safe and legal spot each time.'] },
+    { id: 'm2-awareness-planning', video: 'tolworthCommentary', label: 'Awareness planning', common: true, lookingFor: 'Looking well ahead, spotting hazards early and planning for what others might do.', drills: ['Commentary ride: say out loud every hazard you see and what you plan to do about it.'] },
+    { id: 'm2-bends', video: 'tolworthBends', label: 'Bends', common: true, lookingFor: 'Setting your speed and gear before the bend, a safe position for the view, and a smooth, steady line through it.', drills: ['Use “slow in, look through, roll on”: finish braking before the bend, look to the exit, then roll the throttle on gently.', 'On a route with varied bends, practise reading the limit point (where the road edges seem to meet) to judge your speed.'] },
+  ],
+}
+
+/** Faults allowed for a pass. Confirm against current DVSA guidance. */
+export const passRules = {
+  mod1: { maxRiding: 5 },
+  mod2: { maxRiding: 10 },
+}
+
+export const ALL_MARKS = ['riding', 'serious', 'dangerous']
+
+/** @param {ReportItem} item */
+export const marksFor = (item) => item.marks || ALL_MARKS
+
+export const moduleNames = { mod1: 'Module 1', mod2: 'Module 2' }
+
+/**
+ * @param {ReportItem} item
+ * @param {'mod1' | 'mod2'} module
+ * @returns {{ id: string, title: string, start?: number, url: string, specific: boolean }} url starts at `start` when set
+ */
+export function videoFor(item, module) {
+  const key = item.video && videos[item.video] ? item.video : defaultVideo[module]
+  const video = videos[key]
+  const time = video.start ? `&t=${video.start}s` : ''
+  return { ...video, url: `https://www.youtube.com/watch?v=${video.id}${time}`, specific: key === item.video }
+}
+
+/** @param {ReportItem} item */
+export function fullLabel(item) {
+  return item.group ? `${item.group}: ${item.label}` : item.label
+}

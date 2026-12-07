@@ -5,7 +5,7 @@ import { PARTNER_EMAIL } from './site-constants.js'
  * @param {object} opts
  * @param {string} opts.assetBase import.meta.env.BASE_URL
  * @param {string} opts.homeUrl Trailing slash home URL
- * @param {'home' | 'project-r1'} opts.currentPage Subpages get a Home link in the meta line
+ * @param {'home' | 'project-r1' | 'test-plan'} opts.currentPage Subpages get a Home link in the meta line
  */
 export function getSiteFooterHtml({ assetBase, homeUrl, currentPage }) {
   const partnerEmail = PARTNER_EMAIL
