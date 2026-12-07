@@ -66,9 +66,20 @@ function saveState() {
   } catch {
     /* Private mode or storage full: the tool still works, it just won't remember. */
   }
+  syncClearButton()
+}
+
+/** "Clear saved plan" only shows when there's something saved to clear. */
+function syncClearButton() {
+  const button = document.querySelector('#clear-plan')
+  if (button) button.hidden = !hasSavedPlan()
 }
 
 const isMarked = (entry) => Boolean(entry && (entry.riding > 0 || entry.serious || entry.dangerous))
+
+/** True when there's anything worth clearing: a marked fault in either module, or notes. */
+const hasSavedPlan = () =>
+  Object.values(state.entries).some((entries) => Object.values(entries).some(isMarked)) || Boolean(state.notes.trim())
 
 const state = loadState()
 
@@ -148,7 +159,7 @@ ${getSiteNavHtml({ heroImg, homeUrl, r1SeriesPageUrl, currentPage: 'test-plan' }
       <p class="feedback-status" id="feedback-status" role="status" aria-live="polite"></p>
       <div class="feedback-actions">
         <button class="btn btn--primary feedback-submit" type="submit">Build my practice plan</button>
-        <button class="text-button" type="button" id="clear-plan">Clear saved plan</button>
+        <button class="text-button text-button--muted" type="button" id="clear-plan" hidden>Clear saved plan</button>
       </div>
     </form>
 
@@ -536,7 +547,7 @@ form.addEventListener('submit', (event) => {
 })
 
 document.querySelector('#clear-plan').addEventListener('click', () => {
-  if (!window.confirm('Clear all saved faults and notes for both modules?')) return
+  if (!window.confirm('Clear all saved faults and notes for Module 1 and Module 2?')) return
   const module = state.module
   Object.assign(state, emptyState(), { module })
   try {
@@ -548,8 +559,12 @@ document.querySelector('#clear-plan').addEventListener('click', () => {
   clearPhoto()
   hideResults()
   renderChecklist()
+  syncClearButton()
+  // The button hides itself now, so move focus to the next control instead of losing it.
+  form.querySelector('.feedback-submit').focus()
   setStatus('Saved plan cleared.')
 })
 
 renderChecklist()
+syncClearButton()
 initSiteNav()

@@ -2399,8 +2399,22 @@ body[data-nav-theme='dark'] {
 }
 
 @media (max-width: 899px) {
+  /* Compact single-row drop zone so the checklist starts sooner on phones */
   .upload-box {
-    min-height: 110px;
+    min-height: 56px;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 0.75rem;
+    padding: 0.5rem 1rem;
+    text-align: left;
+  }
+
+  .upload-box__icon {
+    font-size: 1.5rem;
+  }
+
+  .upload-box__hint {
+    display: none;
   }
 
   .image-preview img {
@@ -2423,6 +2437,14 @@ body[data-nav-theme='dark'] {
 
 .text-button:hover {
   color: var(--accent-on-dark-hover);
+}
+
+.text-button--muted {
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.text-button--muted:hover {
+  color: #fff;
 }
 
 .text-button:focus-visible {
@@ -2459,8 +2481,11 @@ body[data-nav-theme='dark'] {
 
 .report-row,
 .report-checklist__head {
+  /* Fixed riding-faults track = stepper width (2 × 40px buttons + 2.75rem input + 4px borders),
+     so the header, steppers and "–" rows share one column centre */
+  --stepper-col: calc(80px + 2.75rem + 4px);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 84px 84px;
+  grid-template-columns: minmax(0, 1fr) var(--stepper-col) 84px 84px;
   align-items: center;
   column-gap: 0.75rem;
 }
@@ -2538,6 +2563,7 @@ body[data-nav-theme='dark'] {
 
 .stepper {
   display: inline-flex;
+  justify-self: center;
   align-items: center;
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 8px;
@@ -2627,21 +2653,24 @@ body[data-nav-theme='dark'] {
 @media (max-width: 520px) {
   .report-row,
   .report-checklist__head {
-    grid-template-columns: minmax(0, 1fr) auto 48px 48px;
+    grid-template-columns: minmax(0, 1fr) var(--stepper-col) 48px 48px;
     column-gap: 0.4rem;
     padding-inline: 0.4rem;
   }
 
   .report-row {
     row-gap: 0.25rem;
-    padding-block: 0.5rem;
+    padding-block: 0.4rem;
+    min-height: 0;
   }
 
   .report-row__label {
     grid-column: 1 / -1;
   }
 
-  .stepper {
+  /* Stepper stays under "Riding faults" (D11 alignment) rather than moving under the label */
+  .stepper,
+  .report-row__label + .report-row__none {
     grid-column: 2;
   }
 
