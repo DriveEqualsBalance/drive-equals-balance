@@ -231,7 +231,8 @@ main:focus {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .site-nav__bar {
+  .site-nav__bar,
+  .site-nav__brand img {
     transition: none;
   }
 }
@@ -426,7 +427,9 @@ main:focus {
 
 @media (min-width: 769px) {
   html {
-    scroll-padding-top: 7.5rem;
+    /* In-page targets sit past the hero, where the bar is compact (~68px) */
+    scroll-padding-top: 5rem;
+    /* Hero padding uses the tall over-hero bar; don't change with the compact state */
     --site-nav-offset: calc(100px + 0.85rem + env(safe-area-inset-top, 0px));
   }
 
@@ -441,6 +444,19 @@ main:focus {
   .site-nav__brand img {
     width: 100px;
     height: 100px;
+    transition:
+      width 0.2s ease,
+      height 0.2s ease;
+  }
+
+  /* Compact bar once the hero has scrolled away (toggled in init-site-nav.js) */
+  .site-nav.site-nav--compact .site-nav__bar {
+    min-height: 64px;
+  }
+
+  .site-nav.site-nav--compact .site-nav__brand img {
+    width: 48px;
+    height: 48px;
   }
 
   .site-nav__brand {
@@ -606,6 +622,20 @@ main:focus {
   }
 }
 
+/* Reduced motion: placed after every nav state rule so it wins over their transition lists */
+@media (prefers-reduced-motion: reduce) {
+  .site-nav .site-nav__bar,
+  .site-nav .site-nav__brand img,
+  .site-nav .site-nav__menu,
+  .site-nav .site-nav__toggle-bar {
+    transition: none;
+  }
+
+  .site-footer__partner-link:hover::after {
+    transform: translate(0, 0.04em) rotate(45deg);
+  }
+}
+
 #center {
   --focus-ring: var(--accent);
   position: relative;
@@ -752,10 +782,11 @@ main:focus {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     border-radius: 999px;
-    opacity: 0.45;
+    opacity: 0.85;
+    background: rgba(0, 0, 0, 0.35);
     transition:
       opacity 0.2s ease,
       background 0.2s ease,
@@ -765,7 +796,7 @@ main:focus {
   .hero-social a:hover,
   .hero-social a:focus-visible {
     opacity: 1;
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(0, 0, 0, 0.55);
   }
 
   .hero-social a:focus-visible {
@@ -773,8 +804,10 @@ main:focus {
     outline-offset: 2px;
   }
 
-  .hero-social a:active {
-    transform: scale(0.94);
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-social a:active {
+      transform: scale(0.94);
+    }
   }
 
   & > .hero-video-toggle {
@@ -836,7 +869,9 @@ main:focus {
   }
 
   @media (max-width: 1024px) {
-    padding: 32px 20px 24px;
+    /* Keep the nav-aware top padding: the 769–1024px bar is ~114px tall */
+    padding: calc(var(--site-nav-offset) + 16px) 20px 32px;
+    min-height: max(min(52svh, 520px), calc(var(--site-nav-offset) + 340px));
     gap: 18px;
 
     & > .hero {
@@ -852,11 +887,6 @@ main:focus {
     & > .hero-video-toggle {
       bottom: 16px;
       left: 14px;
-    }
-
-    .hero-social a {
-      width: 38px;
-      height: 38px;
     }
 
     .hero-social__icon {
@@ -1440,6 +1470,19 @@ main:focus {
   gap: 12px;
   justify-content: center;
   align-items: center;
+}
+
+@media (max-width: 480px) {
+  .hero-ctas {
+    flex-direction: column;
+    align-items: stretch;
+    width: min(100%, 20rem);
+  }
+
+  .hero-ctas .btn {
+    width: 100%;
+    min-height: 48px;
+  }
 }
 
 .btn {
