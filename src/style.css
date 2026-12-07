@@ -72,15 +72,13 @@ h1 {
 
 h2 {
   font-family: var(--heading);
-  font-weight: 500;
+  font-weight: 600;
   color: var(--accent-strong);
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
+  /* 24px at 375 → 36px at ≥1440; always larger than the 1.15rem h3s */
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
 }
 p {
   margin: 0;
@@ -1141,7 +1139,8 @@ main:focus {
   /* Equal columns; same rhythm as #lessons below */
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   column-gap: clamp(2rem, 5vw, 3rem);
-  align-items: center;
+  /* Top-align so the copy sits under its heading instead of floating mid-column */
+  align-items: start;
 
   @media (max-width: 900px) {
     grid-template-columns: 1fr;
@@ -1291,11 +1290,10 @@ main:focus {
 .partner__aside-title {
   margin: 0 0 0.45rem;
   font-family: var(--heading);
-  font-size: 1.05rem;
+  font-size: 1.15rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--accent-strong);
+  letter-spacing: -0.01em;
+  color: #111827;
   line-height: 1.25;
 }
 
@@ -1381,7 +1379,7 @@ main:focus {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   column-gap: clamp(2rem, 5vw, 3rem);
-  align-items: center;
+  align-items: start;
   /* Video left, copy right — alternates with Mission (copy | video) for balance */
   .lessons__media {
     order: 1;
@@ -1651,11 +1649,11 @@ a.btn.btn--secondary:visited {
 .lessons-gallery__title {
   margin: 0 0 1.1rem;
   font-family: var(--heading);
-  font-size: 1.35rem;
+  font-size: 1.15rem;
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.01em;
   line-height: 1.2;
-  color: var(--accent-strong);
+  color: #111827;
 }
 
 .lessons-gallery__scroller {
