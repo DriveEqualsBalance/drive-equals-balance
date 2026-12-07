@@ -1335,7 +1335,10 @@ main:focus {
 
 .partner__cta:hover {
   background: #fff;
-  border-color: #d1d5db;
+  /* Top/right/bottom only: the old border-color shorthand greyed out the brand left border */
+  border-top-color: #9ca3af;
+  border-right-color: #9ca3af;
+  border-bottom-color: #9ca3af;
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
 }
 
@@ -1528,6 +1531,15 @@ main:focus {
   border-color: rgba(255, 255, 255, 0.85);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .btn:active,
+  .watch-all-videos:active,
+  .partner__cta:active,
+  .lessons-gallery__cta-card:active {
+    transform: translateY(1px);
+  }
+}
+
 .btn:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
@@ -1600,7 +1612,8 @@ a.btn.btn--secondary:visited {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   transition:
     background 0.2s ease,
-    box-shadow 0.2s ease;
+    box-shadow 0.2s ease,
+    transform 0.15s ease;
   cursor: pointer;
 }
 
