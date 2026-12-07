@@ -89,7 +89,7 @@ const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
 document.querySelector('#app').innerHTML = `
 ${getSiteNavHtml({ heroImg, homeUrl, r1SeriesPageUrl, currentPage: 'test-plan' })}
-<main class="feedback-page" id="main">
+<main class="feedback-page" id="main" tabindex="-1">
   <section class="feedback-hero" aria-labelledby="feedback-title">
     <p class="feedback-eyebrow">Your next step <span class="beta-tag">Beta</span></p>
     <h1 id="feedback-title">Turn your test result into a practice plan</h1>
@@ -458,7 +458,7 @@ function renderResults() {
       ${moduleName}: a pass allows up to ${rule.maxRiding} riding faults and no serious or dangerous faults.
     </p>
     ${items.length ? `<ol class="plan-list">${list.join('')}</ol>` : ''}
-    <p class="plan-channel">More practice videos on the <a href="${CHANNEL_URL}" target="_blank" rel="noopener">Drive Equals Balance YouTube channel</a>.</p>
+    <p class="plan-channel">More practice videos on the <a href="${CHANNEL_URL}" target="_blank" rel="noopener">Drive Equals Balance YouTube channel<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
     ${note ? `<div class="plan-notes"><h3>Your notes</h3><p>${escapeHtml(note)}</p><p class="plan-notes__hint">Ask your instructor to turn these into specific drills.</p></div>` : ''}
     <div class="results-actions">
       <button type="button" class="btn btn--primary feedback-submit" id="print-plan">Print or save as PDF</button>

@@ -12,6 +12,7 @@ export function getSiteNavHtml({ heroImg, homeUrl, r1SeriesPageUrl, currentPage 
 
   return `
 <header class="site-nav">
+  <a class="skip-link" href="#main">Skip to content</a>
   <div class="site-nav__bar">
     <a
       href="${homeUrl}#center"
@@ -24,7 +25,7 @@ export function getSiteNavHtml({ heroImg, homeUrl, r1SeriesPageUrl, currentPage 
       class="site-nav__toggle"
       aria-expanded="false"
       aria-controls="site-nav-menu"
-      aria-label="Open page sections menu">
+      aria-label="Open menu">
       <span class="site-nav__toggle-bars" aria-hidden="true">
         <span class="site-nav__toggle-bar"></span>
         <span class="site-nav__toggle-bar"></span>

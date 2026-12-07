@@ -9,6 +9,8 @@ import { initSiteNav } from './init-site-nav.js'
 import { getSiteNavHtml } from './site-nav-html.js'
 import { getSiteFooterHtml } from './site-footer-html.js'
 import { getPartnerSectionHtml } from './partner-section-html.js'
+import { getHeroSocialHtml } from './hero-social-html.js'
+import { NEW_TAB_HTML } from './site-constants.js'
 
 const assetBase = import.meta.env.BASE_URL
 const homeUrl = assetBase.endsWith('/') ? assetBase : `${assetBase}/`
@@ -38,14 +40,14 @@ const watchSectionMediaHtml = r1SeriesYoutubeVideoId
           target="_blank"
           rel="noopener noreferrer">
           <svg class="watch-all-videos__icon" role="presentation" aria-hidden="true"><use href="${assetBase}icons.svg#youtube-icon"></use></svg>
-          <span>Watch on Drive Equals Balance</span>
+          <span>Watch on Drive Equals Balance${NEW_TAB_HTML}</span>
         </a>
         <a
           href="https://www.youtube.com/@drivingschooltv/videos"
           class="featured__collab-link"
           target="_blank"
           rel="noopener noreferrer">
-          Driving School TV, Francis Noakes
+          Driving School TV, Francis Noakes${NEW_TAB_HTML}
         </a>
       </div>
     </div>`
@@ -57,6 +59,7 @@ ${getSiteNavHtml({
   r1SeriesPageUrl,
   currentPage: 'project-r1',
 })}
+<main id="main" class="site-main" tabindex="-1">
 <section id="center" class="hero-container hero-container--r1-cover">
   <div class="hero-bg" aria-hidden="true">
     <img
@@ -76,25 +79,7 @@ ${getSiteNavHtml({
     <li><a href="#watch" class="btn btn--primary">Where to watch</a></li>
     <li><a href="${homeUrl}#lessons" class="btn btn--secondary">More free lessons</a></li>
   </ul>
-  <nav class="hero-social" aria-label="Social media">
-    <ul>
-      <li>
-        <a href="https://www.youtube.com/@driveequalsbalance" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
-          <svg class="hero-social__icon" role="presentation" aria-hidden="true"><use href="${assetBase}icons.svg#youtube-icon"></use></svg>
-        </a>
-      </li>
-      <li>
-        <a href="https://www.instagram.com/drive.equals.balance" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-          <svg class="hero-social__icon" role="presentation" aria-hidden="true"><use href="${assetBase}icons.svg#instagram-icon"></use></svg>
-        </a>
-      </li>
-      <li>
-        <a href="https://www.youtube.com/@driveequalsbalance?sub_confirmation=1" target="_blank" rel="noopener noreferrer" aria-label="Subscribe on YouTube">
-          <svg class="hero-social__icon" role="presentation" aria-hidden="true"><use href="${assetBase}icons.svg#subscribe-icon"></use></svg>
-        </a>
-      </li>
-    </ul>
-  </nav>
+  ${getHeroSocialHtml(assetBase)}
 </section>
 
 <section id="overview" class="mission" aria-labelledby="overview-heading">
@@ -112,7 +97,7 @@ ${getSiteNavHtml({
         </div>
       </div>
       <div class="mission__media">
-        <div class="r1-series__fact-card" role="presentation">
+        <div class="r1-series__fact-card">
           <ul class="r1-series__fact-list">
             <li><span class="r1-series__fact-label">Format</span> Seven episodes, London-based</li>
             <li><span class="r1-series__fact-label">Tests</span> Mod 1 &amp; Mod 2 (full licence path)</li>
@@ -133,7 +118,7 @@ ${getSiteNavHtml({
       <div class="mission__copy">
         <div class="mission__body">
           <p>
-            I&rsquo;m <strong>Dan Norford</strong>, motorcycle instructor behind Drive Equals Balance. I&rsquo;m coaching <strong>Francis Noakes</strong> from the <a href="https://www.youtube.com/@drivingschooltv" class="featured__inline-link" target="_blank" rel="noopener noreferrer">Driving School TV</a> YouTube channel through the skills, manoeuvres, and on-road judgement the DVSA expects at test standard.
+            I&rsquo;m <strong>Dan Norford</strong>, motorcycle instructor behind Drive Equals Balance. I&rsquo;m coaching <strong>Francis Noakes</strong> from the <a href="https://www.youtube.com/@drivingschooltv" class="featured__inline-link" target="_blank" rel="noopener noreferrer">Driving School TV${NEW_TAB_HTML}</a> YouTube channel through the skills, manoeuvres, and on-road judgement the DVSA expects at test standard.
           </p>
           <p>
             You get two angles in one story: structured motorcycle instruction and Francis&rsquo;s experience building educational driving content for a large audience, so the series stays useful for learners first, without losing personality or pace.
@@ -164,7 +149,7 @@ ${getSiteNavHtml({
       <div class="mission__copy">
         <div class="mission__body">
           <p>
-            New episodes land on YouTube through 2026. Subscribe on <a href="https://www.youtube.com/@driveequalsbalance?sub_confirmation=1" class="featured__inline-link" target="_blank" rel="noopener noreferrer">Drive Equals Balance</a> so you don&rsquo;t miss a release, and follow <a href="https://www.youtube.com/@drivingschooltv" class="featured__inline-link" target="_blank" rel="noopener noreferrer">Driving School TV</a> for Francis&rsquo;s side of the collaboration.
+            New episodes land on YouTube through 2026. Subscribe on <a href="https://www.youtube.com/@driveequalsbalance?sub_confirmation=1" class="featured__inline-link" target="_blank" rel="noopener noreferrer">Drive Equals Balance${NEW_TAB_HTML}</a> so you don&rsquo;t miss a release, and follow <a href="https://www.youtube.com/@drivingschooltv" class="featured__inline-link" target="_blank" rel="noopener noreferrer">Driving School TV${NEW_TAB_HTML}</a> for Francis&rsquo;s side of the collaboration.
           </p>
         </div>
       </div>
@@ -188,7 +173,7 @@ ${getSiteNavHtml({
             src="${passmastersLogo}"
             width="280"
             height="120"
-            alt="Pass Masters Motorcycle Training">
+            alt="Pass Masters Motorcycle Training">${NEW_TAB_HTML}
         </a>
       </li>
       <li class="r1-sponsors__item">
@@ -202,7 +187,7 @@ ${getSiteNavHtml({
             src="${rncLogo}"
             width="200"
             height="80"
-            alt="RNC Motorcycles">
+            alt="RNC Motorcycles">${NEW_TAB_HTML}
         </a>
       </li>
       <li class="r1-sponsors__item">
@@ -216,7 +201,7 @@ ${getSiteNavHtml({
             src="${macnaLogo}"
             width="220"
             height="80"
-            alt="MACNA riding gear">
+            alt="MACNA riding gear">${NEW_TAB_HTML}
         </a>
       </li>
       <li class="r1-sponsors__item">
@@ -230,7 +215,7 @@ ${getSiteNavHtml({
             src="${chigeeLogo}"
             width="220"
             height="80"
-            alt="Chigee">
+            alt="Chigee">${NEW_TAB_HTML}
         </a>
       </li>
     </ul>
@@ -238,6 +223,7 @@ ${getSiteNavHtml({
 </section>
 
 ${getPartnerSectionHtml({ assetBase })}
+</main>
 
 ${getSiteFooterHtml({
   assetBase,

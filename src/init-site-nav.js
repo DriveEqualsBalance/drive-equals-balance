@@ -42,7 +42,7 @@ export function initSiteNav() {
     if (!siteNav || !siteNavToggle || !siteNavMenu) return
     siteNav.classList.remove('site-nav--menu-open')
     siteNavToggle.setAttribute('aria-expanded', 'false')
-    siteNavToggle.setAttribute('aria-label', 'Open page sections menu')
+    siteNavToggle.setAttribute('aria-label', 'Open menu')
   }
 
   function onSiteNavScroll() {
@@ -69,7 +69,7 @@ export function initSiteNav() {
       siteNavToggle.setAttribute('aria-expanded', String(isOpen))
       siteNavToggle.setAttribute(
         'aria-label',
-        isOpen ? 'Close page sections menu' : 'Open page sections menu'
+        isOpen ? 'Close menu' : 'Open menu'
       )
     })
 
