@@ -73,7 +73,7 @@ ${getSiteNavHtml({
   <div class="hero-main">
     <p class="hero-eyebrow">Project R1</p>
     <h1>Full A licence on a Yamaha R1</h1>
-    <p class="hero-lede">Follow Dan and Francis as they train for a Full A licence on a Yamaha R1</p>
+    <p class="hero-lede">Follow Dan as he coaches Francis Noakes of Driving School TV through Mod 1 and Mod 2 to a full A licence, filmed in London.</p>
   </div>
   <ul class="hero-ctas">
     <li><a href="#watch" class="btn btn--primary">Where to watch</a></li>
@@ -136,7 +136,7 @@ ${getSiteNavHtml({
             allowfullscreen>
           </iframe>
         </div>
-        <p class="r1-series__caption">More on the Drive Equals Balance approach <a href="${homeUrl}" class="featured__inline-link">here</a>.</p>
+        <p class="r1-series__caption">Read more about <a href="${homeUrl}" class="featured__inline-link">the Drive Equals Balance approach</a>.</p>
       </div>
     </div>
   </div>

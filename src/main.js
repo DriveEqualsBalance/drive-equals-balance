@@ -18,7 +18,7 @@ const lessonGalleryVideos = [
   { id: 'NJ5Tj8oeJBc', title: 'Drive Equals Balance — Mod 1' },
   { id: '9nMNcVSNirk', title: 'Drive Equals Balance — Mod 1 Tips' },
   { id: 'FxTKuOzO-vU', title: 'Drive Equals Balance — Show Me Tell Me Part 1' },
-  { id: 'xb3ZrO0oppk', title: 'Drive Equals Balance — Show Me tell Me Part 2' },
+  { id: 'xb3ZrO0oppk', title: 'Drive Equals Balance — Show Me Tell Me Part 2' },
 ]
 
 /** First three videos from UK Motorcycle Mod 2 Test Routes playlist. */
@@ -95,7 +95,7 @@ ${getSiteNavHtml({
   <div class="hero-main">
     <p class="hero-eyebrow">Drive Equals Balance</p>
     <h1>Motorcycle training that builds real road confidence</h1>
-    <p class="hero-lede">Practical coaching for balance, control, and calm riding, whether you&rsquo;re starting out or leveling up.</p>
+    <p class="hero-lede">Practical coaching for balance, control, and calm riding, whether you&rsquo;re starting out or levelling up.</p>
   </div>
   <ul class="hero-ctas">
     <li><a href="https://passmastersmct.co.uk/course/" target="_blank" rel="noopener noreferrer" class="btn btn--primary">Book a Lesson<span class="btn__ext" aria-hidden="true">↗</span>${NEW_TAB_HTML}</a></li>
