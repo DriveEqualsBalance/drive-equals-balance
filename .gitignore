@@ -10,6 +10,13 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+
+# Next.js
+.next
+next-env.d.ts
+
+# Go backend
+backend/bin
 *.local
 
 # Editor directories and files
