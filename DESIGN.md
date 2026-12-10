@@ -249,16 +249,21 @@ Pages are Server Components: they render to static HTML with no client JavaScrip
 - `focusRequest` runs focus and scroll moves after React has committed the DOM. These are: the results heading on submit, the first visible input on a validation error, and the toggle after "Show all".
 - The report photo is only ever an object URL. It is never uploaded or saved, and it is revoked on remove, on replace and on unmount.
 
-### 4.5 Go backend
+### 4.5 Go backend and the members area
 
-- `backend/` is its own Go module (`go 1.24`, standard library only). `main.go` starts an `http.Server` on `PORT` (default `8080`) with request logging and a graceful shutdown on SIGINT/SIGTERM.
-- `routes.go`: `GET /api/health` (and `/api/health/`) returns `{"status":"ok"}` with `Cache-Control: no-store`. Any other `/api/*` path returns a JSON 404. `routes_test.go` covers both.
-- In dev, the browser calls `/api/...` on the Next origin and Next proxies it to Go, so there is no CORS and no second origin in client code. In production, point `API_ORIGIN` at wherever the Go server runs, or route `/api/*` to it at the edge.
-- The site doesn't call the API yet: the test-plan tool still keeps everything in `localStorage`. The backend is a skeleton for the members work in `docs/specs/members-platform.md`.
+- **Go owns all of `/api/*`, auth included** (decided 2026-12-10). Next.js is UI only: there is no `src/app/api/**` and no Server Actions (`npm run check:members` enforces this). The v1 contract is frozen in `docs/specs/members-api.md`; `backend/README.md` covers configuration, stub mode and seeding.
+- `backend/` is Go 1.27 (`toolchain go1.27.5`) with SQLite (`modernc.org/sqlite`), argon2id (`x/crypto`), goldmark + bluemonday for article HTML. Packages live in `backend/internal/{config,db,auth,api,server,content,mail,stub}`.
+- **Deny by default:** every route is registered through one route table (`internal/server/router.go`) that also lists the exact public allowlist. Anonymous requests to any other path, including unknown ones, get 401; paths containing `%` or dot segments get 400. The route-walk test covers every registered route.
+- **Sign-in v1:** email + password (min 15, max 128 code points, common-password blocklist, no composition rules), email verified by a 6-digit code before any session exists, 30-day sliding / 90-day absolute sessions, throttling from 5 failures and a 15-minute account lock after 10, password reset by single-use link (revokes all sessions), password step-up for account deletion. Unsafe methods need `Origin` = `PUBLIC_ORIGIN`.
+- **Dev:** `npm run dev` runs Next on :3000 and the real Go server on :8080; emails (codes, reset links) print to the API console as `[dev-mail]`. `npm run dev:api:stub` serves fixtures on :8090. `npm run test:api` runs `go vet` and `go test -race`.
+- **Member pages** live in `src/app/(members)/` (`/signup/`, `/login/`, `/verify-email/`, `/forgot-password/`, `/reset-password/`, `/members/`, `/members/[slug]/`, `/account/`): their own root layout with no analytics and `noindex`, rendered per request. Server components call Go through `src/app/(members)/_lib/server-api.js`; browser mutations use `src/lib/api.js`. Forms and dialogs are in `src/components/members/`, styles in `src/members.css`. `/privacy/` and `/terms/` are static placeholders in `src/app/(legal)/`.
+- **`src/proxy.js`** also redirects `/members/` and `/account/` to `/login/?next=` when no session cookie is present (UX only; Go is the real check), and gives member pages a per-request nonce CSP plus security headers.
+- **Nav state:** Go sets a display-only `deb_signed_in=1` cookie next to the session cookie. `SiteNav` reads it with a small inline script before first paint, so static pages show "Members" or "Sign in" without a flash; member pages pass `signedIn` from the server.
+- Not in v1: real email, HIBP, Turnstile, Stream/R2 media (items report `media.available: false`), passkeys, Google, Stripe, data export, sessions list. An external security review is required before public sign-up.
 
 ### 4.6 Data sources
 
-All content is hard-coded in the page components and `src/lib/`. No page fetches data at build or run time.
+Marketing content is hard-coded in the page components and `src/lib/`. Member content comes from the Go API (SQLite, seeded from `backend/internal/content`).
 
 ### 4.7 Third-party scripts and embeds
 
@@ -275,7 +280,7 @@ All content is hard-coded in the page components and `src/lib/`. No page fetches
 - **IDs**: section anchors are short lowercase (`#mission`, `#lessons`, `#partner`, `#watch`). Each section uses `aria-labelledby="<id>-heading"`. Hero pages always use `#center` for the hero, because `useSiteNav` needs it. Pages without a hero use `theme="dark"` instead.
 - **Components**: one PascalCase `.jsx` file per component in `src/components/`, hooks named `use…` in `src/hooks/`, and data and helpers in `src/lib/`. A file gets `'use client'` only when it needs state, effects or event handlers.
 - **External links** always use `target="_blank" rel="noopener noreferrer"`. The feedback tool's result links use `rel="noopener"`.
-- **Escaping**: React escapes text and attributes, so there is no hand-written escaping. Never use `dangerouslySetInnerHTML` for content. The only use is the fixed gtag snippet.
+- **Escaping**: React escapes text and attributes, so there is no hand-written escaping. Never use `dangerouslySetInnerHTML` for content. The only uses are fixed strings: the gtag snippet, the nav's sign-in hint script in `SiteNav.jsx`, and article HTML that Go has already sanitised with bluemonday (`SanitizedHtml`).
 
 ### How to add things, following existing patterns
 

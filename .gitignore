@@ -17,6 +17,7 @@ next-env.d.ts
 
 # Go backend
 backend/bin
+backend/data/
 *.local
 
 # Editor directories and files

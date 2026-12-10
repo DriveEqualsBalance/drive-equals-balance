@@ -1,0 +1,107 @@
+# Drive Equals Balance members API (Go)
+
+The Go server owns all of `/api/*`, auth included. The contract is [`docs/specs/members-api.md`](../docs/specs/members-api.md); the design background is in `docs/specs/members-platform.md`. In development, Next (`:3000`) proxies `/api/*` to this server (`:8080`), so the browser sees one origin.
+
+Go 1.27: `go.mod` says `go 1.27` and `toolchain go1.27.5`. An older local Go downloads that toolchain automatically (`GOTOOLCHAIN=auto`, the default).
+
+## Run
+
+```sh
+cd backend
+go run .                  # real server on :8080, SQLite in data/dev.db (created, migrated and seeded on first run)
+go run . -stub            # fixtures only, no database, on :8090: for frontend work
+go run . seed             # re-seed the content catalogue (upsert by slug)
+go run . invite a@b.com   # add an address to the invite list (SIGNUP_MODE=invite)
+go test ./...             # all tests (add -race if cgo is available)
+scripts/exit-flow.sh      # end-to-end curl check against a running server (see below)
+```
+
+`npm run dev` at the repo root starts Next and `go run .` together. `npm run test:api` runs `go test ./...`.
+
+Emails aren't sent in development. They're printed to the server's stdout:
+
+```
+[dev-mail] to=rider@example.com kind=verify_code subject="Your Drive Equals Balance code" code=482913
+[dev-mail] to=rider@example.com kind=reset_link subject="Reset your Drive Equals Balance password" link=http://localhost:3000/reset-password/#token=…
+```
+
+To start again with an empty database, delete `backend/data/`.
+
+## Configuration
+
+Everything comes from the environment, and the development defaults need no setup. To change values, copy `.env.example` to `.env.local` (gitignored) and run `set -a; . ./.env.local; set +a` before `go run .`.
+
+| Variable | Default (development) | Notes |
+|---|---|---|
+| `APP_ENV` | `development` | `development`, `staging` or `production`. Outside development the server **refuses to start** if: `PUBLIC_ORIGIN` isn't https; the cookie isn't `__Host-`/`Secure`; `MAIL_MODE=console`; `SERVER_SECRET` is missing; or the argon2 parameters are below the OWASP minimum. |
+| `PORT` | `8080` | Also `-port`. The stub defaults to 8090 (`STUB_PORT` or `-port`). |
+| `PUBLIC_ORIGIN` | `http://localhost:3000` | The exact `Origin` required on POST, PUT, PATCH and DELETE (otherwise 403 `bad_origin`). Also the base of email links; the `Host` header is never used. |
+| `DB_PATH` | `data/dev.db` | SQLite file (WAL). Relative to the working directory. |
+| `SESSION_COOKIE` | `deb_session` | `__Host-deb_session` when `COOKIE_SECURE=true`. |
+| `COOKIE_SECURE` | `false` (`true` elsewhere) | Adds `Secure` to both cookies, and HSTS. |
+| `MAIL_MODE` | `console` | The only mode so far. A Resend or Postmark mailer is one type behind `mail.Mailer`. |
+| `SIGNUP_MODE` | `open` | `invite`: everyone still gets 202, non-invited addresses get an "invite only" email, and verify answers 403 `signup_closed`. |
+| `PASSWORD_MIN` / `PASSWORD_MAX` | `15` / `128` | Code points after NFC. |
+| `ARGON2_M` / `ARGON2_T` / `ARGON2_P` | `19456` / `2` / `1` | argon2id (memory in KiB). A changed value triggers a rehash at the next sign-in. |
+| `HASH_CONCURRENCY` | `4` | Hashes allowed at once (each uses `ARGON2_M` KiB). When all slots stay busy for 2 s, the server answers 429. |
+| `RATE_LIMIT_PER_MINUTE` | `30` | In-process limit per IP for each public auth route. `0` turns it off. |
+| `TRUST_PROXY` | `true` in development | Take the client IP from `X-Forwarded-For`. Turn it on only behind our own proxy. |
+| `SERVER_SECRET` | dev placeholder | Required outside development (32+ bytes). Keys for the throttle, code hashes, mail quota and audit IP hashes are derived from it. |
+
+## Layout
+
+```
+main.go, real.go            flags and subcommands, HTTP server with graceful shutdown, request log
+internal/api/               shared by the real server and the stub:
+  routes.go                 THE route table and the Endpoints interface (one method per route)
+  public_routes.go          the public allowlist, with a reason for each entry (NewRouter panics if it disagrees with the table)
+  router.go                 deny-by-default middleware: headers + no-store, path guard, Origin + JSON checks,
+                            session resolve, per-route Session / StepUp check, 401-or-404 catch-all
+  context.go, cookies.go, respond.go, shapes.go
+internal/auth/              argon2id PHC hashing (semaphore, dummy hash) and the NIST password policy + blocklist.txt
+internal/server/            the real handlers (SQLite), sessions, throttle and lock, mail quota, audit, seed, cleanup
+internal/stub/              fixtures for every route (go run . -stub)
+internal/db/                open (pragmas) + embedded migrations (migrations/0001_init.sql)
+internal/content/           tiers, CanAccess, the seeded catalogue, Markdown -> sanitised HTML
+internal/mail/              Mailer interface, console mailer, in-memory mailer for tests, templates
+internal/config/            env parsing and the production guard
+scripts/exit-flow.sh        the local v1 exit-criteria flow, with curl
+```
+
+**Adding a route:** add a method to `api.Endpoints` and a row to `api.Routes`. The compiler then makes both the real server and the stub implement it. Routes need a session by default. Making one public also needs a row in `public_routes.go` and a reviewer's sign-off. Nothing else may call `Handle`/`HandleFunc`; a test checks this.
+
+## Security behaviour, in brief
+
+- **Deny by default.** A route needs a session unless it's in the allowlist. Unknown routes give 401 when anonymous and 404 when signed in. Any path with percent-encoding, `//`, `\`, or a `.`/`..` segment gets 400 before routing. `CurrentUser` fails closed.
+- **Sessions.** A 32-byte random token goes in an `HttpOnly; SameSite=Lax` cookie; only its SHA-256 is stored. Sessions last 30 days, sliding (refreshed when fewer than 7 days are left), with a 90-day absolute limit. The token is rotated on sign-in, reset and password change. Every time the session cookie is set or cleared, the `deb_signed_in=1` nav hint (not HttpOnly) is set or cleared with it.
+- **Passwords.** argon2id (m=19456, t=2, p=1), stored as a PHC string. Passwords are NFC-normalised and never truncated. The policy is: at least 15 and at most 128 code points, the blocklist plus patterns (repeats, sequences, the site name), and no email local part (3+ characters).
+- **Verification.** A 6-digit code, stored as an HMAC, valid for 10 minutes, single use, with 5 attempts. There's no session until the code is verified. Verification grants the `member` entitlement.
+- **Throttling.** Failed passwords are counted per account (an HMAC of the email, whether or not it exists) and per IP. From 5 failures there's a 1, 2, 4 … 60 s delay (429 with `Retry-After`). After 10 the account locks for 15 minutes, and a "locked" email is sent once. A reset clears the lock. Sign-up, resend and forgot are capped at 5 emails per address per hour.
+- **No enumeration.** Sign-up, resend and forgot return the same 202 for every address. Sign-in returns the same 401 for an unknown email and a wrong password, and unknown emails are checked against a dummy argon2 hash.
+- **Step-up.** `DELETE /api/account` needs a password proof in the last 10 minutes (`POST /api/account/reauth`). Deleting cascades to every user row and anonymises the audit rows.
+- **Audit.** Security events go to `audit_log` with an HMAC'd IP and are kept for 12 months. An hourly cleanup purges expired sessions, tokens, throttle rows and old audit rows.
+
+## Stub mode
+
+`go run . -stub` serves the whole contract from fixtures, through the same route table and middleware. Details:
+
+- Any `deb_session` cookie counts as signed in.
+- Verify code `123456` is accepted; any other gives `invalid_token`. Reset token `good` is accepted.
+- `unverified@example.com` gives `email_not_verified`; `locked@example.com` gives `rate_limited`.
+- `advanced-cornering` is premium (403).
+- Send `X-Stub-Scenario: <error code>` to force any contract error (`weak_password`, `invalid_credentials`, `email_not_verified`, `rate_limited`, `reauth_required`, `forbidden`, `invalid_token`, `signup_closed`, …).
+
+Point Next at it with `API_ORIGIN=http://localhost:8090`.
+
+## Exit-criteria check
+
+```sh
+cd backend && go run . 2>&1 | tee /tmp/deb-api.log            # terminal 1
+API_LOG=/tmp/deb-api.log backend/scripts/exit-flow.sh         # terminal 2 (about 40 s)
+```
+
+It runs this flow: sign-up → verify with the code from the console → catalogue → article → premium 403 → progress → sign-out → forgot → reset → old sessions gone → 10 bad passwords (waiting out the delays) → lock → reset while locked.
+
+## Not built yet
+
+Real email sending, the HIBP check, Turnstile, Stream and R2 media (items report `media.available: false`), data export, sessions list, email change, passkeys, Google, Stripe and hosting. See the spec.

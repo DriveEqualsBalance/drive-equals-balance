@@ -381,6 +381,12 @@ code {
   color: var(--accent);
 }
 
+/* "Sign in" vs "Members": both are in the markup; <header data-auth> picks one (SiteNav.jsx). */
+.site-nav[data-auth='in'] .site-nav__auth--out,
+.site-nav:not([data-auth='in']) .site-nav__auth--in {
+  display: none;
+}
+
 @media (min-width: 769px) {
   html {
     scroll-padding-top: 7.5rem;

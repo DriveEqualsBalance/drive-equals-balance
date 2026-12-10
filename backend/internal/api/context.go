@@ -1,0 +1,61 @@
+package api
+
+import (
+	"context"
+	"errors"
+	"net/http"
+	"time"
+)
+
+// Principal is the signed-in user as resolved from the session cookie, once per request.
+type Principal struct {
+	UserID     string
+	SessionID  string
+	LastAuthAt time.Time // zero if the session has never proved the password (e.g. right after verify)
+}
+
+// ErrUnauthenticated is returned by CurrentUser when there is no signed-in user.
+var ErrUnauthenticated = errors.New("unauthenticated")
+
+type principalKey struct{}
+type clientIPKey struct{}
+
+// WithPrincipal returns ctx carrying p.
+func WithPrincipal(ctx context.Context, p *Principal) context.Context {
+	return context.WithValue(ctx, principalKey{}, p)
+}
+
+// CurrentUser returns the signed-in user. It fails closed: a missing, nil or empty principal is
+// ErrUnauthenticated, so a handler on a wrongly allowlisted route still refuses to run.
+func CurrentUser(ctx context.Context) (*Principal, error) {
+	p, _ := ctx.Value(principalKey{}).(*Principal)
+	if p == nil || p.UserID == "" || p.SessionID == "" {
+		return nil, ErrUnauthenticated
+	}
+	return p, nil
+}
+
+// MustUser is CurrentUser for handlers: on failure it writes 401 and returns ok=false.
+func MustUser(w http.ResponseWriter, r *http.Request) (*Principal, bool) {
+	p, err := CurrentUser(r.Context())
+	if err != nil {
+		Unauthenticated(w)
+		return nil, false
+	}
+	return p, true
+}
+
+func contextWithIP(ctx context.Context, ip string) context.Context {
+	return context.WithValue(ctx, clientIPKey{}, ip)
+}
+
+// WithClientIP is for tests that call handlers without the router.
+func WithClientIP(r *http.Request, ip string) *http.Request {
+	return r.WithContext(contextWithIP(r.Context(), ip))
+}
+
+// ClientIP is the caller's IP as decided by the middleware (X-Forwarded-For only when trusted).
+func ClientIP(r *http.Request) string {
+	ip, _ := r.Context().Value(clientIPKey{}).(string)
+	return ip
+}

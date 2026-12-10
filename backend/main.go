@@ -1,56 +1,123 @@
-// Command server is the Drive Equals Balance API.
+// Command server is the Drive Equals Balance members API (docs/specs/members-api.md).
 //
-// It is a minimal HTTP server for now: GET /api/health reports that it is up.
-// In development, Next.js proxies /api/* to it (see next.config.mjs).
+//	go run .                 the real server on :8080 (SQLite in data/dev.db, mail printed to stdout)
+//	go run . -stub           fixtures only, no database, on :8090 (for frontend work)
+//	go run . seed            upsert the content catalogue
+//	go run . invite <email>  add an address to the invite list (SIGNUP_MODE=invite)
 //
-//	PORT  port to listen on (default 8080)
+// Configuration is read from the environment; see README.md.
 package main
 
 import (
 	"context"
 	"errors"
+	"flag"
+	"fmt"
 	"log"
 	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
 	"time"
+
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/config"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/stub"
 )
 
 func main() {
-	port := os.Getenv("PORT")
-	if port == "" {
-		port = "8080"
+	stubMode := flag.Bool("stub", false, "serve fixtures only (no database), default port 8090")
+	port := flag.String("port", "", "port to listen on (overrides PORT)")
+	flag.Parse()
+
+	if err := run(*stubMode, *port, flag.Args()); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func run(stubMode bool, port string, args []string) error {
+	if stubMode {
+		if port == "" {
+			port = os.Getenv("STUB_PORT")
+		}
+		if port == "" {
+			port = "8090"
+		}
+		origin := os.Getenv("PUBLIC_ORIGIN")
+		if origin == "" {
+			origin = "http://localhost:3000"
+		}
+		log.Printf("STUB mode: fixtures only, no database. Origin %s. Verify code %s, reset token %q, header %s picks errors.",
+			origin, stub.GoodCode, stub.GoodToken, stub.ScenarioHeader)
+		return serve(port, stub.New("deb_session").Handler(origin), nil)
 	}
 
+	cfg, err := config.Load(os.Getenv)
+	if err != nil {
+		return fmt.Errorf("config: %w", err)
+	}
+	if port != "" {
+		cfg.Port = port
+	}
+	return runReal(cfg, args)
+}
+
+// serve runs the HTTP server until SIGINT/SIGTERM, then shuts down gracefully.
+// background, if non-nil, runs alongside with a context that is cancelled on shutdown.
+func serve(port string, h http.Handler, background func(context.Context)) error {
 	srv := &http.Server{
 		Addr:              ":" + port,
-		Handler:           logRequests(newRouter()),
+		Handler:           logRequests(h),
 		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       60 * time.Second,
+		MaxHeaderBytes:    16 << 10,
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	if background != nil {
+		go background(ctx)
 	}
 
+	errc := make(chan error, 1)
 	go func() {
 		log.Printf("api listening on http://localhost:%s", port)
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
-			log.Fatalf("listen: %v", err)
+			errc <- err
 		}
+		close(errc)
 	}()
 
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
-	<-stop
-
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	if err := srv.Shutdown(ctx); err != nil {
-		log.Printf("shutdown: %v", err)
+	select {
+	case err := <-errc:
+		return err
+	case <-stop:
 	}
+	cancel()
+	sctx, scancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer scancel()
+	return srv.Shutdown(sctx)
 }
 
+// statusRecorder captures the status code for the request log.
+type statusRecorder struct {
+	http.ResponseWriter
+	status int
+}
+
+func (s *statusRecorder) WriteHeader(code int) {
+	s.status = code
+	s.ResponseWriter.WriteHeader(code)
+}
+
+// logRequests logs method, path (never the query) and status.
 func logRequests(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
-		next.ServeHTTP(w, r)
-		log.Printf("%s %s %s", r.Method, r.URL.Path, time.Since(start).Round(time.Microsecond))
+		rec := &statusRecorder{ResponseWriter: w, status: http.StatusOK}
+		next.ServeHTTP(rec, r)
+		log.Printf("%s %s %d %s", r.Method, r.URL.EscapedPath(), rec.status, time.Since(start).Round(time.Microsecond))
 	})
 }

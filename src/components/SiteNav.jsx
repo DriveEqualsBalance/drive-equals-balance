@@ -1,20 +1,40 @@
 'use client'
 
-import { useRef } from 'react'
+import { useRef, useSyncExternalStore } from 'react'
 import logo from '@/assets/logo.png'
 import { useSiteNav } from '@/hooks/useSiteNav'
-import { homeUrl, r1SeriesPageUrl, testPlanUrl } from '@/lib/site-urls'
+import { accountUrl, homeUrl, loginUrl, membersUrl, r1SeriesPageUrl, testPlanUrl } from '@/lib/site-urls'
+
+/*
+ * Sign-in state for statically prerendered pages: Go sets a display-only, non-HttpOnly
+ * `deb_signed_in=1` cookie next to the session cookie (members-api.md §1). It grants nothing;
+ * a stale hint only leads to /login/. The inline script below applies it before first paint,
+ * so the nav shows "Members" or "Sign in" without a flash; CSS picks the label from
+ * `<header data-auth>`. After hydration React reads the same cookie, so the two agree.
+ */
+const HINT_RE = /(?:^|;\s*)deb_signed_in=1(?:;|$)/
+const HINT_SCRIPT = `(function(){var s=document.currentScript;try{if(${HINT_RE}.test(document.cookie))s.parentNode.setAttribute('data-auth','in')}catch(e){}})()`
+const noSubscribe = () => () => {}
+const readHint = () => HINT_RE.test(document.cookie)
+const serverHint = () => false
 
 /**
  * Shared fixed site navigation (same links on every page).
  * @param {object} props
- * @param {'home' | 'project-r1' | 'test-plan'} props.currentPage sets aria-current on the Project R1 or Test plan link
+ * @param {'home' | 'project-r1' | 'test-plan' | 'members' | 'account' | 'login' | 'legal'} props.currentPage sets aria-current on the matching link
  * @param {'dark'} [props.theme] solid dark bar for pages without a hero; pair it with `<body data-nav-theme="dark">`
+ * @param {boolean | null} [props.signedIn] set by member pages, which know the session on the server.
+ *   Leave it out on static pages: the nav then reads the `deb_signed_in` hint cookie, with an inline
+ *   script so it's right before first paint. `null` reads the hint after hydration only (no inline
+ *   script), for client-rendered pages under the nonce CSP such as (members)/error.jsx.
  */
-export default function SiteNav({ currentPage, theme }) {
+export default function SiteNav({ currentPage, theme, signedIn }) {
   const navRef = useRef(null)
   const solidDark = theme === 'dark'
   const { menuOpen, onLight, toggleMenu, closeMenu } = useSiteNav(navRef, solidDark)
+  const hint = useSyncExternalStore(noSubscribe, readHint, serverHint)
+  const knowsSession = typeof signedIn === 'boolean'
+  const auth = (knowsSession ? signedIn : hint) ? 'in' : 'out'
 
   const className = [
     'site-nav',
@@ -28,7 +48,7 @@ export default function SiteNav({ currentPage, theme }) {
   const current = (page) => (currentPage === page ? 'page' : undefined)
 
   return (
-    <header className={className} ref={navRef}>
+    <header className={className} ref={navRef} data-auth={auth} suppressHydrationWarning>
       <div className="site-nav__bar">
         <a href={`${homeUrl}#center`} className="site-nav__brand" aria-label="Drive Equals Balance — top of page">
           <img src={logo.src} width="100" height="100" alt="" decoding="async" />
@@ -65,6 +85,23 @@ export default function SiteNav({ currentPage, theme }) {
                 Test plan
               </a>
             </li>
+            <li className="site-nav__auth site-nav__auth--out">
+              <a href={loginUrl} aria-current={current('login')}>
+                Sign in
+              </a>
+            </li>
+            <li className="site-nav__auth site-nav__auth--in">
+              <a href={membersUrl} aria-current={current('members')}>
+                Members
+              </a>
+            </li>
+            {knowsSession && signedIn ? (
+              <li className="site-nav__auth site-nav__auth--in">
+                <a href={accountUrl} aria-current={current('account')}>
+                  Account
+                </a>
+              </li>
+            ) : null}
             <li>
               <a href={`${homeUrl}#partner`} className="site-nav__link--cta">
                 Partner
@@ -73,6 +110,15 @@ export default function SiteNav({ currentPage, theme }) {
           </ul>
         </nav>
       </div>
+      {knowsSession || signedIn === null ? null : (
+        // Runs while the HTML is parsed (static pages have no CSP). On the client it is inert
+        // text/plain, so React doesn't re-run or warn about it. Member pages pass `signedIn` instead.
+        <script
+          type={typeof window === 'undefined' ? undefined : 'text/plain'}
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: HINT_SCRIPT }}
+        />
+      )}
     </header>
   )
 }

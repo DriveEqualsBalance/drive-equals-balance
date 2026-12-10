@@ -16,5 +16,22 @@ export const r1SeriesPageUrl = `${assetBase}r1-series.html`
 
 export const testPlanUrl = `${assetBase}test-plan/`
 
+/* Member pages (src/app/(members)) and legal pages (src/app/(legal)). */
+export const signupUrl = `${assetBase}signup/`
+export const loginUrl = `${assetBase}login/`
+export const verifyEmailUrl = `${assetBase}verify-email/`
+export const forgotPasswordUrl = `${assetBase}forgot-password/`
+export const resetPasswordUrl = `${assetBase}reset-password/`
+export const membersUrl = `${assetBase}members/`
+export const accountUrl = `${assetBase}account/`
+export const privacyUrl = `${assetBase}privacy/`
+export const termsUrl = `${assetBase}terms/`
+
+/** `/members/<slug>/` for one piece of content. */
+export const contentUrl = (slug) => `${membersUrl}${encodeURIComponent(slug)}/`
+
+/** Same-origin Go API path, e.g. `apiUrl('/api/me')`. No trailing slash (members-api.md §1). */
+export const apiUrl = (path) => `${basePath}${path}`
+
 /** `<use href>` for a symbol in public/icons.svg. */
 export const iconHref = (name) => `${assetBase}icons.svg#${name}`

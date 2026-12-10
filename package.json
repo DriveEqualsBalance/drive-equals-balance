@@ -7,10 +7,13 @@
     "dev": "concurrently --names web,api --prefix-colors cyan,magenta --kill-others-on-fail \"npm:dev:web\" \"npm:dev:api\"",
     "dev:web": "next dev",
     "dev:api": "cd backend && go run .",
+    "dev:api:stub": "cd backend && go run . -stub",
     "build": "next build",
     "build:api": "cd backend && go build -o bin/server .",
+    "seed:api": "cd backend && go run . seed",
     "start": "next start",
-    "test:api": "cd backend && go test ./..."
+    "test:api": "cd backend && go vet ./... && go test -race ./...",
+    "check:members": "test ! -e src/app/api && ! grep -rlE \"^['\\\"]use server['\\\"]\" src && ! grep -rlE 'googletagmanager|contentsquare|<script src' 'src/app/(members)' 'src/app/(legal)' src/components/members && echo 'members checks passed'"
   },
   "dependencies": {
     "next": "16.5.1",

@@ -1,0 +1,57 @@
+package api
+
+import "time"
+
+// JSON shapes from members-api.md §2.
+
+// User is the public view of an account.
+type User struct {
+	ID            string  `json:"id"`
+	Email         string  `json:"email"`
+	Name          *string `json:"name"`
+	EmailVerified bool    `json:"emailVerified"`
+	CreatedAt     string  `json:"createdAt"`
+}
+
+// ContentSummary is one catalogue entry. It never carries bodies or media keys.
+type ContentSummary struct {
+	Slug         string `json:"slug"`
+	Title        string `json:"title"`
+	Summary      string `json:"summary"`
+	Kind         string `json:"kind"`
+	RequiredTier string `json:"requiredTier"`
+	Locked       bool   `json:"locked"`
+	Completed    bool   `json:"completed"`
+}
+
+// Media describes the media of a video or download. Media hosting is deferred, so Available is false.
+type Media struct {
+	Type      string `json:"type"`
+	Available bool   `json:"available"`
+}
+
+// ContentDetail is ContentSummary plus the body (articles) or media (video, download).
+type ContentDetail struct {
+	ContentSummary
+	BodyHTML *string `json:"bodyHtml"`
+	Media    *Media  `json:"media"`
+}
+
+// Progress is the response of PUT /api/progress/{slug}.
+type Progress struct {
+	Slug      string `json:"slug"`
+	Completed bool   `json:"completed"`
+	UpdatedAt string `json:"updatedAt"`
+}
+
+// Time formats t as RFC 3339 UTC (seconds precision).
+func Time(t time.Time) string { return t.UTC().Format(time.RFC3339) }
+
+// TimePtr formats t, or returns nil for the zero time.
+func TimePtr(t time.Time) *string {
+	if t.IsZero() {
+		return nil
+	}
+	s := Time(t)
+	return &s
+}
