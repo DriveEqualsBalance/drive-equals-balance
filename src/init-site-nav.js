@@ -22,27 +22,34 @@ export function initSiteNav() {
     siteNav.style.setProperty('--site-nav-blur', `${blurPx}px`)
   }
 
+  /** Height of the tall over-hero bar. The bar shrinks once compact, so measuring it then would
+   *  move the threshold and make the class flicker on and off while scrolling past the hero. */
+  let heroNavHeight = 0
+
   function syncSiteNavPageTheme() {
     if (!siteNav || solidDark) return
     const hero = document.querySelector('#center')
     const footer = document.querySelector('.site-footer')
     if (!hero) return
     const navH = siteNav.getBoundingClientRect().height
+    if (!siteNav.classList.contains('site-nav--compact')) heroNavHeight = navH
     const heroBottom = hero.getBoundingClientRect().bottom
-    const pastHero = heroBottom <= navH + 1
+    const pastHero = heroBottom <= Math.max(navH, heroNavHeight) + 1
     let overFooter = false
     if (footer) {
       const ft = footer.getBoundingClientRect()
       overFooter = ft.top < navH && ft.bottom > 0
     }
     siteNav.classList.toggle('site-nav--on-light', pastHero && !overFooter)
+    // Compact (desktop CSS only) stays on over the footer so the logo doesn't jump back to 100px.
+    siteNav.classList.toggle('site-nav--compact', pastHero)
   }
 
   function closeSiteNavMenu() {
     if (!siteNav || !siteNavToggle || !siteNavMenu) return
     siteNav.classList.remove('site-nav--menu-open')
     siteNavToggle.setAttribute('aria-expanded', 'false')
-    siteNavToggle.setAttribute('aria-label', 'Open page sections menu')
+    siteNavToggle.setAttribute('aria-label', 'Open menu')
   }
 
   function onSiteNavScroll() {
@@ -55,6 +62,7 @@ export function initSiteNav() {
     window.addEventListener(
       'resize',
       () => {
+        heroNavHeight = 0
         syncSiteNavScrollFade()
         syncSiteNavPageTheme()
       },
@@ -69,7 +77,7 @@ export function initSiteNav() {
       siteNavToggle.setAttribute('aria-expanded', String(isOpen))
       siteNavToggle.setAttribute(
         'aria-label',
-        isOpen ? 'Close page sections menu' : 'Open page sections menu'
+        isOpen ? 'Close menu' : 'Open menu'
       )
     })
 

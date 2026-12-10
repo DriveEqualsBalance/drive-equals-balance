@@ -1,6 +1,6 @@
 # Drive Equals Balance — Design Document
 
-This describes the site as it exists in the working tree, uncommitted changes included: the new `test-plan/index.html` / `src/test-plan.js` "Test feedback" page and the nav and Vite config updates that come with it. Every claim points to a file. For planned work, see `docs/specs/members-platform.md`, a draft spec for a Cloudflare-hosted members area that is not built yet.
+This describes the site as it exists on the `design-review-updates` branch, including the accessibility and polish pass from the design review (contrast tokens, light-only content pages, landmarks and skip link, hero video controls, compact nav). Every claim points to a file; line numbers in §6 refer to the tree before that pass. For planned work, see `docs/specs/members-platform.md`, a draft spec for a Cloudflare-hosted members area that is not built yet.
 
 ---
 
@@ -16,38 +16,56 @@ This describes the site as it exists in the working tree, uncommitted changes in
 
 | URL | Entry HTML | Module | Contents |
 |---|---|---|---|
-| `/` | `index.html` | `src/main.js` | Video hero with "Book a Lesson" and "Watch Free Lessons" CTAs and social icons. Then the **Project R1 teaser** (`#project-r1`): copy plus a cover image linking to the R1 page. **My Mission** (`#mission`): Dan's intro and an embedded mission video. **Lessons** (`#lessons`): lede, value bullets, a "Watch all videos" button, a featured video, and two horizontal galleries, "More lessons" (4 videos) and "Test routes" (3 videos plus a "Watch more on YouTube" card). Then the shared **Partner** section and the footer. |
+| `/` | `index.html` | `src/main.js` | Video hero with "Book a Lesson" and "Watch Free Lessons" CTAs, social icons and a pause/play toggle for the background video. Then the **Project R1 teaser** (`#project-r1`): copy plus a cover image linking to the R1 page. **My Mission** (`#mission`): Dan's intro and an embedded mission video. **Lessons** (`#lessons`): lede, value bullets, a "Watch all videos" button, a featured video, and two horizontal galleries, "More lessons" (4 videos) and "Test routes" (3 videos plus a "Watch more on YouTube" card). Then the shared **Partner** section and the footer. |
 | `/r1-series.html` | `r1-series.html` | `src/r1-series.js` | Photo hero (R1 cover) with "Where to watch" and "More free lessons" CTAs. **What is Project R1?** (`#overview`): copy plus a fact card (format, tests, bike, schedule). **Collaboration** (`#collab`): Dan and Francis Noakes of Driving School TV, with an embedded intro video. **Where to watch** (`#watch`): channel links, or an embed if `r1SeriesYoutubeVideoId` is set. **Sponsors** (`#sponsors`): four logos. Then Partner and the footer. |
-| `/test-plan/` | `test-plan/index.html` | `src/test-plan.js` | **Test feedback** tool (new, uncommitted), on a dark full-page layout. The user picks Mod 1 or Mod 2, chooses a photo of their DVSA test report (it is only previewed locally), ticks the fault areas from a fixed list, can add one free-text note, and gets a practice list with one tip per area. No Partner section. Shared footer. |
+| `/test-plan/` | `test-plan/index.html` | `src/test-plan.js` + `src/test-feedback-data.js` | **Test feedback** tool (beta), on a dark full-page layout with a solid dark nav (`<body data-nav-theme="dark">`). Linked from the nav as **Test plan** (`aria-current` on this page); still `noindex`. The user picks Module 1 or Module 2, can optionally add a photo of their DVSA report as a local reference (never uploaded or saved), and copies the faults into a checklist that mirrors the report: per item, a riding-fault stepper (0–20) and S (serious) / D (dangerous) checkboxes, only for the boxes that item has on the real report. Common items show by default; "Show all items" reveals the rest. An optional note (max 500 chars) can be added. "Build my practice plan" lists marked items, serious/dangerous first, then by riding-fault count, each with what the examiner looks for, drills and a channel video. The plan can be printed or copied as text. Entries, notes and the module choice persist in `localStorage` (`deb.testFeedback.v1`), kept separately per module. No Partner section. Shared footer. |
 
 ---
 
 ## 2. Visual design system
 
-All styles live in one global stylesheet, `src/style.css` (about 2,270 lines). Every page module imports it. It uses native CSS nesting (`&`, nested `@media`).
+All styles live in one global stylesheet, `src/style.css` (about 3,000 lines). Every page module imports it. It uses native CSS nesting (`&`, nested `@media`).
 
 ### 2.1 Colour
 
-**CSS custom properties** (`src/style.css:1-50`):
+The content pages (home, Project R1) are **light-only**: `:root` sets `color-scheme: light`, and there is no `prefers-color-scheme: dark` token block, so the pages look the same whatever the OS setting. The dark test-plan page opts in with `body[data-nav-theme='dark'] { color-scheme: dark; }` and its own tokens (below).
 
-| Token | Light (default) | `prefers-color-scheme: dark` | Notes |
-|---|---|---|---|
-| `--accent` | `#FF6600` | `#FF8533` | Brand orange. Used for h2s, eyebrows, primary buttons, focus rings and bullets. |
-| `--accent-hover` | `#e65c00` | `#ff9a4d` | |
-| `--accent-bg` | `rgba(255,102,0,0.1)` | `rgba(255,133,51,0.15)` | Only used on footer collab-link hover. |
-| `--accent-border` | `rgba(255,102,0,0.5)` | `rgba(255,133,51,0.5)` | Same. |
-| `--text` | `#ffffff` | `#9ca3af` | The root text colour is **white** in light mode (see §6). |
-| `--text-h` | `#ffffff` | `#f3f4f6` | Colour of h1 and the footer collab link. |
-| `--bg` | `#ffffff` | `#16171d` | Root background. Only visible outside the 1126px content column. |
-| `--border` | `rgba(255,255,255,0.14)` | `#2e303a` | |
-| `--code-bg`, `--social-bg`, `--shadow`, `--mono` | — | — | Left over from the Vite template and unused by the site. |
+**Root tokens** (`:root` in `src/style.css`):
 
-**Hard-coded palette.** Most colours are literals rather than tokens:
+| Token | Value | Use |
+|---|---|---|
+| `--accent` | `#FF6600` | Brand orange. Fills (primary buttons, `.watch-all-videos`, gallery CTA card, nav CTA, beta tag), decoration (bullets, borders) and **orange text on dark surfaces** (hero eyebrow, footer headings and partner links, feedback eyebrow and h2s). |
+| `--accent-hover` | `#e65c00` | Hover fill for orange buttons. |
+| `--accent-strong` | `#C2410C` | **Orange text on light surfaces**: h2, `.mission__eyebrow`, `.r1-series__fact-label`, `.featured__inline-link`, `.featured__collab-link`, current nav item on the light bar. Also the light-surface focus ring and the "Serious" badge fill. 5.18:1 on `#fff`, 4.96:1 on `#f9fafb`. |
+| `--accent-strong-hover` | `#9A3412` | Hover for orange text links on light (7.31:1). |
+| `--on-accent` | `#111111` | Text on orange fills (6.43:1 on `--accent`, 5.30:1 on `--accent-hover`). Icons on orange fills are made black with `filter: brightness(0)`. |
+| `--focus-ring` | `var(--accent-strong)` | Focus outline colour. Overridden to `var(--accent)` on dark surfaces: `.site-nav` (except `.site-nav--on-light`), `#center` (hero) and `.site-footer`; and to `var(--accent-on-dark)` on the feedback page. |
+| `--text`, `--text-h` | `#111827` | Root text and h1 colour default. Dark surfaces pin their own colours (hero h1, nav brand/toggle, footer, feedback page are white). |
+| `--bg` | `#ffffff` | Root background. |
+| `--accent-bg`, `--accent-border` | `rgba(255,102,0,0.1)`, `rgba(255,102,0,0.5)` | Footer collab-link hover only. |
+| `--border` | `rgba(255,255,255,0.14)` | Footer collab-link border; `.ticks` markers (invisible on white). |
+| `--code-bg`, `--social-bg`, `--shadow`, `--mono` | — | Left over from the Vite template and unused by the site. |
 
-- **Light content sections** use Tailwind-style grays: background `#fff`, alternate `#f9fafb`, border and divider `#e5e7eb`, body text `#000` and `#111827`, secondary `#1f2937`, `#374151` and `#4b5563`, muted `#6b7280`, CTA tile `#f8f9fb` / `#e8eaef`, hover border `#d1d5db`.
-- **Dark surfaces**: the footer is `#000`; the hero fallback is `#0a0a0c`; the mobile nav menu is `rgba(8,8,10,0.97)`; the feedback page is `#151515` with an orange radial glow `rgba(255,102,0,0.17)`; feedback inputs are `#101010`. On the feedback page, focus rings and the text button use a lighter orange, `#ff9a58`.
-- **Third-party brand accents** on partner CTAs: Instagram `#c13584`, YouTube `#cc0000` (`style.css:1200-1210`).
-- **White-alpha text on dark**: 0.92 (nav and footer links), 0.78 (footer body), 0.76, 0.68, 0.62 and 0.48 (feedback copy, from strongest to weakest), 0.45 (footer meta).
+**Feedback-page tokens** (`body[data-nav-theme='dark']`):
+
+| Token | Value | Use |
+|---|---|---|
+| `--surface-dark` | `#151515` | Page background (under an orange radial glow `rgba(255,102,0,0.17)`). |
+| `--field-bg-dark` | `#101010` | Stepper input and notes textarea. |
+| `--accent-on-dark` | `#FF9A58` | Links and `.text-button` on the panel (7.59:1). |
+| `--accent-on-dark-hover` | `#FFB788` | Their hover. |
+| `--danger` | `#B91C1C` | "Dangerous" badge fill (white text 6.47:1). |
+| `--danger-accent` | `#EF4444` | `accent-color` of the D checkbox. |
+| `--danger-text` | `#FFB4A1` | Error status text (9.32:1). |
+| `--danger-border` | `#FF8F70` | Checklist header rule when the form is invalid. |
+| `--focus-ring` | `var(--accent-on-dark)` | Focus outlines on the page (the nav and footer keep `--accent`). |
+
+**Hard-coded palette.** Neutral greys are still literals:
+
+- **Light content sections** use Tailwind-style grays: background `#fff`, alternate `#f9fafb`, border and divider `#e5e7eb`, body text `#000` and `#111827` (also the h3 colour), secondary `#1f2937`, `#374151` and `#4b5563`, muted `#6b7280`, CTA tile `#f8f9fb` / `#e8eaef`, hover border `#9ca3af`.
+- **Dark surfaces**: the footer is `#000`; the home hero falls back to a dark gradient (`#1c1410` to `#0a0a0c` under an orange glow) behind the video; the mobile nav menu is `rgba(8,8,10,0.97)`; the solid dark nav is `rgba(17,17,17,0.94)`.
+- **Third-party brand accents** on partner CTAs: Instagram `#c13584`, YouTube `#cc0000`.
+- **White-alpha text on dark**: 0.92 (nav and footer links), 0.78 (footer body), 0.76, 0.68, 0.62 and 0.55 (feedback copy, from strongest to weakest), 0.6 (footer meta, 7.37:1 on `#000`).
 
 ### 2.2 Typography
 
@@ -58,23 +76,23 @@ All styles live in one global stylesheet, `src/style.css` (about 2,270 lines). E
 |---|---|---|
 | Display (hero) | `h1` | 56px / 500 / −1.68px, line-height 1.12 in the hero; 36px at ≤1024px (`style.css:69-80`, `1297-1304`) |
 | Display (feedback) | `.feedback-hero h1` | `clamp(2rem, 6vw, 3.4rem)` / lh 1.08 / −0.04em |
-| Section title | `h2`, `.mission__title`, `.lessons__title` | 24px / 500 / −0.24px, **orange**; 20px at ≤1024px |
-| Sub-section | `.lessons-gallery__title` (h3), `.site-footer h2` | 1.35rem / 600 / −0.03em |
-| Eyebrow | `.hero-eyebrow`, `.mission__eyebrow` | 0.8rem / 600 / 0.14em / uppercase / orange |
-| Eyebrow variants | `.feedback-eyebrow` (0.78rem / 700 / 0.12em), `.r1-series__fact-label` (0.7rem / 700 / 0.12em), `.partner__aside-title` (1.05rem / 600 / 0.04em) | |
+| Section title | `h2`, `.mission__title`, `.lessons__title` | `clamp(1.5rem, 1.2rem + 1vw, 2rem)` / 600 / −0.02em / lh 1.15 (24px at 375px, 36px at ≥1440px). `--accent-strong` on light; `--accent` on dark (`:where(.feedback-page) h2`, `.site-footer h2`) |
+| Sub-section (h3) | `.lessons-gallery__title`, `.partner__aside-title` | 1.15rem / 600 / −0.01em, `#111827`. Always smaller than h2. |
+| Footer heading | `.site-footer h2` | 1.35rem / 600 / −0.03em, `--accent` |
+| Eyebrow | `.hero-eyebrow` (`--accent`), `.mission__eyebrow` (`--accent-strong`) | 0.8rem / 600 / 0.14em / uppercase |
+| Eyebrow variants | `.feedback-eyebrow` (0.78rem / 700 / 0.12em), `.r1-series__fact-label` (0.7rem / 700 / 0.12em) | |
 | Lede | `.hero-lede`, `.free-lesson-lede`, `.partner__lede` | 1.05rem / lh 1.55 |
 | Body | `.mission__body p`, `.partner__body p` | 0.98rem / lh 1.62–1.65 |
 | Small / meta | captions 0.9rem, footer meta 0.8125rem, disclaimer 0.78rem | |
 
-The feedback page uses `font-weight: 650` (`style.css:2004`, `2170`). Many system fonts are not variable, so this renders as either 600 or 700.
-
 ### 2.3 Spacing, layout and containers
 
-- **Content column**: every light section (`.mission`, `.featured`, `#lessons`, `.partner`) and the footer inner area is `max-width: 1126px; margin-inline: auto`, with a 1px `#e5e7eb` top border between sections. The column is not full-bleed, so on wide screens `--bg` shows on either side.
+- **Full-bleed bands, centred content**: the light sections (`.mission`, `.featured`, `#lessons`, `.partner`) span the full viewport, so their white or `#f9fafb` background and 1px `#e5e7eb` top divider run edge to edge. The content width lives on the inner wrappers (`.mission__inner`, `.featured__inner`, `.lessons__inner`, `.partner__layout`): `max-width: 1062px; margin-inline: auto` (the old 1126px band minus its 32px padding). The footer inner area is `max-width: 1126px` inside a full-bleed black footer.
+- **Landmarks**: on home and Project R1, everything between the nav and the footer (hero included) is wrapped in `<main id="main" class="site-main" tabindex="-1">`. `.site-main` is a flex column (`flex: 1 0 auto`) so the hero's `flex-grow` still works. The test-plan page's `<main class="feedback-page" id="main" tabindex="-1">` is the same target.
 - **Section padding**: 32px desktop and 24px/20px at ≤1024px (`.mission`/`.featured`). `#lessons` uses 40/32/44px and `.partner` uses 44/32/48px.
-- **Two-column grid**: `.mission__grid` and `.lessons__grid` are `minmax(0,1fr) minmax(0,1fr)` with `column-gap: clamp(2rem, 5vw, 3rem)`, stacking at ≤900px. Lessons puts the video on the left and the copy on the right (via `order`), so it alternates with Mission's copy-left layout. `.partner__layout` is 1.15fr / 0.85fr.
+- **Two-column grid**: `.mission__grid` and `.lessons__grid` are `minmax(0,1fr) minmax(0,1fr)` with `column-gap: clamp(2rem, 5vw, 3rem)` and `align-items: start` (copy stays under its heading), stacking at ≤900px. Lessons puts the video on the left and the copy on the right (via `order`), so it alternates with Mission's copy-left layout. `.partner__layout` is 1.15fr / 0.85fr.
 - **Readable measure**: copy blocks are capped at `38rem`, titles at `40rem`, and stacked media at `36rem`.
-- **Feedback page**: a centred `min(100%, 760px)` column.
+- **Feedback page**: a centred `min(100%, 760px)` hero column and a `min(100%, 1040px)` panel. At ≥900px the photo aside (220–300px, sticky) sits beside the checklist.
 - **Gaps** mostly fall between 0.55rem and 1rem in lists. Responsive gutters use `clamp(16px, 3vw, 28px)`.
 - **Radii**: 6px (footer links), 8px (buttons, nav links, inputs, CTA tiles), 10px (video frames, cards, cover image), 12px (partner aside, upload box), 16px (feedback panel), 999px (pills: nav CTA, footer collab link, module radio chips, social icons).
 - **Elevation**: one recurring "media shadow", `0 4px 6px -1px rgba(0,0,0,.08), 0 12px 24px -4px rgba(0,0,0,.12)`, with a stronger hover variant.
@@ -83,52 +101,63 @@ The feedback page uses `font-weight: 650` (`style.css:2004`, `2170`). Many syste
 
 | Width | Effect |
 |---|---|
-| ≤520px | Hides `.site-nav__brand-text`, a class no markup uses. |
-| ≤600px | Tighter feedback-page padding and a shorter upload box. |
+| ≤480px | Hero CTAs stack at equal width (`min(100%, 20rem)`, 48px tall). |
+| ≤520px | Checklist rows put the label on its own line, with the stepper and S/D below under their headers (`grid-template-columns: minmax(0,1fr) var(--stepper-col) 48px 48px`); headers shorten to S / D with a "What do S and D mean?" toggle. Also hides `.site-nav__brand-text`, a class no markup uses. |
+| ≤600px | Tighter feedback-page padding. |
 | ≥640px | The lesson gallery shows 2 items per view. |
-| ≤768px / ≥769px | Nav switches between hamburger and inline. The logo is 44px on mobile and 100px on desktop. `--site-nav-offset` is 52px on mobile and 100px + 0.85rem on desktop. Hero social icons are hidden on mobile. JS nav fade applies only on mobile. |
+| ≤768px / ≥769px | Nav switches between hamburger and inline. The logo is 44px on mobile; on desktop it is 100px over the hero and 48px once compact (see §2.6). `--site-nav-offset` is 52px on mobile and 100px + 0.85rem on desktop (the tall over-hero bar); `scroll-padding-top` is 4.5rem on mobile and 5rem on desktop (clears the compact bar). Hero social icons are hidden on mobile, and the video hero gets 76px bottom padding for the pause toggle. JS nav fade applies only on mobile. |
+| ≤899px / ≥900px | Feedback page: photo aside stacks above the checklist; the upload box becomes a ~56px single row and its hint is hidden. |
 | ≤900px / ≥901px | Two-column grids stack. The R1 caption is centred on mobile and left-aligned on desktop. |
-| ≤1024px / ≥1025px (and ≥1024px) | Root font drops to 16px and h1/h2 shrink. Section padding shrinks. The footer goes to one column, or three on desktop when `PARTNER_EMAIL` is set. The gallery shows 4 per view at ≥1024px. |
+| ≤1024px / ≥1025px (and ≥1024px) | Root font drops to 16px and h1 shrinks (h2 scales fluidly). The hero keeps nav-aware top padding (`calc(var(--site-nav-offset) + 16px)`) with `min-height: max(min(52svh, 520px), calc(var(--site-nav-offset) + 340px))`. Section padding shrinks. The footer goes to one column, or three on desktop when `PARTNER_EMAIL` is set. The gallery shows 4 per view at ≥1024px. |
 
 ### 2.5 Imagery and video
 
-- **Home hero**: `public/hero-background.mov` (about 54 MB), a muted, looping, autoplaying `<video class="hero-background">`, `object-fit: cover`. `main.js:251-264` forces `muted`/`playsinline` and logs a warning suggesting an H.264 MP4 for Chrome and Firefox.
+- **Home hero**: `public/hero-background.mov` (about 54 MB) in a muted, looping `<video class="hero-background" playsinline>` with `object-fit: cover`. It has **no `autoplay` attribute**: `main.js` calls `play()` only when `prefers-reduced-motion` is not `reduce`, and follows changes to that media query (pausing when it turns on, resuming when it turns off unless the user paused). `preload` is `none` under reduced motion, otherwise `metadata`. A `.hero-video-toggle` button (44×44, bottom-left of the hero, inline SVG pause/play icons) toggles playback; its `aria-label` ("Pause background video" / "Play background video") and icon follow the video's real `play`/`pause` events. If the source fails (an `error` on the `<video>` or its last `<source>`, or `play()` rejecting with `NotSupportedError`), the toggle hides and the existing console warning suggesting an H.264 MP4 is logged. The video itself is transparent over a dark brand gradient on `.hero-bg` (`.hero-container--video`), so a paused-before-first-frame or undecodable video shows the gradient, not a black box. There is no poster image or MP4/WebM source yet.
 - **R1 hero**: `src/assets/r1-cover.JPG` as `<img class="hero-background hero-background--cover">` with `fetchpriority="high"`. The same image is the 16:9 teaser cover on the home page.
 - **Scrim**: `.hero-bg-overlay` stacks two radial gradients and a linear gradient of black (0.22 to 0.52 alpha). The R1 page uses a lighter version (`.hero-container--r1-cover`).
-- **Hero band height**: `min-height: min(52svh, 520px)`.
+- **Hero band height**: `min-height: min(52svh, 520px)`, raised at ≤1024px so the copy clears the nav (§2.4).
 - **YouTube embeds** use one of three wrappers that behave the same way: `.mission__video`, `#lessons .video-container` and `.lessons-gallery__embed`. Each gives a 16:9 iframe with a 10px radius, the media shadow and `min-height` 200px or 160px. Only the first gallery item loads eagerly.
-- **Icons**: an SVG sprite at `public/icons.svg`, used through `<svg><use href="${assetBase}icons.svg#…">`. The site uses `youtube-icon`, `instagram-icon`, `subscribe-icon` and `email-icon`. The sprite also contains unused template icons (bluesky, discord, github, x, documentation, social). Icons on dark or orange backgrounds are made white with `filter: brightness(0) invert(1)`.
+- **Icons**: an SVG sprite at `public/icons.svg`, used through `<svg><use href="${assetBase}icons.svg#…">`. The site uses `youtube-icon`, `instagram-icon`, `subscribe-icon` and `email-icon`. The sprite also contains unused template icons (bluesky, discord, github, x, documentation, social). Icons on dark backgrounds are made white with `filter: brightness(0) invert(1)`; icons on orange fills are made black with `filter: brightness(0)`.
 - **Logo**: `src/assets/logo.png`, shown only in the nav.
 - **Sponsor logos**: `src/assets/PassmastersMC.webp`, `rnc-logo.png`, `macna-logo.svg` and `chigee-logo.webp`, capped at `max-height: 72px; max-width: min(280px, 42vw)`.
 
 ### 2.6 Components
 
-**Site nav**: `.site-nav` (`src/site-nav-html.js`, `src/init-site-nav.js`, `style.css:163-557`)
-- A fixed header (`z-index: 200`). `.site-nav__bar` contains `.site-nav__brand` (the logo), `.site-nav__toggle` (a hamburger with three `.site-nav__toggle-bar` that animate into an X) and `.site-nav__menu` > `.site-nav__list`.
-- Links: Mission, Lessons, Project R1, Test feedback, and **Partner** as a pill CTA (`.site-nav__link--cta`, orange, `border-radius: 999px`). The current page gets `aria-current="page"`, styled orange and 600 weight.
+**Skip link**: `<a class="skip-link" href="#main">Skip to content</a>` is the first child of the header on every page (`src/site-nav-html.js`). It sits off-screen (`top: -3rem`) and drops to `top: .5rem` on focus: `#111` pill, white text.
+
+**Site nav**: `.site-nav` (`src/site-nav-html.js`, `src/init-site-nav.js`)
+- A fixed header (`z-index: 200`). `.site-nav__bar` contains `.site-nav__brand` (the logo), `.site-nav__toggle` (a hamburger with three `.site-nav__toggle-bar` that animate into an X; labelled "Open menu" / "Close menu") and `.site-nav__menu` > `.site-nav__list`.
+- Links: Mission, Lessons, Project R1, and **Partner** as a pill CTA (`.site-nav__link--cta`, `--accent` fill, `--on-accent` text, `border-radius: 999px`). The Test feedback page has no nav entry. The current page gets `aria-current="page"`, 600 weight, `--accent` over dark and `--accent-strong` on the light bar.
 - States:
   - `.site-nav--menu-open` opens the mobile menu, which drops down via a `max-height` animation.
-  - `.site-nav--on-light` gives a white 0.96–0.97 bar with dark text. JS adds it once the hero (`#center`) has scrolled under the nav and the nav is not over the footer.
-  - Over the hero the bar is transparent. On mobile, JS fades the custom properties `--site-nav-bg-alpha` (0.72 to 0.22) and `--site-nav-blur` (14px to 6px) over the first 420px of scroll.
+  - `.site-nav--on-light` gives a white 0.96–0.97 bar with dark text and sets `--focus-ring: var(--accent-strong)`. JS adds it once the hero (`#center`) has scrolled under the nav and the nav is not over the footer.
+  - `.site-nav--compact` (desktop CSS only, ≥769px): once the hero has scrolled away, the bar drops to `min-height: 64px` with a 48px logo (about 68px tall), matching the solid dark bar. It stays on over the footer. JS decides "past the hero" against the cached height of the tall over-hero bar, so the threshold doesn't move as the bar shrinks. The logo size transitions over 0.2s, off under reduced motion.
+  - Over the hero the bar is transparent (100px logo on desktop). On mobile, JS fades the custom properties `--site-nav-bg-alpha` (0.72 to 0.22) and `--site-nav-blur` (14px to 6px) over the first 420px of scroll.
+  - `.site-nav--solid-dark`: pages without a hero opt in with `<body data-nav-theme="dark">` (the test-plan page). The bar is `rgba(17,17,17,0.94)` with blur, 64px tall and a 48px logo on desktop; `--site-nav-offset` is 63px mobile / 68px desktop. JS skips the scroll fade and theme switching.
 - Behaviour: the menu closes on link click, outside click or Escape. `aria-expanded` and `aria-label` are kept in sync.
 
-**Hero**: `#center.hero-container`, with `.hero-bg`, `.hero-background`, `.hero-bg-overlay`, `.hero-main` (`.hero-eyebrow`, `h1`, `.hero-lede`), `.hero-ctas` and `.hero-social` (40px round icon links at 0.45 opacity, absolutely positioned bottom-right, hidden at ≤768px).
+**Hero**: `#center.hero-container` (`--focus-ring: var(--accent)`), with `.hero-bg`, `.hero-background`, `.hero-bg-overlay`, `.hero-main` (`.hero-eyebrow`, white `h1`, `.hero-lede`), `.hero-ctas`, `.hero-social` and, on home, `.hero-video-toggle` (§2.5). `.hero-social` (shared `getHeroSocialHtml()` in `src/hero-social-html.js`) is three 44×44 round icon links at 0.85 opacity on a `rgba(0,0,0,.35)` disc, bottom-right, hidden at ≤768px. Their `aria-label`s include "(opens in a new tab)".
 
 **Buttons**: `.btn` with `.btn--primary` or `.btn--secondary` (`style.css:1325-1381`)
-- `.btn`: 600 weight, 1rem, `padding: .7rem 1.4rem`, 8px radius, 2px border, focus ring `2px solid var(--accent)` offset 3px.
-- `--primary`: orange fill with white text.
+- `.btn`: 600 weight, 1rem, `padding: .7rem 1.4rem`, 8px radius, 2px border, focus ring `2px solid var(--focus-ring)` offset 3px. Presses down 1px on `:active` (also `.watch-all-videos`, `.partner__cta`, `.lessons-gallery__cta-card`), only without reduced motion.
+- `--primary`: `--accent` fill with `--on-accent` (#111) text. "Book a Lesson" adds an `aria-hidden` ↗ (`.btn__ext`).
 - `--secondary`: a glass button for dark backgrounds: `rgba(255,255,255,.1)` fill, `rgba(255,255,255,.5)` border, `backdrop-filter: blur(8px)`.
-- Button-like variants with their own styles: `.watch-all-videos` (an orange button with a YouTube icon), `.lessons-gallery__cta-card` (an orange 16:9 tile), `.feedback-submit` (a modifier for `<button>`s), `.text-button` (a link-style button) and `.site-nav__link--cta`.
+- Button-like variants with their own styles: `.watch-all-videos` (an orange button with a black YouTube icon), `.lessons-gallery__cta-card` (an orange 16:9 tile), `.feedback-submit` (a modifier for `<button>`s), `.text-button` (a link-style button, `--accent-on-dark`; `.text-button--muted` is white 0.62, used for "Clear saved plan") and `.site-nav__link--cta`.
 
 **Cards and panels**
 - `.featured__teaser-link` / `.featured__teaser-cover`: clickable 16:9 cover with the media shadow.
 - `.r1-series__fact-card`: `#f9fafb` background, `#e5e7eb` border, 10px radius, holding `.r1-series__fact-list` with `.r1-series__fact-label` eyebrows.
-- `.partner__aside`: white card with a 12px radius containing `.partner__cta` tiles. Each tile has a 3px coloured left border: `--instagram`, `--youtube` or `--email`.
-- `.feedback-panel`: translucent white (0.055) panel with a 16px radius. `.upload-box` is a dashed drop zone with an invisible full-size file input over it. `.skill-picker__option` rows are checkboxes. `.skill-results li` uses a 3px orange left border.
+- `.partner__aside`: white card with a 12px radius containing `.partner__cta` tiles. Each tile has a 3px coloured left border: `--instagram`, `--youtube` or `--email`. On hover the other three borders darken to `#9ca3af`; the brand left border stays.
+- `.feedback-panel`: translucent white (0.055) panel with a 16px radius, holding:
+  - `.module-choice`: Module 1 / Module 2 radio pills.
+  - `.feedback-photo` > `.upload-box`: an optional dashed drop zone with an invisible full-size file input over it, plus `.image-preview` (object URL, opens full size) and `.upload-note` (privacy line).
+  - `.report-checklist`: a `fieldset` with `.report-checklist__head` and `.report-row`s grouped by `.report-group` (as on the DVSA report). Header and rows share `grid-template-columns: minmax(0,1fr) var(--stepper-col) 84px 84px`, where `--stepper-col: calc(80px + 2.75rem + 4px)` is the stepper's own width, so the "Riding faults" header, each `.stepper` (− / number / +) and the `.report-row__none` "–" for items without that box share one column centre. `.report-row__flag` holds the S / D checkboxes. Marked rows get `.report-row--marked` (orange tint).
+  - `.feedback-actions`: "Build my practice plan" and "Clear saved plan" (`.text-button--muted`, rendered `hidden` unless a fault in either module or a note is saved; confirm text "Clear all saved faults and notes for Module 1 and Module 2?").
+  - `.skill-results`: the plan. `.plan-item` cards (3px orange left border) with `.fault-badge` pills (`--danger` for Dangerous, `--accent-strong` for Serious), drills and a `.plan-item__video` link; `.plan-notes`; `.results-actions` (print, copy as text, edit). `.skill-results--stale` dims the plan after edits. `@media print` prints only the plan.
 
 **Lists**: `#lessons .value-bullets` uses orange square bullets drawn with `::before`. `.r1-sponsors__list` is a centred, wrapping logo row.
 
-**Galleries**: `.lessons-gallery` > `.lessons-gallery__scroller` is a horizontal `scroll-snap-type: x mandatory` scroller (`tabindex="0"`, `role="list"`) holding `.lessons-gallery__item` children: 85vw/320px wide, 2 per view at ≥640px and 4 per view at ≥1024px.
+**Galleries**: `section.lessons-gallery` (labelled by its h3) > `.lessons-gallery__scroller` (`position: relative`, so off-screen `.visually-hidden` cues don't widen the page) is a horizontal `scroll-snap-type: x mandatory` scroller (`tabindex="0"`, `role="list"`) holding `.lessons-gallery__item` children: 85vw/320px wide, 2 per view at ≥640px and 4 per view at ≥1024px.
 
 **Partner section**: `#partner.partner`, rendered by `src/partner-section-html.js`. It has a `#f9fafb`-to-white gradient background, a main column (h2, `.partner__lede`, `.partner__body`) and an aside ("Get in touch") with Instagram, YouTube and an Email CTA (shown only if `PARTNER_EMAIL` is set).
 
@@ -139,24 +168,26 @@ The feedback page uses `font-weight: 650` (`style.css:2004`, `2170`). Many syste
   - **Social**: `.site-footer__social-link`, icon plus label.
   - **Contact**: `.site-footer__contact-link`.
 - Columns are divided by `rgba(255,255,255,.12)` lines. All links have a 44px minimum height.
-- `.site-footer__meta` holds the © line, plus a Home link on sub-pages.
+- `.site-footer__meta` holds the © line (white 0.6), plus a Home link on sub-pages.
+- The footer sets `--focus-ring: var(--accent)`.
 
 **Decorative**: `.ticks` (`main.js:184`) draws small triangle markers in `var(--border)`.
 
 ### 2.7 Focus and motion
 
-- Focus uses `:focus-visible` with a `2px solid var(--accent)` outline and a 2–4px offset almost everywhere. The nav CTA uses a white outline. The feedback page uses `#ff9a58`.
-- `prefers-reduced-motion: reduce` turns off smooth scrolling and the nav bar transition. It does **not** pause the hero video.
+- Focus uses `:focus-visible` with a `2px solid var(--focus-ring)` outline and a 2–4px offset everywhere. `--focus-ring` is `--accent-strong` on light surfaces (5.18:1 on white), `--accent` on the hero, transparent/dark nav and footer (7.15:1 on black), and `--accent-on-dark` on the feedback page. The nav CTA keeps a white outline over dark and uses `--focus-ring` on the light bar.
+- `prefers-reduced-motion: reduce`: no smooth scrolling; the hero video doesn't autoplay (`preload="none"`); no nav bar, logo-size, mobile-menu or hamburger transitions; no `:active` press transforms; no footer chevron nudge; scroll-into-view on the feedback page is instant.
 - Hover transitions run 0.15–0.2s with `ease`.
+- **New-tab cue**: every `target="_blank"` link with visible text contains `<span class="visually-hidden"> (opens in a new tab)</span>` (`NEW_TAB_HTML` in `src/site-constants.js`; `.visually-hidden` is in the shared styles). Icon-only links put the cue in their `aria-label`.
 
 ---
 
 ## 3. Content and tone
 
 - **Voice**: first person, from Dan ("I'm Dan, a motorcycle training instructor…", "I'd love to hear from you"). The tone is warm, practical and encouraging, and keeps coming back to *real* confidence, *proper* control and safety beyond the test: "not just pass a test".
-- **Locale**: British English: *licence*, *manoeuvres*, *practise* as a verb, *judgement*. It uses UK licensing terms (CBT, A1, A2, DAS, Mod 1, Mod 2, DVSA, Category A, "Show Me Tell Me"). There is one US spelling, "leveling" (`main.js:96`).
+- **Locale**: British English: *licence*, *manoeuvres*, *practise* as a verb, *judgement*. It uses UK licensing terms (CBT, A1, A2, DAS, Mod 1, Mod 2, DVSA, Category A, "Show Me Tell Me"). ("levelling up" in the home hero).
 - **Typography in copy**: curly apostrophes via `&rsquo;`, and em dashes in titles ("Drive Equals Balance — Mod 1").
-- **Feedback tool copy** is plainer, instructional second person ("Tick each area with a fault…"), with a safety disclaimer.
+- **Feedback tool copy** is plainer, instructional second person ("Copy the faults from your report"), with a beta note and a disclaimer that it doesn't replace advice from an instructor or the DVSA.
 
 **Recurring content types**
 
@@ -167,7 +198,7 @@ The feedback page uses `font-weight: 650` (`style.css:2004`, `2170`). Many syste
 | Single featured embeds | mission (`dsiLphjd0XM`), lessons (`42WVzo9OBtU`), R1 intro (`vMC5i_98EAI`) | inline iframes |
 | Project R1 series | `r1-series.js`: fact card ("Seven episodes, London-based", schedule "May and June 2026"), `r1SeriesYoutubeVideoId` (currently `''`) | There is **no episode list**. Episodes live on YouTube. |
 | Sponsors / partners | `r1-series.js:178-240` logo list; `site-footer-html.js:37-69` text links | Pass Masters, RNC Motorcycles, MACNA, Chigee |
-| Practice areas | `test-plan.js:12-34` `practiceAreas` | `[id, name, tip]` tuples: 7 for Mod 1, 10 for Mod 2 |
+| Test report items | `src/test-feedback-data.js` `reportItems.mod1` / `.mod2` | `{ id, label, group?, lookingFor, drills[], common?, marks?, video? }`, mirroring the DVSA report (16 Mod 1 items, still a draft; 43 Mod 2 items). Also `videos`, `defaultVideo`, `passRules`, `moduleNames`, `CHANNEL_URL`. |
 | Social / contact | YouTube `@driveequalsbalance`, Instagram `drive.equals.balance`, `PARTNER_EMAIL` in `src/site-constants.js` | |
 | Collaborator | Francis Noakes, Driving School TV (`@drivingschooltv`) | |
 
@@ -178,8 +209,8 @@ The feedback page uses `font-weight: 650` (`style.css:2004`, `2170`). Many syste
 ### 4.1 Build
 
 - `package.json` scripts: `npm run dev` (`vite`), `npm run build` (`vite build` to `dist/`), `npm run preview`. The only dependency is `vite ^8.0.1` (dev).
-- `vite.config.js` declares a multi-page `build.rollupOptions.input` with entries `main` (`index.html`), `r1Series` (`r1-series.html`) and `now` (`test-plan/index.html`).
-- **Base path**: every module computes URLs from `import.meta.env.BASE_URL` (`assetBase`, `homeUrl`, `r1SeriesPageUrl`, `nowPageUrl`). The site can therefore be served from a sub-path. This boilerplate is repeated at the top of each page module.
+- `vite.config.js` declares a multi-page `build.rollupOptions.input` with entries `main` (`index.html`), `r1Series` (`r1-series.html`) and `testPlan` (`test-plan/index.html`). A small plugin redirects `/test-plan` to `/test-plan/` in dev and preview.
+- **Base path**: every module computes URLs from `import.meta.env.BASE_URL` (`assetBase`, `homeUrl`, `r1SeriesPageUrl`, and `testPlanUrl` in `test-plan.js`). The site can therefore be served from a sub-path. This boilerplate is repeated at the top of each page module.
 - Assets imported in JS (`src/assets/*`) are hashed by Vite. `public/*` (the video, icon sprite and favicons) is served as-is and referenced through `${assetBase}…`.
 - Hosting today is Vercel as a static site, according to `docs/specs/members-platform.md` §2. The repo has no hosting config.
 
@@ -195,18 +226,20 @@ Shared fragments are plain functions that return HTML strings:
 
 | Module | Export | Role |
 |---|---|---|
-| `src/site-nav-html.js` | `getSiteNavHtml({ heroImg, homeUrl, r1SeriesPageUrl, nowPageUrl, currentPage })` | Header markup. `currentPage` is `'home' \| 'project-r1' \| 'now'` and sets `aria-current`. |
-| `src/init-site-nav.js` | `initSiteNav()` | Scroll fade (mobile), light/dark theme switch based on `#center` and `.site-footer` positions, mobile menu toggling. It depends on the page having `#center`. |
+| `src/site-nav-html.js` | `getSiteNavHtml({ heroImg, homeUrl, r1SeriesPageUrl, currentPage })` | Header markup including the skip link. `currentPage` is `'home' \| 'project-r1' \| 'test-plan'`; `'project-r1'` and `'test-plan'` set `aria-current` on their links. The Test plan link is built from `homeUrl` (`${homeUrl}test-plan/`). |
+| `src/init-site-nav.js` | `initSiteNav()` | Scroll fade (mobile), `--on-light` / `--compact` switching based on `#center` and `.site-footer` positions, mobile menu toggling. Pages with `<body data-nav-theme="dark">` get `.site-nav--solid-dark` and skip the scroll logic; other pages need `#center`. |
+| `src/hero-social-html.js` | `getHeroSocialHtml(assetBase)` | Hero social icon links (home and R1). |
 | `src/site-footer-html.js` | `getSiteFooterHtml({ assetBase, homeUrl, currentPage })` | Footer. Non-home pages get a Home link. |
 | `src/partner-section-html.js` | `getPartnerSectionHtml({ assetBase })` | `#partner` section (home and R1). |
-| `src/site-constants.js` | `PARTNER_EMAIL` | `contact@driveequalsbalance.com`. When it is blank, the email CTA and the footer contact column disappear. |
-| `src/main.js` | — | Home page, gallery builder `buildLessonsGalleryHtml()`, hero video autoplay. |
+| `src/site-constants.js` | `PARTNER_EMAIL`, `NEW_TAB_HTML` | `contact@driveequalsbalance.com`; when blank, the email CTA and the footer contact column disappear. `NEW_TAB_HTML` is the hidden "(opens in a new tab)" span. |
+| `src/main.js` | — | Home page, gallery builder `buildLessonsGalleryHtml()`, hero video playback and pause toggle (§2.5). |
 | `src/r1-series.js` | — | R1 page, conditional `watchSectionMediaHtml`. |
-| `src/test-plan.js` | — | Feedback tool. The state is the form plus an object URL for the preview. `renderSkillOptions()` builds the checkboxes from `practiceAreas`. On submit it builds the results list, escaping the free-text note by hand. The photo is never uploaded or read; it is only previewed. |
+| `src/test-plan.js` | — | Feedback tool. State `{ module, entries: { mod1, mod2 }, notes, showAll }` is loaded from and saved to `localStorage` (`deb.testFeedback.v1`), with entries normalised against each item's `marks`. `renderChecklist()` builds the rows from `reportItems`; `renderResults()` builds the plan, escaping text with `escapeHtml()`. Also print, copy-as-text and clear. The photo is only previewed through an object URL, never uploaded, read or saved. |
+| `src/test-feedback-data.js` | `reportItems`, `videos`, `passRules`, … | Feedback tool content (§3). |
 
 ### 4.3 Data sources
 
-There is no backend and no fetch calls. All content is hard-coded in the JS modules: arrays at the top of `main.js` and `test-plan.js`, inline markup elsewhere.
+There is no backend and no fetch calls. All content is hard-coded in the JS modules: arrays at the top of `main.js`, `src/test-feedback-data.js`, and inline markup elsewhere. The only persisted state is the feedback tool's `localStorage` entry.
 
 ### 4.4 Third-party scripts and embeds
 
@@ -219,10 +252,11 @@ There is no backend and no fetch calls. All content is hard-coded in the JS modu
 
 ## 5. Conventions
 
-- **CSS naming**: BEM-ish. Blocks are `site-nav`, `site-footer`, `mission`, `featured`, `lessons`, `lessons-gallery`, `partner`, `r1-series`, `r1-sponsors`, `feedback-*`, `skill-picker` and `skill-results`. Elements use `__` and modifiers use `--`, e.g. `.btn--primary`, `.partner__cta--youtube`, `.site-nav--on-light`. Page-specific blocks are prefixed (`r1-series__`, `r1-sponsors__`). Section *layout* classes are reused across pages: R1 sections use `.mission`, `.mission__grid`, `.mission__title` and `.mission__eyebrow` even when they aren't about the mission.
-- **IDs**: section anchors are short lowercase (`#mission`, `#lessons`, `#partner`, `#watch`). Each section uses `aria-labelledby="<id>-heading"`. The hero is always `#center`, because the nav theme logic needs it.
+- **CSS naming**: BEM-ish. Blocks are `site-nav`, `site-footer`, `mission`, `featured`, `lessons`, `lessons-gallery`, `partner`, `r1-series`, `r1-sponsors`, `feedback-*`, `report-checklist`, `report-row`, `stepper`, `skill-results` and `plan-item`. Elements use `__` and modifiers use `--`, e.g. `.btn--primary`, `.partner__cta--youtube`, `.site-nav--on-light`. Page-specific blocks are prefixed (`r1-series__`, `r1-sponsors__`). Section *layout* classes are reused across pages: R1 sections use `.mission`, `.mission__grid`, `.mission__title` and `.mission__eyebrow` even when they aren't about the mission.
+- **IDs**: section anchors are short lowercase (`#mission`, `#lessons`, `#partner`, `#watch`). Each section uses `aria-labelledby="<id>-heading"`. The hero is always `#center`, because the nav theme logic needs it. The skip-link target is always `<main id="main" tabindex="-1">`.
+- **Colour**: orange text on light surfaces uses `--accent-strong`; orange text on dark uses `--accent`; text on orange fills uses `--on-accent`; focus outlines use `var(--focus-ring)` and dark containers override the token rather than the outline.
 - **JS**: camelCase consts. `get…Html()` returns a markup string and `init…()` attaches behaviour. One module per page.
-- **External links** always use `target="_blank" rel="noopener noreferrer"`.
+- **External links** always use `target="_blank" rel="noopener noreferrer"` and include `${NEW_TAB_HTML}` (or "(opens in a new tab)" in the `aria-label` for icon-only links).
 - **Strings** are escaped with `.replace(/"/g,'&quot;')` for iframe titles (`main.js:51`) and a small entity map in `test-plan.js:166`.
 
 ### How to add things, following existing patterns
@@ -230,8 +264,8 @@ There is no backend and no fetch calls. All content is hard-coded in the JS modu
 **A new page**
 1. Create `<page>.html` at the repo root. Copy `r1-series.html`: meta description, favicon, analytics snippets and `<div id="app">` plus `<script type="module" src="/src/<page>.js">`.
 2. Add it to `build.rollupOptions.input` in `vite.config.js`.
-3. Create `src/<page>.js`. Import `./style.css`, `./assets/logo.png`, `getSiteNavHtml`, `getSiteFooterHtml` and `initSiteNav`, and recompute `assetBase`, `homeUrl` and the page URLs. Render the nav, then a hero or main element with **`id="center"`** (needed by `init-site-nav.js`), then the content and footer. Call `initSiteNav()` at the end.
-4. In `src/site-nav-html.js`, add a `<page>PageUrl` option, a `currentPage` value and an `<li>`. Then pass the new URL from **every** page module (`main.js`, `r1-series.js`, `test-plan.js`), which is how `nowPageUrl` was added.
+3. Create `src/<page>.js`. Import `./style.css`, `./assets/logo.png`, `getSiteNavHtml`, `getSiteFooterHtml` and `initSiteNav`, and recompute `assetBase`, `homeUrl` and the page URLs. Render the nav, then `<main id="main" class="site-main" tabindex="-1">` containing a hero with **`id="center"`** (needed by `init-site-nav.js`) and the content, then the footer. A page without a hero instead sets `<body data-nav-theme="dark">` for the solid dark bar (as `test-plan/index.html` does). Call `initSiteNav()` at the end.
+4. To list it in the nav, add a `<page>PageUrl` option, a `currentPage` value and an `<li>` in `src/site-nav-html.js`, then pass the new URL from **every** page module (`main.js`, `r1-series.js`, `test-plan.js`).
 5. Optionally extend the `currentPage` JSDoc in `site-footer-html.js`.
 
 **A new lesson or test-route video**: append `{ id, title }` to `lessonGalleryVideos` or `testRouteGalleryVideos` in `src/main.js`. The gallery sizes itself (4 per view on desktop).
@@ -243,7 +277,7 @@ There is no backend and no fetch calls. All content is hard-coded in the JS modu
 2. In `src/r1-series.js`, import it and add an `<li class="r1-sponsors__item">` with an `a.r1-sponsors__link` and an `img.r1-sponsors__logo`, with intrinsic `width`/`height` and descriptive `alt`.
 3. Add a matching `a.site-footer__partner-link` in `src/site-footer-html.js`, above the collab link.
 
-**A new practice area** (feedback tool): append `['kebab-id', 'Name', 'Tip sentence.']` to `practiceAreas.mod1` or `.mod2` in `src/test-plan.js`.
+**A new report item** (feedback tool): add a `ReportItem` to `reportItems.mod1` or `.mod2` in `src/test-feedback-data.js`, in report order, with a stable kebab-case `id` (saved plans use it), and `marks` if the report doesn't have all three boxes for it. Follow `docs/specs/test-feedback-fix.md`.
 
 **A new icon**: add a `<symbol id="…-icon">` to `public/icons.svg` and reference it with `<use href="${assetBase}icons.svg#…-icon">`, with `aria-hidden="true"` on the `<svg>`.
 
@@ -251,7 +285,9 @@ There is no backend and no fetch calls. All content is hard-coded in the JS modu
 
 ## 6. Observations and recommendations
 
-These are in priority order. Line numbers refer to the current working tree.
+These are in priority order. Line numbers refer to the tree before the design-review pass.
+
+**Status after the design-review pass** (`design-review-updates`): item 1 (contrast) and item 2 (dark-token leak) are fixed (§2.1). Item 3 is fixed by `.site-nav--solid-dark`. Item 5 is partly fixed: reduced-motion handling, a pause toggle, lighter preload and a CSS fallback; compressed sources and a poster are still to do. Item 6: home title/meta, R1 "seven-part", "levelling", "Show Me Tell Me" are fixed; the schedule copy and the "Where to watch" target are not. Item 7: the hero social markup is shared. Item 10 is fixed (landmarks, gallery `<section>`s, fact card role, hero icon contrast, stale comments). Item 11 is superseded: the photo is optional and the checklist mirrors the report. Item 12: the feedback page's orange/red literals are now tokens; neutral greys are still literals.
 
 ### High
 

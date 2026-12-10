@@ -1,4 +1,4 @@
-import { PARTNER_EMAIL } from './site-constants.js'
+import { PARTNER_EMAIL, NEW_TAB_HTML } from './site-constants.js'
 
 /**
  * Partner With Drive Equals Balance — main + aside CTAs.
@@ -42,7 +42,7 @@ export function getPartnerSectionHtml({ assetBase }) {
             target="_blank"
             rel="noopener noreferrer">
             <svg class="partner__cta-icon" role="presentation" aria-hidden="true"><use href="${assetBase}icons.svg#instagram-icon"></use></svg>
-            <span class="partner__cta-text">Message on Instagram</span>
+            <span class="partner__cta-text">Message on Instagram${NEW_TAB_HTML}</span>
           </a>
         </li>
         <li>
@@ -52,7 +52,7 @@ export function getPartnerSectionHtml({ assetBase }) {
             target="_blank"
             rel="noopener noreferrer">
             <svg class="partner__cta-icon" role="presentation" aria-hidden="true"><use href="${assetBase}icons.svg#youtube-icon"></use></svg>
-            <span class="partner__cta-text">YouTube channel</span>
+            <span class="partner__cta-text">YouTube channel${NEW_TAB_HTML}</span>
           </a>
         </li>
         ${emailLi}

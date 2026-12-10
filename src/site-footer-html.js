@@ -1,4 +1,4 @@
-import { PARTNER_EMAIL } from './site-constants.js'
+import { PARTNER_EMAIL, NEW_TAB_HTML } from './site-constants.js'
 
 /**
  * Shared site footer.
@@ -40,28 +40,28 @@ export function getSiteFooterHtml({ assetBase, homeUrl, currentPage }) {
           class="site-footer__partner-link"
           target="_blank"
           rel="noopener noreferrer">
-          Pass Masters Motorcycle Training
+          Pass Masters Motorcycle Training${NEW_TAB_HTML}
         </a>
         <a
           href="https://www.rncmotorcycles.co.uk/"
           class="site-footer__partner-link"
           target="_blank"
           rel="noopener noreferrer">
-          RNC Motorcycles
+          RNC Motorcycles${NEW_TAB_HTML}
         </a>
         <a
           href="https://www.macna.com/en"
           class="site-footer__partner-link"
           target="_blank"
           rel="noopener noreferrer">
-          MACNA
+          MACNA${NEW_TAB_HTML}
         </a>
         <a
           href="https://chigee.com/"
           class="site-footer__partner-link"
           target="_blank"
           rel="noopener noreferrer">
-          Chigee
+          Chigee${NEW_TAB_HTML}
         </a>
         <a href="${partnerHref}" class="site-footer__collab-link">
           Partner with Drive Equals Balance
@@ -78,7 +78,7 @@ export function getSiteFooterHtml({ assetBase, homeUrl, currentPage }) {
             target="_blank"
             rel="noopener noreferrer">
             <svg class="site-footer__social-icon" role="presentation" aria-hidden="true"><use href="${assetBase}icons.svg#youtube-icon"></use></svg>
-            <span>YouTube</span>
+            <span>YouTube${NEW_TAB_HTML}</span>
           </a>
         </li>
         <li>
@@ -88,7 +88,7 @@ export function getSiteFooterHtml({ assetBase, homeUrl, currentPage }) {
             target="_blank"
             rel="noopener noreferrer">
             <svg class="site-footer__social-icon" role="presentation" aria-hidden="true"><use href="${assetBase}icons.svg#instagram-icon"></use></svg>
-            <span>Instagram</span>
+            <span>Instagram${NEW_TAB_HTML}</span>
           </a>
         </li>
         <li>
@@ -98,7 +98,7 @@ export function getSiteFooterHtml({ assetBase, homeUrl, currentPage }) {
             target="_blank"
             rel="noopener noreferrer">
             <svg class="site-footer__social-icon" role="presentation" aria-hidden="true"><use href="${assetBase}icons.svg#subscribe-icon"></use></svg>
-            <span>Subscribe on YouTube</span>
+            <span>Subscribe on YouTube${NEW_TAB_HTML}</span>
           </a>
         </li>
       </ul>

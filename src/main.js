@@ -5,17 +5,20 @@ import { initSiteNav } from './init-site-nav.js'
 import { getSiteNavHtml } from './site-nav-html.js'
 import { getSiteFooterHtml } from './site-footer-html.js'
 import { getPartnerSectionHtml } from './partner-section-html.js'
+import { getHeroSocialHtml } from './hero-social-html.js'
+import { NEW_TAB_HTML } from './site-constants.js'
 
 const assetBase = import.meta.env.BASE_URL
 const homeUrl = assetBase.endsWith('/') ? assetBase : `${assetBase}/`
 const r1SeriesPageUrl = `${assetBase}r1-series.html`
+const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
 
 /** YouTube IDs from the watch URL (…watch?v=____). Swap in four of your lesson clips. */
 const lessonGalleryVideos = [
   { id: 'NJ5Tj8oeJBc', title: 'Drive Equals Balance — Mod 1' },
   { id: '9nMNcVSNirk', title: 'Drive Equals Balance — Mod 1 Tips' },
   { id: 'FxTKuOzO-vU', title: 'Drive Equals Balance — Show Me Tell Me Part 1' },
-  { id: 'xb3ZrO0oppk', title: 'Drive Equals Balance — Show Me tell Me Part 2' },
+  { id: 'xb3ZrO0oppk', title: 'Drive Equals Balance — Show Me Tell Me Part 2' },
 ]
 
 /** First three videos from UK Motorcycle Mod 2 Test Routes playlist. */
@@ -69,7 +72,7 @@ const testRoutesGalleryHtml =
         target="_blank"
         rel="noopener noreferrer">
         <svg class="lessons-gallery__cta-icon" role="presentation" aria-hidden="true"><use href="${assetBase}icons.svg#youtube-icon"></use></svg>
-        <span class="lessons-gallery__cta-label">Watch more on YouTube</span>
+        <span class="lessons-gallery__cta-label">Watch more on YouTube${NEW_TAB_HTML}</span>
       </a>
     </div>`
 
@@ -80,9 +83,10 @@ ${getSiteNavHtml({
   r1SeriesPageUrl,
   currentPage: 'home',
 })}
-<section id="center" class="hero-container">
+<main id="main" class="site-main" tabindex="-1">
+<section id="center" class="hero-container hero-container--video">
   <div class="hero-bg" aria-hidden="true">
-    <video class="hero-background" autoplay muted loop playsinline preload="auto">
+    <video class="hero-background" muted loop playsinline preload="${reduceMotionQuery.matches ? 'none' : 'metadata'}">
       <source src="${assetBase}hero-background.mov" type="video/quicktime">
       <source src="${assetBase}hero-background.mov">
     </video>
@@ -91,31 +95,17 @@ ${getSiteNavHtml({
   <div class="hero-main">
     <p class="hero-eyebrow">Drive Equals Balance</p>
     <h1>Motorcycle training that builds real road confidence</h1>
-    <p class="hero-lede">Practical coaching for balance, control, and calm riding, whether you&rsquo;re starting out or leveling up.</p>
+    <p class="hero-lede">Practical coaching for balance, control, and calm riding, whether you&rsquo;re starting out or levelling up.</p>
   </div>
   <ul class="hero-ctas">
-    <li><a href="https://passmastersmct.co.uk/course/" target="_blank" rel="noopener noreferrer" class="btn btn--primary">Book a Lesson</a></li>
+    <li><a href="https://passmastersmct.co.uk/course/" target="_blank" rel="noopener noreferrer" class="btn btn--primary">Book a Lesson<span class="btn__ext" aria-hidden="true">↗</span>${NEW_TAB_HTML}</a></li>
     <li><a href="#lessons" class="btn btn--secondary">Watch Free Lessons</a></li>
   </ul>
-  <nav class="hero-social" aria-label="Social media">
-    <ul>
-      <li>
-        <a href="https://www.youtube.com/@driveequalsbalance" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
-          <svg class="hero-social__icon" role="presentation" aria-hidden="true"><use href="${assetBase}icons.svg#youtube-icon"></use></svg>
-        </a>
-      </li>
-      <li>
-        <a href="https://www.instagram.com/drive.equals.balance" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-          <svg class="hero-social__icon" role="presentation" aria-hidden="true"><use href="${assetBase}icons.svg#instagram-icon"></use></svg>
-        </a>
-      </li>
-      <li>
-        <a href="https://www.youtube.com/@driveequalsbalance?sub_confirmation=1" target="_blank" rel="noopener noreferrer" aria-label="Subscribe on YouTube">
-          <svg class="hero-social__icon" role="presentation" aria-hidden="true"><use href="${assetBase}icons.svg#subscribe-icon"></use></svg>
-        </a>
-      </li>
-    </ul>
-  </nav>
+  ${getHeroSocialHtml(assetBase)}
+  <button type="button" class="hero-video-toggle" aria-label="Pause background video" hidden>
+    <svg class="hero-video-toggle__icon hero-video-toggle__icon--pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z"/></svg>
+    <svg class="hero-video-toggle__icon hero-video-toggle__icon--play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
+  </button>
 </section>
 
 <section id="project-r1" class="featured featured--teaser" aria-labelledby="project-r1-heading">
@@ -126,7 +116,7 @@ ${getSiteNavHtml({
       <div class="mission__copy">
         <div class="featured__teaser-body mission__body">
           <p>
-            <strong>Project R1</strong> follows real training toward a full UK licence on a Yamaha R1, filmed with Francis Noakes from <a href="https://www.youtube.com/@drivingschooltv" class="featured__inline-link" target="_blank" rel="noopener noreferrer">Driving School TV</a>. If you want to see what Mod 1, Mod 2, and road riding look like on a superbike, tune in on YouTube.
+            <strong>Project R1</strong> follows real training toward a full UK licence on a Yamaha R1, filmed with Francis Noakes from <a href="https://www.youtube.com/@drivingschooltv" class="featured__inline-link" target="_blank" rel="noopener noreferrer">Driving School TV${NEW_TAB_HTML}</a>. If you want to see what Mod 1, Mod 2, and road riding look like on a superbike, tune in on YouTube.
           </p>
           <p class="featured__teaser-cta">
             <a href="${r1SeriesPageUrl}" class="btn btn--primary">About Project R1</a>
@@ -198,7 +188,7 @@ ${getSiteNavHtml({
         target="_blank"
         rel="noopener noreferrer">
         <svg class="watch-all-videos__icon" role="presentation" aria-hidden="true"><use href="${assetBase}icons.svg#youtube-icon"></use></svg>
-        <span>Watch all videos on YouTube</span>
+        <span>Watch all videos on YouTube${NEW_TAB_HTML}</span>
       </a>
       </div>
       <div class="lessons__media">
@@ -214,7 +204,7 @@ ${getSiteNavHtml({
         </div>
       </div>
     </div>
-    <div class="lessons-gallery" aria-labelledby="lessons-gallery-heading">
+    <section class="lessons-gallery" aria-labelledby="lessons-gallery-heading">
       <h3 id="lessons-gallery-heading" class="lessons-gallery__title">More lessons</h3>
       <div
         class="lessons-gallery__scroller"
@@ -223,8 +213,8 @@ ${getSiteNavHtml({
         aria-label="More lesson videos — scroll horizontally">
         ${lessonsGalleryHtml}
       </div>
-    </div>
-    <div class="lessons-gallery" aria-labelledby="test-routes-gallery-heading">
+    </section>
+    <section class="lessons-gallery" aria-labelledby="test-routes-gallery-heading">
       <h3 id="test-routes-gallery-heading" class="lessons-gallery__title">Test routes</h3>
       <div
         class="lessons-gallery__scroller"
@@ -233,11 +223,12 @@ ${getSiteNavHtml({
         aria-label="Test route videos and YouTube link — scroll horizontally">
         ${testRoutesGalleryHtml}
       </div>
-    </div>
+    </section>
   </div>
 </section>
 
 ${getPartnerSectionHtml({ assetBase })}
+</main>
 
 ${getSiteFooterHtml({
   assetBase,
@@ -246,19 +237,66 @@ ${getSiteFooterHtml({
 })}
 `
 
+/* Hero background video: never autoplays under prefers-reduced-motion, and always has a pause/play toggle (WCAG 2.2.2). */
 const heroVideo = document.querySelector('#center .hero-background')
-if (heroVideo) {
+const heroVideoToggle = document.querySelector('#center .hero-video-toggle')
+if (heroVideo && heroVideoToggle) {
   heroVideo.muted = true
   heroVideo.defaultMuted = true
-  heroVideo.setAttribute('playsinline', '')
-  heroVideo.play().catch(() => {
-    /* Autoplay may be blocked until interaction; muted usually allows play */
-  })
-  heroVideo.addEventListener('error', () => {
+  let userPaused = false
+  let failed = false
+
+  const syncHeroVideoToggle = () => {
+    heroVideoToggle.hidden = failed
+    if (failed) return
+    const paused = heroVideo.paused
+    heroVideoToggle.classList.toggle('is-paused', paused)
+    heroVideoToggle.setAttribute('aria-label', paused ? 'Play background video' : 'Pause background video')
+  }
+
+  const failHeroVideo = () => {
+    if (failed) return
+    failed = true
+    if (heroVideoToggle === document.activeElement) heroVideoToggle.blur()
+    syncHeroVideoToggle()
     console.warn(
       'Hero background video failed to load or decode. If you use Chrome/Firefox, export an H.264 .mp4 to public/hero-background.mp4 — .mov often only works reliably in Safari.'
     )
+  }
+
+  const playHeroVideo = () =>
+    heroVideo
+      .play()
+      .then(syncHeroVideoToggle)
+      .catch((error) => {
+        // NotSupportedError: no playable source. NotAllowedError/AbortError: stay paused, toggle offers Play.
+        if (error?.name === 'NotSupportedError') failHeroVideo()
+        else syncHeroVideoToggle()
+      })
+
+  heroVideo.addEventListener('play', syncHeroVideoToggle)
+  heroVideo.addEventListener('pause', syncHeroVideoToggle)
+  heroVideo.addEventListener('error', failHeroVideo)
+  // With <source> children, "no playable source" fires on the last <source>, not on the <video>.
+  heroVideo.querySelector('source:last-of-type')?.addEventListener('error', failHeroVideo)
+
+  heroVideoToggle.addEventListener('click', () => {
+    if (heroVideo.paused) {
+      userPaused = false
+      playHeroVideo()
+    } else {
+      userPaused = true
+      heroVideo.pause()
+    }
   })
+
+  reduceMotionQuery.addEventListener('change', (event) => {
+    if (event.matches) heroVideo.pause()
+    else if (!userPaused) playHeroVideo()
+  })
+
+  syncHeroVideoToggle()
+  if (!reduceMotionQuery.matches) playHeroVideo()
 }
 
 initSiteNav()

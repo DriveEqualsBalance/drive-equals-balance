@@ -66,9 +66,20 @@ function saveState() {
   } catch {
     /* Private mode or storage full: the tool still works, it just won't remember. */
   }
+  syncClearButton()
+}
+
+/** "Clear saved plan" only shows when there's something saved to clear. */
+function syncClearButton() {
+  const button = document.querySelector('#clear-plan')
+  if (button) button.hidden = !hasSavedPlan()
 }
 
 const isMarked = (entry) => Boolean(entry && (entry.riding > 0 || entry.serious || entry.dangerous))
+
+/** True when there's anything worth clearing: a marked fault in either module, or notes. */
+const hasSavedPlan = () =>
+  Object.values(state.entries).some((entries) => Object.values(entries).some(isMarked)) || Boolean(state.notes.trim())
 
 const state = loadState()
 
@@ -89,7 +100,7 @@ const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
 document.querySelector('#app').innerHTML = `
 ${getSiteNavHtml({ heroImg, homeUrl, r1SeriesPageUrl, currentPage: 'test-plan' })}
-<main class="feedback-page" id="main">
+<main class="feedback-page" id="main" tabindex="-1">
   <section class="feedback-hero" aria-labelledby="feedback-title">
     <p class="feedback-eyebrow">Your next step <span class="beta-tag">Beta</span></p>
     <h1 id="feedback-title">Turn your test result into a practice plan</h1>
@@ -148,7 +159,7 @@ ${getSiteNavHtml({ heroImg, homeUrl, r1SeriesPageUrl, currentPage: 'test-plan' }
       <p class="feedback-status" id="feedback-status" role="status" aria-live="polite"></p>
       <div class="feedback-actions">
         <button class="btn btn--primary feedback-submit" type="submit">Build my practice plan</button>
-        <button class="text-button" type="button" id="clear-plan">Clear saved plan</button>
+        <button class="text-button text-button--muted" type="button" id="clear-plan" hidden>Clear saved plan</button>
       </div>
     </form>
 
@@ -458,7 +469,7 @@ function renderResults() {
       ${moduleName}: a pass allows up to ${rule.maxRiding} riding faults and no serious or dangerous faults.
     </p>
     ${items.length ? `<ol class="plan-list">${list.join('')}</ol>` : ''}
-    <p class="plan-channel">More practice videos on the <a href="${CHANNEL_URL}" target="_blank" rel="noopener">Drive Equals Balance YouTube channel</a>.</p>
+    <p class="plan-channel">More practice videos on the <a href="${CHANNEL_URL}" target="_blank" rel="noopener">Drive Equals Balance YouTube channel<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
     ${note ? `<div class="plan-notes"><h3>Your notes</h3><p>${escapeHtml(note)}</p><p class="plan-notes__hint">Ask your instructor to turn these into specific drills.</p></div>` : ''}
     <div class="results-actions">
       <button type="button" class="btn btn--primary feedback-submit" id="print-plan">Print or save as PDF</button>
@@ -536,7 +547,7 @@ form.addEventListener('submit', (event) => {
 })
 
 document.querySelector('#clear-plan').addEventListener('click', () => {
-  if (!window.confirm('Clear all saved faults and notes for both modules?')) return
+  if (!window.confirm('Clear all saved faults and notes for Module 1 and Module 2?')) return
   const module = state.module
   Object.assign(state, emptyState(), { module })
   try {
@@ -548,8 +559,12 @@ document.querySelector('#clear-plan').addEventListener('click', () => {
   clearPhoto()
   hideResults()
   renderChecklist()
+  syncClearButton()
+  // The button hides itself now, so move focus to the next control instead of losing it.
+  form.querySelector('.feedback-submit').focus()
   setStatus('Saved plan cleared.')
 })
 
 renderChecklist()
+syncClearButton()
 initSiteNav()
