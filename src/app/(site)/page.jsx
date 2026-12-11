@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import r1Cover from '@/assets/r1-cover.jpg'
 import HeroSocial from '@/components/HeroSocial'
 import HeroVideo from '@/components/HeroVideo'
@@ -103,14 +104,12 @@ export default function HomePage() {
               className="media media--link"
               aria-label="About Project R1 (opens Project R1 page)"
             >
-              <img
+              {/* The split's media column is at most 36rem (576px) wide; full width on small phones. */}
+              <Image
                 className="media__frame"
-                src={r1Cover.src}
+                src={r1Cover}
                 alt="Project R1: Yamaha R1"
-                width="800"
-                height="450"
-                decoding="async"
-                loading="lazy"
+                sizes="(max-width: 600px) 100vw, 576px"
               />
             </a>
           </div>

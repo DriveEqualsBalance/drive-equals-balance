@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import r1Cover from '@/assets/r1-cover.jpg'
 import HeroSocial from '@/components/HeroSocial'
 import Icon from '@/components/Icon'
@@ -60,13 +61,8 @@ export default function R1SeriesPage() {
       <main id="main" tabIndex={-1}>
       <section id="center" className="hero hero--photo">
         <div className="hero__bg" aria-hidden="true">
-          <img
-            className="hero__media"
-            src={r1Cover.src}
-            alt=""
-            decoding="async"
-            fetchPriority="high"
-          />
+          {/* The LCP image: preloaded, fetched first, AVIF/WebP at the window's width (next/image). */}
+          <Image className="hero__media" src={r1Cover} alt="" fill sizes="100vw" preload fetchPriority="high" />
           <div className="hero__scrim"></div>
         </div>
         <div className="hero__content">

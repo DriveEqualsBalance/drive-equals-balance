@@ -14,6 +14,12 @@ const nextConfig = {
   // slash redirect is off so /api/* reaches the Go server untouched; src/proxy.js adds the slash for pages.
   trailingSlash: true,
   skipTrailingSlashRedirect: true,
+  // next/image: AVIF where the browser takes it, WebP otherwise (the R1 cover went from a 432 KB JPEG).
+  // Next 16 needs the quality allowlist; 75 is the default.
+  images: {
+    formats: ['image/avif', 'image/webp'],
+    qualities: [75],
+  },
   async rewrites() {
     return {
       beforeFiles: [

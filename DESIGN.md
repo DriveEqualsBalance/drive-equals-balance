@@ -155,7 +155,11 @@ Line heights: `--leading-body` 1.55, `--leading-ui` 1.3, `--leading-display` 1.1
 ### 2.7 Imagery and video
 
 - **Home hero video**: `public/hero-background.mp4`, 10s, 1280×720 H.264, no audio, 2.6 MB, with `public/hero-poster.jpg` (77 KB). `preload="none"`. `src/components/HeroVideo.jsx` plays it only when motion is allowed and data saver is off, pauses it off-screen, and renders the pause button (§3). The 54 MB source `.mov` is kept outside the repo.
-- **R1 hero**: `src/assets/r1-cover.jpg` (432 KB) as `<img class="hero__media" fetchpriority="high">`; also the home teaser cover.
+- **R1 cover**: `src/assets/r1-cover.jpg` (1522×702, 426 KB master) through `next/image`, which serves AVIF (WebP for older browsers) at the width the layout needs. `next.config.mjs` sets `images.formats` and the `qualities: [75]` allowlist Next 16 requires.
+  - On `/r1-series/` it's the hero and the LCP: `<Image fill sizes="100vw" preload fetchPriority="high">`, so the `<head>` carries an `imagesrcset` preload. Measured: 15 KB at 375px, 22 KB at 768, 32 KB at 1024, 50 KB at 1440 (the 1920w file).
+  - On home it's the teaser: `sizes="(max-width: 600px) 100vw, 576px"`, lazy.
+  - `e2e/images.spec.js` fails if the original JPEG is ever requested, if a cover isn't AVIF or exceeds 120 KB, or if the R1 preload goes missing. Use `next/image` for any new photo.
+- **Photo metadata**: phone photos carry EXIF, sometimes GPS. `node scripts/strip-exif.mjs <file.jpg>` removes it without re-encoding; run it on every photo before committing. `r1-cover.jpg` and `hero-poster.jpg` have been stripped.
 - **Scrim**: `.hero__scrim` is `--scrim`, a tarmac gradient running from the bottom-left corner (94%, behind the copy) to 20% at the top right, so the subject keeps its light. At ≤1024px it's `--scrim-narrow`, straight up (94% → 30%), because the headline spans the width there. `e2e/hero.spec.js` holds the h1 at ≥4.5:1 over ten sampled video frames and the R1 photo at all four widths; change the scrim or the video and that test tells you whether the headline still reads. Over the hero the nav bar adds `--scrim-top`.
 - **Mobile crop**: `object-position` per hero at ≤768px. The video's rider is centred; the R1 photo uses `30% center` to keep Dan in the slice.
 - **YouTube videos**: `<YouTubeEmbed>` facades (§3). The thumbnail loads lazily from `i.ytimg.com`; the `youtube-nocookie.com` player loads only when someone presses play.
@@ -310,6 +314,7 @@ Every style is in a component, layout, page or base file (§2.2). The entries be
 | | `a11y.spec.js`: axe WCAG 2.2 A/AA, signed out and signed in; serious or critical violations fail unless listed in `e2e/axe-baseline.json` (empty today) |
 | | `focus.spec.js`: tabs through every element, signed out and signed in; the ring is drawn and ≥3:1 against what's painted behind it |
 | | `interactions.spec.js`: hero video toggle; mobile menu Escape and breakpoint behaviour; YouTube facades (no player before a click, click and Enter load it with focus, failed thumbnails); the nav's light/dark switch and in-page links; an invalid sign-in field |
+| | `images.spec.js`: the R1 cover is served as AVIF ≤120 KB through `/_next/image` on home and R1 (never the original JPEG), and R1 preloads it at high priority |
 | | `hero.spec.js`: the h1 is ≥4.5:1 (chalk against the 99th-percentile brightest pixel behind it, copy hidden) over ten frames of the home video and over the R1 photo; the dashed centre line is the only single-side dashed rule on home, R1, the test plan and sign-in |
 | | `typography.spec.js`: the display font swaps in with CLS <0.05 (font held back 1.5s) on home, R1, test plan, sign-in and privacy; when the browser default goes from 16px to 20px the root grows 1.25× and body copy and headings at least 1.1× (the fluid scale's `vw` part follows the window) |
 | `npm run lint:css` | No raw colours or px font sizes outside `tokens.css` |
