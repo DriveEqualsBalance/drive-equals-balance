@@ -1,9 +1,8 @@
 import fs from 'node:fs'
 
 /**
- * Pages under test. Each one renders without a signed-in session and without the Go API.
- * Member pages that need a session or a token (/members/, /account/, /verify-email/,
- * /reset-password/) are left out until the suite can seed one.
+ * Pages under test, signed out. They render the same with or without the members API.
+ * /verify-email/ and /reset-password/ need a token and are left out.
  */
 export const pages = [
   { name: 'home', path: '/' },
@@ -15,6 +14,27 @@ export const pages = [
   { name: 'signup', path: '/signup/' },
   { name: 'forgot-password', path: '/forgot-password/' },
 ]
+
+/**
+ * Signed-in pages: the mock API (e2e/mock-api.mjs) serves a member with a fixed catalogue.
+ * `open` runs after load, for states that need a click (the delete-account dialog).
+ */
+export const memberPages = [
+  { name: 'members', path: '/members/' },
+  { name: 'members-article', path: '/members/mod-2-roundabouts/' },
+  { name: 'members-locked', path: '/members/advanced-cornering/' },
+  { name: 'account', path: '/account/' },
+  {
+    name: 'account-delete-dialog',
+    path: '/account/',
+    open: (page) => page.getByRole('button', { name: 'Delete my account' }).click(),
+  },
+]
+
+/** Signs the page's browser context in as the mock API's member. */
+export async function signIn(page) {
+  await page.context().addCookies([{ name: 'deb_session', value: 'e2e-member', domain: 'localhost', path: '/' }])
+}
 
 const STAND_IN_THUMBNAIL = fs.readFileSync(new URL('../public/hero-poster.jpg', import.meta.url))
 

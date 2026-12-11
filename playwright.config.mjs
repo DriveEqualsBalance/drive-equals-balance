@@ -1,12 +1,13 @@
 import { defineConfig, devices } from '@playwright/test'
 
 const PORT = 3100
+const MOCK_API_PORT = 3199
 
 /**
  * Smoke, visual-regression and axe checks for the pages the design work touches.
  * Runs against a production build (`next build && next start`) on its own port, so it never
- * collides with a `next dev` server. API_ORIGIN points at a closed port: member pages then
- * render signed out, whatever the local Go API holds.
+ * collides with a `next dev` server. API_ORIGIN points at e2e/mock-api.mjs, never the local Go
+ * API: member pages render signed out unless a test sets the mock's session cookie.
  *
  * Screenshots are per platform (system-ui renders differently on macOS and Linux), so a
  * baseline recorded on a Mac only gates runs on a Mac.
@@ -35,11 +36,20 @@ export default defineConfig({
     { name: 'laptop', use: { ...devices['Desktop Chrome'], viewport: { width: 1024, height: 768 } } },
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
   ],
-  webServer: {
-    command: `npm run build && npx next start -p ${PORT}`,
-    url: `http://localhost:${PORT}/`,
-    env: { API_ORIGIN: 'http://127.0.0.1:9' },
-    reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
-  },
+  webServer: [
+    {
+      // Stand-in members API (e2e/mock-api.mjs): signed out unless a test sets the fixture cookie.
+      command: `node e2e/mock-api.mjs`,
+      url: `http://127.0.0.1:${MOCK_API_PORT}/api/auth/config`,
+      env: { MOCK_API_PORT: String(MOCK_API_PORT) },
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      command: `npm run build && npx next start -p ${PORT}`,
+      url: `http://localhost:${PORT}/`,
+      env: { API_ORIGIN: `http://127.0.0.1:${MOCK_API_PORT}` },
+      reuseExistingServer: !process.env.CI,
+      timeout: 180_000,
+    },
+  ],
 })
