@@ -663,6 +663,36 @@ p {
     transform: scale(0.94);
   }
 
+  /* Pause/play for the background video (home only). Bottom-left, mirroring .hero-social. */
+  & > .hero-video-toggle {
+    position: absolute;
+    bottom: 22px;
+    left: clamp(16px, 3vw, 28px);
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.45);
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+
+  & > .hero-video-toggle:hover,
+  & > .hero-video-toggle:focus-visible {
+    background: rgba(0, 0, 0, 0.7);
+  }
+
+  & > .hero-video-toggle:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
   .hero-social__icon {
     width: 19px;
     height: 19px;
@@ -683,6 +713,13 @@ p {
     & > .hero-social {
       bottom: 16px;
       right: 14px;
+    }
+
+    & > .hero-video-toggle {
+      bottom: 16px;
+      left: 14px;
+      width: 38px;
+      height: 38px;
     }
 
     .hero-social a {

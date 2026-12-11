@@ -389,9 +389,9 @@ All items shipped, except that the hero video has only an H.264 MP4 source and a
 | Add `tokens.css` (§4.5). Map all 39 hex / 66 rgba / 27 font-sizes in legacy to tokens, keeping the light theme for now (token values chosen to match). | M | `grep -cE '#[0-9a-f]{3,8}\|rgba\(' legacy.css` returns 0. Raw values exist only in `tokens.css`. |
 | One global `:focus-visible` ring in base. Delete the 28 per-component outlines. | S | Every interactive element shows a ≥3:1 ring. `grep -c "outline: 2px solid" ` = 1. |
 | Fluid type scale and `font-size: 100%` root. | S | No px font-size outside tokens. Text scales with the browser's default-size setting. |
-| Hero video pause/play toggle. Pause automatically when the hero is off-screen (IntersectionObserver). | S | WCAG 2.2.2 met. The toggle is keyboard reachable, has an accessible name, and reflects state with `aria-pressed`. |
-| Mobile menu: return focus on Escape, rename the label, close on `matchMedia` change. | S | Keyboard-only walkthrough passes. Screen reader reads "Menu, collapsed/expanded". |
-| Playwright smoke and visual-regression suite (marketing, tool, legal and signed-out members pages × 3 widths) plus axe. Do this **first**, before any CSS refactor. | M | `npm run test:e2e` fails on new serious/critical axe violations or a >0.5% pixel diff without an approved baseline. |
+| **Done.** Hero video pause/play toggle. Pause automatically when the hero is off-screen (IntersectionObserver). | S | WCAG 2.2.2 met. The toggle is keyboard reachable, has an accessible name, and reflects state with `aria-pressed`. |
+| **Done.** Mobile menu: return focus on Escape, rename the label, close on `matchMedia` change. | S | Keyboard-only walkthrough passes. Screen reader reads "Menu, collapsed/expanded". |
+| **Done.** Playwright smoke and visual-regression suite (marketing, tool, legal and signed-out members pages × 3 widths) plus axe. Do this **first**, before any CSS refactor. | M | `npm run test:e2e` fails on new serious/critical axe violations or a screenshot diff over 10 pixels without an approved baseline. (A 0.5% ratio proved far too loose: it hid a whole new button.) |
 | Update DESIGN.md (§7). | S | Every token and component in the doc exists in code. |
 
 ### Phase 2: Component refactor and theme switch (≈2 weeks)

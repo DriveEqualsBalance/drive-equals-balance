@@ -6,7 +6,8 @@ import { useCallback, useEffect, useState } from 'react'
  * Behaviour for the fixed site nav (formerly init-site-nav.js):
  * - scroll fade of the bar background on mobile (CSS vars on the header),
  * - light theme once the hero (#center) has scrolled away, except over the footer,
- * - mobile menu open/close (toggle, link click, click outside, Escape).
+ * - mobile menu open/close (toggle, link click, click outside, Escape). Escape hands focus back
+ *   to the toggle; widening past the mobile breakpoint closes the menu.
  *
  * @param {import('react').RefObject<HTMLElement>} navRef the `<header class="site-nav">`
  * @param {boolean} solidDark pages without a hero (e.g. /test-plan/) keep a solid dark bar and skip the scroll logic
@@ -65,20 +66,29 @@ export function useSiteNav(navRef, solidDark) {
   }, [navRef, solidDark])
 
   useEffect(() => {
+    if (!menuOpen) return
+    const mobile = window.matchMedia('(max-width: 768px)')
     function onDocumentClick(event) {
       if (navRef.current?.contains(event.target)) return
       setMenuOpen(false)
     }
     function onKeydown(event) {
-      if (event.key === 'Escape') setMenuOpen(false)
+      if (event.key !== 'Escape') return
+      setMenuOpen(false)
+      navRef.current?.querySelector('.site-nav__toggle')?.focus()
+    }
+    function onBreakpoint(event) {
+      if (!event.matches) setMenuOpen(false)
     }
     document.addEventListener('click', onDocumentClick)
     document.addEventListener('keydown', onKeydown)
+    mobile.addEventListener('change', onBreakpoint)
     return () => {
       document.removeEventListener('click', onDocumentClick)
       document.removeEventListener('keydown', onKeydown)
+      mobile.removeEventListener('change', onBreakpoint)
     }
-  }, [navRef])
+  }, [navRef, menuOpen])
 
   return { menuOpen, onLight, toggleMenu, closeMenu }
 }

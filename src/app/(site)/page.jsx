@@ -57,10 +57,7 @@ export default function HomePage() {
       <SiteNav currentPage="home" />
       <main id="main" tabIndex={-1}>
       <section id="center" className="hero-container">
-        <div className="hero-bg" aria-hidden="true">
-          <HeroVideo />
-          <div className="hero-bg-overlay"></div>
-        </div>
+        <HeroVideo />
         <div className="hero-main">
           <p className="hero-eyebrow">Drive Equals Balance</p>
           <h1>Motorcycle training that builds real road confidence</h1>

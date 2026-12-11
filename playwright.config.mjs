@@ -19,7 +19,9 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: [['list'], ['html', { open: 'never' }]],
   expect: {
-    toHaveScreenshot: { maxDiffPixelRatio: 0.005, animations: 'disabled', caret: 'hide' },
+    // Absolute and tight: renders are deterministic here, and a ratio (0.5% of a full page is
+    // ~30,000px) or even 100px missed a new 40px button whose icon changes ~50 pixels.
+    toHaveScreenshot: { maxDiffPixels: 10, animations: 'disabled', caret: 'hide' },
   },
   use: {
     baseURL: `http://localhost:${PORT}`,

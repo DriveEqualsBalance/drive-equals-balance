@@ -63,7 +63,7 @@ export default function SiteNav({ currentPage, theme, signedIn }) {
           className="site-nav__toggle"
           aria-expanded={menuOpen}
           aria-controls="site-nav-menu"
-          aria-label={menuOpen ? 'Close page sections menu' : 'Open page sections menu'}
+          aria-label="Menu"
           onClick={toggleMenu}
         >
           <span className="site-nav__toggle-bars" aria-hidden="true">
