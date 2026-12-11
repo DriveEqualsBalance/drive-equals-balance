@@ -92,7 +92,7 @@ The v2 theme (plan §4.2): six core colours and one derived, in `tokens.css`. Co
 | `--focus-ring` | chalk (tarmac on the light strip) | The focus ring (§2.8) | 16.0:1 |
 | `--danger`, `--danger-hover` | lplate | Destructive buttons, danger badge | white 5.9:1 |
 | `--danger-on-dark`, `--danger-border-on-dark`, `--success-on-dark` | `--coral-200`, `--coral-400b`, `--green-200` | Error and success text, invalid borders | about 10:1, 8:1, 12:1 on tarmac |
-| `--scrim`, `--scrim-top` | tarmac gradients | Hero (darkest at the bottom), nav band over the hero | |
+| `--scrim`, `--scrim-narrow`, `--scrim-top` | tarmac gradients | Hero (diagonal; vertical at ≤1024px), nav band over the hero | h1 ≥4.5:1, tested |
 
 **Supporting palette** (`tokens.css`, after the roles): the few other raw colours. Brand stripes (`--instagram`, `--red-600`), the form error and success tints (coral, greens), `--white`, `--black`, and translucent white and black (`--white-a12` is white at 12%) for hover fills, overlays and the test-plan rows. Reach for a role first; add a role if a palette value starts to carry a meaning.
 
@@ -156,7 +156,8 @@ Line heights: `--leading-body` 1.55, `--leading-ui` 1.3, `--leading-display` 1.1
 
 - **Home hero video**: `public/hero-background.mp4`, 10s, 1280×720 H.264, no audio, 2.6 MB, with `public/hero-poster.jpg` (77 KB). `preload="none"`. `src/components/HeroVideo.jsx` plays it only when motion is allowed and data saver is off, pauses it off-screen, and renders the pause button (§3). The 54 MB source `.mov` is kept outside the repo.
 - **R1 hero**: `src/assets/r1-cover.jpg` (432 KB) as `<img class="hero__media" fetchpriority="high">`; also the home teaser cover.
-- **Scrim**: `.hero__scrim` is `--scrim`: tarmac from 90% at the bottom (behind the headline) to 15% at the top. Over the hero the nav bar adds `--scrim-top`.
+- **Scrim**: `.hero__scrim` is `--scrim`, a tarmac gradient running from the bottom-left corner (94%, behind the copy) to 20% at the top right, so the subject keeps its light. At ≤1024px it's `--scrim-narrow`, straight up (94% → 30%), because the headline spans the width there. `e2e/hero.spec.js` holds the h1 at ≥4.5:1 over ten sampled video frames and the R1 photo at all four widths; change the scrim or the video and that test tells you whether the headline still reads. Over the hero the nav bar adds `--scrim-top`.
+- **Mobile crop**: `object-position` per hero at ≤768px. The video's rider is centred; the R1 photo uses `30% center` to keep Dan in the slice.
 - **YouTube videos**: `<YouTubeEmbed>` facades (§3). The thumbnail loads lazily from `i.ytimg.com`; the `youtube-nocookie.com` player loads only when someone presses play.
 - **Icons**: SVG sprite `public/icons.svg` with `youtube-icon`, `instagram-icon`, `subscribe-icon`, `email-icon`, used via `<Icon name="…">` (`src/components/Icon.jsx`). On orange fills icons are made dark with `filter: brightness(0)`; on dark backgrounds, white with `brightness(0) invert(1)`.
 - **Logo**: `src/assets/logo.png` (nav only). Favicon `public/favicon-32.png`, home-screen icon `public/apple-touch-icon.png`, both set in `src/lib/page-metadata.js`.
@@ -309,6 +310,7 @@ Every style is in a component, layout, page or base file (§2.2). The entries be
 | | `a11y.spec.js`: axe WCAG 2.2 A/AA, signed out and signed in; serious or critical violations fail unless listed in `e2e/axe-baseline.json` (empty today) |
 | | `focus.spec.js`: tabs through every element, signed out and signed in; the ring is drawn and ≥3:1 against what's painted behind it |
 | | `interactions.spec.js`: hero video toggle; mobile menu Escape and breakpoint behaviour; YouTube facades (no player before a click, click and Enter load it with focus, failed thumbnails); the nav's light/dark switch and in-page links; an invalid sign-in field |
+| | `hero.spec.js`: the h1 is ≥4.5:1 (chalk against the 99th-percentile brightest pixel behind it, copy hidden) over ten frames of the home video and over the R1 photo; the dashed centre line is the only single-side dashed rule on home, R1, the test plan and sign-in |
 | | `typography.spec.js`: when the browser default goes from 16px to 20px the root grows 1.25× and body copy and headings at least 1.1× (the fluid scale's `vw` part follows the window) |
 | `npm run lint:css` | No raw colours or px font sizes outside `tokens.css` |
 | `npm run check:members` | No Next API routes or Server Actions, no analytics in member or legal code |

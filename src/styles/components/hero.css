@@ -42,6 +42,17 @@
   min-block-size: min(70svh, 620px);
 }
 
+/*
+ * Mobile crop. A portrait screen shows a narrow slice of a landscape frame, so each hero picks
+ * where its subject is: the video's rider is centred; on the R1 photo Dan stands left of centre,
+ * Francis right, and the slice keeps Dan (and the L plate beside him) in view.
+ */
+.hero--photo .hero__media {
+  @media (max-width: 768px) {
+    object-position: 30% center;
+  }
+}
+
 /* Background layers use non-negative z-index so the video isn't composited behind the page in some browsers. */
 .hero__bg {
   position: absolute;
@@ -70,6 +81,10 @@
   inset: 0;
   z-index: 1;
   background: var(--scrim);
+
+  @media (max-width: 1024px) {
+    background: var(--scrim-narrow);
+  }
 }
 
 /* ——— Copy and buttons, bottom left ——— */

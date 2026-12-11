@@ -36,8 +36,10 @@
   --action-hover: color-mix(in oklch, var(--signal), var(--chalk) 15%);
   --action-pressed: color-mix(in oklch, var(--signal), var(--tarmac) 15%);
   --danger: var(--lplate);
-  /* Hero: darkens the whole frame a little and the bottom, where the headline sits, a lot; the nav adds a band at the top. */
-  --scrim: linear-gradient(to top, rgb(22 24 27 / 0.9), rgb(22 24 27 / 0.55) 55%, rgb(22 24 27 / 0.15));
+  /* Hero: darkest toward the bottom left, where the copy sits; e2e/hero.spec.js holds the h1 at ≥4.5:1 over sampled frames. The nav adds a band at the top. */
+  --scrim: linear-gradient(to top right, rgb(22 24 27 / 0.94), rgb(22 24 27 / 0.8) 50%, rgb(22 24 27 / 0.2) 90%);
+  /* Narrow and portrait heroes: the headline spans the width, so the scrim runs straight up. */
+  --scrim-narrow: linear-gradient(to top, rgb(22 24 27 / 0.94), rgb(22 24 27 / 0.82) 60%, rgb(22 24 27 / 0.3));
   --scrim-top: linear-gradient(to bottom, rgb(22 24 27 / 0.7), rgb(22 24 27 / 0));
 
   /* Type. Display falls back to the body face until Barlow Condensed is self-hosted (plan Phase 3). */
