@@ -1,12 +1,10 @@
 /*
- * Stylesheet entry for the members and legal pages. legacy-members.css shares the legacy
- * layer and comes second, exactly as members.css followed style.css before, so the cascade
- * between the two files is unchanged.
+ * Stylesheet entry for the members and legal pages ((members) and (legal) layouts).
+ * Same layers as site.css; no home or test-plan page styles.
  */
 @import './order.css';
 @import './tokens.css' layer(tokens);
-@import './legacy.css' layer(legacy);
-@import './legacy-members.css' layer(legacy);
+@import './base/base.css' layer(base);
 @import './layout/section.css' layer(layout);
 @import './layout/split.css' layer(layout);
 @import './components/button.css' layer(components);
@@ -23,3 +21,5 @@
 @import './components/content-card.css' layer(components);
 @import './components/dialog.css' layer(components);
 @import './components/notice.css' layer(components);
+@import './pages/members.css' layer(pages);
+@import './utilities/visually-hidden.css' layer(utilities);

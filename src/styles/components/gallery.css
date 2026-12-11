@@ -88,7 +88,7 @@
   aspect-ratio: 16 / 9;
   padding: 1rem 1.1rem;
   border: 1px solid var(--line);
-  border-radius: var(--radius-media);
+  border-radius: var(--radius-m);
   background: var(--surface-1);
   color: var(--text);
   font-weight: 600;

@@ -68,7 +68,7 @@ html {
   border: none;
   border-radius: var(--radius-m);
   background: var(--white-a06);
-  color: var(--text-h);
+  color: var(--text);
   cursor: pointer;
   transition: background var(--dur-fast) ease;
 }

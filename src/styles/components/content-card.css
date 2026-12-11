@@ -20,7 +20,7 @@
   box-sizing: border-box;
   padding: 1.2rem 1.25rem;
   border: 1px solid var(--line);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-m);
   background: var(--surface-1);
   transition:
     border-color var(--dur-fast) ease,
@@ -62,7 +62,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-m);
 }
 
 .content-card__title a:focus-visible {

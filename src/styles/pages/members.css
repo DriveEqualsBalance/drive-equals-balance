@@ -1,6 +1,8 @@
-/* ——— Member, auth and legal pages (src/app/(members), src/app/(legal)) ———
- * Imported only by those root layouts, after legacy.css (see styles/members.css). Dark page like /test-plan/ (.feedback-page).
- * No inline styles anywhere: the member pages' CSP is style-src 'self'. */
+/*
+ * Member, auth and legal pages (src/app/(members), src/app/(legal)): page frame, headings,
+ * form spacing, the catalogue grid and article and legal prose.
+ * No inline styles anywhere: the member pages' CSP is style-src 'self'.
+ */
 
 .member-page {
   flex: 1;
@@ -42,7 +44,8 @@
   overflow-wrap: anywhere;
 }
 
-.member-page h2 {
+/* Section headings; a dialog's heading keeps its own style (dialog.css). */
+.member-page h2:where(:not(.dialog *)) {
   margin: 0 0 0.75rem;
   font-size: var(--step-2);
   line-height: 1.25;
@@ -176,7 +179,7 @@
 
 .member-article__body pre,
 .member-article__body code {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: 0.9em;
 }
 

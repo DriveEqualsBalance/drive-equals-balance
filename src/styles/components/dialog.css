@@ -13,7 +13,7 @@
   inline-size: min(calc(100% - 2rem), 480px);
   padding: 1.5rem;
   border: 1px solid var(--line);
-  border-radius: var(--radius-panel);
+  border-radius: var(--radius-m);
   background: var(--surface-1);
   box-shadow: var(--shadow-overlay);
   color: var(--text);
@@ -31,6 +31,7 @@
 .dialog h2 {
   margin: 0 0 0.6rem;
   font-size: var(--step-2);
+  line-height: 1.25;
 }
 
 .dialog p {

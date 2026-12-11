@@ -14,7 +14,7 @@
   box-sizing: border-box;
   padding: clamp(1.1rem, 4vw, 1.9rem);
   border: 1px solid var(--line);
-  border-radius: var(--radius-panel);
+  border-radius: var(--radius-m);
   background: var(--surface-1);
 }
 

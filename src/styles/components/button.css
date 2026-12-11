@@ -24,7 +24,7 @@
   padding: 0.7rem 1.4rem;
   border: 2px solid transparent;
   border-radius: var(--radius-m);
-  font-family: var(--sans);
+  font-family: var(--font-body);
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.2;
@@ -61,19 +61,19 @@
 .button--primary {
   &,
   &:visited {
-    background-color: var(--accent);
-    border-color: var(--accent);
-    color: var(--on-accent);
+    background-color: var(--action);
+    border-color: var(--action);
+    color: var(--text-on-signal);
   }
 
   &:hover {
-    background-color: var(--accent-hover);
-    border-color: var(--accent-hover);
+    background-color: var(--action-hover);
+    border-color: var(--action-hover);
   }
 
   &:active {
-    background-color: var(--accent-pressed);
-    border-color: var(--accent-pressed);
+    background-color: var(--action-pressed);
+    border-color: var(--action-pressed);
   }
 
   /* The icon sprite's fill is hard-coded; this makes it match the dark label. */

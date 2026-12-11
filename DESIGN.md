@@ -39,29 +39,31 @@ These hold today and are enforced where noted. Break one only with a change to t
 5. **One focus ring.** Components never set `outline` colour or width. They may change `outline-offset`. The colour comes from `--focus-ring` (§2.8). Enforced by `e2e/focus.spec.js`.
 6. **Text sizes are relative.** The root is a percentage and everything else is `rem`/`em`, so text follows the reader's browser setting. Enforced by `lint:css` and `e2e/typography.spec.js`.
 7. **Motion is opt-out.** Anything that moves on its own respects `prefers-reduced-motion`, and anything that moves for more than 5s can be paused (WCAG 2.2.2).
-8. **New styles go in a new layer, not in legacy.** See §2.2.
+8. **Every style has a layer.** Tokens, base, layout, components, pages or utilities; see §2.2.
 9. **Every change passes `npm run test:e2e`.** A screenshot change is accepted only by re-recording baselines on purpose (§5.3).
 
 ### 2.2 CSS architecture
 
 ```
 src/styles/
-  order.css            @layer reset, tokens, base, legacy, layout, components, pages, utilities;
+  order.css            @layer reset, tokens, base, layout, components, pages, utilities;
   tokens.css           all raw values (@layer tokens)
-  legacy.css           the site stylesheet, unchanged in structure (@layer legacy)
-  legacy-members.css   member and legal page styles (@layer legacy, after legacy.css)
+  base/base.css        root type and colour, headings, skip link, the focus ring, #app (@layer base)
+  layout/              section.css, split.css (@layer layout)
+  components/          one file per component (@layer components)
+  pages/               home.css, test-plan.css, members.css: page frames, prose and the spacing
+                       between components (@layer pages)
+  utilities/           visually-hidden.css (@layer utilities)
   site.css             entry for (site) and (tools) layouts
-  members.css          entry for (members) and (legal) layouts
+  members.css          entry for (members) and (legal) layouts (no home or test-plan styles)
 ```
 
 - Each root layout imports one entry: `src/app/(site|tools)/layout.jsx` import `@/styles/site.css`; `src/app/(members|legal)/layout.jsx` import `@/styles/members.css`.
-- **Layer order beats specificity.** A one-class rule in `components` overrides any legacy selector, however specific. That's how legacy gets retired: write the component in a new layer, switch the markup, delete its legacy rules.
-- `order.css` is its own first import because Turbopack hoists `@import`. Without it the order statement lands at the end of the bundle and `legacy` becomes the lowest layer.
-- `!important` inverts layer precedence. Legacy has 5 (`[hidden]`, `.visually-hidden`, print rules); keep new code free of them.
-- Native CSS nesting (`&`, nested `@media`) is used throughout. There are no CSS Modules.
-- `layout` holds page structure (`src/styles/layout/section.css`, `split.css`) and `components` the migrated components (`src/styles/components/*.css`), each imported with `layer(…)` from both entry files. `reset`, `base`, `pages` and `utilities` are still empty. When adding the first rule to one, check the screenshot suite: anything in `base` or `reset` loses to legacy.
-- **The catch with layers:** a component rule beats legacy for every property it sets, including `display`. A legacy rule that hides or repositions an element stops working once that element gets a component class. Check legacy for rules on the element's other classes before migrating it.
-- **So components don't set their own outer margins** (or `:empty` sizes a page might want differently). Spacing between a component and its neighbours belongs to the page: a positional rule such as `.module-choice { margin: 0 0 1.5rem }` stays in legacy (later `pages`) and would silently lose to a component `margin: 0`. A component that needs a different behaviour per page gets a modifier (`.status--reserve`).
+- **Layer order beats specificity.** A rule in a later layer wins over any rule in an earlier one, however specific. So `pages` can position a component (`.module-choice { margin: 0 0 1.5rem }` on a `.choices`), and a page rule also wins over every property a component sets on elements it reaches: scope page rules so they don't reach into components (`.member-page h2:where(:not(.dialog *))` leaves the dialog's heading alone; `:where` keeps the specificity at zero so other page rules still apply).
+- `order.css` is its own first import because Turbopack hoists `@import`. Without it the order statement lands at the end of the bundle.
+- `!important` inverts layer precedence. There are three (`[hidden]` on the dark pages, `.visually-hidden`, the test plan's print rules); keep new code free of them.
+- Native CSS nesting (`&`, nested `@media`) is used throughout. There are no CSS Modules. `reset` is empty.
+- **Components don't set their own outer margins** (or `:empty` sizes a page might want differently). Spacing between a component and its neighbours belongs to the page, in `pages/`. A component that needs a different behaviour per page gets a modifier (`.status--reserve`).
 
 ### 2.3 Colour
 
@@ -92,9 +94,11 @@ The v2 theme (plan §4.2): six core colours and one derived, in `tokens.css`. Co
 | `--danger-on-dark`, `--danger-border-on-dark`, `--success-on-dark` | `--coral-200`, `--coral-400b`, `--green-200` | Error and success text, invalid borders | about 10:1, 8:1, 12:1 on tarmac |
 | `--scrim`, `--scrim-top` | tarmac gradients | Hero (darkest at the bottom), nav band over the hero | |
 
-v1 names (`--accent`, `--accent-hover`, `--accent-pressed`, `--on-accent`, `--accent-on-dark`, `--accent-ink`, `--text-h`, `--bg`, `--border`) are aliases of the v2 roles until step 13 renames their last uses. The legacy palette (greys, night blacks, oranges, `base-aNN` alphas) still backs translucent fills on the test plan and forms; don't use it in new code.
+**Supporting palette** (`tokens.css`, after the roles): the few other raw colours. Brand stripes (`--instagram`, `--red-600`), the form error and success tints (coral, greens), `--white`, `--black`, and translucent white and black (`--white-a12` is white at 12%) for hover fills, overlays and the test-plan rows. Reach for a role first; add a role if a palette value starts to carry a meaning.
 
-**Shape, size and motion**: `--radius-s` 4px (inputs, badges), `--radius-m` 8px (buttons, media, cards, panels; `--radius-media`, `--radius-card` and `--radius-panel` point at it), `--radius-pill` (unused by components now); `--target-m` 44px, `--target-l` 48px; `--dur-fast` 120ms, `--dur-base` 200ms, `--dur-slow` 320ms, all 0ms under reduced motion; `--ease-out`.
+**Fonts**: `--font-body` (system stack), `--font-display` (the same until Barlow Condensed, plan Phase 3), `--font-mono` (code in member articles).
+
+**Shape, size and motion**: `--radius-s` 4px (inputs, badges), `--radius-m` 8px (buttons, media, cards, panels, dialogs); `--target-m` 44px, `--target-l` 48px; `--dur-fast` 120ms, `--dur-base` 200ms, `--dur-slow` 320ms, all 0ms under reduced motion; `--ease-out`.
 
 **Surfaces.**
 
@@ -124,7 +128,7 @@ Fluid scale (ratio ≈1.25, 360→1280px), `clamp(rem, rem + vw, rem)`:
 | `--step-4` | 2.07–3.1rem | page h1 (R1, test plan, members) |
 | `--step-5` | 2.5–4.5rem | home hero h1 only |
 
-Line heights: `--leading-body` 1.55, `--leading-ui` 1.3, `--leading-display` 1.1; ledes 1.45. Measure: `--measure` 65ch. A few UI sizes (nav 0.95rem, buttons 1rem, form hints) are still fixed rem; step 13 maps them onto the scale.
+Line heights: `--leading-body` 1.55, `--leading-ui` 1.3, `--leading-display` 1.1; ledes 1.45. Measure: `--measure` 65ch. Some UI text (nav links 0.95rem, buttons 1rem, form hints, test-plan rows) is still a fixed rem size rather than a step. That's allowed (it follows the reader's setting) but prefer a step for anything new.
 
 ### 2.5 Space, layout, shape
 
@@ -160,7 +164,7 @@ Line heights: `--leading-body` 1.55, `--leading-ui` 1.3, `--leading-display` 1.1
 
 ### 2.8 Focus and motion
 
-- **Focus**: one rule in `legacy.css`, `:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px }`. `--focus-ring` is `--chalk` everywhere except the light strip (`.section--light`), where it is `--tarmac`. Components may only change the offset (3px on buttons and tiles, 4px on galleries and focused headings, inset on stepper inputs). Two wrappers draw the ring themselves because the focused element can't: `.upload-box:has(input:focus-visible)` (the file input is invisible) and the members content card's stretched link (`::after`). `main:focus` has no ring.
+- **Focus**: one rule in `base/base.css`, `:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px }`. `--focus-ring` is `--chalk` everywhere except the light strip (`.section--light`), where it is `--tarmac`. Components may only change the offset (3px on buttons and tiles, 4px on galleries and focused headings, inset on stepper inputs). Two wrappers draw the ring themselves because the focused element can't: `.upload-box:has(input:focus-visible)` (the file input is invisible) and the members content card's stretched link (`::after`). `main:focus` has no ring.
 - **Reduced motion** turns off smooth scrolling and the nav transition, and keeps the hero video on its poster until the visitor presses play.
 - **Transitions**: 0.15–0.2s `ease` on hover and focus.
 
@@ -168,7 +172,7 @@ Line heights: `--leading-body` 1.55, `--leading-ui` 1.3, `--leading-display` 1.1
 
 ## 3. Components
 
-Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`src/styles/components/button.css`), **Link** (`link.css`), **Media** (`media.css`), **Site nav** (`nav.css`), **Hero** (`hero.css`), **Footer** (`footer.css`), **Gallery** (`gallery.css`), **Tile** (`tile.css`), **Logo strip** (`logo-strip.css`), **Field**, **Status**, **Badge**, **Choices**, **Stepper**, **Panel**, **Content card**, **Dialog** and **Notice**. `legacy-members.css` now holds only the member pages' layout (page background, headings, form spacing, catalogue grid, article prose). Everything else is still styled in `src/styles/legacy.css`. When a component moves to `@layer components`, give it a file in `src/styles/components/` and update its entry here.
+Every style is in a component, layout, page or base file (§2.2). The entries below list each component with its file under `src/styles/`.
 
 **Section** (`src/styles/layout/section.css`, `.section`)
 - One band of page content: `<section class="section" aria-labelledby="x-heading"><h2 id="x-heading" class="section__title">…</h2>…</section>`. Full width, content kept to `--wrap` by its padding, `--surface-0`, `--line` on top.
@@ -202,14 +206,14 @@ Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`
 - The one implementation for actions, on `<a>` or `<button>`: `<a class="button button--primary" href="…">Book a lesson</a>`. An optional leading icon takes `.button__icon` (22px).
 - Base: 600 weight, 1rem, `.7rem 1.4rem` padding, `--radius-m`, 2px border, at least `--target-l` (48px) tall.
 - Variants:
-  - `--primary`: `--accent` fill, `--on-accent` label (6.1:1); icon turned dark.
-  - `--secondary`: outline on dark backgrounds (white 10% fill with blur, white 50% border).
-  - `--quiet`: looks like a link, for minor actions on dark pages (`--accent-on-dark`, underlined, 44px tall).
+  - `--primary`: `--action` fill, `--text-on-signal` label (6.2:1); icon turned dark. One per view where possible.
+  - `--secondary`: a 2px chalk outline, transparent fill (white 10% on hover).
+  - `--quiet`: looks like a link, for minor actions (`--link`, underlined, 44px tall).
   - `--danger`: destructive actions. `--done`: the "Completed" state of the members' mark-complete toggle.
 - States: hover; pressed (`:active`, primary only); focus ring offset 3px (2px on quiet); `:disabled` or `aria-disabled="true"` at 65% opacity; `aria-busy="true"` shows a progress cursor. Members forms set `aria-disabled` while a request is pending, not `disabled`, so focus stays on the button.
 - `:visited` keeps the label colour on links.
 - The button never sets its own margin or width: the parent does (e.g. `.member-form__actions > .button` goes full width on phones).
-- Still separate: the nav's "Book a lesson" button (`.site-nav__link--cta`, a smaller pill styled in `nav.css`) and the gallery's "Watch more on YouTube" tile (`.gallery__more`, styled in `gallery.css`). The test plan's "What do S and D mean?" toggle (`.severity-help`) keeps its own rules, because legacy hides it on wide screens and a component class would override that.
+- Still separate: the nav's "Book a lesson" button (`.site-nav__link--cta`, a smaller 8px button styled in `nav.css`) and the gallery's "Watch more on YouTube" tile (`.gallery__more`, styled in `gallery.css`). The test plan's "What do S and D mean?" toggle (`.severity-help`) keeps its own rules, because legacy hides it on wide screens and a component class would override that.
 
 **Link** (`src/styles/components/link.css`, `.link`; render with `src/components/TextLink.jsx`)
 - Text links in copy or on their own line: `<TextLink href={termsUrl}>terms</TextLink>`. Navigation, footer and card links are separate components.
@@ -220,9 +224,9 @@ Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`
 - Footer links: `.site-footer__partner-link` (link orange, no chevron), `.site-footer__collab-link` (outlined, 8px), social and contact links with icons; all ≥44px tall.
 
 **Media** (`src/styles/components/media.css`, `.media`) and **YouTube embed** (`src/components/YouTubeEmbed.jsx`)
-- One 16:9 frame (`aspect-ratio`, no minimum heights) for videos and images: `--radius-media` (8px), no shadow. Children take `.media__frame`. The frame doesn't clip (`overflow` is left visible), so focus rings drawn outside its children stay visible.
+- One 16:9 frame (`aspect-ratio`, no minimum heights) for videos and images: `--radius-m` (8px), no shadow. Children take `.media__frame`. The frame doesn't clip (`overflow` is left visible), so focus rings drawn outside its children stay visible.
 - `<YouTubeEmbed id title />`: a facade. It renders a link to the video's YouTube page showing the `i.ytimg.com` thumbnail and a play button, labelled "Play video: {title}". It works without JavaScript. A plain click (or Enter) swaps in the `youtube-nocookie.com` player with `autoplay=1` and moves focus into it; modified clicks open YouTube as usual. Nothing loads from YouTube's player domains until then. A thumbnail that fails to load is dropped, leaving the dark frame and play button.
-- Play button: a 64px dark disc with a white triangle; `--accent` with an `--on-accent` triangle on hover and focus.
+- Play button: a 64px dark square (8px corners) with a white triangle; `--action` with a `--text-on-signal` triangle on hover and focus.
 - `.media--link`: an image that links (the Project R1 teaser on the home page), slightly brighter on hover.
 
 **Gallery** (`src/styles/components/gallery.css`, `.gallery` > `.gallery__track` > `.gallery__item`)
@@ -253,15 +257,16 @@ Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`
 
 **Stepper** (`src/styles/components/stepper.css`): − [n] + for riding faults; 40px buttons and a 2.75rem input sharing one border, focus rings drawn inside.
 
-**Other cards and panels**
-- `.feedback-panel`, `.upload-box`, `.report-row`, `.skill-results`: the test-plan tool (`src/components/TestPlanner.jsx`).
-- Members: page layout (`.member-page`, `.member-hero`, `.member-form` spacing, the catalogue grid, `.member-article__body` prose) in `legacy-members.css`; React in `src/components/members/`.
+**Page-specific styles** (`src/styles/pages/`)
+- `test-plan.css`: `.feedback-panel`, `.upload-box`, `.report-checklist` and `.report-row`, `.skill-results` and `.plan-item`, the print view (`src/components/TestPlanner.jsx`).
+- `members.css`: `.member-page`, `.member-hero`, `.member-form` spacing, the catalogue grid, `.member-article__body` and `.legal-body` prose; React in `src/components/members/`.
+- `home.css`: copy blocks and spacing on home and Project R1 (`.mission__body`, `.partner__*`, `#lessons` bullets).
 
-**Panel** (`src/styles/components/panel.css`): the translucent card holding a form (sign-in box, each `/account/` section), `--radius-panel`; `--danger` adds a coral border; `.panel__lede` under the heading.
+**Panel** (`src/styles/components/panel.css`): the `--surface-1` card holding a form (sign-in box, each `/account/` section), 8px; `--danger` adds an `--lplate` border; `.panel__lede` under the heading.
 
 **Content card** (`src/styles/components/content-card.css`; React: `members/ContentCard.jsx`): one catalogue item. `__meta` (kind + badges), `__title` whose link stretches over the card with the focus ring on its `::after`, `__summary`; `--locked` has a dashed outline and a `__note` instead of a link (not faded: that took the grey text under 4.5:1).
 
-**Dialog** (`src/styles/components/dialog.css`; React: `members/Dialog.jsx`): native modal `<dialog class="dialog">` (showModal gives the focus trap, Escape and the inert page), 480px max, `--radius-panel`, a 70% black backdrop.
+**Dialog** (`src/styles/components/dialog.css`; React: `members/Dialog.jsx`): native modal `<dialog class="dialog">` (showModal gives the focus trap, Escape and the inert page), 480px max, 8px corners, `--surface-1` with `--shadow-overlay`, a 70% black backdrop.
 
 **Notice and placeholder** (`src/styles/components/notice.css`): `.notice` is a `--surface-1` callout with a 3px kerb stripe (legal pages). `.placeholder` is a dashed box for something not there yet (an empty catalogue); `--media` is the darker frame for a lesson's video "coming soon" (`role="note"`).
 
@@ -300,7 +305,7 @@ Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`
 |---|---|
 | `npm run test:e2e` | Builds the app and serves it on :3100, with `API_ORIGIN` pointed at `e2e/mock-api.mjs` on :3199 (never the local Go API). Without a session cookie the mock says signed out; `signIn(page)` sets its fixture cookie for a verified member with a fixed catalogue. Runs on 8 signed-out pages plus 5 signed-in member pages (`memberPages` in `e2e/pages.js`: catalogue, article, locked item, account, delete dialog) × 375/768/1024/1440px: |
 | | `smoke.spec.js`: 200, one `h1`, `main#main`, skip link moves focus, no page errors |
-| | `visual.spec.js` and `members-visual.spec.js`: full-page screenshots, ≤10 differing pixels at a 0.02 per-pixel colour tolerance, tight enough to catch a colour change such as `--accent-ink` to `--accent` (third-party requests blocked, YouTube thumbnails replaced by a local stand-in and loaded before the shot, reduced motion on) |
+| | `visual.spec.js` and `members-visual.spec.js`: full-page screenshots, ≤10 differing pixels at a 0.02 per-pixel colour tolerance, tight enough to catch a colour change such as `--signal-ink` to `--signal` (third-party requests blocked, YouTube thumbnails replaced by a local stand-in and loaded before the shot, reduced motion on) |
 | | `a11y.spec.js`: axe WCAG 2.2 A/AA, signed out and signed in; serious or critical violations fail unless listed in `e2e/axe-baseline.json` (empty today) |
 | | `focus.spec.js`: tabs through every element, signed out and signed in; the ring is drawn and ≥3:1 against what's painted behind it |
 | | `interactions.spec.js`: hero video toggle; mobile menu Escape and breakpoint behaviour; YouTube facades (no player before a click, click and Enter load it with focus, failed thumbnails); the nav's light/dark switch and in-page links; an invalid sign-in field |
@@ -348,7 +353,7 @@ src/app/
 ```
 
 - Each group has its own root layout, so moving between groups is a full page load (the nav uses plain `<a>`).
-- Every layout wraps the page in `<div id="app">`; legacy CSS depends on it.
+- Every layout wraps the page in `<div id="app">`; `base/base.css` makes it the full-height flex column.
 - Metadata: each page exports `metadata`; `sharedMetadata` in `src/lib/page-metadata.js` adds the icons.
 
 ### 6.3 Components and data
@@ -396,7 +401,7 @@ Content data lives at the top of each page: `lessonGalleryVideos`, `testRouteGal
 
 **A style change**
 - New or changed colour: add a token in `tokens.css` (a role if it has a job), then use `var(--…)`. Orange is for actions and links only (§2.1 rule 2); orange text on the light strip is `--signal-ink`.
-- New component styles: a new file in `src/styles/components/` imported into `@layer components` from both entries, then delete the matching legacy rules.
+- New component styles: a new file in `src/styles/components/` imported into `@layer components` from the entries that need it. Page-only styles go in that page's file in `src/styles/pages/`.
 
 **A lesson or test-route video**: append `{ id, title }` to `lessonGalleryVideos` or `testRouteGalleryVideos`.
 

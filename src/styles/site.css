@@ -1,11 +1,11 @@
 /*
- * Stylesheet entry for the marketing and tool pages. See docs/design-system-plan.md §5.
- * Today's styles live in the legacy layer, unchanged; new layers override them by order,
- * not specificity, so components can move out of legacy one at a time.
+ * Stylesheet entry for the marketing and tool pages ((site) and (tools) layouts).
+ * Layers, lowest first: tokens, base, layout, components, pages, utilities (order.css).
+ * A later layer wins whatever the specificity, so pages can place components.
  */
 @import './order.css';
 @import './tokens.css' layer(tokens);
-@import './legacy.css' layer(legacy);
+@import './base/base.css' layer(base);
 @import './layout/section.css' layer(layout);
 @import './layout/split.css' layer(layout);
 @import './components/button.css' layer(components);
@@ -22,3 +22,6 @@
 @import './components/gallery.css' layer(components);
 @import './components/tile.css' layer(components);
 @import './components/logo-strip.css' layer(components);
+@import './pages/home.css' layer(pages);
+@import './pages/test-plan.css' layer(pages);
+@import './utilities/visually-hidden.css' layer(utilities);

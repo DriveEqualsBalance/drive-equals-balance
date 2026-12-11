@@ -12,7 +12,7 @@
   display: block;
   position: relative;
   inline-size: 100%;
-  border-radius: var(--radius-media);
+  border-radius: var(--radius-m);
 }
 
 .media__frame {
@@ -67,10 +67,10 @@
 }
 
 .media__facade:is(:hover, :focus-visible) .media__play {
-  background: var(--accent);
+  background: var(--action);
 
   &::before {
-    background: var(--on-accent);
+    background: var(--text-on-signal);
   }
 }
 

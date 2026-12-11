@@ -19,7 +19,7 @@
 .placeholder {
   padding: 2rem;
   border: 1px dashed var(--white-a20);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-m);
   color: var(--white-a75);
   text-align: center;
 }
