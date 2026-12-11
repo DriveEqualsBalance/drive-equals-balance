@@ -48,6 +48,11 @@ export default function SiteNav({ currentPage, theme, signedIn }) {
   const current = (page) => (currentPage === page ? 'page' : undefined)
 
   return (
+    <>
+    {/* First focusable element on every page; each page puts id="main" on its <main>. */}
+    <a className="skip-link" href="#main">
+      Skip to content
+    </a>
     <header className={className} ref={navRef} data-auth={auth} suppressHydrationWarning>
       <div className="site-nav__bar">
         <a href={`${homeUrl}#center`} className="site-nav__brand" aria-label="Drive Equals Balance — top of page">
@@ -120,5 +125,6 @@ export default function SiteNav({ currentPage, theme, signedIn }) {
         />
       )}
     </header>
+    </>
   )
 }

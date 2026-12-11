@@ -8,7 +8,9 @@ import SiteNav from '@/components/SiteNav'
 import { r1SeriesPageUrl } from '@/lib/site-urls'
 
 export const metadata = {
-  title: 'drive-equals-balance',
+  title: 'Motorcycle lessons and test-route videos — Drive Equals Balance',
+  description:
+    'Free motorcycle lessons and Mod 1 and Mod 2 test-route videos from Dan, a UK motorcycle instructor. Book a lesson or follow Project R1 on YouTube.',
 }
 
 /** YouTube IDs from the watch URL (…watch?v=____). Swap in four of your lesson clips. */
@@ -16,7 +18,7 @@ const lessonGalleryVideos = [
   { id: 'NJ5Tj8oeJBc', title: 'Drive Equals Balance — Mod 1' },
   { id: '9nMNcVSNirk', title: 'Drive Equals Balance — Mod 1 Tips' },
   { id: 'FxTKuOzO-vU', title: 'Drive Equals Balance — Show Me Tell Me Part 1' },
-  { id: 'xb3ZrO0oppk', title: 'Drive Equals Balance — Show Me tell Me Part 2' },
+  { id: 'xb3ZrO0oppk', title: 'Drive Equals Balance — Show Me Tell Me Part 2' },
 ]
 
 /** First three videos from UK Motorcycle Mod 2 Test Routes playlist. */
@@ -32,17 +34,17 @@ const YOUTUBE_ALLOW =
   'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
 
 function GalleryVideos({ videos }) {
-  return videos.map((video, index) => (
+  return videos.map((video) => (
     <div className="lessons-gallery__item" role="listitem" key={video.id}>
       <div className="lessons-gallery__embed">
         <iframe
           width="560"
           height="315"
-          src={`https://www.youtube.com/embed/${video.id}`}
+          src={`https://www.youtube-nocookie.com/embed/${video.id}`}
           title={video.title}
           allow={YOUTUBE_ALLOW}
           allowFullScreen
-          loading={index === 0 ? 'eager' : 'lazy'}
+          loading="lazy"
         ></iframe>
       </div>
     </div>
@@ -53,6 +55,7 @@ export default function HomePage() {
   return (
     <>
       <SiteNav currentPage="home" />
+      <main id="main" tabIndex={-1}>
       <section id="center" className="hero-container">
         <div className="hero-bg" aria-hidden="true">
           <HeroVideo />
@@ -62,7 +65,7 @@ export default function HomePage() {
           <p className="hero-eyebrow">Drive Equals Balance</p>
           <h1>Motorcycle training that builds real road confidence</h1>
           <p className="hero-lede">
-            Practical coaching for balance, control, and calm riding, whether you’re starting out or leveling up.
+            Practical coaching for balance, control, and calm riding, whether you’re starting out or levelling up.
           </p>
         </div>
         <ul className="hero-ctas">
@@ -73,12 +76,12 @@ export default function HomePage() {
               rel="noopener noreferrer"
               className="btn btn--primary"
             >
-              Book a Lesson
+              Book a lesson
             </a>
           </li>
           <li>
             <a href="#lessons" className="btn btn--secondary">
-              Watch Free Lessons
+              Watch free lessons
             </a>
           </li>
         </ul>
@@ -139,7 +142,7 @@ export default function HomePage() {
       <section id="mission" className="mission" aria-labelledby="mission-heading">
         <div className="mission__inner">
           <h2 id="mission-heading" className="mission__title">
-            My Mission
+            My mission
           </h2>
           <div className="mission__grid">
             <div className="mission__copy">
@@ -166,8 +169,9 @@ export default function HomePage() {
                 <iframe
                   width="560"
                   height="315"
-                  src="https://www.youtube.com/embed/dsiLphjd0XM"
+                  src="https://www.youtube-nocookie.com/embed/dsiLphjd0XM"
                   title="Drive Equals Balance — mission"
+                  loading="lazy"
                   allow={YOUTUBE_ALLOW}
                   allowFullScreen
                 ></iframe>
@@ -207,15 +211,16 @@ export default function HomePage() {
                 <iframe
                   width="360"
                   height="215"
-                  src="https://www.youtube.com/embed/42WVzo9OBtU"
+                  src="https://www.youtube-nocookie.com/embed/42WVzo9OBtU"
                   title="Drive Equals Balance — free motorcycle lesson on YouTube"
+                  loading="lazy"
                   allow={YOUTUBE_ALLOW}
                   allowFullScreen
                 ></iframe>
               </div>
             </div>
           </div>
-          <div className="lessons-gallery" aria-labelledby="lessons-gallery-heading">
+          <section className="lessons-gallery" aria-labelledby="lessons-gallery-heading">
             <h3 id="lessons-gallery-heading" className="lessons-gallery__title">
               More lessons
             </h3>
@@ -227,8 +232,8 @@ export default function HomePage() {
             >
               <GalleryVideos videos={lessonGalleryVideos} />
             </div>
-          </div>
-          <div className="lessons-gallery" aria-labelledby="test-routes-gallery-heading">
+          </section>
+          <section className="lessons-gallery" aria-labelledby="test-routes-gallery-heading">
             <h3 id="test-routes-gallery-heading" className="lessons-gallery__title">
               Test routes
             </h3>
@@ -251,11 +256,12 @@ export default function HomePage() {
                 </a>
               </div>
             </div>
-          </div>
+          </section>
         </div>
       </section>
 
       <PartnerSection />
+      </main>
 
       <SiteFooter currentPage="home" />
     </>

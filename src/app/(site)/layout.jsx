@@ -13,7 +13,7 @@ export default function SiteLayout({ children }) {
   return (
     <html lang="en">
       <head>
-        <script src="https://t.contentsquare.net/uxa/c73a54caab0bd.js"></script>
+        <script async src="https://t.contentsquare.net/uxa/c73a54caab0bd.js"></script>
         {/* Google tag (gtag.js) */}
         <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}></script>
         <script

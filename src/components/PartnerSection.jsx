@@ -1,14 +1,14 @@
 import Icon from './Icon'
 import { PARTNER_EMAIL } from '@/lib/site-constants'
 
-/** Partner With Drive Equals Balance: main copy plus aside CTAs (home and Project R1). */
+/** Partner with Drive Equals Balance: main copy plus aside CTAs (home and Project R1). */
 export default function PartnerSection() {
   const partnerEmail = PARTNER_EMAIL
   return (
     <section id="partner" className="partner" aria-labelledby="partner-heading">
       <div className="partner__layout">
         <div className="partner__main">
-          <h2 id="partner-heading">Partner With Drive Equals Balance</h2>
+          <h2 id="partner-heading">Partner with Drive Equals Balance</h2>
           <p className="partner__lede">Let’s collaborate on training, content, and brand partnerships.</p>
           <div className="partner__body">
             <p>

@@ -14,7 +14,7 @@ import { homeUrl } from '@/lib/site-urls'
 export const metadata = {
   title: 'Project R1 — Drive Equals Balance',
   description:
-    'Project R1: full UK motorcycle licence training on a Yamaha R1 — a five-part London series with Drive Equals Balance and Driving School TV.',
+    'Project R1: full UK motorcycle licence training on a Yamaha R1 — a seven-part London series with Drive Equals Balance and Driving School TV.',
 }
 
 /** First episode or trailer (leave empty to show channel links only). */
@@ -44,8 +44,9 @@ function WatchSectionMedia() {
           <iframe
             width="560"
             height="315"
-            src={`https://www.youtube.com/embed/${r1SeriesYoutubeVideoId}`}
+            src={`https://www.youtube-nocookie.com/embed/${r1SeriesYoutubeVideoId}`}
             title="Project R1: full A licence on a Yamaha R1"
+            loading="lazy"
             allow={YOUTUBE_ALLOW}
             allowFullScreen
           ></iframe>
@@ -82,6 +83,7 @@ export default function R1SeriesPage() {
   return (
     <>
       <SiteNav currentPage="project-r1" />
+      <main id="main" tabIndex={-1}>
       <section id="center" className="hero-container hero-container--r1-cover">
         <div className="hero-bg" aria-hidden="true">
           <img
@@ -147,7 +149,7 @@ export default function R1SeriesPage() {
                     <span className="r1-series__fact-label">Bike</span> Yamaha R1 (supersport)
                   </li>
                   <li>
-                    <span className="r1-series__fact-label">Schedule</span> Episodes rolling through May and June 2026
+                    <span className="r1-series__fact-label">Where</span> Free on YouTube
                   </li>
                 </ul>
               </div>
@@ -191,16 +193,16 @@ export default function R1SeriesPage() {
                 <iframe
                   width="560"
                   height="315"
-                  src="https://www.youtube.com/embed/vMC5i_98EAI?si=edz0HD__RfGOG2gR"
+                  src="https://www.youtube-nocookie.com/embed/vMC5i_98EAI"
                   title="R1 Series: introduction"
+                  loading="lazy"
                   allow={YOUTUBE_ALLOW}
                   allowFullScreen
                 ></iframe>
               </div>
               <p className="r1-series__caption">
-                More on the Drive Equals Balance approach{' '}
                 <a href={homeUrl} className="featured__inline-link">
-                  here
+                  More on the Drive Equals Balance approach
                 </a>
                 .
               </p>
@@ -218,7 +220,7 @@ export default function R1SeriesPage() {
             <div className="mission__copy">
               <div className="mission__body">
                 <p>
-                  New episodes land on YouTube through 2026. Subscribe on{' '}
+                  All seven episodes are free on YouTube. Subscribe on{' '}
                   <a
                     href="https://www.youtube.com/@driveequalsbalance?sub_confirmation=1"
                     className="featured__inline-link"
@@ -269,6 +271,7 @@ export default function R1SeriesPage() {
       </section>
 
       <PartnerSection />
+      </main>
 
       <SiteFooter currentPage="project-r1" />
     </>
