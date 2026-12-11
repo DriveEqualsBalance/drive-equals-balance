@@ -154,8 +154,11 @@ Line heights: `--leading-body` 1.55, `--leading-ui` 1.3, `--leading-display` 1.1
 
 ### 2.7 Imagery and video
 
-- **Home hero video**: `public/hero-background.mp4`, 10s, 1280×720 H.264 High, no audio, 984 KB (two-pass 780 kbps, light denoise), encoded from the first 10s of the source `.mov`:
-  `ffmpeg -i hero-background.mov -t 10.01 -an -map_metadata -1 -vf "hqdn3d=2:2:6:6,scale=1280:720:flags=lanczos,format=yuv420p" -c:v libx264 -preset veryslow -tune film -profile:v high -b:v 780k -maxrate 1200k -bufsize 1600k -pass 1 -f mp4 /dev/null`, then the same with `-pass 2 -movflags +faststart hero-background.mp4`. After re-encoding, run `e2e/hero.spec.js` (headline contrast per frame) and `npm run test:budget`.
+- **Home hero video**: 10s, 1280×720, no audio, three files from the first 10s of the 1080p source `.mov`. `<HeroVideo>` lists them as `<source>`s and the browser plays the first it supports:
+  - `public/hero-background.av1.mp4`, 1.2 MB (`av01.0.05M.08`): Chrome, Edge, Firefox, Safari on newer Apple devices. `ffmpeg -i hero-background.mov -t 10.01 -an -map_metadata -1 -vf "scale=1280:720:flags=lanczos,format=yuv420p" -c:v libsvtav1 -preset 3 -b:v 950k -svtav1-params "rc=1:tune=0:enable-overlays=1" -g 300 -movflags +faststart hero-background.av1.mp4`
+  - `public/hero-background.hevc.mp4`, 1.1 MB (`hvc1.1.6.L93.B0`): other Safari. Same input and filters, `-c:v libx265 -preset slow -b:v 950k -tag:v hvc1`, two passes (`-x265-params pass=1`, then `pass=2`).
+  - `public/hero-background.mp4`, 2.5 MB H.264, the original encode: only for browsers that play neither.
+  - The footage moves throughout, so H.264 needs ~2.5 MB to look right; at 1 MB it was visibly soft (VMAF 59.5 against the source, vs 75 for AV1 at 1.2 MB). Don't trade quality back down: the AV1 file is what the page budget counts. After re-encoding, run `e2e/hero.spec.js` and `npm run test:budget`.
   Poster `public/hero-poster.jpg` (77 KB). `preload="none"`. `src/components/HeroVideo.jsx` plays it only when motion is allowed and data saver is off, pauses it off-screen, and renders the pause button (§3). The 54 MB source `.mov` is kept outside the repo.
 - **R1 cover**: `src/assets/r1-cover.jpg` (1522×702, 426 KB master) through `next/image`, which serves AVIF (WebP for older browsers) at the width the layout needs. `next.config.mjs` sets `images.formats` and the `qualities: [75]` allowlist Next 16 requires.
   - On `/r1-series/` it's the hero and the LCP: `<Image fill sizes="100vw" preload fetchPriority="high">`, so the `<head>` carries an `imagesrcset` preload. Measured: 15 KB at 375px, 22 KB at 768, 32 KB at 1024, 50 KB at 1440 (the 1920w file).
@@ -306,12 +309,12 @@ Every style is in a component, layout, page or base file (§2.2). The entries be
 
 - **WCAG 2.2 AA** on every page. Text contrast ≥4.5:1 (≥3:1 for large text), focus ring and controls ≥3:1, targets ≥24px, one `h1`, a `<main id="main">`, a working skip link.
 - **Motion**: §2.1 rule 5.
-- **Media budget**: hero video ≤1.1 MB with a poster; no YouTube player before someone presses play (`<YouTubeEmbed>`, checked by `interactions.spec.js`); photos through `next/image` (AVIF/WebP with `srcset`, §2.7).
+- **Media budget**: hero video ≤1.25 MB (the AV1 file) with a poster; no YouTube player before someone presses play (`<YouTubeEmbed>`, checked by `interactions.spec.js`); photos through `next/image` (AVIF/WebP with `srcset`, §2.7).
 - **Third-party scripts** load `async`, only on `(site)` pages, and only after consent (§6.4).
 - **Performance budget** (`e2e/budget.spec.js`, `npm run test:budget`, and in CI on every push to main and every pull request via `.github/workflows/budget.yml`), at phone size on home, R1, the test plan and sign-in:
-  - Weight, this site's bytes with motion allowed (so the home hero video counts): ≤1.5 MB per page, of which scripts ≤200 KB, CSS ≤30 KB, fonts ≤25 KB, images ≤400 KB, video ≤1.1 MB.
+  - Weight, this site's bytes with motion allowed (so the home hero video counts): ≤1.5 MB per page, of which scripts ≤200 KB, CSS ≤30 KB, fonts ≤25 KB, images ≤400 KB, video ≤1.25 MB.
   - Timing on Lighthouse's mobile throttling (150 ms RTT, 1.6 Mbps, CPU 4×): LCP ≤2.5 s, CLS ≤0.05, INP ≤200 ms (opening the menu; on the test plan, also the stepper, a checkbox and Build).
-  - December 2026: home 1,261 KB (985 KB of it the video), LCP 1.8 s; R1 238 KB, LCP 0.6 s; test plan 194 KB; sign-in 192 KB. CLS 0 everywhere; INP ≤112 ms. Scripts are ~150 KB on every page, the biggest share.
+  - December 2026: home 1,486 KB (1,209 KB of it the AV1 video, so ~50 KB of headroom), LCP 1.8 s; R1 238 KB, LCP 0.6 s; test plan 194 KB; sign-in 192 KB. CLS 0 everywhere; INP ≤112 ms. Scripts are ~150 KB on every page, the biggest share.
   - Raising a limit needs a reason in the commit message.
 
 ### 5.2 Checks

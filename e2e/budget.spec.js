@@ -18,7 +18,7 @@ const PAGE_BUDGET = {
   Stylesheet: 30 * KB,
   Font: 25 * KB,
   Image: 400 * KB,
-  Media: 1100 * KB, // the home hero video (DESIGN.md §2.7); it never downloads with reduced motion or data saver
+  Media: 1250 * KB, // the home hero video, AV1 in Chromium (DESIGN.md §2.7); never with reduced motion or data saver
 }
 const LCP_MS = 2500
 const CLS = 0.05

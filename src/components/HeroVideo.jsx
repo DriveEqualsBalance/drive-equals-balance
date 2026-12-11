@@ -68,6 +68,10 @@ export default function HeroVideo() {
           preload="none"
           poster={`${assetBase}hero-poster.jpg`}
         >
+          {/* First playable wins: AV1 (Chrome, Edge, Firefox, newer Safari), HEVC (other Safari), then
+              H.264 for browsers with neither. AV1 and HEVC are ~1.2 MB at the quality H.264 needs 2.5 MB for. */}
+          <source src={`${assetBase}hero-background.av1.mp4`} type='video/mp4; codecs="av01.0.05M.08"' />
+          <source src={`${assetBase}hero-background.hevc.mp4`} type='video/mp4; codecs="hvc1.1.6.L93.B0"' />
           <source src={`${assetBase}hero-background.mp4`} type="video/mp4" />
         </video>
         <div className="hero__scrim"></div>
