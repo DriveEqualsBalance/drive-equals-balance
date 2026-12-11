@@ -4,5 +4,6 @@
  * between the two files is unchanged.
  */
 @import './order.css';
+@import './tokens.css' layer(tokens);
 @import './legacy.css' layer(legacy);
 @import './legacy-members.css' layer(legacy);

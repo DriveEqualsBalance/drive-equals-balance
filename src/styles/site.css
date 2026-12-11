@@ -4,4 +4,5 @@
  * not specificity, so components can move out of legacy one at a time.
  */
 @import './order.css';
+@import './tokens.css' layer(tokens);
 @import './legacy.css' layer(legacy);

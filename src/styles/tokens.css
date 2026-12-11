@@ -1,0 +1,151 @@
+/*
+ * Design tokens. The only file with raw colour values; everything else uses var(--…).
+ *
+ * The palette below is the legacy palette: every colour the old stylesheets used, named and
+ * unchanged, so moving them here changed nothing on screen. Phase 2 of
+ * docs/design-system-plan.md collapses it into the six-colour theme in §4.2.
+ * Alpha tokens are named base-aNN: --white-a12 is white at 12% opacity.
+ */
+:root {
+  /* Palette */
+  --black: #000000;
+  --coral-200: #ffb4a1;
+  --coral-400: #ff8f70;
+  --coral-400b: #ff8f7a;
+  --gray-100b: #f2f2f2;
+  --gray-150: #e8eaef;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400b: #999999;
+  --gray-50: #f9fafb;
+  --gray-500: #6b7280;
+  --gray-50b: #f8f9fb;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --gray-75: #f7f7f7;
+  --gray-800: #1f2937;
+  --gray-900: #111827;
+  --gray-950: #030712;
+  --green-100: #c9f2d4;
+  --green-200: #9be3b0;
+  --green-400: #57c27a;
+  --green-900: #1f4d2e;
+  --ink: #16181b;
+  --instagram: #c13584;
+  --night-850: #1d1d1d;
+  --night-900: #151515;
+  --night-925: #111111;
+  --night-950: #101010;
+  --night-975: #0a0a0c;
+  --orange: #ff6600;
+  --orange-200: #ffb27f;
+  --orange-200b: #ffb788;
+  --orange-300: #ff9a58;
+  --orange-700: #c2410c;
+  --orange-hover: #e65c00;
+  --orange-ink: #b34700;
+  --orange-ink-hover: #8f3900;
+  --red-500: #ef4444;
+  --red-600: #cc0000;
+  --red-700: #b91c1c;
+  --red-750: #b3261e;
+  --red-800: #93201a;
+  --white: #ffffff;
+
+  /* Translucent palette */
+  --black-a04: rgba(0, 0, 0, 0.04);
+  --black-a05: rgba(0, 0, 0, 0.05);
+  --black-a06: rgba(0, 0, 0, 0.06);
+  --black-a08: rgba(0, 0, 0, 0.08);
+  --black-a10: rgba(0, 0, 0, 0.1);
+  --black-a12: rgba(0, 0, 0, 0.12);
+  --black-a14: rgba(0, 0, 0, 0.14);
+  --black-a16: rgba(0, 0, 0, 0.16);
+  --black-a18: rgba(0, 0, 0, 0.18);
+  --black-a22: rgba(0, 0, 0, 0.22);
+  --black-a25: rgba(0, 0, 0, 0.25);
+  --black-a28: rgba(0, 0, 0, 0.28);
+  --black-a32: rgba(0, 0, 0, 0.32);
+  --black-a35: rgba(0, 0, 0, 0.35);
+  --black-a36: rgba(0, 0, 0, 0.36);
+  --black-a40: rgba(0, 0, 0, 0.4);
+  --black-a42: rgba(0, 0, 0, 0.42);
+  --black-a45: rgba(0, 0, 0, 0.45);
+  --black-a46: rgba(0, 0, 0, 0.46);
+  --black-a52: rgba(0, 0, 0, 0.52);
+  --black-a55: rgba(0, 0, 0, 0.55);
+  --black-a60: rgba(0, 0, 0, 0.6);
+  --black-a70: rgba(0, 0, 0, 0.7);
+  --black-a85: rgba(0, 0, 0, 0.85);
+  --coral-500-a35: rgba(255, 120, 100, 0.35);
+  --green-400-a20: rgba(87, 194, 122, 0.2);
+  --night-925-a94: rgba(17, 17, 17, 0.94);
+  --night-990-a97: rgba(8, 8, 10, 0.97);
+  --orange-a07: rgba(255, 102, 0, 0.07);
+  --orange-a10: rgba(255, 102, 0, 0.1);
+  --orange-a12: rgba(255, 102, 0, 0.12);
+  --orange-a15: rgba(255, 102, 0, 0.15);
+  --orange-a17: rgba(255, 102, 0, 0.17);
+  --orange-a25: rgba(255, 102, 0, 0.25);
+  --orange-a50: rgba(255, 102, 0, 0.5);
+  --orange-300-a70: rgba(255, 154, 88, 0.7);
+  --white-a04: rgba(255, 255, 255, 0.04);
+  --white-a055: rgba(255, 255, 255, 0.055);
+  --white-a06: rgba(255, 255, 255, 0.06);
+  --white-a07: rgba(255, 255, 255, 0.07);
+  --white-a08: rgba(255, 255, 255, 0.08);
+  --white-a10: rgba(255, 255, 255, 0.1);
+  --white-a12: rgba(255, 255, 255, 0.12);
+  --white-a14: rgba(255, 255, 255, 0.14);
+  --white-a16: rgba(255, 255, 255, 0.16);
+  --white-a18: rgba(255, 255, 255, 0.18);
+  --white-a20: rgba(255, 255, 255, 0.2);
+  --white-a22: rgba(255, 255, 255, 0.22);
+  --white-a24: rgba(255, 255, 255, 0.24);
+  --white-a25: rgba(255, 255, 255, 0.25);
+  --white-a28: rgba(255, 255, 255, 0.28);
+  --white-a30: rgba(255, 255, 255, 0.3);
+  --white-a32: rgba(255, 255, 255, 0.32);
+  --white-a36: rgba(255, 255, 255, 0.36);
+  --white-a40: rgba(255, 255, 255, 0.4);
+  --white-a50: rgba(255, 255, 255, 0.5);
+  --white-a55: rgba(255, 255, 255, 0.55);
+  --white-a60: rgba(255, 255, 255, 0.6);
+  --white-a62: rgba(255, 255, 255, 0.62);
+  --white-a66: rgba(255, 255, 255, 0.66);
+  --white-a68: rgba(255, 255, 255, 0.68);
+  --white-a70: rgba(255, 255, 255, 0.7);
+  --white-a72: rgba(255, 255, 255, 0.72);
+  --white-a74: rgba(255, 255, 255, 0.74);
+  --white-a75: rgba(255, 255, 255, 0.75);
+  --white-a76: rgba(255, 255, 255, 0.76);
+  --white-a78: rgba(255, 255, 255, 0.78);
+  --white-a80: rgba(255, 255, 255, 0.8);
+  --white-a85: rgba(255, 255, 255, 0.85);
+  --white-a88: rgba(255, 255, 255, 0.88);
+  --white-a90: rgba(255, 255, 255, 0.9);
+  --white-a92: rgba(255, 255, 255, 0.92);
+  --white-a94: rgba(255, 255, 255, 0.94);
+  --white-a96: rgba(255, 255, 255, 0.96);
+  --white-a97: rgba(255, 255, 255, 0.97);
+  --white-a98: rgba(255, 255, 255, 0.98);
+
+  /* Roles (were in legacy.css :root) */
+  --text: var(--gray-900);
+  --text-h: var(--white);
+  --bg: var(--white);
+  --border: var(--white-a14);
+  --accent: var(--orange);
+  --accent-hover: var(--orange-hover);
+  /* Orange for text on light surfaces (5.5:1 on #fff). #FF6600 text is only for dark surfaces. */
+  --accent-ink: var(--orange-ink);
+  --accent-ink-hover: var(--orange-ink-hover);
+  /* Focus ring colour for light surfaces (17:1 on #fff). Dark surfaces override it in legacy.css. */
+  --focus-ring: var(--ink);
+  /* Label colour on orange fills (6.2:1 on #FF6600). */
+  --on-accent: var(--ink);
+  --accent-bg: var(--orange-a10);
+  --accent-border: var(--orange-a50);
+  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+}
