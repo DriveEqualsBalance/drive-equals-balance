@@ -43,8 +43,11 @@ const STAND_IN_THUMBNAIL = fs.readFileSync(new URL('../public/hero-poster.jpg', 
  * repeatable offline. Reduced motion (set in the config) keeps the hero video on its poster.
  * YouTube thumbnails (i.ytimg.com) get a local stand-in image so screenshots show a realistic
  * video frame; pass { thumbnails: false } to make them fail instead.
+ * The analytics question is answered "no" up front so the consent banner stays out of screenshots;
+ * pass { consent: 'ask' } to see the banner (e2e/consent.spec.js).
  */
-export async function openPage(page, path, { thumbnails = true } = {}) {
+export async function openPage(page, path, { thumbnails = true, consent = 'declined' } = {}) {
+  if (consent === 'declined') await declineAnalytics(page)
   await page.route(
     (url) => url.hostname !== 'localhost',
     (route) => route.abort()
@@ -59,4 +62,13 @@ export async function openPage(page, path, { thumbnails = true } = {}) {
   const response = await page.goto(path, { waitUntil: 'load' })
   await page.evaluate(() => document.fonts.ready)
   return response
+}
+
+/** Stores a "no thanks" to analytics before any page script runs (src/lib/consent.js). */
+export async function declineAnalytics(page) {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('deb-consent')) {
+      localStorage.setItem('deb-consent', JSON.stringify({ analytics: false, at: new Date().toISOString() }))
+    }
+  })
 }

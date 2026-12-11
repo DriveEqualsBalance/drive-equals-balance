@@ -1,3 +1,4 @@
+import CookieSettingsButton from './CookieSettingsButton'
 import Icon from './Icon'
 import { PARTNER_EMAIL } from '@/lib/site-constants'
 import { SOCIAL_LINKS } from '@/lib/site-links'
@@ -6,9 +7,10 @@ import { homeUrl } from '@/lib/site-urls'
 
 /**
  * Shared site footer.
- * @param {{ currentPage: 'home' | 'project-r1' | 'test-plan' }} props Subpages get a Home link in the meta line.
+ * @param {{ currentPage: string, analytics?: boolean }} props Subpages get a Home link in the meta line.
+ * `analytics`: set only on (site) pages, the ones whose layout has <ConsentBanner>; adds "Cookie settings".
  */
-export default function SiteFooter({ currentPage }) {
+export default function SiteFooter({ currentPage, analytics = false }) {
   const partnerEmail = PARTNER_EMAIL
   const innerClass = `site-footer__inner${partnerEmail ? ' site-footer__inner--three-cols' : ''}`
 
@@ -60,16 +62,23 @@ export default function SiteFooter({ currentPage }) {
           </section>
         ) : null}
       </div>
-      {currentPage === 'home' ? (
-        <p className="site-footer__meta">© Drive Equals Balance</p>
-      ) : (
-        <p className="site-footer__meta">
-          © Drive Equals Balance ·{' '}
-          <a href={homeUrl} className="site-footer__home-link">
-            Home
-          </a>
-        </p>
-      )}
+      <p className="site-footer__meta">
+        © Drive Equals Balance
+        {analytics ? (
+          <>
+            {' · '}
+            <CookieSettingsButton className="site-footer__home-link" />
+          </>
+        ) : null}
+        {currentPage === 'home' ? null : (
+          <>
+            {' · '}
+            <a href={homeUrl} className="site-footer__home-link">
+              Home
+            </a>
+          </>
+        )}
+      </p>
     </footer>
   )
 }

@@ -22,6 +22,7 @@
 @import './components/gallery.css' layer(components);
 @import './components/tile.css' layer(components);
 @import './components/logo-strip.css' layer(components);
+@import './components/consent.css' layer(components);
 @import './pages/home.css' layer(pages);
 @import './pages/test-plan.css' layer(pages);
 @import './utilities/visually-hidden.css' layer(utilities);

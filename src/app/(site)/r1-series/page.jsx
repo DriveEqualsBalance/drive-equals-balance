@@ -218,7 +218,7 @@ export default function R1SeriesPage() {
       <PartnerSection />
       </main>
 
-      <SiteFooter currentPage="project-r1" />
+      <SiteFooter currentPage="project-r1" analytics />
     </>
   )
 }

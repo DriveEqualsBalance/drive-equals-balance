@@ -274,6 +274,8 @@ Every style is in a component, layout, page or base file (§2.2). The entries be
 
 **Dialog** (`src/styles/components/dialog.css`; React: `members/Dialog.jsx`): native modal `<dialog class="dialog">` (showModal gives the focus trap, Escape and the inert page), 480px max, 8px corners, `--surface-1` with `--shadow-overlay`, a 70% black backdrop.
 
+**Consent banner** (`src/components/ConsentBanner.jsx`, `consent.css`): fixed bottom-left panel (full width on phones, max 34rem), `--surface-1` with `--shadow-overlay`, z-index 250 (above the nav, below the skip link). A labelled region, not a modal: the page stays usable. Body-face title, muted text, two equal `.button--secondary` buttons. Fixed position, so appearing doesn't shift the layout. See §6.4.
+
 **Notice and placeholder** (`src/styles/components/notice.css`): `.notice` is a `--surface-1` callout with a 3px kerb stripe (legal pages). `.placeholder` is a dashed box for something not there yet (an empty catalogue); `--media` is the darker frame for a lesson's video "coming soon" (`role="note"`).
 
 **Partner section** (`src/components/PartnerSection.jsx`, `#partner.partner`): main copy plus a "Get in touch" aside (Instagram, YouTube, and email when `PARTNER_EMAIL` is set).
@@ -302,8 +304,8 @@ Every style is in a component, layout, page or base file (§2.2). The entries be
 
 - **WCAG 2.2 AA** on every page. Text contrast ≥4.5:1 (≥3:1 for large text), focus ring and controls ≥3:1, targets ≥24px, one `h1`, a `<main id="main">`, a working skip link.
 - **Motion**: §2.1 rule 5.
-- **Media budget**: hero video ≤3 MB with a poster; no YouTube player before someone presses play (`<YouTubeEmbed>`, checked by `interactions.spec.js`); images sized with `width`/`height`. Still to meet (plan Phase 3): AVIF/WebP with `srcset`.
-- **Third-party scripts** load `async` and only on `(site)` pages. There's no consent banner yet (open item in the plan).
+- **Media budget**: hero video ≤3 MB with a poster; no YouTube player before someone presses play (`<YouTubeEmbed>`, checked by `interactions.spec.js`); photos through `next/image` (AVIF/WebP with `srcset`, §2.7).
+- **Third-party scripts** load `async`, only on `(site)` pages, and only after consent (§6.4).
 
 ### 5.2 Checks
 
@@ -315,6 +317,7 @@ Every style is in a component, layout, page or base file (§2.2). The entries be
 | | `a11y.spec.js`: axe WCAG 2.2 A/AA, signed out and signed in; serious or critical violations fail unless listed in `e2e/axe-baseline.json` (empty today) |
 | | `focus.spec.js`: tabs through every element, signed out and signed in; the ring is drawn and ≥3:1 against what's painted behind it |
 | | `interactions.spec.js`: hero video toggle; mobile menu Escape and breakpoint behaviour; YouTube facades (no player before a click, click and Enter load it with focus, failed thumbnails); the nav's light/dark switch and in-page links; an invalid sign-in field |
+| | `consent.spec.js`: no request to Google or Contentsquare before a choice, after "No thanks", or once consent is a year old; "Allow" loads both, then and on later pages; Cookie settings reopens with focus, and withdrawing clears `_ga` and reloads without them; no banner or Cookie settings on pages without analytics; axe on the banner |
 | | `images.spec.js`: the R1 cover is served as AVIF ≤120 KB through `/_next/image` on home and R1 (never the original JPEG), and R1 preloads it at high priority |
 | | `hero.spec.js`: the h1 is ≥4.5:1 (chalk against the 99th-percentile brightest pixel behind it, copy hidden) over ten frames of the home video and over the R1 photo; the dashed centre line is the only single-side dashed rule on home, R1, the test plan and sign-in |
 | | `typography.spec.js`: the display font swaps in with CLS <0.05 (font held back 1.5s) on home, R1, test plan, sign-in and privacy; when the browser default goes from 16px to 20px the root grows 1.25× and body copy and headings at least 1.1× (the fluid scale's `vw` part follows the window) |
@@ -388,7 +391,12 @@ Content data lives at the top of each page: `lessonGalleryVideos`, `testRouteGal
 
 ### 6.4 Third-party scripts and embeds
 
-- Google Analytics (`G-BYXXKSFK7M`) and Contentsquare, both `async`, in `(site)/layout.jsx` only.
+- Google Analytics (`G-BYXXKSFK7M`) and Contentsquare load only after the visitor allows them (PECR). `src/lib/consent.js` holds the IDs and the logic; `<ConsentBanner>` sits in `(site)/layout.jsx` only, so the test plan, member and legal pages never load analytics.
+  - The choice is stored in localStorage (`deb-consent`, `{ analytics, at }`) and asked again after 12 months. Nothing is set or loaded before the choice.
+  - "Allow" and "No thanks" are the same style and size: declining must be as easy as allowing.
+  - The footer's "Cookie settings" (`<SiteFooter analytics>`, on home and R1) reopens the banner and moves focus to it. Withdrawing after allowing deletes the `_ga*`, `_gid`, `_gat*` and `_cs_*` cookies and reloads, since loaded scripts can't be unloaded.
+  - To add another tracker: load it from `loadAnalytics()`, add its cookie prefix to `clearAnalyticsCookies()`, name it in the banner text and the privacy page, and add its host to `ANALYTICS` in `e2e/consent.spec.js`.
+  - Tests: `openPage()` pre-declines so the banner stays out of screenshots; pass `{ consent: 'ask' }` to see it.
 - YouTube embeds from `youtube-nocookie.com`, lazy.
 
 ### 6.5 Go backend and members area

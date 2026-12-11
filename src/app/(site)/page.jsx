@@ -220,7 +220,7 @@ export default function HomePage() {
       <PartnerSection />
       </main>
 
-      <SiteFooter currentPage="home" />
+      <SiteFooter currentPage="home" analytics />
     </>
   )
 }
