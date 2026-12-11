@@ -13,15 +13,13 @@ import { openPage } from './pages.js'
  */
 const KB = 1024
 const PAGE_BUDGET = {
-  total: 1536 * KB, // the plan's 1.5 MB, without the hero video (see VIDEO_BUDGET)
+  total: 1536 * KB, // the plan's 1.5 MB, hero video included
   Script: 200 * KB,
   Stylesheet: 30 * KB,
   Font: 25 * KB,
   Image: 400 * KB,
+  Media: 1100 * KB, // the home hero video (DESIGN.md §2.7); it never downloads with reduced motion or data saver
 }
-// The home hero video is counted on its own until it's re-encoded small enough to fit the page
-// budget (DESIGN.md §5.1: ≤3 MB). It never downloads with reduced motion or data saver on.
-const VIDEO_BUDGET = 3 * 1024 * KB
 const LCP_MS = 2500
 const CLS = 0.05
 const INP_MS = 200
@@ -57,13 +55,11 @@ for (const { path, interact } of pages) {
       await cdp.send('Network.enable')
       const responses = new Map()
       const bytes = {}
-      let video = 0
       cdp.on('Network.responseReceived', ({ requestId, type, response }) => responses.set(requestId, { type, url: response.url }))
       cdp.on('Network.loadingFinished', ({ requestId, encodedDataLength }) => {
         const response = responses.get(requestId)
         if (!response || new URL(response.url).hostname !== 'localhost') return
-        if (response.url.includes('hero-background')) video += encodedDataLength
-        else bytes[response.type] = (bytes[response.type] || 0) + encodedDataLength
+        bytes[response.type] = (bytes[response.type] || 0) + encodedDataLength
       })
 
       await openPage(page, path)
@@ -78,14 +74,13 @@ for (const { path, interact } of pages) {
       await page.waitForLoadState('networkidle')
 
       const total = Object.values(bytes).reduce((sum, n) => sum + n, 0)
-      const report = Object.fromEntries(Object.entries({ total, ...bytes, video }).map(([k, v]) => [k, `${Math.round(v / KB)} KB`]))
+      const report = Object.fromEntries(Object.entries({ total, ...bytes }).map(([k, v]) => [k, `${Math.round(v / KB)} KB`]))
       test.info().annotations.push({ type: 'weight', description: JSON.stringify(report) })
 
       expect(total, `total ${JSON.stringify(report)}`).toBeLessThanOrEqual(PAGE_BUDGET.total)
-      for (const type of ['Script', 'Stylesheet', 'Font', 'Image']) {
+      for (const type of ['Script', 'Stylesheet', 'Font', 'Image', 'Media']) {
         expect(bytes[type] || 0, `${type} ${JSON.stringify(report)}`).toBeLessThanOrEqual(PAGE_BUDGET[type])
       }
-      expect(video, 'hero video').toBeLessThanOrEqual(VIDEO_BUDGET)
     })
 
     test('LCP, CLS and INP are within budget on a throttled phone', async ({ page }) => {
