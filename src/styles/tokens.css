@@ -42,9 +42,9 @@
   --scrim-narrow: linear-gradient(to top, rgb(22 24 27 / 0.94), rgb(22 24 27 / 0.82) 60%, rgb(22 24 27 / 0.3));
   --scrim-top: linear-gradient(to bottom, rgb(22 24 27 / 0.7), rgb(22 24 27 / 0));
 
-  /* Type. Display falls back to the body face until Barlow Condensed is self-hosted (plan Phase 3). */
+  /* Type. --font-barlow comes from next/font (src/lib/fonts.js) on <html>, with its own metric-matched fallback. */
   --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: var(--font-body);
+  --font-display: var(--font-barlow, var(--font-body));
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --step--1: clamp(0.83rem, 0.8rem + 0.15vw, 0.9rem);
   --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);

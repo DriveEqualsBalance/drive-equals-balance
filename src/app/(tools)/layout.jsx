@@ -1,5 +1,6 @@
 import '@/styles/site.css'
 import { sharedMetadata } from '@/lib/page-metadata'
+import { displayFont } from '@/lib/fonts'
 
 export const metadata = sharedMetadata
 
@@ -9,7 +10,7 @@ export const metadata = sharedMetadata
  */
 export default function ToolsLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" className={displayFont.variable}>
       <body data-nav-theme="dark">
         <div id="app">{children}</div>
       </body>

@@ -96,7 +96,7 @@ The v2 theme (plan §4.2): six core colours and one derived, in `tokens.css`. Co
 
 **Supporting palette** (`tokens.css`, after the roles): the few other raw colours. Brand stripes (`--instagram`, `--red-600`), the form error and success tints (coral, greens), `--white`, `--black`, and translucent white and black (`--white-a12` is white at 12%) for hover fills, overlays and the test-plan rows. Reach for a role first; add a role if a palette value starts to carry a meaning.
 
-**Fonts**: `--font-body` (system stack), `--font-display` (the same until Barlow Condensed, plan Phase 3), `--font-mono` (code in member articles).
+**Fonts**: `--font-body` (system stack), `--font-display` (Barlow Condensed, falling back to the body stack), `--font-mono` (code in member articles).
 
 **Shape, size and motion**: `--radius-s` 4px (inputs, badges), `--radius-m` 8px (buttons, media, cards, panels, dialogs); `--target-m` 44px, `--target-l` 48px; `--dur-fast` 120ms, `--dur-base` 200ms, `--dur-slow` 320ms, all 0ms under reduced motion; `--ease-out`.
 
@@ -113,7 +113,7 @@ Third-party marks keep their brand colours only on the tile-link stripes (`--ins
 
 ### 2.4 Typography
 
-- **Faces**: `--font-body` is the system stack. `--font-display` (h1–h3) is the same stack until Barlow Condensed 600 is self-hosted (plan Phase 3). Weights 400 and 600 only.
+- **Faces**: `--font-display` is **Barlow Condensed 600** for h1 and h2 (h3 and label-sized headings use the body face; condensed type is cramped small). It's loaded by `next/font/google` in `src/lib/fonts.js`, applied as `--font-barlow` on `<html>` in all four root layouts: fetched from Google Fonts at build time (builds need network), served from this site (the members CSP `font-src 'self'` allows it), `font-display: swap`, latin subset 14.8 KB. next/font also writes a size-adjusted "Barlow Condensed Fallback" on local Arial, so the swap barely moves anything. `--font-body` is the system stack. Weights 400 and 600 only.
 - **Root**: `font: 100%/var(--leading-body) var(--font-body)`; `body` is `--step-0`. Headings are 600, sentence case, no tracking, `--text`, `text-wrap: balance`.
 
 Fluid scale (ratio ≈1.25, 360→1280px), `clamp(rem, rem + vw, rem)`:
@@ -311,7 +311,7 @@ Every style is in a component, layout, page or base file (§2.2). The entries be
 | | `focus.spec.js`: tabs through every element, signed out and signed in; the ring is drawn and ≥3:1 against what's painted behind it |
 | | `interactions.spec.js`: hero video toggle; mobile menu Escape and breakpoint behaviour; YouTube facades (no player before a click, click and Enter load it with focus, failed thumbnails); the nav's light/dark switch and in-page links; an invalid sign-in field |
 | | `hero.spec.js`: the h1 is ≥4.5:1 (chalk against the 99th-percentile brightest pixel behind it, copy hidden) over ten frames of the home video and over the R1 photo; the dashed centre line is the only single-side dashed rule on home, R1, the test plan and sign-in |
-| | `typography.spec.js`: when the browser default goes from 16px to 20px the root grows 1.25× and body copy and headings at least 1.1× (the fluid scale's `vw` part follows the window) |
+| | `typography.spec.js`: the display font swaps in with CLS <0.05 (font held back 1.5s) on home, R1, test plan, sign-in and privacy; when the browser default goes from 16px to 20px the root grows 1.25× and body copy and headings at least 1.1× (the fluid scale's `vw` part follows the window) |
 | `npm run lint:css` | No raw colours or px font sizes outside `tokens.css` |
 | `npm run check:members` | No Next API routes or Server Actions, no analytics in member or legal code |
 | `npm run test:api` | `go vet` and `go test -race` for the backend |

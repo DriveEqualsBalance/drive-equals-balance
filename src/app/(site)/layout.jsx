@@ -1,5 +1,6 @@
 import '@/styles/site.css'
 import { sharedMetadata } from '@/lib/page-metadata'
+import { displayFont } from '@/lib/fonts'
 
 export const metadata = sharedMetadata
 
@@ -11,7 +12,7 @@ const GA_MEASUREMENT_ID = 'G-BYXXKSFK7M'
  */
 export default function SiteLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" className={displayFont.variable}>
       <head>
         <script async src="https://t.contentsquare.net/uxa/c73a54caab0bd.js"></script>
         {/* Google tag (gtag.js) */}

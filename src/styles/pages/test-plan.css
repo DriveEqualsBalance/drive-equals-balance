@@ -31,7 +31,8 @@
 }
 
 .feedback-hero h1 {
-  max-width: 700px;
+  /* The full 760px column: at the largest size the heading fits on one line in Barlow and in its
+     fallback alike, so the font swap doesn't re-wrap it and push the panel down. */
   margin: 0 auto 0.85rem;
 }
 
@@ -79,6 +80,7 @@
 
 .feedback-photo__title {
   margin: 0 0 0.6rem;
+  font-family: var(--font-body); /* an h2 at label size: condensed type is for large headings */
   color: var(--white);
   font-size: 1rem;
   font-weight: 600;

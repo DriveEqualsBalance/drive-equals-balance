@@ -61,7 +61,7 @@ main:focus {
   outline-offset: 2px;
 }
 
-/* Headings: the display face, sentence case, no tracking, never orange. */
+/* Headings: sentence case, no tracking, never orange; the display face for h1 and h2. */
 h1,
 h2,
 h3 {
@@ -83,7 +83,9 @@ h2 {
   line-height: 1.15;
 }
 
+/* h3 and smaller labels use the body face: a condensed face looks cramped at small sizes. */
 h3 {
+  font-family: var(--font-body);
   font-size: var(--step-1);
   line-height: var(--leading-ui);
 }
