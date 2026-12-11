@@ -8,7 +8,7 @@ export default function MembersError({ reset }) {
   return (
     <>
       <SiteNav currentPage="members" theme="dark" signedIn={null} />
-      <main className="member-page" id="main" aria-labelledby="error-title">
+      <main className="member-page" id="main" tabIndex={-1} aria-labelledby="error-title">
         <div className="member-page__inner member-page__inner--narrow">
           <header className="member-hero">
             <p className="member-eyebrow">Members</p>

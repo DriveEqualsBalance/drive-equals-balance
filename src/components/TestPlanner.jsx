@@ -488,7 +488,7 @@ export default function TestPlanner() {
   const planModuleName = plan ? moduleNames[plan.module] : ''
 
   return (
-    <main className="feedback-page" id="main">
+    <main className="feedback-page" id="main" tabIndex={-1}>
       <section className="feedback-hero" aria-labelledby="feedback-title">
         <p className="feedback-eyebrow">
           Your next step <span className="beta-tag">Beta</span>

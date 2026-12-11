@@ -13,7 +13,7 @@ export default function PageShell({ currentPage, signedIn, width = 'wide', label
   return (
     <>
       <SiteNav currentPage={currentPage} theme="dark" signedIn={signedIn} />
-      <main className="member-page" id="main" aria-labelledby={labelledBy}>
+      <main className="member-page" id="main" tabIndex={-1} aria-labelledby={labelledBy}>
         <div className={`member-page__inner member-page__inner--${width}`}>{children}</div>
       </main>
       <SiteFooter currentPage={currentPage} />
