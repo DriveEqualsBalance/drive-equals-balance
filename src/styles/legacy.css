@@ -1,5 +1,7 @@
 :root {
-  font: 18px/145% var(--sans);
+  /* A percentage, not px, so text follows the reader's browser font-size setting.
+     112.5% = 18px and 100% = 16px at the default, as before. */
+  font: 112.5%/145% var(--sans);
   letter-spacing: 0.18px;
   color-scheme: light;
   color: var(--text);
@@ -10,7 +12,7 @@
   -moz-osx-font-smoothing: grayscale;
 
   @media (max-width: 1024px) {
-    font-size: 16px;
+    font-size: 100%;
   }
 }
 
@@ -76,11 +78,11 @@ h1 {
   font-family: var(--heading);
   font-weight: 500;
   color: var(--text-h);
-  font-size: 56px;
+  font-size: 3.1111rem; /* 56px at the 18px root */
   letter-spacing: -1.68px;
   margin: 32px 0;
   @media (max-width: 1024px) {
-    font-size: 36px;
+    font-size: 2.25rem; /* 36px at the 16px root */
     margin: 20px 0;
   }
 }
@@ -89,12 +91,12 @@ h2 {
   font-family: var(--heading);
   font-weight: 500;
   color: var(--accent-ink);
-  font-size: 24px;
+  font-size: 1.3333rem; /* 24px at the 18px root */
   line-height: 118%;
   letter-spacing: -0.24px;
   margin: 0 0 8px;
   @media (max-width: 1024px) {
-    font-size: 20px;
+    font-size: 1.25rem; /* 20px at the 16px root */
   }
 }
 p {
