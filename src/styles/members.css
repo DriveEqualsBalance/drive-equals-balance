@@ -1,0 +1,8 @@
+/*
+ * Stylesheet entry for the members and legal pages. legacy-members.css shares the legacy
+ * layer and comes second, exactly as members.css followed style.css before, so the cascade
+ * between the two files is unchanged.
+ */
+@import './order.css';
+@import './legacy.css' layer(legacy);
+@import './legacy-members.css' layer(legacy);

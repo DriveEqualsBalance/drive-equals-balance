@@ -1,5 +1,5 @@
 /* ——— Member, auth and legal pages (src/app/(members), src/app/(legal)) ———
- * Imported only by those root layouts, after style.css. Dark page like /test-plan/ (.feedback-page).
+ * Imported only by those root layouts, after legacy.css (see styles/members.css). Dark page like /test-plan/ (.feedback-page).
  * No inline styles anywhere: the member pages' CSP is style-src 'self'. */
 
 .member-page {
@@ -337,7 +337,7 @@
   margin: 0;
 }
 
-/* Extra buttons (with .btn from style.css) */
+/* Extra buttons (with .btn from legacy.css) */
 .member-btn--quiet {
   min-height: 48px;
   background: transparent;

@@ -1,5 +1,4 @@
-import '@/style.css'
-import '@/members.css'
+import '@/styles/members.css'
 import { sharedMetadata } from '@/lib/page-metadata'
 import SessionKeepAlive from '@/components/members/SessionKeepAlive'
 

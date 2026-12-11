@@ -1,0 +1,7 @@
+/*
+ * Stylesheet entry for the marketing and tool pages. See docs/design-system-plan.md §5.
+ * Today's styles live in the legacy layer, unchanged; new layers override them by order,
+ * not specificity, so components can move out of legacy one at a time.
+ */
+@import './order.css';
+@import './legacy.css' layer(legacy);

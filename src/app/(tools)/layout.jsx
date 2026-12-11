@@ -1,4 +1,4 @@
-import '@/style.css'
+import '@/styles/site.css'
 import { sharedMetadata } from '@/lib/page-metadata'
 
 export const metadata = sharedMetadata
