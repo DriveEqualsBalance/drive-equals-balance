@@ -1,0 +1,413 @@
+# Design system and frontend standards plan
+
+Status: proposal · 2026-12-11
+Scope: `index.html`, `r1-series.html`, `test-plan/index.html`, `src/style.css` (2,819 lines), `src/*-html.js`, `src/main.js`, `src/r1-series.js`, `src/test-plan.js`, `DESIGN.md`
+Method: read every file above, rendered all three pages with `npm run dev` at 1440×900 and 375×812, measured contrast and computed styles in the browser, and counted raw values in `style.css` with `grep`.
+
+---
+
+## 1. Summary
+
+Drive Equals Balance is a UK motorcycle instructor's site. Learners working through CBT to DAS come for lessons and test routes, sponsors and creators come for partnerships, and the `/test-plan/` beta turns a DVSA report into a practice plan. The footage (helmet-cam, hi-vis, an R1 with L-plates) is strongly on-brand. The CSS around it reads like a Vite starter with Tailwind greys added, though. `style.css` has 12 root tokens, four of them unused, against **39 unique hex values, 66 unique `rgba()` values, 27 font sizes, 11 radii and 14 breakpoint widths**. The colour system is half-built: the default text colour is white on a white background, and a `prefers-color-scheme: dark` block recolours the tokens but not the hard-coded white sections. In dark mode, which is how the review browser ran, every `h2` renders `#FF8533` on white at **2.43:1** and the page gutters turn `#16171d`. Brand orange fails AA everywhere it sits on white (2.94:1 as text, and 2.94:1 for white text on orange buttons). The home hero is a **54.5 MB, 1080p HEVC `.mov` with an audio track**, autoplaying with `preload="auto"`, no poster and no pause control. Everything is rendered from JS strings, so crawlers, link previews and no-JS visitors get an empty `<div id="app">`. I recommend **committing to a single dark "tarmac" theme**. `/test-plan/` already does this and is the most coherent page. Use orange as a *signal* (the primary action, the current page, focus), never as heading colour. Add a condensed signage-style display face and a real token layer. Spend the boldness on one place, the hero, and keep everything else quiet.
+
+---
+
+## 2. What's working (keep)
+
+- **Subject matter and voice.** First-person copy from Dan, British spelling, real UK licence vocabulary (CBT, A2, DAS, Mod 1/2, DVSA). The helmet-cam hero footage and the R1 cover photo are original and specific. Nothing about them is stock.
+- **BEM naming** (`site-nav__toggle`, `partner__cta--youtube`) is consistent enough to migrate block by block.
+- **`:focus-visible` is used everywhere** (28 outline rules), not `:focus`, and it isn't suppressed.
+- **Target sizes.** Footer links, steppers, flags and nav links are ≥44px (measured mobile menu links: 47px; CTA: 44px).
+- **ARIA basics are right:** `aria-expanded`/`aria-controls` on the menu toggle (`site-nav-html.js:22-27`), `aria-current="page"`, `aria-labelledby` on sections, `aria-hidden` on decorative video and SVGs, `role="status"` on the feedback status line (`test-plan.js:150`).
+- **`/test-plan/` is the strongest page:** fieldsets and legends, a print stylesheet (`style.css:2748-2814`), state saved to `localStorage`, `scrollIntoView` that respects reduced motion (`test-plan.js:86-88`), tabular stepper inputs and honest privacy copy.
+- **Modern bits already in place:** native CSS nesting, `svh` units, `env(safe-area-inset-*)`, `text-wrap: balance` on the hero h1, `:has()` for checked states, scroll-snap gallery, intrinsic `width`/`height` on sponsor logos, `import.meta.env.BASE_URL` portability.
+- **The orange itself.** It's the logo's colour and the hi-vis colour in the footage. Keep the hue and fix how it's used.
+
+---
+
+## 3. Findings
+
+Severity: **High** = fails WCAG 2.2 AA, breaks on a major browser, or costs >1s of load time. **Med** = visible inconsistency or maintainability debt. **Low** = polish.
+
+### 3.1 Design system
+
+| # | Sev | Finding | Evidence | Fix |
+|---|---|---|---|---|
+| D1 | High | **Tokens cover a fraction of the values.** 12 custom properties are defined, and `--code-bg`, `--social-bg`, `--shadow` and `--mono` are unused. The stylesheet contains 118 hex literals (39 unique), 134 `rgba()` (66 unique), 63 `font-size` declarations (27 unique), 11 radii (`0, 1, 2, 4, 6, 8, 10, 12, 16, 999px`, plus `0 10px 10px 0`), 12 letter-spacings, 19 `box-shadow`s, 4 durations (`.12s .15s .2s .28s`) and z-indices `0,1,2,3,200`. | `style.css:1-50`; counts from `grep` | §4 token set; Phase 1 maps every literal to a token. |
+| D2 | High | **The colour scheme contradicts itself.** `--text: #ffffff` and `--bg: #ffffff` (`:2-4`) plus `color-scheme: light dark` (`:21`). The dark block (`:34-50`) changes tokens, but the sections hard-code `#fff` (`:762`, `:1064`, `:1083`). Measured in dark mode: `h2` = `rgb(255,133,51)` on white = **2.43:1**, and gutters at 1440px are `#16171d` beside a white 1126px column (screenshot). | `style.css:1-50, 760-774` | Choose one theme (dark, §4) and set `color-scheme: dark` once. Delete the media-query block. |
+| D3 | Med | **Feedback page has its own orange.** `#ff9a58` appears 14 times and `#ffb788` for hover, alongside `--accent`, `--accent-hover`, `#ff6600` (`.beta-tag :1973`), `#c2410c` and `#b91c1c` badges. There are four orange tones with no names. | `style.css:2047, 2153, 2233, 2658…` | One `--signal` plus one `--signal-ink`. The focus ring becomes a token. |
+| D4 | Med | **Duplicate components.** There are 3 identical 16:9 video wrappers (`.mission__video :1040`, `#lessons .video-container :1460`, `.lessons-gallery__embed :1534`), and the media shadow is copied 6 times. There are 5 button implementations: `.btn`, `.watch-all-videos :1422`, `.lessons-gallery__cta-card :1552`, `.site-nav__link--cta :348` and `.text-button :2228`. There are 5 uppercase eyebrow variants (`:907, 1007, 1151, 1295, 2021`). Footer `--social`/`--contact` blocks are byte-identical (`:1784-1810`). | as cited | §4.9 component inventory: `.button`, `.media`, `.section`, `.tile`. |
+| D5 | Med | **Layout classes are borrowed by meaning.** R1 sections use `.mission`, `.mission__grid` and `.mission__eyebrow` (`r1-series.js:100-176`). `.featured` and `.mission` share one rule. | `r1-series.js`, `style.css:760` | Neutral layout primitives: `.section`, `.split`, `.stack`. |
+| D6 | Med | **14 breakpoint widths**, with off-by-one pairs: 520, 600, 640, 768/769, 899/900/901, 1024/1025. The gallery uses `min-width:1024px` (`:1527`), but the footer and type switch at `max-width:1024px`, so at exactly 1024px both rules apply. | `grep @media` | 3 breakpoints (40/48/64rem). Use container queries for components (§4.7). |
+| D7 | Med | **Dead code** carried from the Vite template and an abandoned OCR approach: `.hero .base/.framework/.vite` (`:113-150`), `code/.counter` (`:98-111`), `#docs` (`:1275`), `#spacer` (`:1604`), `.site-nav__brand-text` (`:237-247`), `.site-footer__text` (`:1686`). Unused files: `src/assets/hero.png`, `logo-white.png`, `javascript.svg`, `vite.svg`, `public/favicon-1.svg` (the Vite logo), and 6 unused sprite symbols in `public/icons.svg`. | as cited | Delete in Phase 0. |
+| D8 | Low | `#app { text-align: center }` (`:156`), then nearly every block resets to `left`. | `style.css:156, 172, 768, 1065…` | Remove. Centre only the hero. |
+
+### 3.2 Visual identity
+
+| # | Sev | Finding | Evidence | Fix |
+|---|---|---|---|---|
+| V1 | High | **The site reads as a template, not a riding brand.** The type is system-ui at weight 500 with orange h2s and Tailwind greys (`#111827 #1f2937 #374151 #4b5563 #6b7280 #e5e7eb #f9fafb`). The cards are 10–12px rounded with the same grey shadow. Nothing in the type, shape or spacing comes from roads, signage or kit. The footage carries all the identity. | Desktop screenshots, home and R1 | §4: tarmac surfaces, signage-derived condensed display face, hard 4–8px corners, road-line motif used once. |
+| V2 | Med | **Generic AI-design tells present:** (a) **ALL-CAPS tracked eyebrows** over headings: "DRIVE EQUALS BALANCE" repeats the logo directly above the h1 (`main.js:92`), "PROJECT R1" sits above "Full A licence…" (`main.js:123`), "PEOPLE" above "Collaboration" (`r1-series.js:130`), "GET IN TOUCH" (`partner-section-html.js:35`), "YOUR NEXT STEP" (`test-plan.js:100`). (b) **Identical rounded cards with one grey shadow** (6 copies of the media shadow). (c) **Gradient washes**: the partner section `#f9fafb→#fff` (`:1083`), an orange radial glow on `/test-plan/` (`:1995`), and three stacked gradients in the hero scrim (`:606-622`). (d) **A chevron appended to every footer partner link** (`:1723-1733`), which wraps onto its own line beside "Pass Masters Motorcycle Training" at 1440px. (e) **"A · B" meta strings** (`site-footer-html.js:30`, `test-plan.js:114`). (f) The `/test-plan/` page is near-black with a single orange glow. It's a legitimate brand colour, but the glow makes it read like the "dark + acid accent" template. Absent: 01/02/03 markers and fade-slide-up animations. | as cited | Delete eyebrows that repeat the heading or the logo, and keep a label only where it adds information (e.g. "Beta"). Replace shadows with surface steps on dark. Remove washes. Use plain underlined links and an external-link icon only on links that leave the site. |
+| V3 | Med | **Orange is overused, so nothing is emphasised.** Every h2, eyebrow, inline link, bullet, primary button, footer link, nav CTA and focus ring is orange. On the home page at 1440px, 7 different element types are orange above the fold. | screenshots | Orange marks **one primary action per view**, plus the current nav item and focus. Headings use `--chalk`. |
+| V4 | Med | **No type scale.** Sizes run 56/36px (h1), `clamp(2rem,6vw,3.4rem)` (feedback h1), 24/20px (h2), and then 1.6, 1.35, 1.05, 0.98, 0.95, 0.92, 0.9, 0.88, 0.85, 0.84, 0.8, 0.8125, 0.78, 0.75, 0.7, 0.68rem. Weights include a synthetic 650 (feedback page), and `font-synthesis: none` stops faux bold. | `style.css:69-93, 2028`, `grep font-size` | 7-step fluid scale (§4.3). |
+| V5 | Med | **The hero is crowded, and the brand sits under the copy.** On the home page the orange eyebrow sits over the black-and-red helmet and is illegible (screenshot, 1440px). On R1 the h1 and eyebrow sit across the riders' chests and faces. The R1 hero is plain black until the 432 KB JPG arrives, because the image is injected by JS (screenshot taken right after navigation). The desktop nav logo is 100×100px, which makes the bar 108px tall, 12% of a 900px viewport. When the bar turns white it hides section headings: "Test routes" was under the bar at scroll 2300. | screenshots; `style.css:390-401` | Hero copy goes bottom-left over a single directional scrim. Logo becomes an SVG at 40–48px. Nav height ≤64px. |
+| V6 | Low | **Partner logos need a light surface.** PassmastersMC and RNC are raster logos on white. This is why a dark theme still needs one light "concrete" strip. | `r1-series.js:179-236` | A sponsor strip on `--chalk`. |
+| V7 | Low | **Big gap under the Project R1 teaser title.** The grid uses `align-items: center`, so on desktop the body copy floats about 80px below the h2 (screenshot). | `style.css:994` | `align-items: start`. |
+
+### 3.3 Accessibility (WCAG 2.2 AA)
+
+Measured ratios use the WCAG relative-luminance formula, run in the page.
+
+| # | Sev | Finding | Evidence | Fix |
+|---|---|---|---|---|
+| A1 | High | **Orange text on white fails.** `#FF6600`/`#fff` = **2.94:1**. It's used for every h2 (24px/500, which needs 3:1 as large text, so it fails), eyebrows at 0.7–0.8rem (need 4.5:1), `.featured__inline-link` and the footer home-link hover. In dark mode `#FF8533` = **2.43:1**. | `style.css:85, 815, 908, 1008, 1296` | On dark surfaces orange text is 6.20:1. On the one light strip use `--signal-ink #B34700` (5.50:1). |
+| A2 | High | **White on orange buttons fails:** 2.94:1. This affects `.btn--primary`, `.watch-all-videos`, `.lessons-gallery__cta-card` and the nav "Partner" pill. | `style.css:349-351, 1349-1352, 1428-1429, 1564-1565` | Tarmac text on orange = **6.20:1** (§4.2). |
+| A3 | High | **Hero video: no pause control and ignores reduced motion.** It's a 53.7s loop that autoplays, which falls under 2.2.2 (Pause, Stop, Hide: motion over 5s). `prefers-reduced-motion` is only used for scroll behaviour and the nav transition. | `main.js:85-90, 249-262` | Don't autoplay under `prefers-reduced-motion: reduce` (show the poster). Add a visible pause/play toggle (≥24px, labelled). |
+| A4 | High | **No `<main>` landmark and no skip link** on `/` and `/r1-series.html`. Measured: `main: 0`. `/test-plan/` has `<main id="main">` but still no skip link. | `main.js:83-247`, `r1-series.js:53-247` | Wrap content in `<main id="main">`. Make `<a class="skip-link" href="#main">` the first focusable element. |
+| A5 | Med | **Focus ring is invisible against orange.** The `.btn--primary` focus outline is `--accent`, 3px offset. On white that's 2.94:1, below the 3:1 non-text contrast in 1.4.11, and it's the same colour as the button it surrounds. | `style.css:1373-1376` | One global `:focus-visible` ring in `--chalk` on dark (16.01:1), 2px plus a 2px offset. |
+| A6 | Med | **Low-opacity controls.** Hero social icons sit at `opacity: .45` over video (`:698`), so contrast depends on the frame and is visibly faint in the screenshots. Footer meta is `rgba(255,255,255,.45)` on `#000` = **4.43:1** at 13px (`:1930`), just below 4.5. | as cited | Icons at full opacity on a scrim chip. Meta text as `--kerb` (7.50:1). |
+| A7 | Med | **Mobile menu focus.** Escape closes the menu but doesn't return focus to the toggle. Focus doesn't move into the menu on open. The label "Open page sections menu" is inaccurate, since the menu also links to other pages. Clicking outside the menu closes it, which is fine. | `init-site-nav.js:41-89` | Return focus on Escape. Label it "Menu" (state is in `aria-expanded`). Consider `<dialog>` or the Popover API for the mobile sheet. |
+| A8 | Med | **Vague link text and title-case button labels.** "here" (`r1-series.js:154`) fails 2.4.4 out of context. "About Project R1" is duplicated as both a button and an image-link with `aria-label="About Project R1 (opens Project R1 page)"` (`main.js:132-140`), so screen readers hear two adjacent links to the same place. | as cited | Make the image `aria-hidden`/`tabindex="-1"`, or make the whole card one link. Rewrite "here". |
+| A9 | Med | **`aria-labelledby` on a plain `<div>`** (`main.js:217, 227`) does nothing without a role. | as cited | Use `<section>`. |
+| A10 | Low | `role="presentation"` on the R1 fact card's wrapper (`r1-series.js:115`) is harmless but noise. The fact "list" is really a description list. | as cited | `<dl>` with `<dt>`/`<dd>`. |
+| A11 | Low | The root font is set in px (`font: 18px/145%`, `16px` ≤1024px, `style.css:19-31`), which overrides the user's default font-size setting. | as cited | `font-size: 100%`, with fluid steps in rem (§4.3). |
+
+### 3.4 Responsive and CSS architecture
+
+| # | Sev | Finding | Evidence | Fix |
+|---|---|---|---|---|
+| R1 | Med | **Specificity escalation.** Examples: `.site-nav.site-nav--on-light .site-nav__list a:not(.site-nav__link--cta):hover` (`:523`), ID-scoped rules `#lessons p { color:#000 }` (`:1068`), `#lessons .value-bullets li` (`:1403`), `#center .hero-main h1` (`:1300`), `:visited` patches `a.btn.btn--primary:visited` (`:1378-1384`), and 4 `!important`s (`:2059, 2695, 2754, 2811`). Two `aria-current` rules say the same thing (`:376-382`). | as cited | Cascade layers plus `:where()` in base and reset (§5). Remove the IDs from selectors. |
+| R2 | Med | **Nav theming runs on scroll in JS**, using `getBoundingClientRect` on every scroll event (`init-site-nav.js:25-39`). It also sets inline custom properties per scroll tick on mobile (`:10-23`). | as cited | With one dark theme there's no light/dark swap to compute. Keep a single `IntersectionObserver` on the hero to toggle "solid". Drop the per-frame alpha fade. |
+| R3 | Med | **Fluid type is used once** (feedback h1). Everything else snaps at 1024px. | `style.css:76, 90` | `clamp()` scale (§4.3). |
+| R4 | Low | **No container queries or logical properties.** The media/copy splits (`.mission__grid`, `.lessons__grid`, `.partner__layout`) all switch at the viewport's 900px, whatever their container width. There are 28 physical `left/right/padding-left/margin-left` declarations. | `grep` | `@container` for `.split` and the gallery. Use `inset-inline`, `padding-inline-start`. |
+| R5 | Low | **Content column vs full-bleed.** The white sections are capped at 1126px, but the footer is full-bleed black. On wide screens the page has ragged edges (screenshot at 1440px). | `style.css:764, 1634` | Full-bleed sections with an inner `.wrap`. |
+
+### 3.5 Performance
+
+| # | Sev | Finding | Evidence | Fix |
+|---|---|---|---|---|
+| P1 | High | **Hero video is 54.5 MB.** `public/hero-background.mov`: HEVC, 1920×1080, 53.7s, ~8.1 Mbps, **with an AAC audio track** that is always muted. `preload="auto"`, no `poster`, one source (sent twice, `main.js:86-87`). In the review browser `canPlayType('video/quicktime')` and `canPlayType('video/mp4; codecs="hvc1"')` both returned `""` (it still played, because the browser on macOS used the platform decoder). Firefox and Chrome on Windows/Linux without HEVC support get the `#0a0a0c` fallback: a black hero. | `ls -la public`, `mdls` | Cut an 8–12s loop. Export 1280×720 **AV1 WebM (~1.5 MB) + H.264 MP4 (~3 MB)**, strip audio (`-an`). Add an AVIF/JPEG poster (≤80 KB). `preload="none"`, then start playback from JS only when the hero is visible, motion is allowed and `navigator.connection.saveData` is not set. |
+| P2 | High | **9 YouTube iframes on the home page.** The mission and lessons embeds have no `loading="lazy"` (`main.js:168, 206`). Each iframe pulls roughly 0.5–1 MB of YouTube JS when it loads. | `document.querySelectorAll('iframe').length === 9` | Use a facade (a thumbnail plus a play button that swaps in `youtube-nocookie.com/embed/...?autoplay=1` on click), as in `lite-youtube`. Until then, add `loading="lazy"` to every embed. |
+| P3 | High | **LCP image injected by JS.** The R1 hero `<img>` only exists after `r1-series.js` runs, so the preload scanner can't find it, and the hero was black when the screenshot was taken. `r1-cover.JPG` is 1522×702, 432 KB, with no `srcset` and no modern format. The same file is the home teaser, displayed at 468×263. | `r1-series.js:62-67`, `main.js:141-148` | Put the hero markup in the HTML (§5.3). Use `<picture>` with AVIF/WebP and a `srcset` at 640/1024/1600w, plus `<link rel="preload" as="image" imagesrcset>`. |
+| P4 | Med | **Logo and favicon.** `logo.png` is 400×400 and 97 KB, displayed at 44–100px. `public/favicon.svg` is **664 KB** because it wraps an embedded raster (`data:image` inside an SVG). | `sips`, `grep data:image` | Redraw the D=B mark as true vector SVG (<5 KB). Add a favicon set: 32px `.ico`, `apple-touch-icon` 180px, and a 512px maskable icon in `site.webmanifest`. |
+| P5 | Med | **Render-blocking third parties.** Contentsquare loads synchronously in `<head>` (`index.html:7`, `r1-series.html:11`). gtag sits between `</head>` and `<body>` (`index.html:10-18`), which is invalid HTML. Neither waits for consent. | as cited | `async`/`defer`, placed inside `<head>`. Load both after consent (PECR). |
+| P6 | Low | **No web fonts today** (good for performance). If the display face in §4.3 is added, self-host a woff2 latin subset of one weight (~20 KB), use `font-display: swap`, and add a metric-matched fallback (`size-adjust`) to avoid CLS. | — | — |
+
+### 3.6 SEO and meta
+
+| # | Sev | Finding | Evidence | Fix |
+|---|---|---|---|---|
+| S1 | High | **Home `<title>` is the package slug** `drive-equals-balance` and there's no meta description. | `index.html:8` | "Motorcycle lessons and test-route videos — Drive Equals Balance" plus a ~150-character description. |
+| S2 | High | **Content only exists after JS runs.** Every page ships `<div id="app"></div>`. Social scrapers (WhatsApp, Facebook, LinkedIn, iMessage) don't run JS, so shares get no preview. Google has to render to index anything. | all HTML files | Build-time HTML (§5.3). |
+| S3 | Med | **No Open Graph/Twitter cards, no `link rel=canonical`, no `theme-color`, no `apple-touch-icon`, no manifest.** | HTML heads | Add per page. The OG image is a 1200×630 crop of the hero/R1 cover. `theme-color: #16181B`. |
+| S4 | Med | **Facts contradict each other.** The R1 meta says "five-part" (`r1-series.html:9`), but the fact card says "Seven episodes" (`r1-series.js:117`). The "Episodes rolling through May and June 2026" schedule (`:120`) and "New episodes land on YouTube through 2026" (`:167`) are stale as of December 2026. | as cited | Fix the copy. Keep series facts in one data object. |
+| S5 | Low | YouTube embeds use `youtube.com` rather than `youtube-nocookie.com`. There's no structured data (`Person`/`Organization`, `VideoObject` for the featured lessons). | `main.js:49` | Switch the domain. Add JSON-LD when the HTML is static. |
+
+### 3.7 Content and UX copy
+
+| # | Sev | Finding | Evidence | Fix |
+|---|---|---|---|---|
+| C1 | Med | **The nav's one CTA targets sponsors, not learners.** The orange pill is "Partner", while "Book a lesson" (the primary learner action) appears only in the hero. | `site-nav-html.js:39` | The nav CTA becomes "Book a lesson". "Partner" becomes a normal link. |
+| C2 | Med | **Title Case on CTAs and headings**, where the site's own voice is sentence case: "Book a Lesson", "Watch Free Lessons", "My Mission", "Partner With Drive Equals Balance". | `main.js:97-98, 157`, `partner-section-html.js:26` | Sentence case: "Book a lesson", "Watch free lessons". |
+| C3 | Med | **The hero lede is generic.** "Practical coaching for balance, control, and calm riding" could belong to any school, and it uses the US spelling "leveling" (`main.js:94`). The name's idea, that drive equals balance, is never explained. | `main.js:93-94` | Say who it's for and what it gets them, e.g. "Free Mod 1 and Mod 2 lessons from a working instructor, plus real test-route rides around London." Fix the spelling to "levelling". |
+| C4 | Low | **Vague or duplicated CTAs.** "Where to watch" (R1 hero) scrolls to a section that just links to YouTube. "Watch on Drive Equals Balance" is unclear. "Show Me tell Me" has inconsistent casing (`main.js:18`). | as cited | "Watch episode 1 on YouTube" (and set `r1SeriesYoutubeVideoId`). "Show me, tell me". |
+| C5 | Low | **The sponsor list is maintained twice**: logos in `r1-series.js:179-236` and text links in `site-footer-html.js:38-65`. | as cited | One `SPONSORS` array in `site-constants.js`. |
+
+---
+
+## 4. Proposed design system v2
+
+### 4.1 Direction
+
+**Tarmac, kit and signage.** The site should feel like standing in a test-centre car park: dark asphalt, a hi-vis orange that means "act here", plain white road-sign lettering, and hard edges. The things learners see and use (route videos, the practice plan, booking) sit on quiet surfaces. The boldness is spent on **one element: the hero**. That means full-bleed helmet-cam footage and one large condensed sentence-case headline at the bottom-left, with a single dashed white "centre line" rule under it, the only place that motif appears. Everything below the hero stays calm and plain.
+
+**Generic defaults deliberately avoided:**
+- *Cream background + serif + terracotta.* There is no editorial heritage here, and a serif would fight the sport and sign-language register.
+- *Near-black + one glowing acid accent with radial glows.* Orange stays, because it's the logo and the hi-vis, but with **no glows, no gradients, and no orange headings**. It is reserved for actions.
+- *Tailwind grey ramp and identical rounded shadowed cards.* These are replaced by three named surfaces and borders. Radii top out at 8px.
+- *Tracked uppercase eyebrows over every heading.* These are removed. The one uppercase element allowed is the small "Beta" tag.
+- *Light/dark auto-switching.* This audience doesn't need it, and the half-built version is the source of A1 and D2. The site ships one theme, `color-scheme: dark`, and print stays light.
+
+### 4.2 Colour (6 core values + 1 derived)
+
+| Token | Hex | Role |
+|---|---|---|
+| `--tarmac` | `#16181B` | Page background, text on orange |
+| `--asphalt` | `#24272B` | Raised surfaces: panels, cards, nav menu, inputs |
+| `--chalk` | `#F2F3F4` | Primary text on dark, focus ring, the one light strip (sponsors) |
+| `--kerb` | `#A3A9B0` | Secondary text, captions, meta, borders at 30% |
+| `--signal` | `#FF6A13` | Primary-action fill, current nav item, links on dark |
+| `--lplate` | `#C8102E` | Dangerous-fault badge and error state (the red on a learner's L-plate). Fill only. |
+| `--signal-ink` *(derived)* | `#B34700` | Orange text on the light sponsor strip only |
+
+**Verified contrast pairs** (WCAG 2.x, computed):
+
+| Foreground / background | Ratio | Use | Passes |
+|---|---|---|---|
+| `--chalk` / `--tarmac` | 16.01 | body, headings | AAA |
+| `--kerb` / `--tarmac` | 7.50 | secondary text | AAA |
+| `--kerb` / `--asphalt` | 6.33 | text in panels | AA |
+| `--signal` / `--tarmac` | 6.20 | links, current item | AA |
+| `--signal` / `--asphalt` | 5.23 | links in panels | AA |
+| `--tarmac` / `--signal` | 6.20 | **primary button label** | AA |
+| `#FFFFFF` / `--lplate` | 5.88 | danger badge | AA |
+| `--signal-ink` / `#FFFFFF` | 5.50 | orange text on light strip | AA |
+| `--signal-ink` / `--chalk` | 4.95 | same, on chalk | AA |
+| *(rejected)* `#FFFFFF` / `#FF6600` | 2.94 | current buttons | fails |
+| *(rejected)* `#FF6600` / `#FFFFFF` | 2.94 | current h2s | fails |
+
+Hover and pressed states use `color-mix(in oklch, var(--signal), var(--chalk) 15%)` and `… var(--tarmac) 15%` instead of new hex values.
+
+### 4.3 Typography
+
+- **Display:** **Barlow Condensed** 600 (OFL, self-hosted woff2, latin subset). It was drawn from highway signage and number plates, so it comes from the same world as the content. Set in **sentence case**, as UK road signs are (Transport is mixed case), with no tracking. Used for h1–h2 only.
+- **Body/UI:** keep the system stack (`system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`). It costs nothing and is very legible on phones in bright light. Weights are 400 and 600 only. No 500, no synthetic 650.
+- **Numbers:** `font-variant-numeric: tabular-nums` for fault counts, steppers and episode numbers.
+- **Measure:** body copy `max-inline-size: 65ch`. The current 38rem is about 70ch at 0.98rem, which is OK but implicit.
+- **Line-height:** 1.55 for body, 1.1 for display, 1.3 for UI.
+
+Fluid scale, ratio ≈1.25, interpolated 360→1280px:
+
+| Step | Token | Value | Use |
+|---|---|---|---|
+| −1 | `--step--1` | `clamp(0.83rem, 0.80rem + 0.15vw, 0.90rem)` | captions, meta, badges |
+| 0 | `--step-0` | `clamp(1.00rem, 0.96rem + 0.20vw, 1.125rem)` | body |
+| 1 | `--step-1` | `clamp(1.20rem, 1.13rem + 0.35vw, 1.40rem)` | lede, h3 |
+| 2 | `--step-2` | `clamp(1.44rem, 1.31rem + 0.60vw, 1.75rem)` | h3 display, card titles |
+| 3 | `--step-3` | `clamp(1.73rem, 1.50rem + 1.10vw, 2.25rem)` | h2 |
+| 4 | `--step-4` | `clamp(2.07rem, 1.70rem + 1.90vw, 3.10rem)` | page h1 (R1, test-plan) |
+| 5 | `--step-5` | `clamp(2.50rem, 1.90rem + 3.00vw, 4.50rem)` | home hero h1 only |
+
+### 4.4 Space, radii, elevation, motion, layers, breakpoints
+
+- **Space** (rem, 4px base): `3xs .25`, `2xs .5`, `xs .75`, `s 1`, `m 1.5`, `l 2`, `xl 3`, `2xl 4`. Sections use `--space-section: clamp(3rem, 2rem + 5vw, 6rem)` and gutters `--gutter: clamp(1rem, 0.5rem + 2.5vw, 2rem)`.
+- **Radii:** `--radius-s 4px` (inputs, badges, focus), `--radius-m 8px` (buttons, media, panels), `--radius-pill 999px` (status tags only). Kerbs and signs have hard edges, so the 10/12/16px values go.
+- **Elevation:** surface steps, not shadows (`tarmac → asphalt`, plus a 1px `--line` border). One `--shadow-overlay: 0 12px 32px rgb(0 0 0 / .45)` for the mobile menu sheet only.
+- **Motion:** `--dur-fast 120ms` (hover colour), `--dur-base 200ms` (menu, toggles), `--dur-slow 320ms` (menu sheet height). `--ease-out: cubic-bezier(.2,.7,.2,1)`. A global reduced-motion rule sets all durations to `0ms` and stops the hero video. No scroll-triggered entrance animations.
+- **Z-index:** `--z-raised 1`, `--z-hero-content 2`, `--z-nav 100`, `--z-menu 110`, `--z-skip 1000`.
+- **Breakpoints** (media, for page layout only): `40rem` (gallery 2-up), `48rem` (nav inline vs menu), `64rem` (wide layout). Components use **container queries**: `.split` goes two-column at `@container (inline-size > 44rem)`, and the gallery shows 2, 3 or 4 items at 32, 48 or 64rem container width.
+
+### 4.5 Token block
+
+```css
+/* src/styles/tokens.css */
+@layer tokens {
+  :root {
+    color-scheme: dark;
+
+    /* Colour: core */
+    --tarmac: #16181B;
+    --asphalt: #24272B;
+    --chalk: #F2F3F4;
+    --kerb: #A3A9B0;
+    --signal: #FF6A13;
+    --lplate: #C8102E;
+    --signal-ink: #B34700; /* orange text on light surfaces only */
+
+    /* Colour: roles */
+    --surface-0: var(--tarmac);
+    --surface-1: var(--asphalt);
+    --surface-light: var(--chalk);
+    --text: var(--chalk);
+    --text-muted: var(--kerb);
+    --text-on-signal: var(--tarmac);
+    --link: var(--signal);
+    --line: color-mix(in oklch, var(--kerb) 30%, transparent);
+    --focus-ring: var(--chalk);
+    --action: var(--signal);
+    --action-hover: color-mix(in oklch, var(--signal), var(--chalk) 15%);
+    --action-pressed: color-mix(in oklch, var(--signal), var(--tarmac) 15%);
+    --danger: var(--lplate);
+    --scrim: linear-gradient(to top, rgb(22 24 27 / .85), rgb(22 24 27 / 0) 60%);
+
+    /* Type */
+    --font-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+    --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --step--1: clamp(0.83rem, 0.80rem + 0.15vw, 0.90rem);
+    --step-0:  clamp(1.00rem, 0.96rem + 0.20vw, 1.125rem);
+    --step-1:  clamp(1.20rem, 1.13rem + 0.35vw, 1.40rem);
+    --step-2:  clamp(1.44rem, 1.31rem + 0.60vw, 1.75rem);
+    --step-3:  clamp(1.73rem, 1.50rem + 1.10vw, 2.25rem);
+    --step-4:  clamp(2.07rem, 1.70rem + 1.90vw, 3.10rem);
+    --step-5:  clamp(2.50rem, 1.90rem + 3.00vw, 4.50rem);
+    --leading-body: 1.55;
+    --leading-ui: 1.3;
+    --leading-display: 1.1;
+    --measure: 65ch;
+
+    /* Space */
+    --space-3xs: .25rem; --space-2xs: .5rem; --space-xs: .75rem;
+    --space-s: 1rem; --space-m: 1.5rem; --space-l: 2rem;
+    --space-xl: 3rem; --space-2xl: 4rem;
+    --space-section: clamp(3rem, 2rem + 5vw, 6rem);
+    --gutter: clamp(1rem, 0.5rem + 2.5vw, 2rem);
+    --wrap: 72rem;
+
+    /* Shape and depth */
+    --radius-s: 4px; --radius-m: 8px; --radius-pill: 999px;
+    --shadow-overlay: 0 12px 32px rgb(0 0 0 / .45);
+    --target-min: 44px;
+
+    /* Motion */
+    --dur-fast: 120ms; --dur-base: 200ms; --dur-slow: 320ms;
+    --ease-out: cubic-bezier(.2, .7, .2, 1);
+
+    /* Layers */
+    --z-raised: 1; --z-hero-content: 2; --z-nav: 100; --z-menu: 110; --z-skip: 1000;
+
+    /* Nav */
+    --nav-h: calc(56px + env(safe-area-inset-top, 0px));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root { --dur-fast: 0ms; --dur-base: 0ms; --dur-slow: 0ms; }
+  }
+}
+```
+
+### 4.6 Component inventory (v2)
+
+| Component | Replaces | Variants | States to design and test |
+|---|---|---|---|
+| `.skip-link` | none (new) | — | hidden, focus-visible (top-left, `--z-skip`) |
+| `.nav` | `.site-nav*` (≈400 lines) | over-hero (transparent with top scrim) / solid (`--surface-0`) | default, scrolled-solid, menu-open (mobile), link hover, `aria-current`, focus. CTA = "Book a lesson". |
+| `.hero` | `#center.hero-container` | video / image | poster-only (reduced motion, Save-Data), playing, paused (toggle visible), image loading (poster colour = `--tarmac`) |
+| `.button` | `.btn`, `.watch-all-videos`, `.lessons-gallery__cta-card`, `.site-nav__link--cta`, `.feedback-submit` | `--primary` (signal fill, tarmac text), `--secondary` (1px chalk outline), `--quiet` (text button) | default, hover, pressed, focus-visible, disabled, `aria-busy`. Optional leading icon slot. No `:visited` patching. |
+| `.link` | `.featured__inline-link`, `.featured__collab-link`, `.text-button` (as link) | inline (underlined), standalone, external (icon + visually hidden "opens in new tab") | default, hover, visited (same colour), focus |
+| `.section` + `.wrap` | `.mission`, `.featured`, `#lessons`, `.partner` | default (`--surface-0`), `--raised` (`--surface-1`), `--light` (chalk strip for sponsor logos) | — |
+| `.split` | `.mission__grid`, `.lessons__grid`, `.partner__layout` | `--reverse`, `--aside` (1.15/0.85) | container-query collapse |
+| `.media` | 3 video wrappers, `.featured__teaser-link` | `--video` (YouTube facade), `--image` | facade idle, loading, playing, focus; fixed 16:9 aspect ratio (no CLS) |
+| `.gallery` | `.lessons-gallery*` | — | scroll position start/middle/end (edge fade hint), focus on scroller, prev/next buttons (optional) |
+| `.tile` | `.partner__cta`, `.r1-series__fact-card`, `.plan-item`, `.plan-notes` | `--link` (whole tile clickable), `--static` | hover, focus, (plan) severity accent |
+| `.logo-strip` | `.r1-sponsors__*` | — | link hover/focus on light surface |
+| `.footer` | `.site-footer*` | 2-col / 3-col by container width | link hover/focus |
+| Form controls | `.module-choice`, `.stepper`, `.report-row__flag`, `.upload-box`, `.custom-notes` | radio chip, stepper, check flag, drop zone, textarea | default, hover, focus-visible, checked, invalid (`aria-invalid` → `--danger` border + message), disabled |
+| `.badge` | `.beta-tag`, `.fault-badge*` | `--beta` (signal), `--serious` (signal-ink fill + white text, 5.50:1), `--dangerous` (lplate) | — |
+| `.status` | `.feedback-status` | info / error | live region announcements |
+
+---
+
+## 5. CSS architecture
+
+### 5.1 File and layer structure
+
+```
+src/styles/
+  index.css          @layer reset, tokens, base, legacy, layout, components, pages, utilities;
+                     @import "./reset.css" layer(reset);  …etc.
+  reset.css          modern reset, all selectors wrapped in :where()
+  tokens.css         §4.5
+  fonts.css          @font-face (Barlow Condensed 600, swap, unicode-range latin) + metric fallback
+  base.css           :where(html, body, h1…h4, p, a, img, :focus-visible) — element defaults, one focus ring
+  legacy.css         today's style.css, unchanged, wrapped in @layer legacy
+  layout/            wrap.css, section.css, split.css, stack.css
+  components/        button.css, link.css, nav.css, hero.css, media.css, gallery.css, tile.css,
+                     logo-strip.css, footer.css, form.css, badge.css, skip-link.css
+  pages/             test-plan.css (planner-specific grid only), print.css
+  utilities.css      .visually-hidden, .flow > * + *, .measure
+```
+
+Rules:
+- **Base and reset use `:where()`**, so they have zero specificity and any class beats them.
+- **Components are one class deep** (`.button--primary`, never `#lessons .x` or `.a.b .c`). State comes from attributes (`[aria-current]`, `[aria-expanded="true"]`, `:has(:checked)`), not extra modifier classes toggled by JS.
+- **Native nesting** only for states and children of the same block. Nest no more than 2 levels.
+- **Logical properties** by default (`margin-inline`, `padding-block`, `inset-inline-end`).
+- **No raw hex, rgba or px outside `tokens.css`.** The exceptions are 1px hairlines and media-query values. Enforce this with Stylelint (`color-no-hex` with a tokens-file override, `declaration-property-value-disallowed-list`).
+
+### 5.2 Incremental migration
+
+The key point: **layer order beats specificity.** Wrapping today's `style.css` in `@layer legacy`, placed *before* `layout` and `components`, means any new one-class component rule overrides old high-specificity selectors such as `.site-nav.site-nav--on-light .site-nav__list a:not(...)`, with no `!important` battles.
+
+1. Create `src/styles/index.css` with the layer order statement. Move `style.css` to `legacy.css` inside `@layer legacy`. Change the three page imports to `./styles/index.css`. **The visuals don't change**: everything is still legacy, and a single layer keeps its internal cascade intact.
+   - Caveat: `!important` inverts layer precedence. The 4 `!important`s in legacy (`[hidden]`, `.visually-hidden` and 2 print rules) would beat later layers. Move them to `utilities` and `pages/print.css` in the same commit.
+2. Add `tokens`, `reset` (minimal, so existing layouts aren't shifted) and `base`.
+3. Migrate **one block per PR**, in this order: button → link → media → section/split → nav → hero → footer → gallery → tiles → forms. For each block: write `components/x.css`, swap the class names in the JS template, then delete that block's rules from `legacy.css`. A PR is done when the block has no rules left in legacy.
+4. When `legacy.css` is empty, delete it and the layer name.
+
+### 5.3 Markup: from JS strings to build-time HTML
+
+Today, `innerHTML` builds the whole page (DESIGN.md §4.2). Keep the string functions, but run them **at build time**: add a ~30-line local Vite plugin using `transformIndexHtml`. It replaces `<!-- @nav -->`, `<!-- @footer -->` and `<!-- @partner -->` in each HTML entry with the output of `getSiteNavHtml()` and the other functions, imported in Node. Static page content (hero, sections) moves into the `.html` files. Page JS then only *enhances*: the nav menu, the video, the planner and the YouTube facades.
+
+What this gets:
+- no flash of empty page
+- a working page without JS
+- OG and SEO content in the HTML
+- the LCP image is discoverable by the preload scanner
+- markup is reviewable as HTML
+
+`test-plan.js` keeps rendering its dynamic checklist rows.
+
+---
+
+## 6. Phased roadmap
+
+Each phase ships on its own and leaves the live site working. Effort: S ≤ ½ day, M 1–2 days, L 3–5 days.
+
+### Phase 0: Quick wins (≤ 1 day, no visual redesign)
+
+| Item | Effort | Acceptance criteria |
+|---|---|---|
+| Remove the dark-mode token block (`style.css:34-50`) and set `color-scheme: light` for now. Change `--text` to `#111827`. | S | With OS dark mode on, h2s render `#FF6600` and the gutters are white. No invisible default text. |
+| Make orange text readable: h2/eyebrow/inline-link colour `#B34700`. Primary button labels `#16181B` on orange. | S | Every orange-text and orange-button pair is ≥4.5:1 (axe / DevTools contrast check). |
+| Add `<main id="main">` on home and R1, and a skip link on all 3 pages. | S | Tab from the URL bar: the first stop is "Skip to content", which moves focus to `main`. |
+| Hero video: add `poster`, `preload="none"`, and skip `play()` under reduced motion. Re-encode to 720p H.264 MP4 + AV1 WebM, about 10s, no audio. Keep the `.mov` out of `public/`. | M | Home page transfer before interaction is <3 MB (excluding YouTube). Hero shows footage in Firefox. With reduced motion on, only the poster shows. |
+| `loading="lazy"` on the mission/lessons iframes. Switch to `youtube-nocookie.com`. | S | Only iframes in the first viewport load on first paint (Network panel). |
+| Head hygiene: real home `<title>` and description; move gtag inside `<head>`; `async` on Contentsquare. | S | HTML validator shows no "script between head and body" error. No render-blocking third-party script in Lighthouse. |
+| Content fixes: five vs seven episodes, stale 2026 schedule, "leveling", "Show Me tell Me", the "here" link, sentence-case CTAs. | S | `grep -n "five-part\|leveling\|May and June" ` returns nothing. |
+| Footer meta alpha `.45 → .7`. Hero social icons at `opacity: 1` on a scrim chip. | S | Meta ≥4.5:1, icons ≥3:1 against the scrim. |
+| Delete dead CSS (D7) and unused assets. Replace the 664 KB favicon with a vector or a 32px PNG. | S | `style.css` shrinks by ~150 lines. `public/` + `src/assets/` shrink by ~1.4 MB (excluding the video). The page is visually unchanged (screenshot diff). |
+
+### Phase 1: Tokens and accessibility foundation (≈1 week)
+
+| Item | Effort | Acceptance criteria |
+|---|---|---|
+| Set up the layer structure (§5.2 steps 1–2) with legacy wrapped. Add Stylelint. | M | Screenshot diff of all 3 pages at 375/768/1440 shows no change. `npm run lint:css` runs in CI. |
+| Add `tokens.css` (§4.5). Map all 39 hex / 66 rgba / 27 font-sizes in legacy to tokens, keeping the light theme for now (token values chosen to match). | M | `grep -cE '#[0-9a-f]{3,8}\|rgba\(' legacy.css` returns 0. Raw values exist only in `tokens.css`. |
+| One global `:focus-visible` ring in base. Delete the 28 per-component outlines. | S | Every interactive element shows a ≥3:1 ring. `grep -c "outline: 2px solid" ` = 1. |
+| Fluid type scale and `font-size: 100%` root. | S | No px font-size outside tokens. Text scales with the browser's default-size setting. |
+| Hero video pause/play toggle. Pause automatically when the hero is off-screen (IntersectionObserver). | S | WCAG 2.2.2 met. The toggle is keyboard reachable, has an accessible name, and reflects state with `aria-pressed`. |
+| Mobile menu: return focus on Escape, rename the label, close on `matchMedia` change. | S | Keyboard-only walkthrough passes. Screen reader reads "Menu, collapsed/expanded". |
+| Playwright smoke and visual-regression suite (3 pages × 3 widths) plus axe. | M | CI fails on new serious/critical axe violations or a >0.5% pixel diff without an approved baseline. |
+| Update DESIGN.md (§7). | S | Every token and component in the doc exists in code. |
+
+### Phase 2: Component refactor and theme switch (≈2 weeks)
+
+| Item | Effort | Acceptance criteria |
+|---|---|---|
+| Build-time partials for nav, footer and partner. Move static page content into HTML (§5.3). | L | `curl /` returns the full content. With JS disabled, all three pages are readable and navigable. |
+| Migrate components one PR at a time (§5.2 step 3): button → link → media → section/split → nav → hero → footer → gallery → tiles → forms. | L | Each PR deletes its block from `legacy.css`. There's one `.button` implementation (down from 5) and one `.media` (down from 4). |
+| Switch to the dark tarmac theme (token values flip, `color-scheme: dark`). Add the chalk sponsor strip. Remove the eyebrows, gradients, chevrons and orange headings. | M | All contrast pairs in §4.2 verified in axe. Orange appears only on primary actions, the current nav item and links. |
+| Nav: SVG logo at 40px, bar ≤64px, IntersectionObserver instead of scroll maths. CTA becomes "Book a lesson". | M | No section heading is hidden under the bar after anchor navigation. No scroll listeners left in `init-site-nav.js`. |
+| YouTube facade component. | M | Home page loads 0 YouTube iframes until a click. Lighthouse TBT on mobile <200ms. |
+| Sponsors and social links from one data array. | S | Adding a sponsor is a one-line change, and it shows up in both the strip and the footer. |
+| Container queries for `.split` and `.gallery`. Logical properties throughout. | S | Layout correct at 375, 768, 1024 and 1440. No viewport media queries inside component files. |
+
+### Phase 3: Polish and performance (≈1 week)
+
+| Item | Effort | Acceptance criteria |
+|---|---|---|
+| Barlow Condensed display face: self-hosted subset with metric fallback. | S | ≤25 KB font transfer. CLS <0.05. |
+| Hero redesign: bottom-left copy, single directional scrim, dashed centre-line rule (the one bold element), mobile crop via `object-position`. | M | The h1 sits over the scrim at ≥4.5:1 in every sampled frame. The rule appears nowhere else on the site. |
+| Responsive images: `<picture>` AVIF/WebP with `srcset` for the R1 cover and teaser. Preload the R1 hero. | S | The R1 LCP image is ≤120 KB at 1440w. LCP <2.5s on Lighthouse mobile. |
+| Meta set: OG/Twitter cards, canonical, `theme-color`, favicon set + manifest, JSON-LD (`Person`, `VideoObject`). | S | Sharing preview validators show title, description and image for all 3 pages. |
+| Consent banner gating gtag and Contentsquare. | M | No analytics requests before consent (Network panel). |
+| Performance budget in CI: page weight, LCP, CLS. | S | Home ≤1.5 MB on first load (excluding YouTube on click). LCP ≤2.5s, CLS ≤0.05, INP ≤200ms. |
+
+---
+
+## 7. DESIGN.md updates
+
+`DESIGN.md` is detailed, but it's a snapshot of an earlier working tree, and it describes problems rather than rules. Turn it into the source of truth:
+
+1. **Correct the stale facts.**
+   - `style.css` is now 2,819 lines, not "about 2,270".
+   - The nav no longer has a Test feedback link. `/test-plan/` is direct-link only and `noindex` (`site-nav-html.js:7`, `test-plan/index.html:7-8`).
+   - The planner now uses a riding-fault stepper with S/D flags and `localStorage`, not ticked checkboxes plus a required photo (`test-plan.js`, `test-feedback-data.js`).
+   - Finding §6.3 (transparent nav on `/test-plan/`) is fixed by `data-nav-theme="dark"` (`style.css:1940-1965`).
+   - The Vite input is `testPlan`, not `now`. `nowPageUrl` no longer exists.
+2. **Split description from rules.** Move §6 "Observations" out to this plan, or to issues. Replace §2 "Visual design system" with: principles (§4.1 here), the token tables (colour roles with contrast pairs, type scale, space, radii, motion, z, breakpoints), and a **"never" list**: no raw hex, no orange headings, no uppercase eyebrows, no shadows on dark, no gradients, max radius 8px, one primary button per view.
+3. **Add a component section per component** with: purpose, markup snippet, variants, states, accessibility notes (keyboard and ARIA), and the file in `src/styles/components/`.
+4. **Add a content style guide section:** sentence case everywhere, British English, verb-first specific CTAs ("Book a lesson", "Watch the Uxbridge route"), no "click here", one idea per heading, and series facts kept in one data object.
+5. **Add an accessibility and performance contract:** WCAG 2.2 AA target, reduced-motion behaviour, media budgets (hero video ≤3 MB, images AVIF/WebP with `srcset`, no iframes before interaction), and how to run the axe/Playwright checks.
+6. **Update "How to add things"**: new pages use the HTML partials (§5.3), not `innerHTML`. A new sponsor is one entry in `SPONSORS`. A new component is a new file in `components/` inside `@layer components`.
+7. **Add a changelog line at the top** ("Last verified against commit …") so drift is visible.
