@@ -66,22 +66,3 @@ test('Project R1: the headline is readable over the photo', async ({ page }) => 
   await page.waitForFunction(() => document.querySelector('img.hero__media').complete)
   expect(await headlineContrast(page)).toBeGreaterThanOrEqual(MIN_RATIO)
 })
-
-test('the dashed centre line is the only dashed rule on the site', async ({ page }) => {
-  for (const path of ['/', '/r1-series/', '/test-plan/', '/login/']) {
-    await openPage(page, path)
-    const dashed = await page.evaluate(() =>
-      [...document.querySelectorAll('*')].flatMap((el) =>
-        [null, '::before', '::after']
-          .filter((pseudo) => {
-            const style = getComputedStyle(el, pseudo)
-            // A rule: exactly one dashed side. Dashed boxes (upload drop zone, placeholders) are a different motif.
-            return ['Top', 'Right', 'Bottom', 'Left'].filter((side) => style[`border${side}Style`] === 'dashed').length === 1
-          })
-          .map((pseudo) => `${el.className || el.tagName}${pseudo || ''}`),
-      ),
-    )
-    const allowed = dashed.filter((name) => !name.startsWith('hero__title'))
-    expect(allowed, `dashed rules on ${path}`).toEqual([])
-  }
-})

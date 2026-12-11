@@ -98,7 +98,7 @@
   max-inline-size: 44rem;
 }
 
-/* The one big statement on the site, with the dashed centre line under it (used nowhere else). */
+/* The one big statement on the site, with a short thin chalk rule under it. */
 .hero__title {
   margin: 0;
   font-size: var(--step-5);
@@ -107,9 +107,9 @@
   &::after {
     content: '';
     display: block;
-    inline-size: 5.5rem;
+    inline-size: 4rem;
     margin-block-start: var(--space-s);
-    border-block-start: 4px dashed var(--chalk);
+    border-block-start: 2px solid var(--chalk);
   }
 }
 

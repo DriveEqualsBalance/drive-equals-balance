@@ -165,7 +165,7 @@ Line heights: `--leading-body` 1.55, `--leading-ui` 1.3, `--leading-display` 1.1
   - On home it's the teaser: `sizes="(max-width: 600px) 100vw, 576px"`, lazy.
   - `e2e/images.spec.js` fails if the original JPEG is ever requested, if a cover isn't AVIF or exceeds 120 KB, or if the R1 preload goes missing. Use `next/image` for any new photo.
 - **Photo metadata**: phone photos carry EXIF, sometimes GPS. `node scripts/strip-exif.mjs <file.jpg>` removes it without re-encoding; run it on every photo before committing. `r1-cover.jpg` and `hero-poster.jpg` have been stripped.
-- **Scrim**: `.hero__scrim` is `--scrim`, a tarmac gradient running from the bottom-left corner (94%, behind the copy) to 20% at the top right, so the subject keeps its light. At ≤1024px it's `--scrim-narrow`, straight up (94% → 30%), because the headline spans the width there. `e2e/hero.spec.js` holds the h1 at ≥4.5:1 over ten sampled video frames and the R1 photo at all four widths; change the scrim or the video and that test tells you whether the headline still reads. Over the hero the nav bar adds `--scrim-top`.
+- **Scrim**: as light as the headline allows. `.hero__scrim` is `--scrim`, a tarmac gradient from the bottom-left corner (80%, behind the copy) to clear at the top right, so the subject keeps its light. At ≤1024px it's `--scrim-narrow`, straight up: 70% at the bottom, 65% up to just above the headline (68%), clear by 90%, because there the headline spans the width and sits higher. `e2e/hero.spec.js` holds the h1 at ≥4.5:1 over ten sampled video frames and the R1 photo at all four widths (worst frames, December 2026: 4.75 desktop, 5.0 phone); change the scrim or the video and that test says whether the headline still reads. Over the hero the nav bar adds `--scrim-top`.
 - **Mobile crop**: `object-position` per hero at ≤768px. The video's rider is centred; the R1 photo uses `30% center` to keep Dan in the slice.
 - **YouTube videos**: `<YouTubeEmbed>` facades (§3). The thumbnail loads lazily from `i.ytimg.com`; the `youtube-nocookie.com` player loads only when someone presses play.
 - **Icons**: SVG sprite `public/icons.svg` with `youtube-icon`, `instagram-icon`, `subscribe-icon`, `email-icon`, used via `<Icon name="…">` (`src/components/Icon.jsx`). On orange fills icons are made dark with `filter: brightness(0)`; on dark backgrounds, white with `brightness(0) invert(1)`.
@@ -206,7 +206,7 @@ Every style is in a component, layout, page or base file (§2.2). The entries be
 
 **Hero** (`src/styles/components/hero.css`, `<section id="center" class="hero">`)
 - `.hero__bg` (`aria-hidden`) holds `.hero__media` (the video or image) and `.hero__scrim`. Then `.hero__content` (`h1.hero__title`, `.hero__lede`), `.hero__actions` (buttons), and `.hero__social` (`src/components/HeroSocial.jsx`: 40px chips on 45% black, bottom-right next to the video toggle, hidden ≤768px).
-- Copy sits bottom-left on the content edge. The home h1 is `--step-5`; under it the dashed white "centre line" (`.hero__title::after`), the only place that motif appears. Band height `min(86svh, 780px)`.
+- Copy sits bottom-left on the content edge. The home h1 is `--step-5`; under it a short thin rule (`.hero__title::after`: 4rem, 2px solid chalk). Band height `min(86svh, 780px)`.
 - Variant `--photo` (Project R1): a shorter band (`min(70svh, 620px)`) and a `--step-4` h1.
 - Pages with a hero must keep `id="center"`: `useSiteNav` and `HeroVideo` find the hero by it.
 
@@ -330,7 +330,7 @@ Every style is in a component, layout, page or base file (§2.2). The entries be
 | | `budget.spec.js` (mobile only): page weight by type, LCP, CLS and INP within the §5.1 budget |
 | | `consent.spec.js`: no request to Google or Contentsquare before a choice, after "No thanks", or once consent is a year old; "Allow" loads both, then and on later pages; Cookie settings reopens with focus, and withdrawing clears `_ga` and reloads without them; no banner or Cookie settings on pages without analytics; axe on the banner |
 | | `images.spec.js`: the R1 cover is served as AVIF ≤120 KB through `/_next/image` on home and R1 (never the original JPEG), and R1 preloads it at high priority |
-| | `hero.spec.js`: the h1 is ≥4.5:1 (chalk against the 99th-percentile brightest pixel behind it, copy hidden) over ten frames of the home video and over the R1 photo; the dashed centre line is the only single-side dashed rule on home, R1, the test plan and sign-in |
+| | `hero.spec.js`: the h1 is ≥4.5:1 (chalk against the 99th-percentile brightest pixel behind it, copy hidden) over ten frames of the home video and over the R1 photo |
 | | `typography.spec.js`: the display font swaps in with CLS <0.05 (font held back 1.5s) on home, R1, test plan, sign-in and privacy; when the browser default goes from 16px to 20px the root grows 1.25× and body copy and headings at least 1.1× (the fluid scale's `vw` part follows the window) |
 | `npm run lint:css` | No raw colours or px font sizes outside `tokens.css` |
 | `npm run check:members` | No Next API routes or Server Actions, no analytics in member or legal code |

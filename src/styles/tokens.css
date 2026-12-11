@@ -37,9 +37,10 @@
   --action-pressed: color-mix(in oklch, var(--signal), var(--tarmac) 15%);
   --danger: var(--lplate);
   /* Hero: darkest toward the bottom left, where the copy sits; e2e/hero.spec.js holds the h1 at ≥4.5:1 over sampled frames. The nav adds a band at the top. */
-  --scrim: linear-gradient(to top right, rgb(22 24 27 / 0.94), rgb(22 24 27 / 0.8) 50%, rgb(22 24 27 / 0.2) 90%);
-  /* Narrow and portrait heroes: the headline spans the width, so the scrim runs straight up. */
-  --scrim-narrow: linear-gradient(to top, rgb(22 24 27 / 0.94), rgb(22 24 27 / 0.82) 60%, rgb(22 24 27 / 0.3));
+  --scrim: linear-gradient(to top right, rgb(22 24 27 / 0.8), rgb(22 24 27 / 0.5) 50%, rgb(22 24 27 / 0) 90%);
+  /* Narrow and portrait heroes: the headline spans the width and sits higher, so the scrim runs straight
+     up, holding its strength to just above the headline and clearing over the rider. */
+  --scrim-narrow: linear-gradient(to top, rgb(22 24 27 / 0.7), rgb(22 24 27 / 0.65) 68%, rgb(22 24 27 / 0) 90%);
   --scrim-top: linear-gradient(to bottom, rgb(22 24 27 / 0.7), rgb(22 24 27 / 0));
 
   /* Type. --font-barlow comes from next/font (src/lib/fonts.js) on <html>, with its own metric-matched fallback. */
