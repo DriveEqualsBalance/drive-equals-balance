@@ -109,7 +109,7 @@ Third-party marks keep their brand colours only on the partner CTA borders (`--i
 | Display (dark pages) | `.feedback-hero h1`, members `h1` | `clamp(2rem, 6vw, 3.4rem)`; members `clamp(1.9rem, 5.5vw, 2.9rem)` |
 | Section title | `h2` | `1.3333rem` (24px) / 500 / −0.24px, `--accent-ink`; `1.25rem` (20px) at ≤1024px. Footer h2s use `--accent`. |
 | Sub-section | `.gallery__title` (h3), `.site-footer h2` | 1.35rem / 600 / −0.03em |
-| Eyebrow | `.hero__eyebrow`, `.mission__eyebrow`, `.feedback-eyebrow`, `.r1-series__fact-label` | 0.7–0.8rem / 600–700 / 0.12–0.14em / uppercase |
+| Eyebrow | `.hero__eyebrow`, `.mission__eyebrow`, `.feedback-eyebrow`, `.tile__label` | 0.7–0.8rem / 600–700 / 0.12–0.14em / uppercase |
 | Lede | `.hero__lede`, `.free-lesson-lede`, `.partner__lede` | 1.05rem / lh 1.55 |
 | Body | `.mission__body p`, `.partner__body p` | 0.98rem / lh 1.62–1.65 |
 | Small | captions 0.9rem, footer meta 0.8125rem, disclaimer 0.78rem | |
@@ -158,7 +158,7 @@ There are about 25 distinct sizes. Don't add new ones: reuse the nearest. The pl
 
 ## 3. Components
 
-Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`src/styles/components/button.css`), **Link** (`link.css`), **Media** (`media.css`), **Site nav** (`nav.css`), **Hero** (`hero.css`), **Footer** (`footer.css`) and **Gallery** (`gallery.css`). Everything else is still styled in `src/styles/legacy.css` (and `legacy-members.css`). When a component moves to `@layer components`, give it a file in `src/styles/components/` and update its entry here.
+Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`src/styles/components/button.css`), **Link** (`link.css`), **Media** (`media.css`), **Site nav** (`nav.css`), **Hero** (`hero.css`), **Footer** (`footer.css`), **Gallery** (`gallery.css`), **Tile** (`tile.css`) and **Logo strip** (`logo-strip.css`). Everything else is still styled in `src/styles/legacy.css` (and `legacy-members.css`). When a component moves to `@layer components`, give it a file in `src/styles/components/` and update its entry here.
 
 **Section** (`src/styles/layout/section.css`, `.section`)
 - One band of page content: `<section class="section" aria-labelledby="x-heading"><h2 id="x-heading" class="section__title">…</h2>…</section>`. Boxed to `--wrap`, hairline on top, white.
@@ -219,9 +219,15 @@ Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`
 - A size container: items per view follow the gallery's own width. Under 560px one item (min(320px, 85%)) with the next peeking in; 2 from 560px, 3 from 760px, 4 from 960px. No viewport media queries.
 - `.gallery__more`: the orange "Watch more on YouTube" tile, the same 16:9 size and shadow as the videos.
 
-**Cards and panels**
-- `.r1-series__fact-card`: `--gray-50` card with uppercase `.r1-series__fact-label`s.
-- `.partner__aside`: white card of `.partner__cta` tiles with a coloured left border per channel.
+**Tile** (`src/styles/components/tile.css`, `.tile`)
+- A small bordered card beside body copy: `--gray-50`, 1px `--gray-200` border, `--radius-media`, soft shadow. `--white` for a white card (Partner "Get in touch").
+- Parts: `.tile__title` (uppercase, `--accent-ink`), `.tile__lede`, `.tile__facts` (a `<dl>`: `<div><dt class="tile__label">Format</dt><dd>…</dd></div>`, the R1 fact card), `.tile__links` (a list of tile links).
+- **Tile link** (`.tile-link`): an action row with a 3px coloured stripe on the left, `--instagram`, `--youtube` or `--email`; the stripe keeps its colour on hover. Icon `.tile-link__icon` (22px).
+
+**Logo strip** (`src/styles/components/logo-strip.css`, `ul.logo-strip`)
+- A centred, wrapping row of linked logos (R1 sponsors from `SPONSORS`). Each `.logo-strip__logo` keeps its proportions inside 280px (42vw on small screens) × 72px; the link gets a faint background on hover.
+
+**Other cards and panels**
 - `.feedback-panel`, `.upload-box`, `.report-row`, `.stepper`, `.skill-results`: the test-plan tool (`src/components/TestPlanner.jsx`).
 - Members: `.member-page`, auth cards, forms, `.content-card` (stretched link) and `.member-dialog`, in `legacy-members.css` with components in `src/components/members/`.
 

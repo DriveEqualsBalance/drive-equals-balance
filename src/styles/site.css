@@ -15,3 +15,5 @@
 @import './components/hero.css' layer(components);
 @import './components/footer.css' layer(components);
 @import './components/gallery.css' layer(components);
+@import './components/tile.css' layer(components);
+@import './components/logo-strip.css' layer(components);

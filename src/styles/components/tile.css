@@ -1,0 +1,128 @@
+/*
+ * Tile: a small bordered card that sits beside body copy.
+ *
+ *   <div class="tile">                       pale grey (the R1 "What is Project R1?" facts)
+ *   <aside class="tile tile--white">         white (Partner "Get in touch")
+ *     <h3 class="tile__title">  <p class="tile__lede">
+ *     <dl class="tile__facts"><div><dt class="tile__label">Format</dt><dd>…</dd></div>…</dl>
+ *     <ul class="tile__links"><li><a class="tile-link tile-link--youtube">…</a></li>…</ul>
+ *   </aside>
+ *
+ * Tile link: an action row with a coloured stripe on the left (--instagram, --youtube, --email).
+ */
+.tile {
+  margin: 0;
+  padding: 1.25rem 1.35rem;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-media);
+  background: var(--gray-50);
+  box-shadow:
+    0 1px 3px var(--black-a05),
+    0 8px 20px -10px var(--black-a08);
+}
+
+.tile--white {
+  padding: 1.35rem 1.4rem 1.45rem;
+  background: var(--white);
+}
+
+.tile__title {
+  margin: 0 0 0.45rem;
+  color: var(--accent-ink);
+  font-family: var(--heading);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+.tile__lede {
+  margin: 0 0 1.1rem;
+  color: var(--gray-500);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+/* ——— Facts: label above value ——— */
+.tile__facts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin: 0;
+  text-align: start;
+}
+
+.tile__facts dd {
+  margin: 0;
+  color: var(--gray-900);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.tile__label {
+  margin-bottom: 0.25rem;
+  color: var(--accent-ink);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.45;
+  text-transform: uppercase;
+}
+
+/* ——— Links ——— */
+.tile__links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile-link {
+  --tile-link-stripe: var(--gray-150);
+
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--gray-150);
+  border-left: 3px solid var(--tile-link-stripe);
+  border-radius: var(--radius-m);
+  background: var(--gray-50b);
+  color: var(--gray-800);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  transition:
+    background var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    box-shadow var(--dur-fast) ease;
+}
+
+.tile-link:hover {
+  border-color: var(--gray-300);
+  border-left-color: var(--tile-link-stripe);
+  background: var(--white);
+  box-shadow: 0 3px 12px var(--black-a06);
+}
+
+.tile-link--instagram {
+  --tile-link-stripe: var(--instagram);
+}
+
+.tile-link--youtube {
+  --tile-link-stripe: var(--red-600);
+}
+
+.tile-link--email {
+  --tile-link-stripe: var(--accent);
+}
+
+.tile-link__icon {
+  flex-shrink: 0;
+  inline-size: 22px;
+  block-size: 22px;
+}

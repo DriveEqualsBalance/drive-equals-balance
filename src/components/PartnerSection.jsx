@@ -20,43 +20,43 @@ export default function PartnerSection() {
             </p>
           </div>
         </div>
-        <aside className="partner__aside" aria-labelledby="partner-contact-heading">
-          <h3 id="partner-contact-heading" className="partner__aside-title">
+        <aside className="tile tile--white" aria-labelledby="partner-contact-heading">
+          <h3 id="partner-contact-heading" className="tile__title">
             Get in touch
           </h3>
-          <p className="partner__aside-lede">Tell me a bit about your idea.</p>
-          <ul className="partner__cta-list">
+          <p className="tile__lede">Tell me a bit about your idea.</p>
+          <ul className="tile__links">
             <li>
               <a
                 href={INSTAGRAM_URL}
-                className="partner__cta partner__cta--instagram"
+                className="tile-link tile-link--instagram"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <Icon name="instagram-icon" className="partner__cta-icon" />
-                <span className="partner__cta-text">Message on Instagram</span>
+                <Icon name="instagram-icon" className="tile-link__icon" />
+                <span>Message on Instagram</span>
               </a>
             </li>
             <li>
               <a
                 href={YOUTUBE_URL}
-                className="partner__cta partner__cta--youtube"
+                className="tile-link tile-link--youtube"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <Icon name="youtube-icon" className="partner__cta-icon" />
-                <span className="partner__cta-text">YouTube channel</span>
+                <Icon name="youtube-icon" className="tile-link__icon" />
+                <span>YouTube channel</span>
               </a>
             </li>
             {partnerEmail ? (
               <li>
                 <a
                   href={`mailto:${partnerEmail}?subject=${encodeURIComponent('Partnership — Drive Equals Balance')}`}
-                  className="partner__cta partner__cta--email"
+                  className="tile-link tile-link--email"
                   aria-label={`Email ${partnerEmail} about a partnership`}
                 >
-                  <Icon name="email-icon" className="partner__cta-icon" />
-                  <span className="partner__cta-text">Email</span>
+                  <Icon name="email-icon" className="tile-link__icon" />
+                  <span>Email</span>
                 </a>
               </li>
             ) : null}

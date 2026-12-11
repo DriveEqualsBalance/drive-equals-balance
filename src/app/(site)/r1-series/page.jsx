@@ -110,21 +110,25 @@ export default function R1SeriesPage() {
             </div>
           </div>
           <div className="split__media">
-            <div className="r1-series__fact-card" role="presentation">
-              <ul className="r1-series__fact-list">
-                <li>
-                  <span className="r1-series__fact-label">Format</span> Seven episodes, London-based
-                </li>
-                <li>
-                  <span className="r1-series__fact-label">Tests</span> Mod 1 &amp; Mod 2 (full licence path)
-                </li>
-                <li>
-                  <span className="r1-series__fact-label">Bike</span> Yamaha R1 (supersport)
-                </li>
-                <li>
-                  <span className="r1-series__fact-label">Where</span> Free on YouTube
-                </li>
-              </ul>
+            <div className="tile">
+              <dl className="tile__facts">
+                <div>
+                  <dt className="tile__label">Format</dt>
+                  <dd>Seven episodes, London-based</dd>
+                </div>
+                <div>
+                  <dt className="tile__label">Tests</dt>
+                  <dd>Mod 1 &amp; Mod 2 (full licence path)</dd>
+                </div>
+                <div>
+                  <dt className="tile__label">Bike</dt>
+                  <dd>Yamaha R1 (supersport)</dd>
+                </div>
+                <div>
+                  <dt className="tile__label">Where</dt>
+                  <dd>Free on YouTube</dd>
+                </div>
+              </dl>
             </div>
           </div>
         </div>
@@ -190,16 +194,16 @@ export default function R1SeriesPage() {
         </div>
       </section>
 
-      <section id="sponsors" className="section r1-sponsors" aria-labelledby="sponsors-heading">
+      <section id="sponsors" className="section" aria-labelledby="sponsors-heading">
         <h2 id="sponsors-heading" className="section__title">
           Sponsors
         </h2>
-        <ul className="r1-sponsors__list" role="list">
+        <ul className="logo-strip" role="list">
           {SPONSORS.map((sponsor) => (
-            <li className="r1-sponsors__item" key={sponsor.href}>
-              <a href={sponsor.href} className="r1-sponsors__link" target="_blank" rel="noopener noreferrer">
+            <li key={sponsor.href}>
+              <a href={sponsor.href} className="logo-strip__link" target="_blank" rel="noopener noreferrer">
                 <img
-                  className="r1-sponsors__logo"
+                  className="logo-strip__logo"
                   src={sponsor.logo.src}
                   width={sponsor.width}
                   height={sponsor.height}

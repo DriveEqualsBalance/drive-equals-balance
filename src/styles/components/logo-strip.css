@@ -1,0 +1,49 @@
+/*
+ * Logo strip: a centred, wrapping row of linked partner logos (R1 sponsors).
+ *
+ *   <ul class="logo-strip" role="list">
+ *     <li><a class="logo-strip__link" href="…"><img class="logo-strip__logo" alt="Name" …></a></li>
+ *   </ul>
+ *
+ * Logos keep their own proportions inside a 280px × 72px box (narrower on small screens).
+ */
+.logo-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2rem, 6vw, 3.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.logo-strip > li {
+  margin: 0;
+}
+
+.logo-strip__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem;
+  border-radius: var(--radius-m);
+  transition: background var(--dur-fast) ease;
+}
+
+.logo-strip__link:hover {
+  background: var(--black-a04);
+}
+
+.logo-strip__link:focus-visible {
+  outline-offset: 3px;
+}
+
+.logo-strip__logo {
+  display: block;
+  inline-size: auto;
+  max-inline-size: min(280px, 42vw);
+  block-size: auto;
+  max-block-size: 72px;
+  object-fit: contain;
+}
