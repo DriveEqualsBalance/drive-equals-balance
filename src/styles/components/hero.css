@@ -1,0 +1,218 @@
+/*
+ * Hero: the dark band at the top of home and Project R1, with a video or photo behind the copy.
+ *
+ *   <section id="center" class="hero">          (id="center": useSiteNav.js watches it)
+ *     <div class="hero__bg" aria-hidden="true">
+ *       <video|img class="hero__media"> <div class="hero__scrim">
+ *     </div>
+ *     <div class="hero__content"> .hero__eyebrow, h1.hero__title, .hero__lede </div>
+ *     <ul class="hero__actions"> buttons </ul>
+ *     <nav class="hero__social"> (HeroSocial.jsx)   <button class="hero__video-toggle"> (HeroVideo.jsx)
+ *   </section>
+ *
+ * Variant: --photo (a still image; a lighter scrim so the photo reads clearly).
+ */
+.hero {
+  --focus-ring: var(--white);
+  --hero-corner: clamp(16px, 3vw, 28px);
+  --hero-corner-bottom: 22px;
+  --hero-chip: 40px;
+
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  gap: 25px;
+  place-content: center;
+  place-items: center;
+  min-block-size: min(52svh, 520px);
+  padding: max(48px, calc(var(--site-nav-offset) + 20px)) 20px 48px;
+
+  @media (max-width: 1024px) {
+    --hero-chip: 38px;
+
+    gap: 18px;
+    padding: 32px 20px 24px;
+  }
+}
+
+/* Background layers use non-negative z-index so the video isn't composited behind the page in some browsers. */
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hero__media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: center center;
+  /* Shows only while the video or image is loading or missing. */
+  background: var(--night-975);
+}
+
+.hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  /* Light touch on the sky, a little stronger at the bottom behind the buttons. */
+  background:
+    radial-gradient(ellipse 100% 80% at 88% 8%, var(--black-a45) 0%, transparent 55%),
+    radial-gradient(ellipse 90% 70% at 50% 0%, var(--black-a28) 0%, transparent 45%),
+    linear-gradient(to bottom, var(--black-a22) 0%, var(--black-a42) 70%, var(--black-a52) 100%);
+}
+
+.hero--photo .hero__scrim {
+  background:
+    radial-gradient(ellipse 100% 80% at 88% 8%, var(--black-a32) 0%, transparent 55%),
+    radial-gradient(ellipse 90% 70% at 50% 0%, var(--black-a18) 0%, transparent 45%),
+    linear-gradient(to bottom, var(--black-a14) 0%, var(--black-a36) 70%, var(--black-a46) 100%);
+}
+
+/* ——— Copy and buttons ——— */
+.hero__content,
+.hero__actions {
+  position: relative;
+  z-index: 2;
+}
+
+.hero__content {
+  max-inline-size: 38rem;
+  margin-inline: auto;
+  padding-inline: 0.5rem;
+}
+
+.hero__eyebrow {
+  margin: 0 0 0.65rem;
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.hero__title {
+  margin: 0 0 0.85rem;
+  line-height: 1.12;
+  text-shadow:
+    0 2px 28px var(--black-a55),
+    0 1px 4px var(--black-a85);
+  text-wrap: balance;
+}
+
+.hero__lede {
+  margin: 0;
+  color: var(--white-a94);
+  font-size: 1.05rem;
+  line-height: 1.55;
+  text-shadow: 0 1px 14px var(--black-a45);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ——— Corner chips: social links (bottom right) and the video toggle (bottom left) ——— */
+.hero__social,
+.hero__video-toggle {
+  position: absolute;
+  inset-block-end: var(--hero-corner-bottom);
+  z-index: 3;
+}
+
+.hero__social {
+  inset-inline-end: var(--hero-corner);
+  margin: 0;
+
+  @media (max-width: 768px) {
+    display: none;
+  }
+}
+
+.hero__social ul {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero__social li {
+  margin: 0;
+}
+
+.hero__social a,
+.hero__video-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--hero-chip);
+  block-size: var(--hero-chip);
+  border-radius: var(--radius-pill);
+  background: var(--black-a45);
+  transition:
+    background var(--dur-base) ease,
+    transform var(--dur-fast) ease;
+}
+
+.hero__social a:hover,
+.hero__social a:focus-visible,
+.hero__video-toggle:hover,
+.hero__video-toggle:focus-visible {
+  background: var(--black-a70);
+}
+
+.hero__social a:active {
+  transform: scale(0.94);
+}
+
+.hero__social-icon {
+  flex-shrink: 0;
+  inline-size: 19px;
+  block-size: 19px;
+  filter: brightness(0) invert(1);
+  opacity: 0.92;
+}
+
+.hero__video-toggle {
+  inset-inline-start: var(--hero-corner);
+  padding: 0;
+  border: 0;
+  color: var(--white);
+  cursor: pointer;
+}
+
+@media (max-width: 1024px) {
+  .hero {
+    --hero-corner-bottom: 16px;
+  }
+
+  .hero__social {
+    inset-inline-end: 14px;
+  }
+
+  .hero__video-toggle {
+    inset-inline-start: 14px;
+  }
+
+  .hero__social-icon {
+    inline-size: 18px;
+    block-size: 18px;
+  }
+}

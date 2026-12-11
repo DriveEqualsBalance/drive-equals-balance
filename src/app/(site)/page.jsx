@@ -46,16 +46,16 @@ export default function HomePage() {
     <>
       <SiteNav currentPage="home" />
       <main id="main" tabIndex={-1}>
-      <section id="center" className="hero-container">
+      <section id="center" className="hero">
         <HeroVideo />
-        <div className="hero-main">
-          <p className="hero-eyebrow">Drive Equals Balance</p>
-          <h1>Motorcycle training that builds real road confidence</h1>
-          <p className="hero-lede">
+        <div className="hero__content">
+          <p className="hero__eyebrow">Drive Equals Balance</p>
+          <h1 className="hero__title">Motorcycle training that builds real road confidence</h1>
+          <p className="hero__lede">
             Practical coaching for balance, control, and calm riding, whether you’re starting out or levelling up.
           </p>
         </div>
-        <ul className="hero-ctas">
+        <ul className="hero__actions">
           <li>
             <a
               href="https://passmastersmct.co.uk/course/"

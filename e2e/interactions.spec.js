@@ -7,7 +7,7 @@ test.describe('hero video toggle', () => {
     const toggle = page.getByRole('button', { name: 'Pause background video' })
     await expect(toggle).toBeVisible()
     await expect(toggle).toHaveAttribute('aria-pressed', 'true')
-    expect(await page.locator('.hero-background').evaluate((v) => v.paused)).toBe(true)
+    expect(await page.locator('.hero__media').evaluate((v) => v.paused)).toBe(true)
 
     await toggle.focus()
     await page.keyboard.press('Enter')
@@ -22,7 +22,7 @@ test.describe('hero video toggle', () => {
 
     await toggle.click()
     await expect(toggle).toHaveAttribute('aria-pressed', 'true')
-    await expect.poll(() => page.locator('.hero-background').evaluate((v) => v.paused)).toBe(true)
+    await expect.poll(() => page.locator('.hero__media').evaluate((v) => v.paused)).toBe(true)
   })
 })
 

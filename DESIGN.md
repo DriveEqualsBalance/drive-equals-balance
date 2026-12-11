@@ -92,7 +92,7 @@ src/styles/
 | Surface | Background | Text | Where |
 |---|---|---|---|
 | Light section | `--white`, alternate `--gray-50` | `--text`, secondary `--gray-600`/`--gray-700` | Home and R1 sections, partner |
-| Hero | photo or video under a black scrim | white | `#center` |
+| Hero | photo or video under a black scrim | white | `.hero` (`#center`) |
 | Footer | `--black` | white at 78% | `.site-footer` |
 | Dark page | `--night-900` with an orange glow | white at 48–92% | `body[data-nav-theme='dark']`: test plan, members, legal. Accent text there is `--orange-300` (8.7:1). |
 
@@ -109,8 +109,8 @@ Third-party marks keep their brand colours only on the partner CTA borders (`--i
 | Display (dark pages) | `.feedback-hero h1`, members `h1` | `clamp(2rem, 6vw, 3.4rem)`; members `clamp(1.9rem, 5.5vw, 2.9rem)` |
 | Section title | `h2` | `1.3333rem` (24px) / 500 / −0.24px, `--accent-ink`; `1.25rem` (20px) at ≤1024px. Footer h2s use `--accent`. |
 | Sub-section | `.lessons-gallery__title` (h3), `.site-footer h2` | 1.35rem / 600 / −0.03em |
-| Eyebrow | `.hero-eyebrow`, `.mission__eyebrow`, `.feedback-eyebrow`, `.r1-series__fact-label` | 0.7–0.8rem / 600–700 / 0.12–0.14em / uppercase |
-| Lede | `.hero-lede`, `.free-lesson-lede`, `.partner__lede` | 1.05rem / lh 1.55 |
+| Eyebrow | `.hero__eyebrow`, `.mission__eyebrow`, `.feedback-eyebrow`, `.r1-series__fact-label` | 0.7–0.8rem / 600–700 / 0.12–0.14em / uppercase |
+| Lede | `.hero__lede`, `.free-lesson-lede`, `.partner__lede` | 1.05rem / lh 1.55 |
 | Body | `.mission__body p`, `.partner__body p` | 0.98rem / lh 1.62–1.65 |
 | Small | captions 0.9rem, footer meta 0.8125rem, disclaimer 0.78rem | |
 
@@ -141,8 +141,8 @@ There are about 25 distinct sizes. Don't add new ones: reuse the nearest. The pl
 ### 2.7 Imagery and video
 
 - **Home hero video**: `public/hero-background.mp4`, 10s, 1280×720 H.264, no audio, 2.6 MB, with `public/hero-poster.jpg` (77 KB). `preload="none"`. `src/components/HeroVideo.jsx` plays it only when motion is allowed and data saver is off, pauses it off-screen, and renders the pause button (§3). The 54 MB source `.mov` is kept outside the repo.
-- **R1 hero**: `src/assets/r1-cover.jpg` (432 KB) as `<img class="hero-background hero-background--cover" fetchpriority="high">`; also the home teaser cover.
-- **Scrim**: `.hero-bg-overlay`, two radial gradients and a linear gradient of black (22–52%); lighter on R1.
+- **R1 hero**: `src/assets/r1-cover.jpg` (432 KB) as `<img class="hero__media" fetchpriority="high">`; also the home teaser cover.
+- **Scrim**: `.hero__scrim`, two radial gradients and a linear gradient of black (22–52%); lighter on R1 (`.hero--photo`).
 - **YouTube videos**: `<YouTubeEmbed>` facades (§3). The thumbnail loads lazily from `i.ytimg.com`; the `youtube-nocookie.com` player loads only when someone presses play.
 - **Icons**: SVG sprite `public/icons.svg` with `youtube-icon`, `instagram-icon`, `subscribe-icon`, `email-icon`, used via `<Icon name="…">` (`src/components/Icon.jsx`). On orange fills icons are made dark with `filter: brightness(0)`; on dark backgrounds, white with `brightness(0) invert(1)`.
 - **Logo**: `src/assets/logo.png` (nav only). Favicon `public/favicon-32.png`, home-screen icon `public/apple-touch-icon.png`, both set in `src/lib/page-metadata.js`.
@@ -150,7 +150,7 @@ There are about 25 distinct sizes. Don't add new ones: reuse the nearest. The pl
 
 ### 2.8 Focus and motion
 
-- **Focus**: one rule in `legacy.css`, `:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px }`. `--focus-ring` is `--ink` by default and white on `[data-nav-theme='dark']`, `.site-nav:not(.site-nav--on-light)`, `#center`, `.site-footer` and `.skip-link`. Components may only change the offset (3px on buttons and tiles, 4px on galleries and focused headings, inset on stepper inputs). Two wrappers draw the ring themselves because the focused element can't: `.upload-box:has(input:focus-visible)` (the file input is invisible) and the members content card's stretched link (`::after`). `main:focus` has no ring.
+- **Focus**: one rule in `legacy.css`, `:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px }`. `--focus-ring` is `--ink` by default and white on `[data-nav-theme='dark']`, `.site-nav:not(.site-nav--on-light)`, `.hero` (set in `hero.css`), `.site-footer` and `.skip-link`. Components may only change the offset (3px on buttons and tiles, 4px on galleries and focused headings, inset on stepper inputs). Two wrappers draw the ring themselves because the focused element can't: `.upload-box:has(input:focus-visible)` (the file input is invisible) and the members content card's stretched link (`::after`). `main:focus` has no ring.
 - **Reduced motion** turns off smooth scrolling and the nav transition, and keeps the hero video on its poster until the visitor presses play.
 - **Transitions**: 0.15–0.2s `ease` on hover and focus.
 
@@ -158,7 +158,7 @@ There are about 25 distinct sizes. Don't add new ones: reuse the nearest. The pl
 
 ## 3. Components
 
-Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`src/styles/components/button.css`), **Link** (`link.css`), **Media** (`media.css`) and **Site nav** (`nav.css`). Everything else is still styled in `src/styles/legacy.css` (and `legacy-members.css`). When a component moves to `@layer components`, give it a file in `src/styles/components/` and update its entry here.
+Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`src/styles/components/button.css`), **Link** (`link.css`), **Media** (`media.css`), **Site nav** (`nav.css`) and **Hero** (`hero.css`). Everything else is still styled in `src/styles/legacy.css` (and `legacy-members.css`). When a component moves to `@layer components`, give it a file in `src/styles/components/` and update its entry here.
 
 **Section** (`src/styles/layout/section.css`, `.section`)
 - One band of page content: `<section class="section" aria-labelledby="x-heading"><h2 id="x-heading" class="section__title">…</h2>…</section>`. Boxed to `--wrap`, hairline on top, white.
@@ -179,11 +179,12 @@ Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`
 - Menu: button labelled "Menu" with `aria-expanded`/`aria-controls`. Closes on link click, outside click, Escape (focus returns to the button) and on widening past 768px.
 - Sign-in label comes from the `deb_signed_in` hint cookie, applied before first paint by an inline script.
 
-**Hero** (`#center.hero-container`)
-- `.hero-bg` (`aria-hidden`) holds the video or image and the scrim. Then `.hero-main` (`.hero-eyebrow`, `h1`, `.hero-lede`), `.hero-ctas`, and `.hero-social` (`src/components/HeroSocial.jsx`: 40px round links on a 45% black chip, bottom-right, hidden ≤768px).
-- Pages with a hero must use `id="center"`: `useSiteNav` and the focus-ring surface rule depend on it.
+**Hero** (`src/styles/components/hero.css`, `<section id="center" class="hero">`)
+- `.hero__bg` (`aria-hidden`) holds `.hero__media` (the video or image) and `.hero__scrim`. Then `.hero__content` (`.hero__eyebrow`, `h1.hero__title`, `.hero__lede`), `.hero__actions` (buttons), and `.hero__social` (`src/components/HeroSocial.jsx`: 40px round links on a 45% black chip, bottom-right, hidden ≤768px).
+- Variant `--photo` (Project R1): a lighter scrim.
+- Pages with a hero must keep `id="center"`: `useSiteNav` and `HeroVideo` find the hero by it.
 
-**Hero video toggle** (`src/components/HeroVideo.jsx`, `.hero-video-toggle`)
+**Hero video toggle** (`src/components/HeroVideo.jsx`, `.hero__video-toggle`)
 - 40px (38px on mobile) round button, bottom-left, outside the `aria-hidden` layer. Name "Pause background video"; `aria-pressed="true"` when paused. The visitor's choice overrides the reduced-motion default either way; scrolling away pauses without changing the button.
 
 **Button** (`src/styles/components/button.css`, `.button`)

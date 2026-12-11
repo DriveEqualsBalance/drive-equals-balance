@@ -58,10 +58,10 @@ export default function HeroVideo() {
 
   return (
     <>
-      <div className="hero-bg" aria-hidden="true">
+      <div className="hero__bg" aria-hidden="true">
         <video
           ref={videoRef}
-          className="hero-background"
+          className="hero__media"
           muted
           loop
           playsInline
@@ -70,11 +70,11 @@ export default function HeroVideo() {
         >
           <source src={`${assetBase}hero-background.mp4`} type="video/mp4" />
         </video>
-        <div className="hero-bg-overlay"></div>
+        <div className="hero__scrim"></div>
       </div>
       <button
         type="button"
-        className="hero-video-toggle"
+        className="hero__video-toggle"
         aria-label="Pause background video"
         aria-pressed={!wantsPlay}
         onClick={() => setChoice(wantsPlay ? 'pause' : 'play')}

@@ -58,23 +58,23 @@ export default function R1SeriesPage() {
     <>
       <SiteNav currentPage="project-r1" />
       <main id="main" tabIndex={-1}>
-      <section id="center" className="hero-container hero-container--r1-cover">
-        <div className="hero-bg" aria-hidden="true">
+      <section id="center" className="hero hero--photo">
+        <div className="hero__bg" aria-hidden="true">
           <img
-            className="hero-background hero-background--cover"
+            className="hero__media"
             src={r1Cover.src}
             alt=""
             decoding="async"
             fetchPriority="high"
           />
-          <div className="hero-bg-overlay"></div>
+          <div className="hero__scrim"></div>
         </div>
-        <div className="hero-main">
-          <p className="hero-eyebrow">Project R1</p>
-          <h1>Full A licence on a Yamaha R1</h1>
-          <p className="hero-lede">Follow Dan and Francis as they train for a Full A licence on a Yamaha R1</p>
+        <div className="hero__content">
+          <p className="hero__eyebrow">Project R1</p>
+          <h1 className="hero__title">Full A licence on a Yamaha R1</h1>
+          <p className="hero__lede">Follow Dan and Francis as they train for a Full A licence on a Yamaha R1</p>
         </div>
-        <ul className="hero-ctas">
+        <ul className="hero__actions">
           <li>
             <a href="#watch" className="button button--primary">
               Where to watch
