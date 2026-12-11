@@ -70,7 +70,6 @@ export default function R1SeriesPage() {
           <div className="hero__scrim"></div>
         </div>
         <div className="hero__content">
-          <p className="hero__eyebrow">Project R1</p>
           <h1 className="hero__title">Full A licence on a Yamaha R1</h1>
           <p className="hero__lede">Follow Dan and Francis as they train for a Full A licence on a Yamaha R1</p>
         </div>
@@ -135,7 +134,6 @@ export default function R1SeriesPage() {
       </section>
 
       <section id="collab" className="section" aria-labelledby="collab-heading">
-        <p className="mission__eyebrow">People</p>
         <h2 id="collab-heading" className="section__title">
           Collaboration
         </h2>
@@ -194,7 +192,7 @@ export default function R1SeriesPage() {
         </div>
       </section>
 
-      <section id="sponsors" className="section" aria-labelledby="sponsors-heading">
+      <section id="sponsors" className="section section--light" aria-labelledby="sponsors-heading">
         <h2 id="sponsors-heading" className="section__title">
           Sponsors
         </h2>

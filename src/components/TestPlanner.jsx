@@ -491,8 +491,8 @@ export default function TestPlanner() {
   return (
     <main className="feedback-page" id="main" tabIndex={-1}>
       <section className="feedback-hero" aria-labelledby="feedback-title">
-        <p className="feedback-eyebrow">
-          Your next step <span className="badge badge--small badge--beta">Beta</span>
+        <p className="feedback-hero__tag">
+          <span className="badge badge--small badge--beta">Beta</span>
         </p>
         <h1 id="feedback-title">Turn your test result into a practice plan</h1>
         <p className="feedback-hero__lede">

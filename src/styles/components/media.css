@@ -13,7 +13,6 @@
   position: relative;
   inline-size: 100%;
   border-radius: var(--radius-media);
-  box-shadow: var(--shadow-media);
 }
 
 .media__frame {
@@ -28,7 +27,7 @@
 
 /* Video placeholder: dark until the thumbnail arrives (or if it never does). */
 .media--video {
-  background: var(--black);
+  background: var(--surface-1);
 }
 
 .media__facade {
@@ -42,7 +41,7 @@
   }
 }
 
-/* The play button: a dark disc with a white triangle; orange on hover and focus. */
+/* The play button: a dark square with a white triangle; signal orange on hover and focus. */
 .media__play {
   position: absolute;
   inset-block-start: 50%;
@@ -50,7 +49,7 @@
   inline-size: 64px;
   block-size: 64px;
   translate: -50% -50%;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-m);
   background: var(--black-a70);
   transition: background-color var(--dur-fast) ease;
 
@@ -77,10 +76,10 @@
 
 /* An image that is a link (the Project R1 teaser). */
 .media--link {
-  transition: box-shadow var(--dur-base) ease;
+  transition: filter var(--dur-base) ease;
 
   &:hover {
-    box-shadow: var(--shadow-media-hover);
+    filter: brightness(1.12);
   }
 
   &:focus-visible {

@@ -3,8 +3,10 @@ import { openPage } from './pages.js'
 
 /*
  * Text must follow the reader's browser font-size setting (WCAG 1.4.4), so no font size may be
- * fixed in px. Raises Chromium's default from 16px to 20px and checks the root, body copy and
- * headings all grow by the same 1.25×.
+ * fixed in px. Raises Chromium's default from 16px to 20px. The root grows by exactly 1.25×.
+ * Body copy and headings use the fluid scale (clamp(rem, rem + vw, rem)): the rem parts follow
+ * the setting and the vw part follows the window, so they grow by less than 1.25× between the
+ * caps, but they must still grow clearly (at least 10%), never stay put.
  */
 const sizes = (page) =>
   page.evaluate(() => {
@@ -21,7 +23,8 @@ test('text scales with the browser default font size', async ({ page }) => {
   await page.reload()
   const larger = await sizes(page)
 
-  for (const key of Object.keys(base)) {
-    expect(larger[key], `${key} grows with the default size`).toBeCloseTo(base[key] * 1.25, 0)
+  expect(larger.root, 'root follows the default size').toBeCloseTo(base.root * 1.25, 0)
+  for (const key of ['body', 'h1', 'h2']) {
+    expect(larger[key] / base[key], `${key} grows with the default size`).toBeGreaterThanOrEqual(1.1)
   }
 })

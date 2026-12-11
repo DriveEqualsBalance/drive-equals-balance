@@ -1,7 +1,8 @@
 /*
  * Site nav (src/components/SiteNav.jsx): a fixed bar, --nav-h tall (56px, 64px from 769px).
- * Three looks: transparent over the hero (default), white once the hero has scrolled away
- * (--on-light, set by useSiteNav.js) and solid dark on pages without a hero (--solid-dark).
+ * Two looks: over the hero, transparent with a scrim band so the links stay legible on video;
+ * solid --surface-0 once the hero has scrolled away (--on-light, set by useSiteNav.js; the name
+ * is from the old white bar) and on pages without a hero (--solid-dark).
  * Below 769px the links fold into a drop-down menu behind the toggle.
  */
 
@@ -27,6 +28,7 @@ html {
   block-size: var(--site-nav-offset);
   padding: env(safe-area-inset-top, 0px) clamp(16px, 3vw, 28px) 0;
   border-bottom: 1px solid transparent;
+  background: var(--scrim-top);
   transition:
     background var(--dur-base) ease,
     border-color var(--dur-base) ease;
@@ -127,9 +129,8 @@ html {
   display: block;
   padding: 0.5rem 0.75rem;
   border-radius: var(--radius-m);
-  color: var(--white);
+  color: var(--text);
   font-size: 0.95rem;
-  font-weight: 500;
   text-decoration: none;
   transition:
     color var(--dur-fast) ease,
@@ -142,28 +143,27 @@ html {
 }
 
 .site-nav__list a[aria-current='page'] {
-  color: var(--accent);
+  color: var(--signal);
   font-weight: 600;
 }
 
-/* Partner: the one call to action in the bar. */
+/* Book a lesson: the one call to action in the bar. */
 .site-nav__list a.site-nav__link--cta,
 .site-nav__list a.site-nav__link--cta:visited {
   padding: 0.5rem 1.05rem;
-  border-radius: var(--radius-pill);
-  background: var(--accent);
-  box-shadow: 0 2px 14px var(--black-a25);
-  color: var(--on-accent);
+  border-radius: var(--radius-m);
+  background: var(--action);
+  color: var(--text-on-signal);
   font-weight: 600;
 }
 
 .site-nav__list a.site-nav__link--cta:hover,
 .site-nav__list a.site-nav__link--cta:focus-visible {
-  background: var(--accent-hover);
+  background: var(--action-hover);
 }
 
 .site-nav__list a.site-nav__link--cta:active {
-  background: var(--accent-pressed);
+  background: var(--action-pressed);
 }
 
 /* "Sign in" vs "Members": both are in the markup; <header data-auth> picks one (SiteNav.jsx). */
@@ -219,21 +219,19 @@ html {
     inline-size: 100%;
     gap: 0;
     padding: 0.5rem 0 1rem;
-    border-bottom: 1px solid var(--white-a10);
-    background: var(--night-990-a97);
-    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-0);
+    box-shadow: var(--shadow-overlay);
   }
 
   .site-nav__list a {
     padding: 0.75rem clamp(16px, 3vw, 28px);
     border-radius: 0;
-    color: var(--white-a92);
     font-size: 1rem;
   }
 
   .site-nav__list a:hover,
   .site-nav__list a:focus-visible {
-    color: var(--white);
     background: var(--white-a08);
   }
 
@@ -244,62 +242,9 @@ html {
   }
 }
 
-/* ——— Past the hero: white bar, dark text ——— */
-.site-nav--on-light .site-nav__bar {
-  border-bottom-color: var(--black-a08);
-  background: var(--white-a97);
-}
-
-.site-nav--on-light .site-nav__brand:hover,
-.site-nav--on-light .site-nav__brand:focus-visible {
-  background: var(--black-a05);
-}
-
-.site-nav--on-light .site-nav__toggle {
-  background: var(--black-a06);
-  color: var(--gray-900);
-}
-
-.site-nav--on-light .site-nav__toggle:hover {
-  background: var(--black-a10);
-}
-
-.site-nav--on-light .site-nav__list a:not(.site-nav__link--cta) {
-  color: var(--gray-800);
-}
-
-.site-nav--on-light .site-nav__list a:not(.site-nav__link--cta):hover,
-.site-nav--on-light .site-nav__list a:not(.site-nav__link--cta):focus-visible {
-  color: var(--gray-900);
-  background: var(--black-a06);
-}
-
-.site-nav--on-light .site-nav__list a[aria-current='page'] {
-  color: var(--accent-ink);
-}
-
-@media (min-width: 769px) {
-  .site-nav--on-light .site-nav__bar {
-    background: var(--white-a96);
-  }
-}
-
-@media (max-width: 768px) {
-  .site-nav--on-light .site-nav__list {
-    border-bottom-color: var(--black-a08);
-    background: var(--white-a98);
-    backdrop-filter: none;
-  }
-
-  .site-nav--on-light .site-nav__list a:not(.site-nav__link--cta):hover,
-  .site-nav--on-light .site-nav__list a:not(.site-nav__link--cta):focus-visible {
-    background: var(--black-a05);
-  }
-}
-
-/* ——— Pages without a hero (pair with <body data-nav-theme="dark">) ——— */
+/* ——— Past the hero, and on pages without one (pair with <body data-nav-theme="dark">): solid bar ——— */
+.site-nav--on-light .site-nav__bar,
 .site-nav--solid-dark .site-nav__bar {
-  border-bottom-color: var(--white-a08);
-  background: var(--night-925-a94);
-  backdrop-filter: blur(10px);
+  border-bottom-color: var(--line);
+  background: var(--surface-0);
 }

@@ -22,7 +22,7 @@
   block-size: var(--target-m);
   border: 0;
   background: var(--white-a06);
-  color: var(--white);
+  color: var(--text);
   font: inherit;
   font-size: 1.15rem;
   cursor: pointer;
@@ -39,8 +39,8 @@
   padding: 0;
   border: 0;
   border-inline: 1px solid var(--white-a14);
-  background: var(--night-950);
-  color: var(--white);
+  background: var(--surface-0);
+  color: var(--text);
   font: inherit;
   text-align: center;
   appearance: textfield;

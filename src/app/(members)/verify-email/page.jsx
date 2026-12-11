@@ -12,7 +12,6 @@ export default async function VerifyEmailPage() {
     <PageShell currentPage="login" signedIn={false} width="narrow" labelledBy="verify-title">
       <AuthCard
         id="verify-title"
-        eyebrow="One more step"
         title="Check your email"
         lede="We’ve sent a 6-digit code to your email address. Enter it below to finish setting up your account."
       >

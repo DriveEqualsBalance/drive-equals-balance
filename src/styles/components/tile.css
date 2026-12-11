@@ -1,46 +1,39 @@
 /*
  * Tile: a small bordered card that sits beside body copy.
  *
- *   <div class="tile">                       pale grey (the R1 "What is Project R1?" facts)
- *   <aside class="tile tile--white">         white (Partner "Get in touch")
+ *   <div class="tile">                       --surface-1 (the R1 "What is Project R1?" facts)
+ *   <aside class="tile tile--inset">         --surface-0, for a raised band (Partner "Get in touch")
  *     <h3 class="tile__title">  <p class="tile__lede">
  *     <dl class="tile__facts"><div><dt class="tile__label">Format</dt><dd>…</dd></div>…</dl>
  *     <ul class="tile__links"><li><a class="tile-link tile-link--youtube">…</a></li>…</ul>
  *   </aside>
  *
- * Tile link: an action row with a coloured stripe on the left (--instagram, --youtube, --email).
+ * Tile link: an action row with a stripe on the left: brand colours for --instagram and --youtube,
+ * kerb grey otherwise (orange is kept for actions).
  */
 .tile {
   margin: 0;
   padding: 1.25rem 1.35rem;
-  border: 1px solid var(--gray-200);
-  border-radius: var(--radius-media);
-  background: var(--gray-50);
-  box-shadow:
-    0 1px 3px var(--black-a05),
-    0 8px 20px -10px var(--black-a08);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface-1);
 }
 
-.tile--white {
+/* On a raised band, the tile sinks back to the page colour so it still reads as a card. */
+.tile--inset {
   padding: 1.35rem 1.4rem 1.45rem;
-  background: var(--white);
+  background: var(--surface-0);
 }
 
 .tile__title {
   margin: 0 0 0.45rem;
-  color: var(--accent-ink);
-  font-family: var(--heading);
-  font-size: 1.05rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  line-height: 1.25;
-  text-transform: uppercase;
+  font-size: var(--step-1);
 }
 
 .tile__lede {
   margin: 0 0 1.1rem;
-  color: var(--gray-500);
-  font-size: 0.9rem;
+  color: var(--text-muted);
+  font-size: var(--step--1);
   line-height: 1.5;
 }
 
@@ -55,19 +48,15 @@
 
 .tile__facts dd {
   margin: 0;
-  color: var(--gray-900);
-  font-size: 0.95rem;
+  color: var(--text);
   line-height: 1.45;
 }
 
 .tile__label {
-  margin-bottom: 0.25rem;
-  color: var(--accent-ink);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  margin-bottom: 0.15rem;
+  color: var(--text-muted);
+  font-size: var(--step--1);
   line-height: 1.45;
-  text-transform: uppercase;
 }
 
 /* ——— Links ——— */
@@ -81,32 +70,31 @@
 }
 
 .tile-link {
-  --tile-link-stripe: var(--gray-150);
+  --tile-link-stripe: var(--kerb);
 
   display: flex;
   align-items: center;
   gap: 0.65rem;
+  min-block-size: var(--target-l);
+  box-sizing: border-box;
   padding: 0.65rem 0.75rem;
-  border: 1px solid var(--gray-150);
+  border: 1px solid var(--line);
   border-left: 3px solid var(--tile-link-stripe);
   border-radius: var(--radius-m);
-  background: var(--gray-50b);
-  color: var(--gray-800);
-  font-size: 0.95rem;
+  background: var(--surface-1);
+  color: var(--text);
   font-weight: 600;
   line-height: 1.25;
   text-decoration: none;
   transition:
     background var(--dur-fast) ease,
-    border-color var(--dur-fast) ease,
-    box-shadow var(--dur-fast) ease;
+    border-color var(--dur-fast) ease;
 }
 
 .tile-link:hover {
-  border-color: var(--gray-300);
+  border-color: var(--kerb);
   border-left-color: var(--tile-link-stripe);
-  background: var(--white);
-  box-shadow: 0 3px 12px var(--black-a06);
+  background: var(--white-a06);
 }
 
 .tile-link--instagram {
@@ -115,10 +103,6 @@
 
 .tile-link--youtube {
   --tile-link-stripe: var(--red-600);
-}
-
-.tile-link--email {
-  --tile-link-stripe: var(--accent);
 }
 
 .tile-link__icon {

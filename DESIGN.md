@@ -33,12 +33,14 @@ This is the source of truth for how the site looks and is built **today**: the t
 These hold today and are enforced where noted. Break one only with a change to this section.
 
 1. **Raw values live only in `src/styles/tokens.css`.** No hex, `rgb()`/`rgba()`/`hsl()` or px font size anywhere else. Enforced by `npm run lint:css`.
-2. **Orange text is for dark surfaces; light surfaces use `--accent-ink`.** `--accent` (`#FF6600`) is 2.9:1 on white and fails. On orange fills, labels are `--on-accent` (dark), never white.
-3. **One focus ring.** Components never set `outline` colour or width. They may change `outline-offset`. The colour comes from `--focus-ring` (§2.8). Enforced by `e2e/focus.spec.js`.
-4. **Text sizes are relative.** The root is a percentage and everything else is `rem`/`em`, so text follows the reader's browser setting. Enforced by `lint:css` and `e2e/typography.spec.js`.
-5. **Motion is opt-out.** Anything that moves on its own respects `prefers-reduced-motion`, and anything that moves for more than 5s can be paused (WCAG 2.2.2).
-6. **New styles go in a new layer, not in legacy.** See §2.2.
-7. **Every change passes `npm run test:e2e`.** A screenshot change is accepted only by re-recording baselines on purpose (§5.3).
+2. **Orange means "act here".** `--signal` is only for primary-action fills, the current nav item and links. Never for headings, eyebrows, bullets, borders or decoration. Labels on orange are `--text-on-signal` (dark), never white. The one light strip uses `--signal-ink` for orange text.
+3. **One dark theme** (`color-scheme: dark`). Depth comes from surfaces (`--surface-0` → `--surface-1`) and a `--line` hairline, not shadows; the only shadow is `--shadow-overlay` (mobile menu, dialog). Print stays light.
+4. **Hard edges.** Nothing rounder than 8px (`--radius-m`). No gradients except the hero and nav scrims. No uppercase except the Beta badge. Headings are sentence case, never orange.
+5. **One focus ring.** Components never set `outline` colour or width. They may change `outline-offset`. The colour comes from `--focus-ring` (§2.8). Enforced by `e2e/focus.spec.js`.
+6. **Text sizes are relative.** The root is a percentage and everything else is `rem`/`em`, so text follows the reader's browser setting. Enforced by `lint:css` and `e2e/typography.spec.js`.
+7. **Motion is opt-out.** Anything that moves on its own respects `prefers-reduced-motion`, and anything that moves for more than 5s can be paused (WCAG 2.2.2).
+8. **New styles go in a new layer, not in legacy.** See §2.2.
+9. **Every change passes `npm run test:e2e`.** A screenshot change is accepted only by re-recording baselines on purpose (§5.3).
 
 ### 2.2 CSS architecture
 
@@ -63,70 +65,76 @@ src/styles/
 
 ### 2.3 Colour
 
-**Role tokens** (`src/styles/tokens.css`, "Roles"). Use these in components.
+The v2 theme (plan §4.2): six core colours and one derived, in `tokens.css`. Contrast ratios are computed.
+
+| Core | Hex | Role |
+|---|---|---|
+| `--tarmac` | `#16181B` | Page background, text on orange |
+| `--asphalt` | `#24272B` | Raised surfaces: panels, cards, tiles, footer, the Partner band |
+| `--chalk` | `#F2F3F4` | Text, the focus ring, the one light strip (sponsors) |
+| `--kerb` | `#A3A9B0` | Secondary text, input borders, decorative marks |
+| `--signal` | `#FF6A13` | Primary-action fill, current nav item, links |
+| `--lplate` | `#C8102E` | Dangerous-fault badge, destructive buttons. Fill only. |
+| `--signal-ink` | `#B34700` | Orange text on the light strip only |
+
+**Role tokens.** Use these in components.
 
 | Token | Value | Use | Contrast |
 |---|---|---|---|
-| `--text` | `--gray-900` `#111827` | Default text on light surfaces | 17.7:1 on white |
-| `--text-h` | `--white` | h1 (always on the hero) | on the darkened hero |
-| `--bg` | `--white` | Page background | |
-| `--accent` | `--orange` `#FF6600` | Fills (buttons, bullets, borders) and text **on dark** | 7.2:1 on `#000`; **2.9:1 on white: never as text there** |
-| `--accent-hover` | `--orange-hover` `#E65C00` | Hover fill | |
-| `--accent-ink` | `--orange-ink` `#B34700` | Orange text, links and labels **on light** | 5.5:1 on white, 5.3:1 on `--gray-50` |
-| `--accent-ink-hover` | `--orange-ink-hover` `#8F3900` | Hover for the above | |
-| `--on-accent` | `--ink` `#16181B` | Labels and icons on orange fills | 6.1:1 on `#FF6600` |
-| `--focus-ring` | `--ink`, white on dark surfaces | The focus ring (§2.8) | 17.8:1 on white, 21:1 on black |
-| `--accent-pressed` | accent mixed 15% toward ink | Pressed (`:active`) fill | |
-| `--accent-on-dark`, `--accent-on-dark-hover` | `--orange-300`, `--orange-200b` | Orange text on dark pages (quiet buttons, member links) | 8.7:1 on `--night-900` |
-| `--danger`, `--danger-hover` | `--red-750`, `--red-800` | Destructive buttons | white label 6.5:1 |
-| `--success-bg`, `--success-text`, `--success-border` | greens | "Completed" state | 7.9:1 |
-| `--danger-on-dark`, `--danger-border-on-dark`, `--success-on-dark` | `--coral-200`, `--coral-400b`, `--green-200` | Error and success text, invalid borders on the dark form pages | 10.7:1, 8.2:1, 12.2:1 on `--night-900` |
-| `--link`, `--link-hover` | `--accent-ink` on light; `--accent-on-dark` on dark pages | Text links (`.link`). The dark switch is a `[data-nav-theme='dark']` rule at the end of `tokens.css`. | 5.5:1 / 8.7:1 |
-| `--accent-bg`, `--accent-border` | orange at 10% / 50% | Footer collab-link hover | |
-| `--border` | white at 14% | Hairlines on dark | |
+| `--surface-0`, `--surface-1`, `--surface-light` | tarmac, asphalt, chalk | Backgrounds | |
+| `--text`, `--text-muted` | chalk, kerb | Text | 16.0:1 and 7.5:1 on tarmac; kerb 6.3:1 on asphalt |
+| `--text-on-signal` | tarmac | Labels on orange | 6.2:1 |
+| `--link`, `--link-hover` | signal, signal mixed 15% toward chalk | Text links (`.link`), quiet buttons | 6.2:1 on tarmac, 5.2:1 on asphalt |
+| `--action`, `--action-hover`, `--action-pressed` | signal, ±15% toward chalk / tarmac | Primary buttons, nav CTA | |
+| `--line` | kerb at 30% | Hairlines, card borders | |
+| `--focus-ring` | chalk (tarmac on the light strip) | The focus ring (§2.8) | 16.0:1 |
+| `--danger`, `--danger-hover` | lplate | Destructive buttons, danger badge | white 5.9:1 |
+| `--danger-on-dark`, `--danger-border-on-dark`, `--success-on-dark` | `--coral-200`, `--coral-400b`, `--green-200` | Error and success text, invalid borders | about 10:1, 8:1, 12:1 on tarmac |
+| `--scrim`, `--scrim-top` | tarmac gradients | Hero (darkest at the bottom), nav band over the hero | |
 
-**Palette** (`tokens.css`, "Palette" and "Translucent palette"). Every colour the site uses, named and unchanged from before tokens existed: Tailwind-style greys (`--gray-50` … `--gray-950`), near-blacks (`--night-850` … `--night-990`), `--ink`, oranges, reds, greens, coral and `--instagram`. Alpha variants are `base-aNN` (`--white-a12` = white at 12%). Prefer a role token; reach for the palette only where no role fits, and add a role if the need repeats.
+v1 names (`--accent`, `--accent-hover`, `--accent-pressed`, `--on-accent`, `--accent-on-dark`, `--accent-ink`, `--text-h`, `--bg`, `--border`) are aliases of the v2 roles until step 13 renames their last uses. The legacy palette (greys, night blacks, oranges, `base-aNN` alphas) still backs translucent fills on the test plan and forms; don't use it in new code.
 
-**Shape, size and motion** (`tokens.css`, end of Roles): `--radius-s` 4px, `--radius-m` 8px, `--radius-pill` 999px; `--target-m` 44px and `--target-l` 48px minimum heights; `--dur-fast` 120ms and `--dur-base` 200ms, both 0ms under `prefers-reduced-motion`. Migrated components use these; legacy still has literals.
+**Shape, size and motion**: `--radius-s` 4px (inputs, badges), `--radius-m` 8px (buttons, media, cards, panels; `--radius-media`, `--radius-card` and `--radius-panel` point at it), `--radius-pill` (unused by components now); `--target-m` 44px, `--target-l` 48px; `--dur-fast` 120ms, `--dur-base` 200ms, `--dur-slow` 320ms, all 0ms under reduced motion; `--ease-out`.
 
 **Surfaces.**
 
-| Surface | Background | Text | Where |
-|---|---|---|---|
-| Light section | `--white`, alternate `--gray-50` | `--text`, secondary `--gray-600`/`--gray-700` | Home and R1 sections, partner |
-| Hero | photo or video under a black scrim | white | `.hero` (`#center`) |
-| Footer | `--black` | white at 78% | `.site-footer` |
-| Dark page | `--night-900` with an orange glow | white at 48–92% | `body[data-nav-theme='dark']`: test plan, members, legal. Accent text there is `--orange-300` (8.7:1). |
+| Surface | Background | Where |
+|---|---|---|
+| Page | `--surface-0` | every page, `.section` |
+| Raised | `--surface-1` | `.section--raised` (Partner), panels, cards, tiles, footer |
+| Light strip | `--surface-light` | `.section--light` (R1 sponsors): text tarmac, links `--signal-ink`, ring tarmac |
+| Hero | video or photo under `--scrim` | `.hero` |
 
-Third-party marks keep their brand colours only on the partner CTA borders (`--instagram`, `--red-600` for YouTube).
+Third-party marks keep their brand colours only on the tile-link stripes (`--instagram`, `--red-600` for YouTube).
 
 ### 2.4 Typography
 
-- **Faces**: `--sans` and `--heading` are both `system-ui, 'Segoe UI', Roboto, sans-serif`. No web fonts.
-- **Root**: `font: 112.5%/145% var(--sans)` (18px at the default), `100%` (16px) at ≤1024px; `letter-spacing: 0.18px`; antialiased; `font-synthesis: none`.
+- **Faces**: `--font-body` is the system stack. `--font-display` (h1–h3) is the same stack until Barlow Condensed 600 is self-hosted (plan Phase 3). Weights 400 and 600 only.
+- **Root**: `font: 100%/var(--leading-body) var(--font-body)`; `body` is `--step-0`. Headings are 600, sentence case, no tracking, `--text`, `text-wrap: balance`.
 
-| Role | Selector | Size / weight / tracking |
+Fluid scale (ratio ≈1.25, 360→1280px), `clamp(rem, rem + vw, rem)`:
+
+| Step | Range | Use |
 |---|---|---|
-| Display | `h1` | `3.1111rem` (56px) / 500 / −1.68px; `2.25rem` (36px) at ≤1024px |
-| Display (dark pages) | `.feedback-hero h1`, members `h1` | `clamp(2rem, 6vw, 3.4rem)`; members `clamp(1.9rem, 5.5vw, 2.9rem)` |
-| Section title | `h2` | `1.3333rem` (24px) / 500 / −0.24px, `--accent-ink`; `1.25rem` (20px) at ≤1024px. Footer h2s use `--accent`. |
-| Sub-section | `.gallery__title` (h3), `.site-footer h2` | 1.35rem / 600 / −0.03em |
-| Eyebrow | `.hero__eyebrow`, `.mission__eyebrow`, `.feedback-eyebrow`, `.tile__label` | 0.7–0.8rem / 600–700 / 0.12–0.14em / uppercase |
-| Lede | `.hero__lede`, `.free-lesson-lede`, `.partner__lede` | 1.05rem / lh 1.55 |
-| Body | `.mission__body p`, `.partner__body p` | 0.98rem / lh 1.62–1.65 |
-| Small | captions 0.9rem, footer meta 0.8125rem, disclaimer 0.78rem | |
+| `--step--1` | 0.83–0.9rem | captions, meta, labels, badges, footer meta |
+| `--step-0` | 1–1.125rem | body |
+| `--step-1` | 1.2–1.4rem | ledes, h3, tile and card titles, footer headings |
+| `--step-2` | 1.44–1.75rem | gallery titles, member h2, dialog titles |
+| `--step-3` | 1.73–2.25rem | h2 |
+| `--step-4` | 2.07–3.1rem | page h1 (R1, test plan, members) |
+| `--step-5` | 2.5–4.5rem | home hero h1 only |
 
-There are about 25 distinct sizes. Don't add new ones: reuse the nearest. The planned fluid 7-step scale (plan §4.3) arrives with the Phase 2 display face.
+Line heights: `--leading-body` 1.55, `--leading-ui` 1.3, `--leading-display` 1.1; ledes 1.45. Measure: `--measure` 65ch. A few UI sizes (nav 0.95rem, buttons 1rem, form hints) are still fixed rem; step 13 maps them onto the scale.
 
 ### 2.5 Space, layout, shape
 
-- **Content column**: every content section is a `.section`, boxed to `--wrap` (1126px) and separated by a 1px `--gray-200` top border; the footer inner area uses the same width.
-- **Section padding**: 32px all round, or 24px top and bottom and 20px at the sides at ≤1024px. `.section--spacious` (Lessons, Partner) has 44px above and 48px below (36/40px at ≤1024px).
+- **Content column**: every content section is a full-width `.section` band whose inline padding, `max(var(--gutter), (100% - var(--wrap)) / 2)`, keeps content to `--wrap` (72rem). Bands are separated by a `--line` top border (none on raised and light bands). The hero copy lines up on the same edge.
+- **Section padding**: `--space-section` (3–6rem) above and below; `.section--spacious` 15% more. Space tokens `--space-3xs` … `--space-2xl` (0.25–4rem), `--gutter` 1–2rem.
 - **Split layout**: `.split` is two equal columns with `column-gap: clamp(2rem, 5vw, 3rem)`. It stacks when its section is 860px wide or less (a container query, the same switch point as the old ≤900px-window rule). `--reverse` puts the second child first when side by side (Lessons); `--aside` is 1.15fr / 0.85fr (Partner).
-- **Measure**: copy ≤38rem, titles ≤40rem, stacked media ≤36rem. Dark tool pages use a centred `min(100%, 760px)` column.
-- **Gutters**: `clamp(16px, 3vw, 28px)`.
-- **Radii** in use: 2, 4, 6, 8 (buttons, inputs, tiles), 10 (media, cards), 12, 14, 16 (panels) and 999px (pills, round icon buttons).
-- **Elevation**: one media shadow, `0 4px 6px -1px` black 8% + `0 12px 24px -4px` black 12%, repeated per component; stronger on hover.
+- **Measure**: copy ≤`--measure` (65ch) or 38rem in splits, titles ≤40rem, stacked media ≤36rem. Dark tool pages use a centred `min(100%, 760px)` column.
+- **Gutters**: `--gutter` for sections and the hero; the nav bar keeps `clamp(16px, 3vw, 28px)`.
+- **Radii**: 8px or less everywhere (§2.1 rule 4).
+- **Elevation**: surfaces, not shadows; `--shadow-overlay` on the mobile menu and the dialog only.
 - **Z-index**: hero layers 0–3, nav 200, skip link 300.
 
 ### 2.6 Breakpoints
@@ -137,14 +145,14 @@ There are about 25 distinct sizes. Don't add new ones: reuse the nearest. The pl
 | ≥640px | Galleries show 2 items per view |
 | ≤768px / ≥769px | Nav switches between menu button and inline links; bar 56px / 64px (`--nav-h`), logo 44px / 48px; hero social icons hidden on mobile |
 | Section ≤860px (window ≤900px) | Split layouts stack (container query); the R1 caption centres (still a window query) |
-| ≤1024px / ≥1025px | Root 16px / 18px; h1 and h2 shrink; section padding shrinks; footer one column or three |
+| ≤1024px / ≥1025px | Footer two columns or three (type and section spacing are fluid, not stepped) |
 | ≥1024px | Galleries show 4 per view |
 
 ### 2.7 Imagery and video
 
 - **Home hero video**: `public/hero-background.mp4`, 10s, 1280×720 H.264, no audio, 2.6 MB, with `public/hero-poster.jpg` (77 KB). `preload="none"`. `src/components/HeroVideo.jsx` plays it only when motion is allowed and data saver is off, pauses it off-screen, and renders the pause button (§3). The 54 MB source `.mov` is kept outside the repo.
 - **R1 hero**: `src/assets/r1-cover.jpg` (432 KB) as `<img class="hero__media" fetchpriority="high">`; also the home teaser cover.
-- **Scrim**: `.hero__scrim`, two radial gradients and a linear gradient of black (22–52%); lighter on R1 (`.hero--photo`).
+- **Scrim**: `.hero__scrim` is `--scrim`: tarmac from 90% at the bottom (behind the headline) to 15% at the top. Over the hero the nav bar adds `--scrim-top`.
 - **YouTube videos**: `<YouTubeEmbed>` facades (§3). The thumbnail loads lazily from `i.ytimg.com`; the `youtube-nocookie.com` player loads only when someone presses play.
 - **Icons**: SVG sprite `public/icons.svg` with `youtube-icon`, `instagram-icon`, `subscribe-icon`, `email-icon`, used via `<Icon name="…">` (`src/components/Icon.jsx`). On orange fills icons are made dark with `filter: brightness(0)`; on dark backgrounds, white with `brightness(0) invert(1)`.
 - **Logo**: `src/assets/logo.png` (nav only). Favicon `public/favicon-32.png`, home-screen icon `public/apple-touch-icon.png`, both set in `src/lib/page-metadata.js`.
@@ -152,7 +160,7 @@ There are about 25 distinct sizes. Don't add new ones: reuse the nearest. The pl
 
 ### 2.8 Focus and motion
 
-- **Focus**: one rule in `legacy.css`, `:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px }`. `--focus-ring` is `--ink` by default and white on `[data-nav-theme='dark']`, `.site-nav:not(.site-nav--on-light)`, `.hero` and `.site-footer` (each set in its own component file) and `.skip-link`. Components may only change the offset (3px on buttons and tiles, 4px on galleries and focused headings, inset on stepper inputs). Two wrappers draw the ring themselves because the focused element can't: `.upload-box:has(input:focus-visible)` (the file input is invisible) and the members content card's stretched link (`::after`). `main:focus` has no ring.
+- **Focus**: one rule in `legacy.css`, `:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px }`. `--focus-ring` is `--chalk` everywhere except the light strip (`.section--light`), where it is `--tarmac`. Components may only change the offset (3px on buttons and tiles, 4px on galleries and focused headings, inset on stepper inputs). Two wrappers draw the ring themselves because the focused element can't: `.upload-box:has(input:focus-visible)` (the file input is invisible) and the members content card's stretched link (`::after`). `main:focus` has no ring.
 - **Reduced motion** turns off smooth scrolling and the nav transition, and keeps the hero video on its poster until the visitor presses play.
 - **Transitions**: 0.15–0.2s `ease` on hover and focus.
 
@@ -163,9 +171,9 @@ There are about 25 distinct sizes. Don't add new ones: reuse the nearest. The pl
 Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`src/styles/components/button.css`), **Link** (`link.css`), **Media** (`media.css`), **Site nav** (`nav.css`), **Hero** (`hero.css`), **Footer** (`footer.css`), **Gallery** (`gallery.css`), **Tile** (`tile.css`), **Logo strip** (`logo-strip.css`), **Field**, **Status**, **Badge**, **Choices**, **Stepper**, **Panel**, **Content card**, **Dialog** and **Notice**. `legacy-members.css` now holds only the member pages' layout (page background, headings, form spacing, catalogue grid, article prose). Everything else is still styled in `src/styles/legacy.css`. When a component moves to `@layer components`, give it a file in `src/styles/components/` and update its entry here.
 
 **Section** (`src/styles/layout/section.css`, `.section`)
-- One band of page content: `<section class="section" aria-labelledby="x-heading"><h2 id="x-heading" class="section__title">…</h2>…</section>`. Boxed to `--wrap`, hairline on top, white.
-- Variants: `--spacious` (Lessons, Partner), `--tint` (Partner's pale wash, `--surface-tint`).
-- Each section is a size container named `section`; layouts inside it respond to its width.
+- One band of page content: `<section class="section" aria-labelledby="x-heading"><h2 id="x-heading" class="section__title">…</h2>…</section>`. Full width, content kept to `--wrap` by its padding, `--surface-0`, `--line` on top.
+- Variants: `--spacious` (Lessons, Partner), `--raised` (`--surface-1`: Partner), `--light` (the chalk sponsor strip on R1, which switches `--text`, `--link` and `--focus-ring` to dark values).
+- Each section is a size container named `section`, measured inside its padding; layouts inside it respond to the content width.
 
 **Split** (`src/styles/layout/split.css`, `.split`)
 - Two columns: `.split__text` (max 38rem) and `.split__media` (max 36rem and centred when stacked). Variants `--reverse` and `--aside`. Stacks at a section width of 860px or less. The order in the markup is the reading order at every width.
@@ -174,20 +182,21 @@ Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`
 - First focusable element on every page; hidden until focused; jumps to `<main id="main" tabIndex={-1}>`, which every page must have.
 
 **Site nav** (`src/components/SiteNav.jsx`, `src/hooks/useSiteNav.js`, `src/styles/components/nav.css`, `.site-nav`)
-- Fixed header: logo, menu button (≤768px), links Mission, Lessons, Project R1, Test plan, Sign in / Members, Account, and **Partner** as the orange pill (`.site-nav__link--cta`). The current page has `aria-current="page"`.
+- Fixed header: logo, menu button (≤768px), links Mission, Lessons, Project R1, Test plan, Sign in / Members, Account, and **Book a lesson** as the one orange button (`.site-nav__link--cta`, 8px corners; it opens `BOOK_LESSON_URL`, the Pass Masters course page, in a new tab, with a visually hidden "(opens in new tab)"). The current page has `aria-current="page"`.
 - Height: `--nav-h`, 56px (64px from 769px), plus the notch inset. `--site-nav-offset` is that total; content that starts under the bar pads by it, and `html { scroll-padding-top }` is it plus 1rem, so in-page links land with the heading clear of the bar.
-- Variants: transparent over a hero; `--on-light` (white bar, dark text) once the hero has scrolled away and the nav isn't over the footer; `--solid-dark` on pages without a hero (`theme="dark"`).
+- Variants: over a hero, transparent with the `--scrim-top` band; `--on-light` (a solid `--surface-0` bar; the class name is from the old white bar) once the hero has scrolled away and the nav isn't over the footer; `--solid-dark` (the same solid bar) on pages without a hero (`theme="dark"`). The mobile menu sheet is `--surface-0` with `--shadow-overlay`.
 - The switch uses one IntersectionObserver watching a 1px line along the bar's bottom edge for the hero and the footer. No scroll listeners; the line is re-measured when the bar or the window resizes.
 - Menu: button labelled "Menu" with `aria-expanded`/`aria-controls`. Closes on link click, outside click, Escape (focus returns to the button) and on widening past 768px.
 - Sign-in label comes from the `deb_signed_in` hint cookie, applied before first paint by an inline script.
 
 **Hero** (`src/styles/components/hero.css`, `<section id="center" class="hero">`)
-- `.hero__bg` (`aria-hidden`) holds `.hero__media` (the video or image) and `.hero__scrim`. Then `.hero__content` (`.hero__eyebrow`, `h1.hero__title`, `.hero__lede`), `.hero__actions` (buttons), and `.hero__social` (`src/components/HeroSocial.jsx`: 40px round links on a 45% black chip, bottom-right, hidden ≤768px).
-- Variant `--photo` (Project R1): a lighter scrim.
+- `.hero__bg` (`aria-hidden`) holds `.hero__media` (the video or image) and `.hero__scrim`. Then `.hero__content` (`h1.hero__title`, `.hero__lede`), `.hero__actions` (buttons), and `.hero__social` (`src/components/HeroSocial.jsx`: 40px chips on 45% black, bottom-right next to the video toggle, hidden ≤768px).
+- Copy sits bottom-left on the content edge. The home h1 is `--step-5`; under it the dashed white "centre line" (`.hero__title::after`), the only place that motif appears. Band height `min(86svh, 780px)`.
+- Variant `--photo` (Project R1): a shorter band (`min(70svh, 620px)`) and a `--step-4` h1.
 - Pages with a hero must keep `id="center"`: `useSiteNav` and `HeroVideo` find the hero by it.
 
 **Hero video toggle** (`src/components/HeroVideo.jsx`, `.hero__video-toggle`)
-- 40px (38px on mobile) round button, bottom-left, outside the `aria-hidden` layer. Name "Pause background video"; `aria-pressed="true"` when paused. The visitor's choice overrides the reduced-motion default either way; scrolling away pauses without changing the button.
+- 40px (38px on mobile) button, bottom-right corner, outside the `aria-hidden` layer. Name "Pause background video"; `aria-pressed="true"` when paused. The visitor's choice overrides the reduced-motion default either way; scrolling away pauses without changing the button.
 
 **Button** (`src/styles/components/button.css`, `.button`)
 - The one implementation for actions, on `<a>` or `<button>`: `<a class="button button--primary" href="…">Book a lesson</a>`. An optional leading icon takes `.button__icon` (22px).
@@ -200,37 +209,37 @@ Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`
 - States: hover; pressed (`:active`, primary only); focus ring offset 3px (2px on quiet); `:disabled` or `aria-disabled="true"` at 65% opacity; `aria-busy="true"` shows a progress cursor. Members forms set `aria-disabled` while a request is pending, not `disabled`, so focus stays on the button.
 - `:visited` keeps the label colour on links.
 - The button never sets its own margin or width: the parent does (e.g. `.member-form__actions > .button` goes full width on phones).
-- Still separate: the nav's "Partner" pill (`.site-nav__link--cta`, a smaller pill styled in `nav.css`) and the gallery's "Watch more on YouTube" tile (`.gallery__more`, styled in `gallery.css`). The test plan's "What do S and D mean?" toggle (`.severity-help`) keeps its own rules, because legacy hides it on wide screens and a component class would override that.
+- Still separate: the nav's "Book a lesson" button (`.site-nav__link--cta`, a smaller pill styled in `nav.css`) and the gallery's "Watch more on YouTube" tile (`.gallery__more`, styled in `gallery.css`). The test plan's "What do S and D mean?" toggle (`.severity-help`) keeps its own rules, because legacy hides it on wide screens and a component class would override that.
 
 **Link** (`src/styles/components/link.css`, `.link`; render with `src/components/TextLink.jsx`)
 - Text links in copy or on their own line: `<TextLink href={termsUrl}>terms</TextLink>`. Navigation, footer and card links are separate components.
-- Colour comes from `--link` / `--link-hover`: `--accent-ink` on light pages (5.5:1), `--accent-on-dark` on dark pages (`[data-nav-theme='dark']`, 8.7:1). `:visited` keeps the same colour. 600 weight, underlined (`0.15em` offset).
+- Colour comes from `--link` / `--link-hover`: `--signal` (6.2:1 on tarmac), `--signal-ink` on the light strip. `:visited` keeps the same colour. 600 weight, underlined (`0.15em` offset).
 - Variant `standalone` (`.link--standalone`): a link on its own line, 0.95rem, underlined only on hover.
 - `external`: opens a new tab with `rel="noopener noreferrer"`, and appends a visually hidden "(opens in new tab)" so screen reader users know. Use it instead of writing `target="_blank"` by hand.
 - Focus: the global ring with a `--radius-s` corner. Print: links take the text colour.
-- Footer links: `.site-footer__partner-link` (orange, chevron), `.site-footer__collab-link` (pill), social and contact links with icons; all ≥44px tall.
+- Footer links: `.site-footer__partner-link` (link orange, no chevron), `.site-footer__collab-link` (outlined, 8px), social and contact links with icons; all ≥44px tall.
 
 **Media** (`src/styles/components/media.css`, `.media`) and **YouTube embed** (`src/components/YouTubeEmbed.jsx`)
-- One 16:9 frame (`aspect-ratio`, no minimum heights) for videos and images: `--radius-media` (10px until the v2 theme), `--shadow-media`. Children take `.media__frame`. The frame doesn't clip (`overflow` is left visible), so focus rings drawn outside its children stay visible.
+- One 16:9 frame (`aspect-ratio`, no minimum heights) for videos and images: `--radius-media` (8px), no shadow. Children take `.media__frame`. The frame doesn't clip (`overflow` is left visible), so focus rings drawn outside its children stay visible.
 - `<YouTubeEmbed id title />`: a facade. It renders a link to the video's YouTube page showing the `i.ytimg.com` thumbnail and a play button, labelled "Play video: {title}". It works without JavaScript. A plain click (or Enter) swaps in the `youtube-nocookie.com` player with `autoplay=1` and moves focus into it; modified clicks open YouTube as usual. Nothing loads from YouTube's player domains until then. A thumbnail that fails to load is dropped, leaving the dark frame and play button.
 - Play button: a 64px dark disc with a white triangle; `--accent` with an `--on-accent` triangle on hover and focus.
-- `.media--link`: an image that links (the Project R1 teaser on the home page), with a stronger shadow on hover.
+- `.media--link`: an image that links (the Project R1 teaser on the home page), slightly brighter on hover.
 
 **Gallery** (`src/styles/components/gallery.css`, `.gallery` > `.gallery__track` > `.gallery__item`)
 - `<section class="gallery">` with an `h3.gallery__title`; the track scrolls sideways with `scroll-snap`, `tabindex="0"`, `role="list"` and an `aria-label` that says it scrolls.
 - A size container: items per view follow the gallery's own width. Under 560px one item (min(320px, 85%)) with the next peeking in; 2 from 560px, 3 from 760px, 4 from 960px. No viewport media queries.
-- `.gallery__more`: the orange "Watch more on YouTube" tile, the same 16:9 size and shadow as the videos.
+- `.gallery__more`: the "Watch more on YouTube" tile, `--surface-1` with a hairline, the same 16:9 size as the videos.
 
 **Tile** (`src/styles/components/tile.css`, `.tile`)
-- A small bordered card beside body copy: `--gray-50`, 1px `--gray-200` border, `--radius-media`, soft shadow. `--white` for a white card (Partner "Get in touch").
-- Parts: `.tile__title` (uppercase, `--accent-ink`), `.tile__lede`, `.tile__facts` (a `<dl>`: `<div><dt class="tile__label">Format</dt><dd>…</dd></div>`, the R1 fact card), `.tile__links` (a list of tile links).
+- A small bordered card beside body copy: `--surface-1`, `--line` border, 8px. `--inset` uses `--surface-0`, for a tile on a raised band (Partner "Get in touch").
+- Parts: `.tile__title` (`--step-1`), `.tile__lede`, `.tile__facts` (a `<dl>`: `<div><dt class="tile__label">Format</dt><dd>…</dd></div>`, the R1 fact card), `.tile__links` (a list of tile links).
 - **Tile link** (`.tile-link`): an action row with a 3px coloured stripe on the left, `--instagram`, `--youtube` or `--email`; the stripe keeps its colour on hover. Icon `.tile-link__icon` (22px).
 
 **Logo strip** (`src/styles/components/logo-strip.css`, `ul.logo-strip`)
 - A centred, wrapping row of linked logos (R1 sponsors from `SPONSORS`). Each `.logo-strip__logo` keeps its proportions inside 280px (42vw on small screens) × 72px; the link gets a faint background on hover.
 
 **Field** (`src/styles/components/field.css`; React: `members/TextField.jsx`, `members/PasswordField.jsx`)
-- `.field` stacks `.field__label` (a `<span>` inside it is a muted aside like "(optional)"), an optional `.field__hint`, the control, and `.field__error`. The control is `.input`: 48px tall, 16px text (no iOS zoom), 10px corners, dark fill; `textarea.input` for notes (90px, resizable); `.field--code` for one-time codes.
+- `.field` stacks `.field__label` (a `<span>` inside it is a muted aside like "(optional)"), an optional `.field__hint`, the control, and `.field__error`. The control is `.input`: 48px tall, 16px text (no iOS zoom), 4px corners, `--surface-0` fill, `--kerb` border (chalk on focus); `textarea.input` for notes (90px, resizable); `.field--code` for one-time codes.
 - **Invalid**: `aria-invalid="true"` on the control, the error linked with `aria-describedby`. The border turns `--danger-border-on-dark` and the message is `--danger-on-dark`, bold. Forms focus the first invalid field and put "Please fix the highlighted fields." in the status line.
 - `.password-input` puts a Show/Hide toggle inside the input; `.password-count` is a live length bar (`--ok`, `--over`), not a strength meter.
 
@@ -238,9 +247,9 @@ Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`
 - The one polite live region per form: `<p class="status" role="status" aria-live="polite">`. Always in the page, so changes are announced; no space while empty, unless `--reserve` (test plan: the buttons below don't move when a message appears). `--error` coral, `--success` green, both bold.
 
 **Badge** (`src/styles/components/badge.css`)
-- A short label in a pill on dark surfaces: `<span class="badge badge--danger">Dangerous</span>`. Colours: default faint white, `--serious`, `--danger`, `--muted` (locked), `--success` (done), `--beta`. `--small` is the 0.68rem uppercase size used inline (Beta tag, content-card states). Prints as a black outline.
+- A short status label (4px corners) on dark surfaces: `<span class="badge badge--danger">Dangerous</span>`. Colours: default faint white, `--serious` (`--signal-ink`, white 5.5:1), `--danger` (`--lplate`, white 5.9:1), `--muted` (locked), `--success` (done), `--beta` (signal, uppercase: the site's only uppercase label). `--small` is the 0.75rem size used inline (Beta tag, content-card states). Prints as a black outline.
 
-**Choices** (`src/styles/components/choices.css`): a fieldset of radio pills, `.choices` > `.choices__legend` + `label.choice` (test plan: Module 1 / Module 2). The checked pill gets an orange border and tint.
+**Choices** (`src/styles/components/choices.css`): a fieldset of radio chips (8px), `.choices` > `.choices__legend` + `label.choice` (test plan: Module 1 / Module 2). The checked chip gets a chalk border and a faint fill (selection isn't an action, so no orange).
 
 **Stepper** (`src/styles/components/stepper.css`): − [n] + for riding faults; 40px buttons and a 2.75rem input sharing one border, focus rings drawn inside.
 
@@ -250,11 +259,11 @@ Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`
 
 **Panel** (`src/styles/components/panel.css`): the translucent card holding a form (sign-in box, each `/account/` section), `--radius-panel`; `--danger` adds a coral border; `.panel__lede` under the heading.
 
-**Content card** (`src/styles/components/content-card.css`; React: `members/ContentCard.jsx`): one catalogue item. `__meta` (kind + badges), `__title` whose link stretches over the card with the focus ring on its `::after`, `__summary`; `--locked` is dimmed with a `__note` instead of a link.
+**Content card** (`src/styles/components/content-card.css`; React: `members/ContentCard.jsx`): one catalogue item. `__meta` (kind + badges), `__title` whose link stretches over the card with the focus ring on its `::after`, `__summary`; `--locked` has a dashed outline and a `__note` instead of a link (not faded: that took the grey text under 4.5:1).
 
 **Dialog** (`src/styles/components/dialog.css`; React: `members/Dialog.jsx`): native modal `<dialog class="dialog">` (showModal gives the focus trap, Escape and the inert page), 480px max, `--radius-panel`, a 70% black backdrop.
 
-**Notice and placeholder** (`src/styles/components/notice.css`): `.notice` is a callout with a 3px orange stripe (legal pages). `.placeholder` is a dashed box for something not there yet (an empty catalogue); `--media` is the darker frame for a lesson's video "coming soon" (`role="note"`).
+**Notice and placeholder** (`src/styles/components/notice.css`): `.notice` is a `--surface-1` callout with a 3px kerb stripe (legal pages). `.placeholder` is a dashed box for something not there yet (an empty catalogue); `--media` is the darker frame for a lesson's video "coming soon" (`role="note"`).
 
 **Partner section** (`src/components/PartnerSection.jsx`, `#partner.partner`): main copy plus a "Get in touch" aside (Instagram, YouTube, and email when `PARTNER_EMAIL` is set).
 
@@ -295,7 +304,7 @@ Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`
 | | `a11y.spec.js`: axe WCAG 2.2 A/AA, signed out and signed in; serious or critical violations fail unless listed in `e2e/axe-baseline.json` (empty today) |
 | | `focus.spec.js`: tabs through every element, signed out and signed in; the ring is drawn and ≥3:1 against what's painted behind it |
 | | `interactions.spec.js`: hero video toggle; mobile menu Escape and breakpoint behaviour; YouTube facades (no player before a click, click and Enter load it with focus, failed thumbnails); the nav's light/dark switch and in-page links; an invalid sign-in field |
-| | `typography.spec.js`: text grows 1.25× when the browser default goes from 16px to 20px |
+| | `typography.spec.js`: when the browser default goes from 16px to 20px the root grows 1.25× and body copy and headings at least 1.1× (the fluid scale's `vw` part follows the window) |
 | `npm run lint:css` | No raw colours or px font sizes outside `tokens.css` |
 | `npm run check:members` | No Next API routes or Server Actions, no analytics in member or legal code |
 | `npm run test:api` | `go vet` and `go test -race` for the backend |
@@ -386,7 +395,7 @@ Content data lives at the top of each page: `lessonGalleryVideos`, `testRouteGal
 4. Add it to `e2e/pages.js` and record baselines (§5.3).
 
 **A style change**
-- New or changed colour: add a token in `tokens.css` (a role if it has a job), then use `var(--…)`. Light-surface orange text is `--accent-ink`.
+- New or changed colour: add a token in `tokens.css` (a role if it has a job), then use `var(--…)`. Orange is for actions and links only (§2.1 rule 2); orange text on the light strip is `--signal-ink`.
 - New component styles: a new file in `src/styles/components/` imported into `@layer components` from both entries, then delete the matching legacy rules.
 
 **A lesson or test-route video**: append `{ id, title }` to `lessonGalleryVideos` or `testRouteGalleryVideos`.

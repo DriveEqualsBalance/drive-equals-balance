@@ -1,5 +1,5 @@
 /*
- * Site footer (src/components/SiteFooter.jsx): Partners, Social and Contact on black, then a
+ * Site footer (src/components/SiteFooter.jsx): Partners, Social and Contact on --surface-1, then a
  * one-line meta row. The footer is a size container, so the columns follow its own width:
  *   under 640px   one column, blocks separated by hairlines;
  *   640–1024px    Partners | Social, with Contact across both underneath;
@@ -7,14 +7,13 @@
  * Without a contact email (--three-cols absent) the wide layout is two columns.
  */
 .site-footer {
-  --focus-ring: var(--white);
   --footer-pad-inline: 32px;
-  --footer-rule: 1px solid var(--white-a12);
+  --footer-rule: 1px solid var(--line);
   --footer-column-pad: clamp(1.75rem, 4vw, 3rem);
 
   border-top: var(--footer-rule);
-  background: var(--black);
-  color: var(--white-a78);
+  background: var(--surface-1);
+  color: var(--text-muted);
   text-align: start;
   container: footer / inline-size;
 }
@@ -92,11 +91,7 @@
 .site-footer h2 {
   flex-shrink: 0;
   margin: 0 0 0.875rem;
-  /* Black surface: the bright orange (7.2:1 on #000), not --accent-ink, which is for light surfaces. */
-  color: var(--accent);
-  font-size: 1.35rem;
-  font-weight: 600;
-  letter-spacing: -0.03em;
+  font-size: var(--step-1);
   line-height: 1.2;
 }
 
@@ -132,7 +127,7 @@
   min-block-size: var(--target-m);
   margin: 0 -0.35rem;
   padding: 0.35rem;
-  border-radius: 6px;
+  border-radius: var(--radius-s);
   font-size: 1rem;
   text-decoration: none;
   transition:
@@ -146,34 +141,17 @@
   align-self: flex-start;
   align-items: center;
   gap: 0.2em;
-  color: var(--accent);
+  color: var(--link);
   font-weight: 600;
   line-height: 1.25;
 }
 
-/* External-link chevron. */
-.site-footer__partner-link::after {
-  content: '';
-  flex-shrink: 0;
-  inline-size: 0.4em;
-  block-size: 0.4em;
-  margin-left: 0.02em;
-  border-top: 2px solid currentColor;
-  border-right: 2px solid currentColor;
-  opacity: 0.85;
-  transform: translate(0, 0.04em) rotate(45deg);
-}
-
 .site-footer__partner-link:hover {
-  color: var(--accent-hover);
+  color: var(--link-hover);
   background: var(--white-a04);
 }
 
-.site-footer__partner-link:hover::after {
-  transform: translate(0.08em, -0.02em) rotate(45deg);
-}
-
-/* The in-page "Partner with…" pill, set apart from the external partner links. */
+/* The in-page "Partner with…" link, outlined to set it apart from the external partner links. */
 .site-footer__collab-link {
   display: inline-flex;
   align-self: flex-start;
@@ -181,13 +159,10 @@
   max-inline-size: 100%;
   margin: 0 -0.35rem;
   padding: 0.35rem 0.75rem 0.35rem 0.35rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--white-a04);
-  color: var(--text-h);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  color: var(--text);
   font-size: 0.9rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
   line-height: 1.25;
   text-decoration: none;
   transition:
@@ -197,9 +172,8 @@
 }
 
 .site-footer__collab-link:hover {
-  border-color: var(--accent-border);
-  background: var(--accent-bg);
-  color: var(--accent);
+  border-color: var(--kerb);
+  background: var(--white-a06);
 }
 
 .site-footer__social-link,
@@ -207,8 +181,7 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  color: var(--white-a92);
-  font-weight: 500;
+  color: var(--text);
 }
 
 .site-footer__social-link {
@@ -251,10 +224,9 @@
 .site-footer__meta {
   margin-block: 0;
   padding: 1rem 20px 1.35rem;
-  border-top: 1px solid var(--white-a10);
-  color: var(--white-a70);
-  font-size: 0.8125rem;
-  letter-spacing: 0.02em;
+  border-top: 1px solid var(--line);
+  color: var(--text-muted);
+  font-size: var(--step--1);
   text-align: center;
 }
 
@@ -265,12 +237,12 @@
 }
 
 .site-footer__home-link {
-  color: var(--white-a55);
+  color: var(--text-muted);
   text-decoration: underline;
   text-underline-offset: 0.15em;
   transition: color var(--dur-fast) ease;
 }
 
 .site-footer__home-link:hover {
-  color: var(--accent);
+  color: var(--link-hover);
 }

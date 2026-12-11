@@ -10,7 +10,6 @@ export const metadata = {
 export default function TermsPage() {
   return (
     <PageShell currentPage="legal" width="narrow" labelledBy="terms-title">
-      <p className="member-eyebrow">Draft</p>
       <h1 id="terms-title">Terms of use</h1>
       <div className="legal-body">
         <p className="notice">

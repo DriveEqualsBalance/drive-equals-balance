@@ -8,6 +8,9 @@ export const YOUTUBE_VIDEOS_URL = `${YOUTUBE_URL}/videos`
 export const YOUTUBE_SUBSCRIBE_URL = `${YOUTUBE_URL}?sub_confirmation=1`
 export const INSTAGRAM_URL = 'https://www.instagram.com/drive.equals.balance'
 
+/** Booking: lessons are booked through Pass Masters Motorcycle Training. */
+export const BOOK_LESSON_URL = 'https://passmastersmct.co.uk/course/'
+
 /** Francis Noakes's channel (Project R1 collaborator). */
 export const DRIVING_SCHOOL_TV_URL = 'https://www.youtube.com/@drivingschooltv'
 export const DRIVING_SCHOOL_TV_VIDEOS_URL = `${DRIVING_SCHOOL_TV_URL}/videos`

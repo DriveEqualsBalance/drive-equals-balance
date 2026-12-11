@@ -16,7 +16,6 @@ export default async function ResetPasswordPage() {
     <PageShell currentPage="login" signedIn={Boolean(me.user)} width="narrow" labelledBy="reset-title">
       <AuthCard
         id="reset-title"
-        eyebrow="Members"
         title="Choose a new password"
         lede="After you save it, you’ll be signed in here and signed out on every other device."
       >

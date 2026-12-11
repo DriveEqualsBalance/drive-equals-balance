@@ -19,7 +19,7 @@
   inline-size: 100%;
   margin-bottom: 0.65rem;
   padding: 0;
-  color: var(--white);
+  color: var(--text);
   font-weight: 600;
 }
 
@@ -30,7 +30,7 @@
   min-block-size: var(--target-m);
   padding: 0.25rem 0.9rem;
   border: 1px solid var(--white-a20);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-m);
   cursor: pointer;
   transition:
     border-color var(--dur-fast) ease,
@@ -38,10 +38,10 @@
 }
 
 .choice:has(input:checked) {
-  border-color: var(--accent);
-  background: var(--orange-a12);
+  border-color: var(--text);
+  background: var(--white-a10);
 }
 
 .choice input {
-  accent-color: var(--accent);
+  accent-color: var(--chalk);
 }

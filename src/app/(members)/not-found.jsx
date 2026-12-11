@@ -8,7 +8,6 @@ export default async function MembersNotFound() {
   return (
     <PageShell currentPage="members" signedIn={Boolean(me.user)} width="narrow" labelledBy="notfound-title">
       <header className="member-hero">
-        <p className="member-eyebrow">Members</p>
         <h1 id="notfound-title">We couldn’t find that page</h1>
         <p className="member-hero__lede">
           It may have moved. <TextLink href={membersUrl}>Browse all member content</TextLink>.

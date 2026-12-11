@@ -1,12 +1,75 @@
 /*
  * Design tokens. The only file with raw colour values; everything else uses var(--…).
  *
- * The palette below is the legacy palette: every colour the old stylesheets used, named and
- * unchanged, so moving them here changed nothing on screen. Phase 2 of
- * docs/design-system-plan.md collapses it into the six-colour theme in §4.2.
- * Alpha tokens are named base-aNN: --white-a12 is white at 12% opacity.
+ * v2 theme (docs/design-system-plan.md §4): one dark theme, six core colours and one derived.
+ * Write new CSS against the role tokens (--surface-*, --text*, --link, --action*, --line).
+ * The legacy palette further down still backs the translucent fills the old components use;
+ * step 13 of the plan removes what's left of it. Alpha tokens are named base-aNN.
  */
 :root {
+  color-scheme: dark;
+
+  /* Core colours. Contrast (computed): chalk/tarmac 16.0, kerb/tarmac 7.5, kerb/asphalt 6.3,
+     signal/tarmac 6.2, signal/asphalt 5.2, tarmac/signal 6.2, white/lplate 5.9,
+     signal-ink/white 5.5, signal-ink/chalk 5.0. */
+  --tarmac: #16181b;
+  --asphalt: #24272b;
+  --chalk: #f2f3f4;
+  --kerb: #a3a9b0;
+  --signal: #ff6a13;
+  --lplate: #c8102e;
+  --signal-ink: #b34700; /* orange text on the light strip only */
+
+  /* Roles */
+  --surface-0: var(--tarmac);
+  --surface-1: var(--asphalt);
+  --surface-light: var(--chalk);
+  --text: var(--chalk);
+  --text-muted: var(--kerb);
+  --text-on-signal: var(--tarmac);
+  --link: var(--signal);
+  --link-hover: var(--action-hover);
+  --line: color-mix(in oklch, var(--kerb) 30%, transparent);
+  --focus-ring: var(--chalk);
+  --action: var(--signal);
+  --action-hover: color-mix(in oklch, var(--signal), var(--chalk) 15%);
+  --action-pressed: color-mix(in oklch, var(--signal), var(--tarmac) 15%);
+  --danger: var(--lplate);
+  /* Hero: darkens the whole frame a little and the bottom, where the headline sits, a lot; the nav adds a band at the top. */
+  --scrim: linear-gradient(to top, rgb(22 24 27 / 0.9), rgb(22 24 27 / 0.55) 55%, rgb(22 24 27 / 0.15));
+  --scrim-top: linear-gradient(to bottom, rgb(22 24 27 / 0.7), rgb(22 24 27 / 0));
+
+  /* Type. Display falls back to the body face until Barlow Condensed is self-hosted (plan Phase 3). */
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: var(--font-body);
+  --step--1: clamp(0.83rem, 0.8rem + 0.15vw, 0.9rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --step-1: clamp(1.2rem, 1.13rem + 0.35vw, 1.4rem);
+  --step-2: clamp(1.44rem, 1.31rem + 0.6vw, 1.75rem);
+  --step-3: clamp(1.73rem, 1.5rem + 1.1vw, 2.25rem);
+  --step-4: clamp(2.07rem, 1.7rem + 1.9vw, 3.1rem);
+  --step-5: clamp(2.5rem, 1.9rem + 3vw, 4.5rem);
+  --leading-body: 1.55;
+  --leading-ui: 1.3;
+  --leading-display: 1.1;
+  --measure: 65ch;
+
+  /* Space */
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-s: 1rem;
+  --space-m: 1.5rem;
+  --space-l: 2rem;
+  --space-xl: 3rem;
+  --space-2xl: 4rem;
+  --space-section: clamp(3rem, 2rem + 5vw, 6rem);
+  --gutter: clamp(1rem, 0.5rem + 2.5vw, 2rem);
+  --shadow-overlay: 0 12px 32px rgb(0 0 0 / 0.45);
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-slow: 320ms;
+
+  /* Legacy palette */
   /* Palette */
   --black: #000000;
   --coral-200: #ffb4a1;
@@ -130,37 +193,22 @@
   --white-a97: rgba(255, 255, 255, 0.97);
   --white-a98: rgba(255, 255, 255, 0.98);
 
-  /* Roles (were in legacy.css :root) */
-  --text: var(--gray-900);
-  --text-h: var(--white);
-  --bg: var(--white);
-  --border: var(--white-a14);
-  --accent: var(--orange);
-  --accent-hover: var(--orange-hover);
-  /* Orange for text on light surfaces (5.5:1 on #fff). #FF6600 text is only for dark surfaces. */
-  --accent-ink: var(--orange-ink);
-  --accent-ink-hover: var(--orange-ink-hover);
-  /* Focus ring colour for light surfaces (17.8:1 on #fff). Dark surfaces override it in legacy.css. */
-  --focus-ring: var(--ink);
-  /* Label colour on orange fills (6.1:1 on #FF6600). */
-  --on-accent: var(--ink);
-  /* Text links. Light surfaces by default; dark pages switch below. */
-  --link: var(--accent-ink);
-  --link-hover: var(--accent-ink-hover);
-  --accent-bg: var(--orange-a10);
-  --accent-border: var(--orange-a50);
-  /* Pressed fill: the accent darkened 15% toward ink, rather than a new hex value. */
-  --accent-pressed: color-mix(in oklch, var(--accent), var(--ink) 15%);
-  /* Orange for text on dark pages (8.7:1 on --night-900). */
-  --accent-on-dark: var(--orange-300);
-  --accent-on-dark-hover: var(--orange-200b);
-  /* Destructive actions (white label 6.5:1) and the "done" state (7.9:1). */
-  --danger: var(--red-750);
-  /* Error and success on the dark pages (forms live there): coral text 10.7:1 and border 8.2:1, green text 12.2:1 on --night-900. */
+  /* v1 role names, now pointing at v2 values (step 13 renames what still uses them). */
+  --text-h: var(--text);
+  --bg: var(--surface-0);
+  --border: var(--line);
+  --accent: var(--action);
+  --accent-hover: var(--action-hover);
+  --accent-pressed: var(--action-pressed);
+  --on-accent: var(--text-on-signal);
+  --accent-ink: var(--signal-ink);
+  --accent-on-dark: var(--signal);
+  --accent-on-dark-hover: var(--action-hover);
+  /* Error and success text and invalid borders: coral text 10.4:1 and border 8.0:1, green text 11.9:1 on --tarmac. */
   --danger-on-dark: var(--coral-200);
   --danger-border-on-dark: var(--coral-400b);
   --success-on-dark: var(--green-200);
-  --danger-hover: var(--red-800);
+  --danger-hover: color-mix(in oklch, var(--lplate), var(--tarmac) 15%);
   --success-bg: var(--green-900);
   --success-text: var(--green-100);
   --success-border: var(--green-400);
@@ -169,31 +217,23 @@
   --radius-s: 4px;
   --radius-m: 8px;
   --radius-pill: 999px;
-  /* Dark-page cards (14px) and panels and dialogs (16px), until the v2 theme (plan §4.4). */
-  --radius-card: 14px;
-  --radius-panel: 16px;
+  /* Kerbs and signs have hard edges: nothing rounder than 8px except status pills. */
+  --radius-card: var(--radius-m);
+  --radius-panel: var(--radius-m);
   /* Minimum height for buttons; 48px clears WCAG 2.5.8 with room for gloves and bright sun. */
   --target-l: 48px;
-  /* Content column: sections are boxed to this width. */
-  --wrap: 1126px;
-  /* Pale wash behind the Partner section (gradients go in the v2 theme, plan §4.1). */
-  --surface-tint: linear-gradient(180deg, var(--gray-50) 0%, var(--white) 42%);
-  /* Video and image frames. 10px until the v2 theme (plan §4.4) brings every radius to 8px or less. */
-  --radius-media: 10px;
-  --shadow-media:
-    0 4px 6px -1px var(--black-a08),
-    0 12px 24px -4px var(--black-a12);
-  --shadow-media-hover:
-    0 6px 12px -2px var(--black-a12),
-    0 14px 28px -6px var(--black-a14);
+  /* Content column: sections run full width with their content kept to this. */
+  --wrap: 72rem;
+  /* Video and image frames. Depth comes from surfaces, not shadows. */
+  --radius-media: var(--radius-m);
   --target-m: 44px;
   /* Fixed site nav: the bar's height, and the space content leaves for it (bar + notch inset). */
   --nav-h: 56px;
   --site-nav-offset: calc(var(--nav-h) + env(safe-area-inset-top, 0px));
   --dur-fast: 120ms;
   --dur-base: 200ms;
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --sans: var(--font-body);
+  --heading: var(--font-display);
 }
 
 @media (min-width: 769px) {
@@ -202,16 +242,11 @@
   }
 }
 
-/* Dark pages (test plan, members, legal): links use the light orange (8.7:1 on --night-900). */
-[data-nav-theme='dark'] {
-  --link: var(--accent-on-dark);
-  --link-hover: var(--accent-on-dark-hover);
-}
-
 /* No movement for people who ask for less of it. */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --dur-fast: 0ms;
     --dur-base: 0ms;
+    --dur-slow: 0ms;
   }
 }

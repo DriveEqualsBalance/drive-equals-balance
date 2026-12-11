@@ -15,7 +15,6 @@ export default async function MembersPage() {
   return (
     <PageShell currentPage="members" signedIn width="wide" labelledBy="members-title">
       <header className="member-hero">
-        <p className="member-eyebrow">Members</p>
         <h1 id="members-title">{user.name ? `Welcome back, ${user.name}` : 'Welcome back'}</h1>
         <p className="member-hero__lede">
           Lessons, test-route breakdowns and guides for members.

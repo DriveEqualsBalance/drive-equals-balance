@@ -6,7 +6,7 @@ import PartnerSection from '@/components/PartnerSection'
 import SiteFooter from '@/components/SiteFooter'
 import SiteNav from '@/components/SiteNav'
 import YouTubeEmbed from '@/components/YouTubeEmbed'
-import { DRIVING_SCHOOL_TV_URL, YOUTUBE_VIDEOS_URL } from '@/lib/site-links'
+import { BOOK_LESSON_URL, DRIVING_SCHOOL_TV_URL, YOUTUBE_VIDEOS_URL } from '@/lib/site-links'
 import { r1SeriesPageUrl } from '@/lib/site-urls'
 import TextLink from '@/components/TextLink'
 
@@ -49,7 +49,6 @@ export default function HomePage() {
       <section id="center" className="hero">
         <HeroVideo />
         <div className="hero__content">
-          <p className="hero__eyebrow">Drive Equals Balance</p>
           <h1 className="hero__title">Motorcycle training that builds real road confidence</h1>
           <p className="hero__lede">
             Practical coaching for balance, control, and calm riding, whether you’re starting out or levelling up.
@@ -58,7 +57,7 @@ export default function HomePage() {
         <ul className="hero__actions">
           <li>
             <a
-              href="https://passmastersmct.co.uk/course/"
+              href={BOOK_LESSON_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="button button--primary"
@@ -76,7 +75,6 @@ export default function HomePage() {
       </section>
 
       <section id="project-r1" className="section" aria-labelledby="project-r1-heading">
-        <p className="mission__eyebrow">Project R1</p>
         <h2 id="project-r1-heading" className="section__title">
           Full A licence on a Yamaha R1
         </h2>
@@ -149,7 +147,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <div className="ticks"></div>
 
       <section id="lessons" className="section section--spacious" aria-labelledby="lessons-heading">
         <h2 id="lessons-heading" className="section__title">

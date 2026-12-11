@@ -12,11 +12,11 @@
   box-sizing: border-box;
   inline-size: min(calc(100% - 2rem), 480px);
   padding: 1.5rem;
-  border: 1px solid var(--white-a16);
+  border: 1px solid var(--line);
   border-radius: var(--radius-panel);
-  background: var(--night-850);
-  box-shadow: 0 30px 90px var(--black-a60);
-  color: var(--gray-100b);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-overlay);
+  color: var(--text);
   text-align: start;
 
   @media (max-width: 480px) {
@@ -30,13 +30,12 @@
 
 .dialog h2 {
   margin: 0 0 0.6rem;
-  color: var(--white);
-  font-size: 1.3rem;
+  font-size: var(--step-2);
 }
 
 .dialog p {
   margin: 0 0 0.9rem;
-  color: var(--white-a80);
+  color: var(--text-muted);
 }
 
 .dialog .status {

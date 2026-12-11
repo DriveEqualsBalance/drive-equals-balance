@@ -12,7 +12,6 @@ export default async function ForgotPasswordPage() {
     <PageShell currentPage="login" signedIn={false} width="narrow" labelledBy="forgot-title">
       <AuthCard
         id="forgot-title"
-        eyebrow="Members"
         title="Forgot your password?"
         lede="Enter the email you use for your account and we’ll send you a link to choose a new password."
       >

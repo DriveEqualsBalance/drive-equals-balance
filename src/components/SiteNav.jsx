@@ -4,6 +4,7 @@ import { useRef, useSyncExternalStore } from 'react'
 import logo from '@/assets/logo.png'
 import { useSiteNav } from '@/hooks/useSiteNav'
 import { accountUrl, homeUrl, loginUrl, membersUrl, r1SeriesPageUrl, testPlanUrl } from '@/lib/site-urls'
+import { BOOK_LESSON_URL } from '@/lib/site-links'
 
 /*
  * Sign-in state for statically prerendered pages: Go sets a display-only, non-HttpOnly
@@ -108,8 +109,8 @@ export default function SiteNav({ currentPage, theme, signedIn }) {
               </li>
             ) : null}
             <li>
-              <a href={`${homeUrl}#partner`} className="site-nav__link--cta">
-                Partner
+              <a href={BOOK_LESSON_URL} target="_blank" rel="noopener noreferrer" className="site-nav__link--cta">
+                Book a lesson<span className="visually-hidden"> (opens in new tab)</span>
               </a>
             </li>
           </ul>

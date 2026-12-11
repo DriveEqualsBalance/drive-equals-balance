@@ -21,7 +21,6 @@ export default async function AccountPage() {
   return (
     <PageShell currentPage="account" signedIn width="narrow" labelledBy="account-title">
       <header className="member-hero member-hero--left">
-        <p className="member-eyebrow">Account</p>
         <h1 id="account-title">Your account</h1>
         <p className="member-hero__lede">
           Signed in as <strong>{user.email}</strong>

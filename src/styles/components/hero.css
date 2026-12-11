@@ -5,15 +5,15 @@
  *     <div class="hero__bg" aria-hidden="true">
  *       <video|img class="hero__media"> <div class="hero__scrim">
  *     </div>
- *     <div class="hero__content"> .hero__eyebrow, h1.hero__title, .hero__lede </div>
+ *     <div class="hero__content"> h1.hero__title, .hero__lede </div>
  *     <ul class="hero__actions"> buttons </ul>
  *     <nav class="hero__social"> (HeroSocial.jsx)   <button class="hero__video-toggle"> (HeroVideo.jsx)
  *   </section>
  *
- * Variant: --photo (a still image; a lighter scrim so the photo reads clearly).
+ * Copy sits bottom left on the content edge, over a scrim that darkens the bottom of the frame.
+ * Variant: --photo (a still image and a shorter band, with a step-4 headline).
  */
 .hero {
-  --focus-ring: var(--white);
   --hero-corner: clamp(16px, 3vw, 28px);
   --hero-corner-bottom: 22px;
   --hero-chip: 40px;
@@ -23,18 +23,23 @@
   display: flex;
   flex-direction: column;
   flex-grow: 1;
-  gap: 25px;
-  place-content: center;
-  place-items: center;
-  min-block-size: min(52svh, 520px);
-  padding: max(48px, calc(var(--site-nav-offset) + 20px)) 20px 48px;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: var(--space-m);
+  box-sizing: border-box;
+  min-block-size: min(86svh, 780px);
+  padding: calc(var(--site-nav-offset) + var(--space-xl)) max(var(--gutter), (100% - var(--wrap)) / 2)
+    calc(var(--space-xl) + var(--hero-chip));
+  background: var(--surface-0);
+  text-align: start;
 
   @media (max-width: 1024px) {
     --hero-chip: 38px;
-
-    gap: 18px;
-    padding: 32px 20px 24px;
   }
+}
+
+.hero--photo {
+  min-block-size: min(70svh, 620px);
 }
 
 /* Background layers use non-negative z-index so the video isn't composited behind the page in some browsers. */
@@ -56,28 +61,18 @@
   object-fit: cover;
   object-position: center center;
   /* Shows only while the video or image is loading or missing. */
-  background: var(--night-975);
+  background: var(--surface-0);
 }
 
+/* Darkens the bottom, where the headline sits. The nav adds its own band at the top. */
 .hero__scrim {
   position: absolute;
   inset: 0;
   z-index: 1;
-  /* Light touch on the sky, a little stronger at the bottom behind the buttons. */
-  background:
-    radial-gradient(ellipse 100% 80% at 88% 8%, var(--black-a45) 0%, transparent 55%),
-    radial-gradient(ellipse 90% 70% at 50% 0%, var(--black-a28) 0%, transparent 45%),
-    linear-gradient(to bottom, var(--black-a22) 0%, var(--black-a42) 70%, var(--black-a52) 100%);
+  background: var(--scrim);
 }
 
-.hero--photo .hero__scrim {
-  background:
-    radial-gradient(ellipse 100% 80% at 88% 8%, var(--black-a32) 0%, transparent 55%),
-    radial-gradient(ellipse 90% 70% at 50% 0%, var(--black-a18) 0%, transparent 45%),
-    linear-gradient(to bottom, var(--black-a14) 0%, var(--black-a36) 70%, var(--black-a46) 100%);
-}
-
-/* ——— Copy and buttons ——— */
+/* ——— Copy and buttons, bottom left ——— */
 .hero__content,
 .hero__actions {
   position: relative;
@@ -85,49 +80,46 @@
 }
 
 .hero__content {
-  max-inline-size: 38rem;
-  margin-inline: auto;
-  padding-inline: 0.5rem;
+  max-inline-size: 44rem;
 }
 
-.hero__eyebrow {
-  margin: 0 0 0.65rem;
-  color: var(--accent);
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
+/* The one big statement on the site, with the dashed centre line under it (used nowhere else). */
 .hero__title {
-  margin: 0 0 0.85rem;
-  line-height: 1.12;
-  text-shadow:
-    0 2px 28px var(--black-a55),
-    0 1px 4px var(--black-a85);
-  text-wrap: balance;
+  margin: 0;
+  font-size: var(--step-5);
+  line-height: var(--leading-display);
+
+  &::after {
+    content: '';
+    display: block;
+    inline-size: 5.5rem;
+    margin-block-start: var(--space-s);
+    border-block-start: 4px dashed var(--chalk);
+  }
+}
+
+.hero--photo .hero__title {
+  font-size: var(--step-4);
 }
 
 .hero__lede {
-  margin: 0;
-  color: var(--white-a94);
-  font-size: 1.05rem;
-  line-height: 1.55;
-  text-shadow: 0 1px 14px var(--black-a45);
+  max-inline-size: 34rem;
+  margin: var(--space-s) 0 0;
+  font-size: var(--step-1);
+  line-height: 1.45;
 }
 
 .hero__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
   gap: 12px;
-  margin: 28px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* ——— Corner chips: social links (bottom right) and the video toggle (bottom left) ——— */
+/* ——— Corner chips, bottom right: social links, then the video toggle in the corner ——— */
 .hero__social,
 .hero__video-toggle {
   position: absolute;
@@ -136,7 +128,7 @@
 }
 
 .hero__social {
-  inset-inline-end: var(--hero-corner);
+  inset-inline-end: calc(var(--hero-corner) + var(--hero-chip) + 4px);
   margin: 0;
 
   @media (max-width: 768px) {
@@ -164,7 +156,7 @@
   justify-content: center;
   inline-size: var(--hero-chip);
   block-size: var(--hero-chip);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-m);
   background: var(--black-a45);
   transition:
     background var(--dur-base) ease,
@@ -191,7 +183,7 @@
 }
 
 .hero__video-toggle {
-  inset-inline-start: var(--hero-corner);
+  inset-inline-end: var(--hero-corner);
   padding: 0;
   border: 0;
   color: var(--white);
@@ -204,15 +196,20 @@
   }
 
   .hero__social {
-    inset-inline-end: 14px;
+    inset-inline-end: calc(14px + var(--hero-chip) + 4px);
   }
 
   .hero__video-toggle {
-    inset-inline-start: 14px;
+    inset-inline-end: 14px;
   }
 
   .hero__social-icon {
     inline-size: 18px;
     block-size: 18px;
   }
+}
+
+/* No video toggle (Project R1's photo): the social links take the corner. */
+.hero:not(:has(.hero__video-toggle)) .hero__social {
+  inset-inline-end: var(--hero-corner);
 }

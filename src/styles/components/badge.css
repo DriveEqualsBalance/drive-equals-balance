@@ -1,38 +1,38 @@
 /*
- * Badge: a short label in a pill, on dark surfaces.
+ * Badge: a short status label, on dark surfaces.
  *
  *   <span class="badge badge--danger">Dangerous</span>
  *
- * Colours: default (faint white), --serious (dark orange), --danger (dark red), --muted
- * (locked), --success (done), --beta (orange, dark text). --small is the uppercase size used
+ * Colours: default (faint white), --serious (--signal-ink), --danger (--lplate), --muted
+ * (locked), --success (done), --beta (signal, dark text, the site's one uppercase label). --small is the size used
  * inline with text (the Beta tag, content-card states).
  */
 .badge {
   display: inline-block;
   padding: 0.15rem 0.6rem;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-s);
   background: var(--white-a12);
-  color: var(--white);
-  font-size: 0.78rem;
+  color: var(--text);
+  font-size: var(--step--1);
   font-weight: 600;
   white-space: nowrap;
 }
 
 .badge--small {
   padding: 0.1em 0.5em;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-size: 0.75rem;
   line-height: 1.5;
-  text-transform: uppercase;
 }
 
+/* Fault severity: white on --signal-ink 5.5:1, on --lplate 5.9:1. */
 .badge--serious {
-  background: var(--orange-700);
+  background: var(--signal-ink);
+  color: var(--white);
 }
 
 .badge--danger {
-  background: var(--red-700);
+  background: var(--lplate);
+  color: var(--white);
 }
 
 .badge--muted {
@@ -45,8 +45,11 @@
 }
 
 .badge--beta {
-  background: var(--orange);
-  color: var(--night-925);
+  background: var(--signal);
+  color: var(--text-on-signal);
+  letter-spacing: 0.06em;
+  /* The one uppercase label on the site. */
+  text-transform: uppercase;
 }
 
 @media print {

@@ -26,7 +26,6 @@ export default async function ContentPage({ params }) {
       <PageShell currentPage="members" signedIn width="narrow" labelledBy="content-title">
         <BackLink />
         <header className="member-hero member-hero--left">
-          <p className="member-eyebrow">{tierLabel(data?.requiredTier)} content</p>
           <h1 id="content-title">This one is for {tierLabel(data?.requiredTier)} members</h1>
           <p className="member-hero__lede">
             Your membership doesn’t include it yet. Premium membership isn’t available at the moment.
@@ -43,7 +42,6 @@ export default async function ContentPage({ params }) {
       <BackLink />
       <article className="member-article" aria-labelledby="content-title">
         <header className="member-hero member-hero--left">
-          <p className="member-eyebrow">{kindLabels[item.kind] || 'Lesson'}</p>
           <h1 id="content-title">{item.title}</h1>
           {item.summary ? <p className="member-hero__lede">{item.summary}</p> : null}
         </header>

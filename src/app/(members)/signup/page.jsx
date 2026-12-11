@@ -15,7 +15,6 @@ export default async function SignUpPage({ searchParams }) {
     <PageShell currentPage="login" signedIn={false} width="narrow" labelledBy="signup-title">
       <AuthCard
         id="signup-title"
-        eyebrow="Free membership"
         title="Create your account"
         lede="Members get extra lessons, test-route breakdowns and guides. It’s free: all you need is an email address."
       >

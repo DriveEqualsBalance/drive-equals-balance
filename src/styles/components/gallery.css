@@ -19,17 +19,13 @@
 
   margin-top: 2.5rem;
   padding-top: 2rem;
-  border-top: 1px solid var(--gray-200);
+  border-top: 1px solid var(--line);
   container: gallery / inline-size;
 }
 
 .gallery__title {
   margin: 0 0 1.1rem;
-  color: var(--accent-ink);
-  font-family: var(--heading);
-  font-size: 1.35rem;
-  font-weight: 600;
-  letter-spacing: -0.03em;
+  font-size: var(--step-2);
   line-height: 1.2;
 }
 
@@ -42,7 +38,7 @@
   overflow: auto hidden;
   scroll-snap-type: x mandatory;
   scroll-padding-inline: 2px;
-  scrollbar-color: var(--black-a25) transparent;
+  scrollbar-color: var(--kerb) transparent;
   scrollbar-width: thin;
 }
 
@@ -80,7 +76,7 @@
   }
 }
 
-/* "Watch more on YouTube": an orange tile the same 16:9 size as the videos beside it. */
+/* "Watch more on YouTube": a raised tile the same 16:9 size as the videos beside it. */
 .gallery__more {
   display: flex;
   flex-direction: column;
@@ -91,27 +87,22 @@
   inline-size: 100%;
   aspect-ratio: 16 / 9;
   padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
   border-radius: var(--radius-media);
-  background: var(--accent);
-  box-shadow: var(--shadow-media);
-  color: var(--on-accent);
-  font-size: 0.95rem;
+  background: var(--surface-1);
+  color: var(--text);
   font-weight: 600;
   line-height: 1.25;
   text-align: center;
   text-decoration: none;
   transition:
     background var(--dur-base) ease,
-    box-shadow var(--dur-base) ease;
+    border-color var(--dur-base) ease;
 }
 
 .gallery__more:hover {
-  background: var(--accent-hover);
-  box-shadow: var(--shadow-media-hover);
-}
-
-.gallery__more:active {
-  background: var(--accent-pressed);
+  border-color: var(--kerb);
+  background: var(--white-a06);
 }
 
 .gallery__more:focus-visible {

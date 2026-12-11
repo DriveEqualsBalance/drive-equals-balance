@@ -11,7 +11,6 @@ export default function MembersError({ reset }) {
       <main className="member-page" id="main" tabIndex={-1} aria-labelledby="error-title">
         <div className="member-page__inner member-page__inner--narrow">
           <header className="member-hero">
-            <p className="member-eyebrow">Members</p>
             <h1 id="error-title">Something went wrong</h1>
             <p className="member-hero__lede">We couldn’t load this page. Please try again in a moment.</p>
           </header>

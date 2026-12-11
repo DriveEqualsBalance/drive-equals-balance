@@ -1,52 +1,53 @@
 /*
- * Section: one band of page content, boxed to --wrap and separated by a hairline.
+ * Section: one full-width band of page content. The band runs edge to edge; its padding keeps
+ * the content to --wrap, so no inner wrapper is needed.
  *
  *   <section class="section" aria-labelledby="x-heading">
  *     <h2 id="x-heading" class="section__title">…</h2>
  *     …
  *   </section>
  *
- * Variants: --spacious (more room above and below: Lessons, Partner), --tint (a pale wash that
- * fades to white: Partner). Each section is a size container named "section", so layouts inside
- * it (.split, galleries) respond to the space they actually have, not the window.
+ * Variants: --spacious (Lessons, Partner: a little more room), --raised (the --surface-1 band:
+ * Partner), --light (the one chalk strip, for sponsor logos that are drawn for light
+ * backgrounds; text, links and the focus ring switch to dark). Each section is a size container
+ * named "section", measured inside its padding, so .split and galleries respond to the content
+ * width, not the window.
  */
 .section {
-  --section-pad-start: 32px;
-  --section-pad-end: 32px;
-  --section-pad-inline: 32px;
+  --section-pad-block: var(--space-section);
 
   box-sizing: border-box;
   inline-size: 100%;
-  max-inline-size: var(--wrap);
-  margin-inline: auto;
-  padding: var(--section-pad-start) var(--section-pad-inline) var(--section-pad-end);
-  border-block-start: 1px solid var(--gray-200);
-  background: var(--white);
+  padding: var(--section-pad-block) max(var(--gutter), (100% - var(--wrap)) / 2);
+  border-block-start: 1px solid var(--line);
+  background: var(--surface-0);
+  color: var(--text);
   text-align: start;
   container: section / inline-size;
-
-  @media (max-width: 1024px) {
-    --section-pad-start: 24px;
-    --section-pad-end: 24px;
-    --section-pad-inline: 20px;
-  }
 }
 
 .section--spacious {
-  --section-pad-start: 44px;
-  --section-pad-end: 48px;
-
-  @media (max-width: 1024px) {
-    --section-pad-start: 36px;
-    --section-pad-end: 40px;
-  }
+  --section-pad-block: calc(var(--space-section) * 1.15);
 }
 
-.section--tint {
-  background: var(--surface-tint);
+.section--raised {
+  border-block-start-color: transparent;
+  background: var(--surface-1);
+}
+
+.section--light {
+  --text: var(--tarmac);
+  --text-muted: var(--tarmac);
+  --link: var(--signal-ink);
+  --link-hover: var(--tarmac);
+  --focus-ring: var(--tarmac);
+  --line: color-mix(in oklch, var(--tarmac) 20%, transparent);
+
+  border-block-start-color: transparent;
+  background: var(--surface-light);
 }
 
 .section__title {
-  margin: 0 0 1.5rem;
+  margin: 0 0 var(--space-m);
   max-inline-size: 40rem;
 }

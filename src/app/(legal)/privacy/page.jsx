@@ -12,7 +12,6 @@ export const metadata = {
 export default function PrivacyPage() {
   return (
     <PageShell currentPage="legal" width="narrow" labelledBy="privacy-title">
-      <p className="member-eyebrow">Draft</p>
       <h1 id="privacy-title">Privacy policy</h1>
       <div className="legal-body">
         <p className="notice">

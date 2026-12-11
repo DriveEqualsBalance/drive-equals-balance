@@ -15,7 +15,7 @@ export default async function LoginPage({ searchParams }) {
 
   return (
     <PageShell currentPage="login" signedIn={false} width="narrow" labelledBy="login-title">
-      <AuthCard id="login-title" eyebrow="Members" title="Sign in" lede="Welcome back. Sign in with your email and password.">
+      <AuthCard id="login-title" title="Sign in" lede="Welcome back. Sign in with your email and password.">
         <SignInForm next={next} notice={notice} />
       </AuthCard>
     </PageShell>

@@ -20,20 +20,20 @@
 }
 
 .field__label {
-  color: var(--white);
+  color: var(--text);
   font-size: 0.95rem;
   font-weight: 600;
 }
 
 /* "(optional)" and similar asides inside a label. */
 .field__label > span {
-  color: var(--white-a55);
+  color: var(--text-muted);
   font-weight: 400;
 }
 
 .field__hint {
   margin: 0;
-  color: var(--white-a66);
+  color: var(--text-muted);
   font-size: 0.85rem;
 }
 
@@ -49,16 +49,16 @@
   inline-size: 100%;
   min-block-size: var(--target-l);
   padding: 0.65rem 0.85rem;
-  border: 1px solid var(--white-a32);
-  border-radius: var(--radius-media);
-  background: var(--black-a35);
-  color: var(--white);
+  border: 1px solid var(--kerb);
+  border-radius: var(--radius-s);
+  background: var(--surface-0);
+  color: var(--text);
   font: inherit;
   font-size: 1rem; /* ≥16px: no zoom on iOS focus */
 }
 
 .input:focus-visible {
-  border-color: var(--accent-on-dark);
+  border-color: var(--chalk);
 }
 
 .input[aria-invalid='true'] {
@@ -66,7 +66,7 @@
 }
 
 .input[readonly] {
-  color: var(--white-a70);
+  color: var(--text-muted);
 }
 
 textarea.input {
@@ -103,7 +103,7 @@ textarea.input {
   border: 1px solid var(--white-a28);
   border-radius: var(--radius-m);
   background: var(--white-a08);
-  color: var(--white);
+  color: var(--text);
   font: inherit;
   font-size: 0.85rem;
   font-weight: 600;
@@ -121,7 +121,7 @@ textarea.input {
   flex-direction: column;
   gap: 0.3rem;
   margin: 0.1rem 0 0;
-  color: var(--white-a72);
+  color: var(--text-muted);
   font-size: 0.85rem;
 }
 
@@ -137,7 +137,7 @@ textarea.input {
   display: block;
   inline-size: 0;
   block-size: 100%;
-  background: var(--accent-on-dark);
+  background: var(--chalk);
   transition: width var(--dur-fast) ease;
 }
 
