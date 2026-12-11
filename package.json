@@ -16,6 +16,7 @@
     "check:members": "test ! -e src/app/api && ! grep -rlE \"^['\\\"]use server['\\\"]\" src && ! grep -rlE 'googletagmanager|contentsquare|<script src' 'src/app/(members)' 'src/app/(legal)' src/components/members && echo 'members checks passed'",
     "test:e2e": "playwright test",
     "test:e2e:update": "playwright test --update-snapshots",
+    "test:budget": "playwright test e2e/budget.spec.js --project=mobile --reporter=list,html",
     "lint:css": "node scripts/check-css.mjs"
   },
   "dependencies": {

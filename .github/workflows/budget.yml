@@ -1,0 +1,36 @@
+# Performance budget (e2e/budget.spec.js): page weight, LCP, CLS and INP on a throttled phone.
+# Only this spec runs here: screenshot baselines are recorded on macOS and don't apply on Linux,
+# so the rest of the suite runs locally (`npm run test:e2e`).
+name: Performance budget
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  budget:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # Playwright's webServer builds the site (next build fetches Barlow Condensed from Google
+      # Fonts) and starts it with the mock members API.
+      - run: npm run test:budget
+        env:
+          CI: true
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: budget-report
+          path: playwright-report/
+          retention-days: 14

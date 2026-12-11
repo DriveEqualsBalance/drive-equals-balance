@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useSyncExternalStore } from 'react'
+import Image from 'next/image'
 import logo from '@/assets/logo.png'
 import { useSiteNav } from '@/hooks/useSiteNav'
 import { accountUrl, homeUrl, loginUrl, membersUrl, r1SeriesPageUrl, testPlanUrl } from '@/lib/site-urls'
@@ -57,7 +58,8 @@ export default function SiteNav({ currentPage, theme, signedIn }) {
     <header className={className} ref={navRef} data-auth={auth} suppressHydrationWarning>
       <div className="site-nav__bar">
         <a href={`${homeUrl}#center`} className="site-nav__brand" aria-label="Drive Equals Balance — top of page">
-          <img src={logo.src} width="100" height="100" alt="" decoding="async" />
+          {/* Shown at 44–48px: next/image serves ~96px AVIF for 2× screens, not the 400px master. */}
+          <Image src={logo} alt="" sizes="48px" />
         </a>
         <button
           type="button"

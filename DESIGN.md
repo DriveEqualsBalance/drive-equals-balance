@@ -164,7 +164,7 @@ Line heights: `--leading-body` 1.55, `--leading-ui` 1.3, `--leading-display` 1.1
 - **Mobile crop**: `object-position` per hero at ≤768px. The video's rider is centred; the R1 photo uses `30% center` to keep Dan in the slice.
 - **YouTube videos**: `<YouTubeEmbed>` facades (§3). The thumbnail loads lazily from `i.ytimg.com`; the `youtube-nocookie.com` player loads only when someone presses play.
 - **Icons**: SVG sprite `public/icons.svg` with `youtube-icon`, `instagram-icon`, `subscribe-icon`, `email-icon`, used via `<Icon name="…">` (`src/components/Icon.jsx`). On orange fills icons are made dark with `filter: brightness(0)`; on dark backgrounds, white with `brightness(0) invert(1)`.
-- **Logo**: `src/assets/logo.png` (nav only). Favicon `public/favicon-32.png`, home-screen icon `public/apple-touch-icon.png`, both set in `src/lib/page-metadata.js`. Manifest icons `public/icon-192.png` and `icon-512.png` (logo on tarmac, inside the maskable safe zone).
+- **Logo**: `src/assets/logo.png` (nav only), through `next/image` with `sizes="48px"`: about 2 KB AVIF instead of the 95 KB, 400px master. Favicon `public/favicon-32.png`, home-screen icon `public/apple-touch-icon.png`, both set in `src/lib/page-metadata.js`. Manifest icons `public/icon-192.png` and `icon-512.png` (logo on tarmac, inside the maskable safe zone).
 - **Share cards**: `public/og/home.jpg` (from the video poster) and `public/og/r1-series.jpg` (from the R1 cover), 1200×630. `node scripts/make-meta-images.mjs` rebuilds them and the manifest icons from their sources (sharp, which also drops EXIF).
 - **Sponsor logos**: `src/assets/PassmastersMC.webp`, `rnc-logo.png`, `macna-logo.svg`, `chigee-logo.webp`, max 72px tall.
 
@@ -306,6 +306,11 @@ Every style is in a component, layout, page or base file (§2.2). The entries be
 - **Motion**: §2.1 rule 5.
 - **Media budget**: hero video ≤3 MB with a poster; no YouTube player before someone presses play (`<YouTubeEmbed>`, checked by `interactions.spec.js`); photos through `next/image` (AVIF/WebP with `srcset`, §2.7).
 - **Third-party scripts** load `async`, only on `(site)` pages, and only after consent (§6.4).
+- **Performance budget** (`e2e/budget.spec.js`, `npm run test:budget`, and in CI on every push to main and every pull request via `.github/workflows/budget.yml`), at phone size on home, R1, the test plan and sign-in:
+  - Weight, this site's bytes with motion allowed: ≤1.5 MB per page, of which scripts ≤200 KB, CSS ≤30 KB, fonts ≤25 KB, images ≤400 KB. The home hero video counts separately (≤3 MB) until it's re-encoded small enough to fit the 1.5 MB total.
+  - Timing on Lighthouse's mobile throttling (150 ms RTT, 1.6 Mbps, CPU 4×): LCP ≤2.5 s, CLS ≤0.05, INP ≤200 ms (opening the menu; on the test plan, also the stepper, a checkbox and Build).
+  - December 2026: home 277 KB + 2.5 MB video, LCP 1.8 s; R1 238 KB, LCP 0.6 s; test plan 194 KB; sign-in 192 KB. CLS 0 everywhere; INP ≤112 ms. Scripts are ~150 KB on every page, the biggest share.
+  - Raising a limit needs a reason in the commit message.
 
 ### 5.2 Checks
 
@@ -317,6 +322,7 @@ Every style is in a component, layout, page or base file (§2.2). The entries be
 | | `a11y.spec.js`: axe WCAG 2.2 A/AA, signed out and signed in; serious or critical violations fail unless listed in `e2e/axe-baseline.json` (empty today) |
 | | `focus.spec.js`: tabs through every element, signed out and signed in; the ring is drawn and ≥3:1 against what's painted behind it |
 | | `interactions.spec.js`: hero video toggle; mobile menu Escape and breakpoint behaviour; YouTube facades (no player before a click, click and Enter load it with focus, failed thumbnails); the nav's light/dark switch and in-page links; an invalid sign-in field |
+| | `budget.spec.js` (mobile only): page weight by type, LCP, CLS and INP within the §5.1 budget |
 | | `consent.spec.js`: no request to Google or Contentsquare before a choice, after "No thanks", or once consent is a year old; "Allow" loads both, then and on later pages; Cookie settings reopens with focus, and withdrawing clears `_ga` and reloads without them; no banner or Cookie settings on pages without analytics; axe on the banner |
 | | `images.spec.js`: the R1 cover is served as AVIF ≤120 KB through `/_next/image` on home and R1 (never the original JPEG), and R1 preloads it at high priority |
 | | `hero.spec.js`: the h1 is ≥4.5:1 (chalk against the 99th-percentile brightest pixel behind it, copy hidden) over ten frames of the home video and over the R1 photo; the dashed centre line is the only single-side dashed rule on home, R1, the test plan and sign-in |
@@ -343,7 +349,7 @@ Baselines are in `e2e/__screenshots__/` and are recorded on macOS (`-darwin.png`
 | `npm run dev:web` / `dev:api` / `dev:api:stub` | One half; the stub serves fixtures on :8090 |
 | `npm run build` / `npm start` | `next build` / `next start` |
 | `npm run build:api`, `seed:api`, `test:api` | Go build, seed, tests |
-| `npm run test:e2e`, `test:e2e:update`, `lint:css`, `check:members` | §5.2 |
+| `npm run test:e2e`, `test:e2e:update`, `test:budget`, `lint:css`, `check:members` | §5.1, §5.2 |
 
 - `next.config.mjs`: `trailingSlash: true` with `skipTrailingSlashRedirect` so `/api/*` reaches Go untouched (`src/proxy.js` adds the page redirect back); a `beforeFiles` rewrite serves `/r1-series.html`; an `afterFiles` rewrite proxies `/api/:path*` to `API_ORIGIN` (default `http://localhost:8080`); `basePath` from `NEXT_PUBLIC_BASE_PATH` (set it for both build and start).
 - `src/lib/site-urls.js` derives `assetBase`, `homeUrl`, `r1SeriesPageUrl`, `testPlanUrl` and the member URLs from the base path. Hand-written `<a href>` and `public/` paths always come from there.
