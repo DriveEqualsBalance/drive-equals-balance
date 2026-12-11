@@ -150,7 +150,7 @@ There are about 25 distinct sizes. Don't add new ones: reuse the nearest. The pl
 
 ### 2.8 Focus and motion
 
-- **Focus**: one rule in `legacy.css`, `:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px }`. `--focus-ring` is `--ink` by default and white on `[data-nav-theme='dark']`, `.site-nav:not(.site-nav--on-light)`, `.hero` (set in `hero.css`), `.site-footer` and `.skip-link`. Components may only change the offset (3px on buttons and tiles, 4px on galleries and focused headings, inset on stepper inputs). Two wrappers draw the ring themselves because the focused element can't: `.upload-box:has(input:focus-visible)` (the file input is invisible) and the members content card's stretched link (`::after`). `main:focus` has no ring.
+- **Focus**: one rule in `legacy.css`, `:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px }`. `--focus-ring` is `--ink` by default and white on `[data-nav-theme='dark']`, `.site-nav:not(.site-nav--on-light)`, `.hero` and `.site-footer` (each set in its own component file) and `.skip-link`. Components may only change the offset (3px on buttons and tiles, 4px on galleries and focused headings, inset on stepper inputs). Two wrappers draw the ring themselves because the focused element can't: `.upload-box:has(input:focus-visible)` (the file input is invisible) and the members content card's stretched link (`::after`). `main:focus` has no ring.
 - **Reduced motion** turns off smooth scrolling and the nav transition, and keeps the hero video on its poster until the visitor presses play.
 - **Transitions**: 0.15–0.2s `ease` on hover and focus.
 
@@ -158,7 +158,7 @@ There are about 25 distinct sizes. Don't add new ones: reuse the nearest. The pl
 
 ## 3. Components
 
-Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`src/styles/components/button.css`), **Link** (`link.css`), **Media** (`media.css`), **Site nav** (`nav.css`) and **Hero** (`hero.css`). Everything else is still styled in `src/styles/legacy.css` (and `legacy-members.css`). When a component moves to `@layer components`, give it a file in `src/styles/components/` and update its entry here.
+Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`src/styles/components/button.css`), **Link** (`link.css`), **Media** (`media.css`), **Site nav** (`nav.css`), **Hero** (`hero.css`) and **Footer** (`footer.css`). Everything else is still styled in `src/styles/legacy.css` (and `legacy-members.css`). When a component moves to `@layer components`, give it a file in `src/styles/components/` and update its entry here.
 
 **Section** (`src/styles/layout/section.css`, `.section`)
 - One band of page content: `<section class="section" aria-labelledby="x-heading"><h2 id="x-heading" class="section__title">…</h2>…</section>`. Boxed to `--wrap`, hairline on top, white.
@@ -225,7 +225,7 @@ Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`
 
 **Partner section** (`src/components/PartnerSection.jsx`, `#partner.partner`): main copy plus a "Get in touch" aside (Instagram, YouTube, and email when `PARTNER_EMAIL` is set).
 
-**Footer** (`src/components/SiteFooter.jsx`, `.site-footer`): black; Partners, Social and (with `PARTNER_EMAIL`) Contact columns; `.site-footer__meta` with the © line and a Home link on sub-pages.
+**Footer** (`src/components/SiteFooter.jsx`, `src/styles/components/footer.css`, `.site-footer`): black; Partners, Social and (with `PARTNER_EMAIL`) Contact; `.site-footer__meta` with the © line and a Home link on sub-pages. The footer is a size container: one column under 640px, Partners | Social with Contact across both below up to 1024px, then three columns (Contact 1.35fr so an email stays on one line). Blocks are separated by hairlines, above when stacked and between when side by side. Loaded on every page, from both `site.css` and `members.css`.
 
 **Decorative**: `.ticks` (home) draws small triangle markers.
 

@@ -13,3 +13,4 @@
 @import './components/link.css' layer(components);
 @import './components/media.css' layer(components);
 @import './components/nav.css' layer(components);
+@import './components/footer.css' layer(components);
