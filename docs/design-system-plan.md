@@ -387,7 +387,7 @@ All items shipped, except that the hero video has only an H.264 MP4 source and a
 |---|---|---|
 | Set up the layer structure (§5.2 steps 1–2) with legacy wrapped. Add Stylelint. | M | Screenshot diff of all 3 pages at 375/768/1440 shows no change. `npm run lint:css` runs in CI. |
 | Add `tokens.css` (§4.5). Map all 39 hex / 66 rgba / 27 font-sizes in legacy to tokens, keeping the light theme for now (token values chosen to match). | M | `grep -cE '#[0-9a-f]{3,8}\|rgba\(' legacy.css` returns 0. Raw values exist only in `tokens.css`. |
-| One global `:focus-visible` ring in base. Delete the 28 per-component outlines. | S | Every interactive element shows a ≥3:1 ring. `grep -c "outline: 2px solid" ` = 1. |
+| **Done.** One global `:focus-visible` ring in base. Delete the 28 per-component outlines. | S | Every interactive element shows a ≥3:1 ring (`e2e/focus.spec.js` tabs through every page). 3 `outline:` declarations remain: the global rule, the upload box (its file input is invisible) and the members content card's stretched link. Colour comes from `--focus-ring`, white on dark surfaces. |
 | Fluid type scale and `font-size: 100%` root. | S | No px font-size outside tokens. Text scales with the browser's default-size setting. |
 | **Done.** Hero video pause/play toggle. Pause automatically when the hero is off-screen (IntersectionObserver). | S | WCAG 2.2.2 met. The toggle is keyboard reachable, has an accessible name, and reflects state with `aria-pressed`. |
 | **Done.** Mobile menu: return focus on Escape, rename the label, close on `matchMedia` change. | S | Keyboard-only walkthrough passes. Screen reader reads "Menu, collapsed/expanded". |

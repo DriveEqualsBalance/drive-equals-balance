@@ -37,10 +37,6 @@
 
 .member-page a:focus-visible,
 .member-page button:focus-visible,
-.member-page input:focus-visible {
-  outline: 2px solid #ff9a58;
-  outline-offset: 2px;
-}
 
 .member-page [hidden] {
   display: none !important;
@@ -80,12 +76,11 @@
   line-height: 1.25;
 }
 
-.member-page h2:focus {
+.member-page h2:focus:not(:focus-visible) {
   outline: none;
 }
 
 .member-page h2:focus-visible {
-  outline: 2px solid #ff9a58;
   outline-offset: 4px;
   border-radius: 4px;
 }
@@ -375,7 +370,6 @@
 
 .member-page .btn:focus-visible,
 .member-dialog .btn:focus-visible {
-  outline: 2px solid #ff9a58;
   outline-offset: 3px;
 }
 
@@ -514,10 +508,12 @@
   outline: none;
 }
 
+/* Stretched link: the ring goes on the ::after that covers the whole card. */
 .member-page .content-card__title a:focus-visible::after {
-  outline: 2px solid #ff9a58;
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
+
 
 .content-card__summary,
 .content-card__note {
