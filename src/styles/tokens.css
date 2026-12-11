@@ -140,9 +140,9 @@
   /* Orange for text on light surfaces (5.5:1 on #fff). #FF6600 text is only for dark surfaces. */
   --accent-ink: var(--orange-ink);
   --accent-ink-hover: var(--orange-ink-hover);
-  /* Focus ring colour for light surfaces (17:1 on #fff). Dark surfaces override it in legacy.css. */
+  /* Focus ring colour for light surfaces (17.8:1 on #fff). Dark surfaces override it in legacy.css. */
   --focus-ring: var(--ink);
-  /* Label colour on orange fills (6.2:1 on #FF6600). */
+  /* Label colour on orange fills (6.1:1 on #FF6600). */
   --on-accent: var(--ink);
   --accent-bg: var(--orange-a10);
   --accent-border: var(--orange-a50);

@@ -1605,7 +1605,7 @@ a.btn.btn--secondary:visited {
 }
 
 .site-footer h2 {
-  /* Footer is black: use the bright orange (6.6:1 on #000), not --accent-ink, which is for light surfaces. */
+  /* Footer is black: use the bright orange (7.2:1 on #000), not --accent-ink, which is for light surfaces. */
   color: var(--accent);
   font-size: 1.35rem;
   letter-spacing: -0.03em;
