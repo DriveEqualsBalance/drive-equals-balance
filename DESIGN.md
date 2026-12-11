@@ -108,7 +108,7 @@ Third-party marks keep their brand colours only on the partner CTA borders (`--i
 | Display | `h1` | `3.1111rem` (56px) / 500 / −1.68px; `2.25rem` (36px) at ≤1024px |
 | Display (dark pages) | `.feedback-hero h1`, members `h1` | `clamp(2rem, 6vw, 3.4rem)`; members `clamp(1.9rem, 5.5vw, 2.9rem)` |
 | Section title | `h2` | `1.3333rem` (24px) / 500 / −0.24px, `--accent-ink`; `1.25rem` (20px) at ≤1024px. Footer h2s use `--accent`. |
-| Sub-section | `.lessons-gallery__title` (h3), `.site-footer h2` | 1.35rem / 600 / −0.03em |
+| Sub-section | `.gallery__title` (h3), `.site-footer h2` | 1.35rem / 600 / −0.03em |
 | Eyebrow | `.hero__eyebrow`, `.mission__eyebrow`, `.feedback-eyebrow`, `.r1-series__fact-label` | 0.7–0.8rem / 600–700 / 0.12–0.14em / uppercase |
 | Lede | `.hero__lede`, `.free-lesson-lede`, `.partner__lede` | 1.05rem / lh 1.55 |
 | Body | `.mission__body p`, `.partner__body p` | 0.98rem / lh 1.62–1.65 |
@@ -158,7 +158,7 @@ There are about 25 distinct sizes. Don't add new ones: reuse the nearest. The pl
 
 ## 3. Components
 
-Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`src/styles/components/button.css`), **Link** (`link.css`), **Media** (`media.css`), **Site nav** (`nav.css`), **Hero** (`hero.css`) and **Footer** (`footer.css`). Everything else is still styled in `src/styles/legacy.css` (and `legacy-members.css`). When a component moves to `@layer components`, give it a file in `src/styles/components/` and update its entry here.
+Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`src/styles/components/button.css`), **Link** (`link.css`), **Media** (`media.css`), **Site nav** (`nav.css`), **Hero** (`hero.css`), **Footer** (`footer.css`) and **Gallery** (`gallery.css`). Everything else is still styled in `src/styles/legacy.css` (and `legacy-members.css`). When a component moves to `@layer components`, give it a file in `src/styles/components/` and update its entry here.
 
 **Section** (`src/styles/layout/section.css`, `.section`)
 - One band of page content: `<section class="section" aria-labelledby="x-heading"><h2 id="x-heading" class="section__title">…</h2>…</section>`. Boxed to `--wrap`, hairline on top, white.
@@ -198,7 +198,7 @@ Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`
 - States: hover; pressed (`:active`, primary only); focus ring offset 3px (2px on quiet); `:disabled` or `aria-disabled="true"` at 65% opacity; `aria-busy="true"` shows a progress cursor. Members forms set `aria-disabled` while a request is pending, not `disabled`, so focus stays on the button.
 - `:visited` keeps the label colour on links.
 - The button never sets its own margin or width: the parent does (e.g. `.member-form__actions > .button` goes full width on phones).
-- Still separate: the nav's "Partner" pill (`.site-nav__link--cta`, a smaller pill styled in `nav.css`) and, until its own step, the gallery's "Watch more on YouTube" tile (`.lessons-gallery__cta-card`, moves with the gallery). The test plan's "What do S and D mean?" toggle (`.severity-help`) keeps its own rules, because legacy hides it on wide screens and a component class would override that.
+- Still separate: the nav's "Partner" pill (`.site-nav__link--cta`, a smaller pill styled in `nav.css`) and the gallery's "Watch more on YouTube" tile (`.gallery__more`, styled in `gallery.css`). The test plan's "What do S and D mean?" toggle (`.severity-help`) keeps its own rules, because legacy hides it on wide screens and a component class would override that.
 
 **Link** (`src/styles/components/link.css`, `.link`; render with `src/components/TextLink.jsx`)
 - Text links in copy or on their own line: `<TextLink href={termsUrl}>terms</TextLink>`. Navigation, footer and card links are separate components.
@@ -214,8 +214,10 @@ Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`
 - Play button: a 64px dark disc with a white triangle; `--accent` with an `--on-accent` triangle on hover and focus.
 - `.media--link`: an image that links (the Project R1 teaser on the home page), with a stronger shadow on hover.
 
-**Galleries** (`.lessons-gallery` > `.lessons-gallery__scroller` > `.lessons-gallery__item`)
-- `<section>` with a heading; horizontal `scroll-snap` scroller, `tabindex="0"`, `role="list"`; 85vw/320px items, 2 per view ≥640px, 4 per view ≥1024px.
+**Gallery** (`src/styles/components/gallery.css`, `.gallery` > `.gallery__track` > `.gallery__item`)
+- `<section class="gallery">` with an `h3.gallery__title`; the track scrolls sideways with `scroll-snap`, `tabindex="0"`, `role="list"` and an `aria-label` that says it scrolls.
+- A size container: items per view follow the gallery's own width. Under 560px one item (min(320px, 85%)) with the next peeking in; 2 from 560px, 3 from 760px, 4 from 960px. No viewport media queries.
+- `.gallery__more`: the orange "Watch more on YouTube" tile, the same 16:9 size and shadow as the videos.
 
 **Cards and panels**
 - `.r1-series__fact-card`: `--gray-50` card with uppercase `.r1-series__fact-label`s.
@@ -340,7 +342,7 @@ Content data lives at the top of each page: `lessonGalleryVideos`, `testRouteGal
 
 ## 7. Conventions and how to add things
 
-- **CSS naming**: BEM-ish blocks (`site-nav`, `site-footer`, `mission`, `featured`, `lessons`, `lessons-gallery`, `partner`, `r1-series`, `feedback-*`, `member-*`), `__` elements, `--` modifiers. Layout comes from `.section` and `.split`; content classes such as `.mission__body` style what's inside.
+- **CSS naming**: BEM-ish blocks (`site-nav`, `site-footer`, `mission`, `featured`, `lessons`, `gallery`, `partner`, `r1-series`, `feedback-*`, `member-*`), `__` elements, `--` modifiers. Layout comes from `.section` and `.split`; content classes such as `.mission__body` style what's inside.
 - **IDs**: short lowercase section anchors (`#mission`, `#lessons`); sections use `aria-labelledby="<id>-heading"`.
 - **Components**: one PascalCase `.jsx` per component in `src/components/`; hooks in `src/hooks/`; data in `src/lib/`. `'use client'` only for state, effects or handlers.
 - **External links**: in copy, `<TextLink external>`. Elsewhere (buttons, footer, icons), `target="_blank" rel="noopener noreferrer"`.

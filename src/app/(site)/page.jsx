@@ -35,7 +35,7 @@ const testRouteGalleryVideos = [
 
 function GalleryVideos({ videos }) {
   return videos.map((video) => (
-    <div className="lessons-gallery__item" role="listitem" key={video.id}>
+    <div className="gallery__item" role="listitem" key={video.id}>
       <YouTubeEmbed id={video.id} title={video.title} />
     </div>
   ))
@@ -177,12 +177,12 @@ export default function HomePage() {
             <YouTubeEmbed id="42WVzo9OBtU" title="Drive Equals Balance — free motorcycle lesson on YouTube" />
           </div>
         </div>
-        <section className="lessons-gallery" aria-labelledby="lessons-gallery-heading">
-          <h3 id="lessons-gallery-heading" className="lessons-gallery__title">
+        <section className="gallery" aria-labelledby="lessons-gallery-heading">
+          <h3 id="lessons-gallery-heading" className="gallery__title">
             More lessons
           </h3>
           <div
-            className="lessons-gallery__scroller"
+            className="gallery__track"
             tabIndex={0}
             role="list"
             aria-label="More lesson videos — scroll horizontally"
@@ -190,26 +190,26 @@ export default function HomePage() {
             <GalleryVideos videos={lessonGalleryVideos} />
           </div>
         </section>
-        <section className="lessons-gallery" aria-labelledby="test-routes-gallery-heading">
-          <h3 id="test-routes-gallery-heading" className="lessons-gallery__title">
+        <section className="gallery" aria-labelledby="test-routes-gallery-heading">
+          <h3 id="test-routes-gallery-heading" className="gallery__title">
             Test routes
           </h3>
           <div
-            className="lessons-gallery__scroller"
+            className="gallery__track"
             tabIndex={0}
             role="list"
             aria-label="Test route videos and YouTube link — scroll horizontally"
           >
             <GalleryVideos videos={testRouteGalleryVideos} />
-            <div className="lessons-gallery__item" role="listitem">
+            <div className="gallery__item" role="listitem">
               <a
                 href={MOD2_TEST_ROUTES_PLAYLIST}
-                className="lessons-gallery__cta-card"
+                className="gallery__more"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <Icon name="youtube-icon" className="lessons-gallery__cta-icon" />
-                <span className="lessons-gallery__cta-label">Watch more on YouTube</span>
+                <Icon name="youtube-icon" className="gallery__more-icon" />
+                <span className="gallery__more-label">Watch more on YouTube</span>
               </a>
             </div>
           </div>
