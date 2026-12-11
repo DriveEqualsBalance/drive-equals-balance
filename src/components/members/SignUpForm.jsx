@@ -8,6 +8,7 @@ import PasswordField, { passwordLength } from './PasswordField'
 import TextField from './TextField'
 import { useFocusRequest } from './useFocusRequest'
 import { rememberPendingNext } from './pending-next'
+import TextLink from '@/components/TextLink'
 
 /**
  * /signup/: email, optional name, new password + confirm. POST /api/auth/sign-up always answers
@@ -112,8 +113,8 @@ export default function SignUpForm({ minLength, maxLength, next }) {
         error={errors.confirm}
       />
       <p className="member-form__small">
-        By creating an account you agree to the <a href={termsUrl}>terms</a>. Read how we handle your data in our{' '}
-        <a href={privacyUrl}>privacy policy</a>.
+        By creating an account you agree to the <TextLink href={termsUrl}>terms</TextLink>. Read how we handle your data in our{' '}
+        <TextLink href={privacyUrl}>privacy policy</TextLink>.
       </p>
       <FormStatus id="signup-status" status={status} />
       <div className="member-form__actions">
@@ -122,7 +123,7 @@ export default function SignUpForm({ minLength, maxLength, next }) {
         </button>
       </div>
       <p className="member-form__alt">
-        Already a member? <a href={loginUrl}>Sign in</a>
+        Already a member? <TextLink href={loginUrl}>Sign in</TextLink>
       </p>
     </form>
   )

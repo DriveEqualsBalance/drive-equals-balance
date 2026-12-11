@@ -7,6 +7,7 @@ import SiteFooter from '@/components/SiteFooter'
 import SiteNav from '@/components/SiteNav'
 import { DRIVING_SCHOOL_TV_URL, YOUTUBE_VIDEOS_URL } from '@/lib/site-links'
 import { r1SeriesPageUrl } from '@/lib/site-urls'
+import TextLink from '@/components/TextLink'
 
 export const metadata = {
   title: 'Motorcycle lessons and test-route videos — Drive Equals Balance',
@@ -98,14 +99,9 @@ export default function HomePage() {
                 <p>
                   <strong>Project R1</strong> follows real training toward a full UK licence on a Yamaha R1, filmed
                   with Francis Noakes from{' '}
-                  <a
-                    href={DRIVING_SCHOOL_TV_URL}
-                    className="featured__inline-link"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
+                  <TextLink href={DRIVING_SCHOOL_TV_URL} external>
                     Driving School TV
-                  </a>
+                  </TextLink>
                   . If you want to see what Mod 1, Mod 2, and road riding look like on a superbike, tune in on
                   YouTube.
                 </p>

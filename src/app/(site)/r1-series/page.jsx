@@ -12,6 +12,7 @@ import {
 } from '@/lib/site-links'
 import { homeUrl } from '@/lib/site-urls'
 import { SPONSORS } from '@/lib/sponsors'
+import TextLink from '@/components/TextLink'
 
 /** Served at /r1-series.html through a rewrite in next.config.mjs. */
 export const metadata = {
@@ -56,14 +57,9 @@ function WatchSectionMedia() {
           <Icon name="youtube-icon" className="button__icon" />
           <span>Watch on Drive Equals Balance</span>
         </a>
-        <a
-          href={DRIVING_SCHOOL_TV_VIDEOS_URL}
-          className="featured__collab-link"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
+        <TextLink href={DRIVING_SCHOOL_TV_VIDEOS_URL} external variant="standalone">
           Driving School TV, Francis Noakes
-        </a>
+        </TextLink>
       </div>
     </div>
   )
@@ -160,14 +156,9 @@ export default function R1SeriesPage() {
                 <p>
                   I’m <strong>Dan Norford</strong>, motorcycle instructor behind Drive Equals Balance. I’m coaching{' '}
                   <strong>Francis Noakes</strong> from the{' '}
-                  <a
-                    href={DRIVING_SCHOOL_TV_URL}
-                    className="featured__inline-link"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
+                  <TextLink href={DRIVING_SCHOOL_TV_URL} external>
                     Driving School TV
-                  </a>{' '}
+                  </TextLink>{' '}
                   YouTube channel through the skills, manoeuvres, and on-road judgement the DVSA expects at test
                   standard.
                 </p>
@@ -191,9 +182,9 @@ export default function R1SeriesPage() {
                 ></iframe>
               </div>
               <p className="r1-series__caption">
-                <a href={homeUrl} className="featured__inline-link">
+                <TextLink href={homeUrl}>
                   More on the Drive Equals Balance approach
-                </a>
+                </TextLink>
                 .
               </p>
             </div>
@@ -211,23 +202,13 @@ export default function R1SeriesPage() {
               <div className="mission__body">
                 <p>
                   All seven episodes are free on YouTube. Subscribe on{' '}
-                  <a
-                    href={YOUTUBE_SUBSCRIBE_URL}
-                    className="featured__inline-link"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
+                  <TextLink href={YOUTUBE_SUBSCRIBE_URL} external>
                     Drive Equals Balance
-                  </a>{' '}
+                  </TextLink>{' '}
                   so you don’t miss a release, and follow{' '}
-                  <a
-                    href={DRIVING_SCHOOL_TV_URL}
-                    className="featured__inline-link"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
+                  <TextLink href={DRIVING_SCHOOL_TV_URL} external>
                     Driving School TV
-                  </a>{' '}
+                  </TextLink>{' '}
                   for Francis’s side of the collaboration.
                 </p>
               </div>

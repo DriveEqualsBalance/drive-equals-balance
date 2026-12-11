@@ -144,6 +144,9 @@
   --focus-ring: var(--ink);
   /* Label colour on orange fills (6.1:1 on #FF6600). */
   --on-accent: var(--ink);
+  /* Text links. Light surfaces by default; dark pages switch below. */
+  --link: var(--accent-ink);
+  --link-hover: var(--accent-ink-hover);
   --accent-bg: var(--orange-a10);
   --accent-border: var(--orange-a50);
   /* Pressed fill: the accent darkened 15% toward ink, rather than a new hex value. */
@@ -169,6 +172,12 @@
   --dur-base: 200ms;
   --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
   --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Dark pages (test plan, members, legal): links use the light orange (8.7:1 on --night-900). */
+[data-nav-theme='dark'] {
+  --link: var(--accent-on-dark);
+  --link-hover: var(--accent-on-dark-hover);
 }
 
 /* No movement for people who ask for less of it. */

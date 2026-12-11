@@ -25,16 +25,6 @@
   width: min(100%, 1040px);
 }
 
-.member-page a:not(.button) {
-  color: var(--orange-300);
-  font-weight: 600;
-  text-underline-offset: 3px;
-}
-
-.member-page a:not(.button):hover {
-  color: var(--orange-200);
-}
-
 .member-page [hidden] {
   display: none !important;
 }
@@ -450,6 +440,7 @@
 
 .member-page .content-card__title a {
   color: var(--white);
+  font-weight: 600;
   text-decoration: none;
 }
 

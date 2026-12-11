@@ -6,6 +6,7 @@ import { loginUrl } from '@/lib/site-urls'
 import FormStatus, { EMPTY_STATUS } from './FormStatus'
 import TextField from './TextField'
 import { useFocusRequest } from './useFocusRequest'
+import TextLink from '@/components/TextLink'
 
 /**
  * /forgot-password/: POST /api/auth/password/forgot always answers 202, so the confirmation
@@ -98,7 +99,7 @@ export default function ForgotPasswordForm({ devHint }) {
         </button>
       </div>
       <p className="member-form__alt">
-        Remembered it? <a href={loginUrl}>Sign in</a>
+        Remembered it? <TextLink href={loginUrl}>Sign in</TextLink>
       </p>
     </form>
   )

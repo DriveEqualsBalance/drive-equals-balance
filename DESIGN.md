@@ -79,6 +79,7 @@ src/styles/
 | `--accent-on-dark`, `--accent-on-dark-hover` | `--orange-300`, `--orange-200b` | Orange text on dark pages (quiet buttons, member links) | 8.7:1 on `--night-900` |
 | `--danger`, `--danger-hover` | `--red-750`, `--red-800` | Destructive buttons | white label 6.5:1 |
 | `--success-bg`, `--success-text`, `--success-border` | greens | "Completed" state | 7.9:1 |
+| `--link`, `--link-hover` | `--accent-ink` on light; `--accent-on-dark` on dark pages | Text links (`.link`). The dark switch is a `[data-nav-theme='dark']` rule at the end of `tokens.css`. | 5.5:1 / 8.7:1 |
 | `--accent-bg`, `--accent-border` | orange at 10% / 50% | Footer collab-link hover | |
 | `--border` | white at 14% | Hairlines on dark | |
 
@@ -157,7 +158,7 @@ There are about 25 distinct sizes. Don't add new ones: reuse the nearest. The pl
 
 ## 3. Components
 
-Migrated so far: **Button** (`src/styles/components/button.css`). Everything else is still styled in `src/styles/legacy.css` (and `legacy-members.css`). When a component moves to `@layer components`, give it a file in `src/styles/components/` and update its entry here.
+Migrated so far: **Button** (`src/styles/components/button.css`) and **Link** (`link.css`). Everything else is still styled in `src/styles/legacy.css` (and `legacy-members.css`). When a component moves to `@layer components`, give it a file in `src/styles/components/` and update its entry here.
 
 **Skip link** (`src/components/SiteNav.jsx`, `.skip-link`)
 - First focusable element on every page; hidden until focused; jumps to `<main id="main" tabIndex={-1}>`, which every page must have.
@@ -188,8 +189,12 @@ Migrated so far: **Button** (`src/styles/components/button.css`). Everything els
 - The button never sets its own margin or width: the parent does (e.g. `.member-form__actions > .button` goes full width on phones).
 - Still separate, until their own steps: the nav's "Partner" pill (`.site-nav__link--cta`, moves with the nav) and the gallery's "Watch more on YouTube" tile (`.lessons-gallery__cta-card`, moves with the gallery). The test plan's "What do S and D mean?" toggle (`.severity-help`) keeps its own rules, because legacy hides it on wide screens and a component class would override that.
 
-**Links**
-- Inline links on light: `.featured__inline-link`, `.featured__collab-link` in `--accent-ink`, underlined.
+**Link** (`src/styles/components/link.css`, `.link`; render with `src/components/TextLink.jsx`)
+- Text links in copy or on their own line: `<TextLink href={termsUrl}>terms</TextLink>`. Navigation, footer and card links are separate components.
+- Colour comes from `--link` / `--link-hover`: `--accent-ink` on light pages (5.5:1), `--accent-on-dark` on dark pages (`[data-nav-theme='dark']`, 8.7:1). `:visited` keeps the same colour. 600 weight, underlined (`0.15em` offset).
+- Variant `standalone` (`.link--standalone`): a link on its own line, 0.95rem, underlined only on hover.
+- `external`: opens a new tab with `rel="noopener noreferrer"`, and appends a visually hidden "(opens in new tab)" so screen reader users know. Use it instead of writing `target="_blank"` by hand.
+- Focus: the global ring with a `--radius-s` corner. Print: links take the text colour.
 - Footer links: `.site-footer__partner-link` (orange, chevron), `.site-footer__collab-link` (pill), social and contact links with icons; all ≥44px tall.
 
 **Media frames**
@@ -240,7 +245,7 @@ Migrated so far: **Button** (`src/styles/components/button.css`). Everything els
 |---|---|
 | `npm run test:e2e` | Builds the app and serves it on :3100 with the API pointed at a closed port (member pages render signed out). Runs every spec in `e2e/` on 8 pages × 375/768/1440px: |
 | | `smoke.spec.js`: 200, one `h1`, `main#main`, skip link moves focus, no page errors |
-| | `visual.spec.js`: full-page screenshots, ≤10 differing pixels (YouTube masked, third-party requests blocked, reduced motion on) |
+| | `visual.spec.js`: full-page screenshots, ≤10 differing pixels at a 0.02 per-pixel colour tolerance, tight enough to catch a colour change such as `--accent-ink` to `--accent` (YouTube masked, third-party requests blocked, reduced motion on) |
 | | `a11y.spec.js`: axe WCAG 2.2 A/AA; serious or critical violations fail unless listed in `e2e/axe-baseline.json` (empty today) |
 | | `focus.spec.js`: tabs through every element; the ring is drawn and ≥3:1 against what's painted behind it |
 | | `interactions.spec.js`: hero video toggle; mobile menu Escape and breakpoint behaviour |
@@ -325,7 +330,7 @@ Content data lives at the top of each page: `lessonGalleryVideos`, `testRouteGal
 - **CSS naming**: BEM-ish blocks (`site-nav`, `site-footer`, `mission`, `featured`, `lessons`, `lessons-gallery`, `partner`, `r1-series`, `feedback-*`, `member-*`), `__` elements, `--` modifiers. R1 sections reuse `.mission*` layout classes.
 - **IDs**: short lowercase section anchors (`#mission`, `#lessons`); sections use `aria-labelledby="<id>-heading"`.
 - **Components**: one PascalCase `.jsx` per component in `src/components/`; hooks in `src/hooks/`; data in `src/lib/`. `'use client'` only for state, effects or handlers.
-- **External links**: `target="_blank" rel="noopener noreferrer"`.
+- **External links**: in copy, `<TextLink external>`. Elsewhere (buttons, footer, icons), `target="_blank" rel="noopener noreferrer"`.
 - **No `dangerouslySetInnerHTML`** except fixed strings (gtag, the nav hint script) and Go-sanitised article HTML (`SanitizedHtml`).
 
 **A new page**

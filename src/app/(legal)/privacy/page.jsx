@@ -1,5 +1,6 @@
 import PageShell from '@/components/members/PageShell'
 import { PARTNER_EMAIL } from '@/lib/site-constants'
+import TextLink from '@/components/TextLink'
 
 export const metadata = {
   title: 'Privacy — Drive Equals Balance',
@@ -34,7 +35,7 @@ export default function PrivacyPage() {
           You can delete your account at any time from your account page. To ask about your data
           {PARTNER_EMAIL ? (
             <>
-              , email <a href={`mailto:${PARTNER_EMAIL}`}>{PARTNER_EMAIL}</a>
+              , email <TextLink href={`mailto:${PARTNER_EMAIL}`}>{PARTNER_EMAIL}</TextLink>
             </>
           ) : null}
           .

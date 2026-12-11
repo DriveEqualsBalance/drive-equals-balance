@@ -12,6 +12,7 @@ import {
   reportItems,
   videoFor,
 } from '@/lib/test-feedback-data'
+import TextLink from '@/components/TextLink'
 
 const STORAGE_KEY = 'deb.testFeedback.v1'
 const MAX_PHOTO_BYTES = 12 * 1024 * 1024
@@ -504,9 +505,9 @@ export default function TestPlanner() {
             <>
               {' '}
               Spotted something wrong?{' '}
-              <a href={`mailto:${PARTNER_EMAIL}?subject=${encodeURIComponent('Test feedback tool (beta)')}`}>
+              <TextLink href={`mailto:${PARTNER_EMAIL}?subject=${encodeURIComponent('Test feedback tool (beta)')}`}>
                 Let us know
-              </a>
+              </TextLink>
               .
             </>
           ) : null}
@@ -745,9 +746,9 @@ export default function TestPlanner() {
               ) : null}
               <p className="plan-channel">
                 More practice videos on the{' '}
-                <a href={CHANNEL_URL} target="_blank" rel="noopener">
+                <TextLink href={CHANNEL_URL} external>
                   Drive Equals Balance YouTube channel
-                </a>
+                </TextLink>
                 .
               </p>
               {plan.note ? (

@@ -8,6 +8,7 @@ import PasswordField from './PasswordField'
 import TextField from './TextField'
 import { rememberPendingNext } from './pending-next'
 import { useFocusRequest } from './useFocusRequest'
+import TextLink from '@/components/TextLink'
 
 /**
  * /login/: email (`username`) + password (`current-password`). One message for a wrong email or a
@@ -88,7 +89,7 @@ export default function SignInForm({ next, notice }) {
       />
       <PasswordField id="login-password" name="password" label="Password" autoComplete="current-password" error={errors.password} />
       <p className="member-form__link-row">
-        <a href={forgotPasswordUrl}>Forgot your password?</a>
+        <TextLink href={forgotPasswordUrl}>Forgot your password?</TextLink>
       </p>
       <FormStatus id="login-status" status={status} />
       <div className="member-form__actions">
@@ -97,7 +98,7 @@ export default function SignInForm({ next, notice }) {
         </button>
       </div>
       <p className="member-form__alt">
-        New here? <a href={signupUrl}>Create a free account</a>
+        New here? <TextLink href={signupUrl}>Create a free account</TextLink>
       </p>
     </form>
   )

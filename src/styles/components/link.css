@@ -1,0 +1,49 @@
+/*
+ * Link: text links, in running copy or on their own. Buttons are .button; navigation, footer
+ * and card links keep their own components. Render it with <TextLink> (src/components/TextLink.jsx),
+ * which also handles external links.
+ *
+ *   <TextLink href="/terms/">terms</TextLink>
+ *   <TextLink href={url} external>Driving School TV</TextLink>   → new tab, plus hidden "(opens in new tab)"
+ *   <TextLink href={url} variant="standalone">More from Francis</TextLink>
+ *
+ * Colour follows the surface: --link is --accent-ink on light pages and the light orange on dark
+ * pages (tokens.css). Visited links keep the same colour.
+ */
+.link {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  transition: color var(--dur-fast) ease;
+
+  &,
+  &:visited {
+    color: var(--link);
+  }
+
+  &:hover {
+    color: var(--link-hover);
+  }
+
+  &:focus-visible {
+    border-radius: var(--radius-s);
+  }
+}
+
+/* On its own line (not inside a sentence): no underline until hover. */
+.link--standalone {
+  font-size: 0.95rem;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+/* Printed plans: links take the text colour (print.css will own this once it exists). */
+@media print {
+  .link,
+  .link:visited {
+    color: inherit;
+  }
+}

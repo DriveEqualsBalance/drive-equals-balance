@@ -4,6 +4,7 @@ import SanitizedHtml from '@/components/members/SanitizedHtml'
 import { kindLabels, tierLabel } from '@/components/members/content-labels'
 import { membersUrl } from '@/lib/site-urls'
 import { apiGet, getForMember, requireMember } from '../../_lib/server-api'
+import TextLink from '@/components/TextLink'
 
 export async function generateMetadata({ params }) {
   const { slug } = await params
@@ -65,9 +66,9 @@ export default async function ContentPage({ params }) {
 function BackLink() {
   return (
     <p className="member-back">
-      <a href={membersUrl}>
+      <TextLink href={membersUrl}>
         <span aria-hidden="true">← </span>All member content
-      </a>
+      </TextLink>
     </p>
   )
 }

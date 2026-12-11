@@ -7,3 +7,4 @@
 @import './tokens.css' layer(tokens);
 @import './legacy.css' layer(legacy);
 @import './components/button.css' layer(components);
+@import './components/link.css' layer(components);

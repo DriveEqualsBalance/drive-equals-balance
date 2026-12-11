@@ -7,6 +7,7 @@ import FormStatus, { EMPTY_STATUS } from './FormStatus'
 import TextField from './TextField'
 import { takePendingNext } from './pending-next'
 import { useFocusRequest } from './useFocusRequest'
+import TextLink from '@/components/TextLink'
 
 const RESEND_COOLDOWN = 30
 
@@ -171,7 +172,7 @@ export default function VerifyEmailForm({ devHint }) {
         </p>
       ) : null}
       <p className="member-form__alt">
-        Wrong email or no account yet? <a href={signupUrl}>Start again</a>
+        Wrong email or no account yet? <TextLink href={signupUrl}>Start again</TextLink>
       </p>
     </form>
   )
