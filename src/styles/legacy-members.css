@@ -35,9 +35,6 @@
   color: var(--orange-200);
 }
 
-.member-page a:focus-visible,
-.member-page button:focus-visible,
-
 .member-page [hidden] {
   display: none !important;
 }

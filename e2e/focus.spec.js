@@ -32,6 +32,10 @@ function measureFocused() {
   if (el.tagName === 'IFRAME') return { label: `iframe ${el.title}`, ok: true, skipped: true }
   const label = `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}.${[...el.classList].join('.')} "${(el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 30)}"`
 
+  // A ring can't be seen on something that isn't drawn. (Computed outline styles still report a
+  // ring on a display:none element, which once let a broken rule hide focused member-page links.)
+  if (!el.checkVisibility()) return { label, ok: false, reason: 'focused element is not rendered' }
+
   // An invisible control (e.g. the opacity-0 file input) shows its ring on a wrapper.
   let ringEl = el
   if (getComputedStyle(el).opacity === '0') {
