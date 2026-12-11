@@ -1,0 +1,52 @@
+/*
+ * Section: one band of page content, boxed to --wrap and separated by a hairline.
+ *
+ *   <section class="section" aria-labelledby="x-heading">
+ *     <h2 id="x-heading" class="section__title">…</h2>
+ *     …
+ *   </section>
+ *
+ * Variants: --spacious (more room above and below: Lessons, Partner), --tint (a pale wash that
+ * fades to white: Partner). Each section is a size container named "section", so layouts inside
+ * it (.split, galleries) respond to the space they actually have, not the window.
+ */
+.section {
+  --section-pad-start: 32px;
+  --section-pad-end: 32px;
+  --section-pad-inline: 32px;
+
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: var(--wrap);
+  margin-inline: auto;
+  padding: var(--section-pad-start) var(--section-pad-inline) var(--section-pad-end);
+  border-block-start: 1px solid var(--gray-200);
+  background: var(--white);
+  text-align: start;
+  container: section / inline-size;
+
+  @media (max-width: 1024px) {
+    --section-pad-start: 24px;
+    --section-pad-end: 24px;
+    --section-pad-inline: 20px;
+  }
+}
+
+.section--spacious {
+  --section-pad-start: 44px;
+  --section-pad-end: 48px;
+
+  @media (max-width: 1024px) {
+    --section-pad-start: 36px;
+    --section-pad-end: 40px;
+  }
+}
+
+.section--tint {
+  background: var(--surface-tint);
+}
+
+.section__title {
+  margin: 0 0 1.5rem;
+  max-inline-size: 40rem;
+}

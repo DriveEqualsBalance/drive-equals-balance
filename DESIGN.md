@@ -57,7 +57,7 @@ src/styles/
 - `order.css` is its own first import because Turbopack hoists `@import`. Without it the order statement lands at the end of the bundle and `legacy` becomes the lowest layer.
 - `!important` inverts layer precedence. Legacy has 5 (`[hidden]`, `.visually-hidden`, print rules); keep new code free of them.
 - Native CSS nesting (`&`, nested `@media`) is used throughout. There are no CSS Modules.
-- `components` holds the migrated components (`src/styles/components/*.css`, each imported with `layer(components)` from both entry files). `reset`, `base`, `layout`, `pages` and `utilities` are still empty. When adding the first rule to one, check the screenshot suite: anything in `base` or `reset` loses to legacy.
+- `layout` holds page structure (`src/styles/layout/section.css`, `split.css`) and `components` the migrated components (`src/styles/components/*.css`), each imported with `layer(…)` from both entry files. `reset`, `base`, `pages` and `utilities` are still empty. When adding the first rule to one, check the screenshot suite: anything in `base` or `reset` loses to legacy.
 - **The catch with layers:** a component rule beats legacy for every property it sets, including `display`. A legacy rule that hides or repositions an element stops working once that element gets a component class. Check legacy for rules on the element's other classes before migrating it.
 
 ### 2.3 Colour
@@ -118,9 +118,9 @@ There are about 25 distinct sizes. Don't add new ones: reuse the nearest. The pl
 
 ### 2.5 Space, layout, shape
 
-- **Content column**: light sections (`.mission`, `.featured`, `#lessons`, `.partner`) and the footer inner area are `max-width: 1126px; margin-inline: auto`, separated by a 1px `--gray-200` top border.
-- **Section padding**: 32px, or 24px/20px at ≤1024px (`.mission`/`.featured`); `#lessons` 40/32/44px; `.partner` 44/32/48px.
-- **Split layout**: `.mission__grid` and `.lessons__grid` are two `minmax(0, 1fr)` columns with `column-gap: clamp(2rem, 5vw, 3rem)`, stacking at ≤900px. Lessons swaps sides with `order`. `.partner__layout` is 1.15fr / 0.85fr.
+- **Content column**: every content section is a `.section`, boxed to `--wrap` (1126px) and separated by a 1px `--gray-200` top border; the footer inner area uses the same width.
+- **Section padding**: 32px all round, or 24px top and bottom and 20px at the sides at ≤1024px. `.section--spacious` (Lessons, Partner) has 44px above and 48px below (36/40px at ≤1024px).
+- **Split layout**: `.split` is two equal columns with `column-gap: clamp(2rem, 5vw, 3rem)`. It stacks when its section is 860px wide or less (a container query, the same switch point as the old ≤900px-window rule). `--reverse` puts the second child first when side by side (Lessons); `--aside` is 1.15fr / 0.85fr (Partner).
 - **Measure**: copy ≤38rem, titles ≤40rem, stacked media ≤36rem. Dark tool pages use a centred `min(100%, 760px)` column.
 - **Gutters**: `clamp(16px, 3vw, 28px)`.
 - **Radii** in use: 2, 4, 6, 8 (buttons, inputs, tiles), 10 (media, cards), 12, 14, 16 (panels) and 999px (pills, round icon buttons).
@@ -134,7 +134,7 @@ There are about 25 distinct sizes. Don't add new ones: reuse the nearest. The pl
 | ≤600px | Tighter dark-page padding, shorter upload box |
 | ≥640px | Galleries show 2 items per view |
 | ≤768px / ≥769px | Nav switches between menu button and inline links; logo 44px / 100px; hero social icons hidden on mobile; scroll fade runs on mobile only |
-| ≤900px / ≥901px | Split layouts stack; the R1 caption centres |
+| Section ≤860px (window ≤900px) | Split layouts stack (container query); the R1 caption centres (still a window query) |
 | ≤1024px / ≥1025px | Root 16px / 18px; h1 and h2 shrink; section padding shrinks; footer one column or three |
 | ≥1024px | Galleries show 4 per view |
 
@@ -158,7 +158,15 @@ There are about 25 distinct sizes. Don't add new ones: reuse the nearest. The pl
 
 ## 3. Components
 
-Migrated so far: **Button** (`src/styles/components/button.css`), **Link** (`link.css`) and **Media** (`media.css`). Everything else is still styled in `src/styles/legacy.css` (and `legacy-members.css`). When a component moves to `@layer components`, give it a file in `src/styles/components/` and update its entry here.
+Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`src/styles/components/button.css`), **Link** (`link.css`) and **Media** (`media.css`). Everything else is still styled in `src/styles/legacy.css` (and `legacy-members.css`). When a component moves to `@layer components`, give it a file in `src/styles/components/` and update its entry here.
+
+**Section** (`src/styles/layout/section.css`, `.section`)
+- One band of page content: `<section class="section" aria-labelledby="x-heading"><h2 id="x-heading" class="section__title">…</h2>…</section>`. Boxed to `--wrap`, hairline on top, white.
+- Variants: `--spacious` (Lessons, Partner), `--tint` (Partner's pale wash, `--surface-tint`).
+- Each section is a size container named `section`; layouts inside it respond to its width.
+
+**Split** (`src/styles/layout/split.css`, `.split`)
+- Two columns: `.split__text` (max 38rem) and `.split__media` (max 36rem and centred when stacked). Variants `--reverse` and `--aside`. Stacks at a section width of 860px or less. The order in the markup is the reading order at every width.
 
 **Skip link** (`src/components/SiteNav.jsx`, `.skip-link`)
 - First focusable element on every page; hidden until focused; jumps to `<main id="main" tabIndex={-1}>`, which every page must have.
@@ -245,7 +253,7 @@ Migrated so far: **Button** (`src/styles/components/button.css`), **Link** (`lin
 
 | Command | What it checks |
 |---|---|
-| `npm run test:e2e` | Builds the app and serves it on :3100 with the API pointed at a closed port (member pages render signed out). Runs every spec in `e2e/` on 8 pages × 375/768/1440px: |
+| `npm run test:e2e` | Builds the app and serves it on :3100 with the API pointed at a closed port (member pages render signed out). Runs every spec in `e2e/` on 8 pages × 375/768/1024/1440px: |
 | | `smoke.spec.js`: 200, one `h1`, `main#main`, skip link moves focus, no page errors |
 | | `visual.spec.js`: full-page screenshots, ≤10 differing pixels at a 0.02 per-pixel colour tolerance, tight enough to catch a colour change such as `--accent-ink` to `--accent` (third-party requests blocked, YouTube thumbnails replaced by a local stand-in and loaded before the shot, reduced motion on) |
 | | `a11y.spec.js`: axe WCAG 2.2 A/AA; serious or critical violations fail unless listed in `e2e/axe-baseline.json` (empty today) |
@@ -329,7 +337,7 @@ Content data lives at the top of each page: `lessonGalleryVideos`, `testRouteGal
 
 ## 7. Conventions and how to add things
 
-- **CSS naming**: BEM-ish blocks (`site-nav`, `site-footer`, `mission`, `featured`, `lessons`, `lessons-gallery`, `partner`, `r1-series`, `feedback-*`, `member-*`), `__` elements, `--` modifiers. R1 sections reuse `.mission*` layout classes.
+- **CSS naming**: BEM-ish blocks (`site-nav`, `site-footer`, `mission`, `featured`, `lessons`, `lessons-gallery`, `partner`, `r1-series`, `feedback-*`, `member-*`), `__` elements, `--` modifiers. Layout comes from `.section` and `.split`; content classes such as `.mission__body` style what's inside.
 - **IDs**: short lowercase section anchors (`#mission`, `#lessons`); sections use `aria-labelledby="<id>-heading"`.
 - **Components**: one PascalCase `.jsx` per component in `src/components/`; hooks in `src/hooks/`; data in `src/lib/`. `'use client'` only for state, effects or handlers.
 - **External links**: in copy, `<TextLink external>`. Elsewhere (buttons, footer, icons), `target="_blank" rel="noopener noreferrer"`.

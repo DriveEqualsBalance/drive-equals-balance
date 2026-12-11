@@ -6,6 +6,8 @@
 @import './order.css';
 @import './tokens.css' layer(tokens);
 @import './legacy.css' layer(legacy);
+@import './layout/section.css' layer(layout);
+@import './layout/split.css' layer(layout);
 @import './components/button.css' layer(components);
 @import './components/link.css' layer(components);
 @import './components/media.css' layer(components);

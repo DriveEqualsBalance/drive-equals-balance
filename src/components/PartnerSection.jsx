@@ -6,9 +6,9 @@ import { INSTAGRAM_URL, YOUTUBE_URL } from '@/lib/site-links'
 export default function PartnerSection() {
   const partnerEmail = PARTNER_EMAIL
   return (
-    <section id="partner" className="partner" aria-labelledby="partner-heading">
-      <div className="partner__layout">
-        <div className="partner__main">
+    <section id="partner" className="section section--spacious section--tint partner" aria-labelledby="partner-heading">
+      <div className="split split--aside">
+        <div className="split__text">
           <h2 id="partner-heading">Partner with Drive Equals Balance</h2>
           <p className="partner__lede">Let’s collaborate on training, content, and brand partnerships.</p>
           <div className="partner__body">

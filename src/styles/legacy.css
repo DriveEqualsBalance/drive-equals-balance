@@ -717,40 +717,12 @@ p {
   }
 }
 
-.mission,
-.featured {
-  background: var(--white);
-  width: 100%;
-  max-width: 1126px;
-  margin-inline: auto;
-  box-sizing: border-box;
-  padding: 32px;
-  text-align: left;
-  border-top: 1px solid var(--gray-200);
-
-  @media (max-width: 1024px) {
-    padding: 24px 20px;
-  }
-}
-
-.featured__inner .mission__eyebrow {
-  margin-bottom: 0.5rem;
-}
-
-.featured__inner .mission__title {
-  margin-top: 0;
-}
-
 .featured__placeholder {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 1rem;
   width: 100%;
-}
-
-.featured.featured--teaser .featured__inner {
-  max-width: none;
 }
 
 .featured__teaser-body.mission__body {
@@ -864,41 +836,13 @@ p {
   color: var(--accent);
 }
 
-.mission__inner,
-.featured__inner {
-  box-sizing: border-box;
-}
-
-.mission__title {
-  margin: 0 0 1.5rem;
-  max-width: 40rem;
-}
-
-.mission__grid {
-  display: grid;
-  /* Equal columns; same rhythm as #lessons below */
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  column-gap: clamp(2rem, 5vw, 3rem);
-  align-items: center;
-
-  @media (max-width: 900px) {
-    grid-template-columns: 1fr;
-    row-gap: 1.75rem;
-    align-items: stretch;
-  }
-}
-
 .mission__eyebrow {
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--accent-ink);
-  margin: 0 0 0.65rem;
-}
-
-.mission__copy {
-  min-width: 0;
+  margin: 0 0 0.5rem;
 }
 
 .mission__body {
@@ -913,67 +857,6 @@ p {
   line-height: 1.62;
   color: var(--black);
   font-size: 0.98rem;
-}
-
-.mission__media {
-  min-width: 0;
-
-  @media (max-width: 900px) {
-    max-width: 36rem;
-    margin-inline: auto;
-    width: 100%;
-  }
-}
-
-#lessons {
-  width: 100%;
-  max-width: 1126px;
-  margin-inline: auto;
-  box-sizing: border-box;
-  border-top: 1px solid var(--gray-200);
-  background: var(--white);
-  text-align: left;
-  padding: 40px 32px 44px;
-
-  p {
-    color: var(--black);
-  }
-
-  @media (max-width: 1024px) {
-    padding: 32px 20px 36px;
-  }
-}
-
-.partner {
-  width: 100%;
-  max-width: 1126px;
-  margin-inline: auto;
-  box-sizing: border-box;
-  border-top: 1px solid var(--gray-200);
-  background: linear-gradient(180deg, var(--gray-50) 0%, var(--white) 42%);
-  text-align: left;
-  padding: 44px 32px 48px;
-
-  @media (max-width: 1024px) {
-    padding: 36px 20px 40px;
-  }
-}
-
-.partner__layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: clamp(1.75rem, 4vw, 3rem);
-  align-items: start;
-
-  @media (max-width: 900px) {
-    grid-template-columns: 1fr;
-    gap: 2rem;
-  }
-}
-
-.partner__main {
-  min-width: 0;
-  max-width: 38rem;
 }
 
 .partner h2 {
@@ -1088,56 +971,6 @@ p {
   line-height: 1.25;
 }
 
-.lessons__inner {
-  min-width: 0;
-}
-
-.lessons__title {
-  margin: 0 0 1.5rem;
-  max-width: 40rem;
-}
-
-.lessons__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  column-gap: clamp(2rem, 5vw, 3rem);
-  align-items: center;
-  /* Video left, copy right — alternates with Mission (copy | video) for balance */
-  .lessons__media {
-    order: 1;
-  }
-
-  .lessons__copy {
-    order: 2;
-  }
-
-  @media (max-width: 900px) {
-    grid-template-columns: 1fr;
-    row-gap: 1.5rem;
-    align-items: stretch;
-
-    .lessons__media,
-    .lessons__copy {
-      order: 0;
-    }
-  }
-}
-
-.lessons__copy {
-  min-width: 0;
-  max-width: 38rem;
-}
-
-.lessons__media {
-  min-width: 0;
-
-  @media (max-width: 900px) {
-    max-width: 36rem;
-    margin-inline: auto;
-    width: 100%;
-  }
-}
-
 /* Hero copy + CTAs */
 #center .hero-main {
   max-width: 38rem;
@@ -1190,7 +1023,10 @@ p {
 
 
 
-/* Lessons block — aligns with .mission (heading + two columns) */
+#lessons p {
+  color: var(--black);
+}
+
 #lessons .free-lesson-lede {
   margin: 0;
   line-height: 1.55;

@@ -28,13 +28,13 @@ const r1SeriesYoutubeVideoId = ''
 function WatchSectionMedia() {
   if (r1SeriesYoutubeVideoId) {
     return (
-      <div className="mission__media">
+      <div className="split__media">
         <YouTubeEmbed id={r1SeriesYoutubeVideoId} title="Project R1: full A licence on a Yamaha R1" />
       </div>
     )
   }
   return (
-    <div className="mission__media">
+    <div className="split__media">
       <div className="featured__placeholder">
         <a
           href={YOUTUBE_VIDEOS_URL}
@@ -89,134 +89,126 @@ export default function R1SeriesPage() {
         <HeroSocial />
       </section>
 
-      <section id="overview" className="mission" aria-labelledby="overview-heading">
-        <div className="mission__inner">
-          <h2 id="overview-heading" className="mission__title">
-            What is Project R1?
-          </h2>
-          <div className="mission__grid">
-            <div className="mission__copy">
-              <div className="mission__body">
-                <p>
-                  We’re documenting the full journey from learner training toward a UK Category A licence, on a{' '}
-                  <strong>Yamaha R1</strong>, a superbike you almost never see used for licence work. That rarity is
-                  the point: honest, practical coaching on a machine that demands respect, filmed so riders can see
-                  what Mod 1, Mod 2, and real road riding actually look like when the stakes are high.
-                </p>
-                <p>
-                  The series is built for anyone revising for their tests, curious about DAS, or simply interested in
-                  how a supersport behaves when you’re still building habits for life on the road, not just for the
-                  examiner.
-                </p>
-              </div>
-            </div>
-            <div className="mission__media">
-              <div className="r1-series__fact-card" role="presentation">
-                <ul className="r1-series__fact-list">
-                  <li>
-                    <span className="r1-series__fact-label">Format</span> Seven episodes, London-based
-                  </li>
-                  <li>
-                    <span className="r1-series__fact-label">Tests</span> Mod 1 &amp; Mod 2 (full licence path)
-                  </li>
-                  <li>
-                    <span className="r1-series__fact-label">Bike</span> Yamaha R1 (supersport)
-                  </li>
-                  <li>
-                    <span className="r1-series__fact-label">Where</span> Free on YouTube
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="collab" className="featured" aria-labelledby="collab-heading">
-        <div className="featured__inner">
-          <p className="mission__eyebrow">People</p>
-          <h2 id="collab-heading" className="mission__title">
-            Collaboration
-          </h2>
-          <div className="mission__grid">
-            <div className="mission__copy">
-              <div className="mission__body">
-                <p>
-                  I’m <strong>Dan Norford</strong>, motorcycle instructor behind Drive Equals Balance. I’m coaching{' '}
-                  <strong>Francis Noakes</strong> from the{' '}
-                  <TextLink href={DRIVING_SCHOOL_TV_URL} external>
-                    Driving School TV
-                  </TextLink>{' '}
-                  YouTube channel through the skills, manoeuvres, and on-road judgement the DVSA expects at test
-                  standard.
-                </p>
-                <p>
-                  You get two angles in one story: structured motorcycle instruction and Francis’s experience
-                  building educational driving content for a large audience, so the series stays useful for learners
-                  first, without losing personality or pace.
-                </p>
-              </div>
-            </div>
-            <div className="mission__media">
-              <YouTubeEmbed id="vMC5i_98EAI" title="R1 Series: introduction" />
-              <p className="r1-series__caption">
-                <TextLink href={homeUrl}>
-                  More on the Drive Equals Balance approach
-                </TextLink>
-                .
+      <section id="overview" className="section" aria-labelledby="overview-heading">
+        <h2 id="overview-heading" className="section__title">
+          What is Project R1?
+        </h2>
+        <div className="split">
+          <div className="split__text">
+            <div className="mission__body">
+              <p>
+                We’re documenting the full journey from learner training toward a UK Category A licence, on a{' '}
+                <strong>Yamaha R1</strong>, a superbike you almost never see used for licence work. That rarity is
+                the point: honest, practical coaching on a machine that demands respect, filmed so riders can see
+                what Mod 1, Mod 2, and real road riding actually look like when the stakes are high.
+              </p>
+              <p>
+                The series is built for anyone revising for their tests, curious about DAS, or simply interested in
+                how a supersport behaves when you’re still building habits for life on the road, not just for the
+                examiner.
               </p>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section id="watch" className="mission" aria-labelledby="watch-heading">
-        <div className="mission__inner">
-          <h2 id="watch-heading" className="mission__title">
-            Where to watch
-          </h2>
-          <div className="mission__grid">
-            <div className="mission__copy">
-              <div className="mission__body">
-                <p>
-                  All seven episodes are free on YouTube. Subscribe on{' '}
-                  <TextLink href={YOUTUBE_SUBSCRIBE_URL} external>
-                    Drive Equals Balance
-                  </TextLink>{' '}
-                  so you don’t miss a release, and follow{' '}
-                  <TextLink href={DRIVING_SCHOOL_TV_URL} external>
-                    Driving School TV
-                  </TextLink>{' '}
-                  for Francis’s side of the collaboration.
-                </p>
-              </div>
+          <div className="split__media">
+            <div className="r1-series__fact-card" role="presentation">
+              <ul className="r1-series__fact-list">
+                <li>
+                  <span className="r1-series__fact-label">Format</span> Seven episodes, London-based
+                </li>
+                <li>
+                  <span className="r1-series__fact-label">Tests</span> Mod 1 &amp; Mod 2 (full licence path)
+                </li>
+                <li>
+                  <span className="r1-series__fact-label">Bike</span> Yamaha R1 (supersport)
+                </li>
+                <li>
+                  <span className="r1-series__fact-label">Where</span> Free on YouTube
+                </li>
+              </ul>
             </div>
-            <WatchSectionMedia />
           </div>
         </div>
       </section>
 
-      <section id="sponsors" className="mission r1-sponsors" aria-labelledby="sponsors-heading">
-        <div className="mission__inner">
-          <h2 id="sponsors-heading" className="mission__title">
-            Sponsors
-          </h2>
-          <ul className="r1-sponsors__list" role="list">
-            {SPONSORS.map((sponsor) => (
-              <li className="r1-sponsors__item" key={sponsor.href}>
-                <a href={sponsor.href} className="r1-sponsors__link" target="_blank" rel="noopener noreferrer">
-                  <img
-                    className="r1-sponsors__logo"
-                    src={sponsor.logo.src}
-                    width={sponsor.width}
-                    height={sponsor.height}
-                    alt={sponsor.alt ?? sponsor.name}
-                  />
-                </a>
-              </li>
-            ))}
-          </ul>
+      <section id="collab" className="section" aria-labelledby="collab-heading">
+        <p className="mission__eyebrow">People</p>
+        <h2 id="collab-heading" className="section__title">
+          Collaboration
+        </h2>
+        <div className="split">
+          <div className="split__text">
+            <div className="mission__body">
+              <p>
+                I’m <strong>Dan Norford</strong>, motorcycle instructor behind Drive Equals Balance. I’m coaching{' '}
+                <strong>Francis Noakes</strong> from the{' '}
+                <TextLink href={DRIVING_SCHOOL_TV_URL} external>
+                  Driving School TV
+                </TextLink>{' '}
+                YouTube channel through the skills, manoeuvres, and on-road judgement the DVSA expects at test
+                standard.
+              </p>
+              <p>
+                You get two angles in one story: structured motorcycle instruction and Francis’s experience
+                building educational driving content for a large audience, so the series stays useful for learners
+                first, without losing personality or pace.
+              </p>
+            </div>
+          </div>
+          <div className="split__media">
+            <YouTubeEmbed id="vMC5i_98EAI" title="R1 Series: introduction" />
+            <p className="r1-series__caption">
+              <TextLink href={homeUrl}>
+                More on the Drive Equals Balance approach
+              </TextLink>
+              .
+            </p>
+          </div>
         </div>
+      </section>
+
+      <section id="watch" className="section" aria-labelledby="watch-heading">
+        <h2 id="watch-heading" className="section__title">
+          Where to watch
+        </h2>
+        <div className="split">
+          <div className="split__text">
+            <div className="mission__body">
+              <p>
+                All seven episodes are free on YouTube. Subscribe on{' '}
+                <TextLink href={YOUTUBE_SUBSCRIBE_URL} external>
+                  Drive Equals Balance
+                </TextLink>{' '}
+                so you don’t miss a release, and follow{' '}
+                <TextLink href={DRIVING_SCHOOL_TV_URL} external>
+                  Driving School TV
+                </TextLink>{' '}
+                for Francis’s side of the collaboration.
+              </p>
+            </div>
+          </div>
+          <WatchSectionMedia />
+        </div>
+      </section>
+
+      <section id="sponsors" className="section r1-sponsors" aria-labelledby="sponsors-heading">
+        <h2 id="sponsors-heading" className="section__title">
+          Sponsors
+        </h2>
+        <ul className="r1-sponsors__list" role="list">
+          {SPONSORS.map((sponsor) => (
+            <li className="r1-sponsors__item" key={sponsor.href}>
+              <a href={sponsor.href} className="r1-sponsors__link" target="_blank" rel="noopener noreferrer">
+                <img
+                  className="r1-sponsors__logo"
+                  src={sponsor.logo.src}
+                  width={sponsor.width}
+                  height={sponsor.height}
+                  alt={sponsor.alt ?? sponsor.name}
+                />
+              </a>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <PartnerSection />

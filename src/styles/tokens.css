@@ -167,6 +167,10 @@
   --radius-pill: 999px;
   /* Minimum height for buttons; 48px clears WCAG 2.5.8 with room for gloves and bright sun. */
   --target-l: 48px;
+  /* Content column: sections are boxed to this width. */
+  --wrap: 1126px;
+  /* Pale wash behind the Partner section (gradients go in the v2 theme, plan §4.1). */
+  --surface-tint: linear-gradient(180deg, var(--gray-50) 0%, var(--white) 42%);
   /* Video and image frames. 10px until the v2 theme (plan §4.4) brings every radius to 8px or less. */
   --radius-media: 10px;
   --shadow-media:

@@ -75,151 +75,145 @@ export default function HomePage() {
         <HeroSocial />
       </section>
 
-      <section id="project-r1" className="featured featured--teaser" aria-labelledby="project-r1-heading">
-        <div className="featured__inner">
-          <p className="mission__eyebrow">Project R1</p>
-          <h2 id="project-r1-heading" className="mission__title">
-            Full A licence on a Yamaha R1
-          </h2>
-          <div className="mission__grid">
-            <div className="mission__copy">
-              <div className="featured__teaser-body mission__body">
-                <p>
-                  <strong>Project R1</strong> follows real training toward a full UK licence on a Yamaha R1, filmed
-                  with Francis Noakes from{' '}
-                  <TextLink href={DRIVING_SCHOOL_TV_URL} external>
-                    Driving School TV
-                  </TextLink>
-                  . If you want to see what Mod 1, Mod 2, and road riding look like on a superbike, tune in on
-                  YouTube.
-                </p>
-                <p className="featured__teaser-cta">
-                  <a href={r1SeriesPageUrl} className="button button--primary">
-                    About Project R1
-                  </a>
-                </p>
-              </div>
+      <section id="project-r1" className="section" aria-labelledby="project-r1-heading">
+        <p className="mission__eyebrow">Project R1</p>
+        <h2 id="project-r1-heading" className="section__title">
+          Full A licence on a Yamaha R1
+        </h2>
+        <div className="split">
+          <div className="split__text">
+            <div className="featured__teaser-body mission__body">
+              <p>
+                <strong>Project R1</strong> follows real training toward a full UK licence on a Yamaha R1, filmed
+                with Francis Noakes from{' '}
+                <TextLink href={DRIVING_SCHOOL_TV_URL} external>
+                  Driving School TV
+                </TextLink>
+                . If you want to see what Mod 1, Mod 2, and road riding look like on a superbike, tune in on
+                YouTube.
+              </p>
+              <p className="featured__teaser-cta">
+                <a href={r1SeriesPageUrl} className="button button--primary">
+                  About Project R1
+                </a>
+              </p>
             </div>
-            <div className="mission__media">
-              <a
-                href={r1SeriesPageUrl}
-                className="media media--link"
-                aria-label="About Project R1 (opens Project R1 page)"
-              >
-                <img
-                  className="media__frame"
-                  src={r1Cover.src}
-                  alt="Project R1: Yamaha R1"
-                  width="800"
-                  height="450"
-                  decoding="async"
-                  loading="lazy"
-                />
-              </a>
-            </div>
+          </div>
+          <div className="split__media">
+            <a
+              href={r1SeriesPageUrl}
+              className="media media--link"
+              aria-label="About Project R1 (opens Project R1 page)"
+            >
+              <img
+                className="media__frame"
+                src={r1Cover.src}
+                alt="Project R1: Yamaha R1"
+                width="800"
+                height="450"
+                decoding="async"
+                loading="lazy"
+              />
+            </a>
           </div>
         </div>
       </section>
 
-      <section id="mission" className="mission" aria-labelledby="mission-heading">
-        <div className="mission__inner">
-          <h2 id="mission-heading" className="mission__title">
-            My mission
-          </h2>
-          <div className="mission__grid">
-            <div className="mission__copy">
-              <div className="mission__body">
-                <p>
-                  I’m Dan, a motorcycle training instructor and passionate rider, and my mission is simple: to help
-                  you become a confident, capable, and safe motorcyclist, not just pass a test. I break down every
-                  part of riding into clear, practical steps so you can understand what you’re doing, why it matters,
-                  and how to improve.
-                </p>
-                <p>
-                  Whether you’re starting with your CBT, moving through A1 or A2, or going all the way to a full
-                  licence with DAS, I’ll guide you through it in a way that’s straightforward, supportive, and built
-                  around you as an individual.
-                </p>
-                <p>
-                  Drive Equals Balance is about more than training, it’s about building real confidence, proper
-                  control, and a mindset that keeps you safe on the road long after your test is done.
-                </p>
-              </div>
+      <section id="mission" className="section" aria-labelledby="mission-heading">
+        <h2 id="mission-heading" className="section__title">
+          My mission
+        </h2>
+        <div className="split">
+          <div className="split__text">
+            <div className="mission__body">
+              <p>
+                I’m Dan, a motorcycle training instructor and passionate rider, and my mission is simple: to help
+                you become a confident, capable, and safe motorcyclist, not just pass a test. I break down every
+                part of riding into clear, practical steps so you can understand what you’re doing, why it matters,
+                and how to improve.
+              </p>
+              <p>
+                Whether you’re starting with your CBT, moving through A1 or A2, or going all the way to a full
+                licence with DAS, I’ll guide you through it in a way that’s straightforward, supportive, and built
+                around you as an individual.
+              </p>
+              <p>
+                Drive Equals Balance is about more than training, it’s about building real confidence, proper
+                control, and a mindset that keeps you safe on the road long after your test is done.
+              </p>
             </div>
-            <div className="mission__media">
-              <YouTubeEmbed id="dsiLphjd0XM" title="Drive Equals Balance — mission" />
-            </div>
+          </div>
+          <div className="split__media">
+            <YouTubeEmbed id="dsiLphjd0XM" title="Drive Equals Balance — mission" />
           </div>
         </div>
       </section>
 
       <div className="ticks"></div>
 
-      <section id="lessons" className="lessons" aria-labelledby="lessons-heading">
-        <div className="lessons__inner">
-          <h2 id="lessons-heading" className="lessons__title">
-            Lessons
-          </h2>
-          <div className="lessons__grid">
-            <div className="lessons__copy">
-              <p className="free-lesson-lede">Watch full free lessons, real drills you can use on your next ride.</p>
-              <ul className="value-bullets">
-                <li>Slow-speed control and tight turns</li>
-                <li>Clutch and throttle balance</li>
-                <li>Confidence for traffic and real roads</li>
-              </ul>
+      <section id="lessons" className="section section--spacious" aria-labelledby="lessons-heading">
+        <h2 id="lessons-heading" className="section__title">
+          Lessons
+        </h2>
+        <div className="split split--reverse">
+          <div className="split__text lessons__copy">
+            <p className="free-lesson-lede">Watch full free lessons, real drills you can use on your next ride.</p>
+            <ul className="value-bullets">
+              <li>Slow-speed control and tight turns</li>
+              <li>Clutch and throttle balance</li>
+              <li>Confidence for traffic and real roads</li>
+            </ul>
+            <a
+              href={YOUTUBE_VIDEOS_URL}
+              className="button button--primary"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Icon name="youtube-icon" className="button__icon" />
+              <span>Watch all videos on YouTube</span>
+            </a>
+          </div>
+          <div className="split__media">
+            <YouTubeEmbed id="42WVzo9OBtU" title="Drive Equals Balance — free motorcycle lesson on YouTube" />
+          </div>
+        </div>
+        <section className="lessons-gallery" aria-labelledby="lessons-gallery-heading">
+          <h3 id="lessons-gallery-heading" className="lessons-gallery__title">
+            More lessons
+          </h3>
+          <div
+            className="lessons-gallery__scroller"
+            tabIndex={0}
+            role="list"
+            aria-label="More lesson videos — scroll horizontally"
+          >
+            <GalleryVideos videos={lessonGalleryVideos} />
+          </div>
+        </section>
+        <section className="lessons-gallery" aria-labelledby="test-routes-gallery-heading">
+          <h3 id="test-routes-gallery-heading" className="lessons-gallery__title">
+            Test routes
+          </h3>
+          <div
+            className="lessons-gallery__scroller"
+            tabIndex={0}
+            role="list"
+            aria-label="Test route videos and YouTube link — scroll horizontally"
+          >
+            <GalleryVideos videos={testRouteGalleryVideos} />
+            <div className="lessons-gallery__item" role="listitem">
               <a
-                href={YOUTUBE_VIDEOS_URL}
-                className="button button--primary"
+                href={MOD2_TEST_ROUTES_PLAYLIST}
+                className="lessons-gallery__cta-card"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <Icon name="youtube-icon" className="button__icon" />
-                <span>Watch all videos on YouTube</span>
+                <Icon name="youtube-icon" className="lessons-gallery__cta-icon" />
+                <span className="lessons-gallery__cta-label">Watch more on YouTube</span>
               </a>
             </div>
-            <div className="lessons__media">
-              <YouTubeEmbed id="42WVzo9OBtU" title="Drive Equals Balance — free motorcycle lesson on YouTube" />
-            </div>
           </div>
-          <section className="lessons-gallery" aria-labelledby="lessons-gallery-heading">
-            <h3 id="lessons-gallery-heading" className="lessons-gallery__title">
-              More lessons
-            </h3>
-            <div
-              className="lessons-gallery__scroller"
-              tabIndex={0}
-              role="list"
-              aria-label="More lesson videos — scroll horizontally"
-            >
-              <GalleryVideos videos={lessonGalleryVideos} />
-            </div>
-          </section>
-          <section className="lessons-gallery" aria-labelledby="test-routes-gallery-heading">
-            <h3 id="test-routes-gallery-heading" className="lessons-gallery__title">
-              Test routes
-            </h3>
-            <div
-              className="lessons-gallery__scroller"
-              tabIndex={0}
-              role="list"
-              aria-label="Test route videos and YouTube link — scroll horizontally"
-            >
-              <GalleryVideos videos={testRouteGalleryVideos} />
-              <div className="lessons-gallery__item" role="listitem">
-                <a
-                  href={MOD2_TEST_ROUTES_PLAYLIST}
-                  className="lessons-gallery__cta-card"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Icon name="youtube-icon" className="lessons-gallery__cta-icon" />
-                  <span className="lessons-gallery__cta-label">Watch more on YouTube</span>
-                </a>
-              </div>
-            </div>
-          </section>
-        </div>
+        </section>
       </section>
 
       <PartnerSection />
