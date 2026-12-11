@@ -1,0 +1,58 @@
+/*
+ * Badge: a short label in a pill, on dark surfaces.
+ *
+ *   <span class="badge badge--danger">Dangerous</span>
+ *
+ * Colours: default (faint white), --serious (dark orange), --danger (dark red), --muted
+ * (locked), --success (done), --beta (orange, dark text). --small is the uppercase size used
+ * inline with text (the Beta tag, content-card states).
+ */
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: var(--radius-pill);
+  background: var(--white-a12);
+  color: var(--white);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge--small {
+  padding: 0.1em 0.5em;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.badge--serious {
+  background: var(--orange-700);
+}
+
+.badge--danger {
+  background: var(--red-700);
+}
+
+.badge--muted {
+  background: var(--white-a14);
+}
+
+.badge--success {
+  background: var(--green-400-a20);
+  color: var(--success-on-dark);
+}
+
+.badge--beta {
+  background: var(--orange);
+  color: var(--night-925);
+}
+
+@media print {
+  .badge {
+    border: 1px solid var(--black);
+    background: none;
+    color: var(--black);
+  }
+}

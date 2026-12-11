@@ -40,7 +40,7 @@ export default function SignOutEverywhere() {
         <p id="everywhere-desc">
           This signs you out on every device and browser, including this one. You’ll need your password to sign in again.
         </p>
-        <p className="member-status member-status--error" role="status" aria-live="polite">
+        <p className="status status--error" role="status" aria-live="polite">
           {error}
         </p>
         <div className="member-form__actions">

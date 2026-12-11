@@ -59,6 +59,7 @@ src/styles/
 - Native CSS nesting (`&`, nested `@media`) is used throughout. There are no CSS Modules.
 - `layout` holds page structure (`src/styles/layout/section.css`, `split.css`) and `components` the migrated components (`src/styles/components/*.css`), each imported with `layer(…)` from both entry files. `reset`, `base`, `pages` and `utilities` are still empty. When adding the first rule to one, check the screenshot suite: anything in `base` or `reset` loses to legacy.
 - **The catch with layers:** a component rule beats legacy for every property it sets, including `display`. A legacy rule that hides or repositions an element stops working once that element gets a component class. Check legacy for rules on the element's other classes before migrating it.
+- **So components don't set their own outer margins** (or `:empty` sizes a page might want differently). Spacing between a component and its neighbours belongs to the page: a positional rule such as `.module-choice { margin: 0 0 1.5rem }` stays in legacy (later `pages`) and would silently lose to a component `margin: 0`. A component that needs a different behaviour per page gets a modifier (`.status--reserve`).
 
 ### 2.3 Colour
 
@@ -79,6 +80,7 @@ src/styles/
 | `--accent-on-dark`, `--accent-on-dark-hover` | `--orange-300`, `--orange-200b` | Orange text on dark pages (quiet buttons, member links) | 8.7:1 on `--night-900` |
 | `--danger`, `--danger-hover` | `--red-750`, `--red-800` | Destructive buttons | white label 6.5:1 |
 | `--success-bg`, `--success-text`, `--success-border` | greens | "Completed" state | 7.9:1 |
+| `--danger-on-dark`, `--danger-border-on-dark`, `--success-on-dark` | `--coral-200`, `--coral-400b`, `--green-200` | Error and success text, invalid borders on the dark form pages | 10.7:1, 8.2:1, 12.2:1 on `--night-900` |
 | `--link`, `--link-hover` | `--accent-ink` on light; `--accent-on-dark` on dark pages | Text links (`.link`). The dark switch is a `[data-nav-theme='dark']` rule at the end of `tokens.css`. | 5.5:1 / 8.7:1 |
 | `--accent-bg`, `--accent-border` | orange at 10% / 50% | Footer collab-link hover | |
 | `--border` | white at 14% | Hairlines on dark | |
@@ -158,7 +160,7 @@ There are about 25 distinct sizes. Don't add new ones: reuse the nearest. The pl
 
 ## 3. Components
 
-Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`src/styles/components/button.css`), **Link** (`link.css`), **Media** (`media.css`), **Site nav** (`nav.css`), **Hero** (`hero.css`), **Footer** (`footer.css`), **Gallery** (`gallery.css`), **Tile** (`tile.css`) and **Logo strip** (`logo-strip.css`). Everything else is still styled in `src/styles/legacy.css` (and `legacy-members.css`). When a component moves to `@layer components`, give it a file in `src/styles/components/` and update its entry here.
+Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`src/styles/components/button.css`), **Link** (`link.css`), **Media** (`media.css`), **Site nav** (`nav.css`), **Hero** (`hero.css`), **Footer** (`footer.css`), **Gallery** (`gallery.css`), **Tile** (`tile.css`), **Logo strip** (`logo-strip.css`), **Field**, **Status**, **Badge**, **Choices** and **Stepper**. Still in `legacy-members.css` besides page layout: the members content card, dialog and notice. Everything else is still styled in `src/styles/legacy.css` (and `legacy-members.css`). When a component moves to `@layer components`, give it a file in `src/styles/components/` and update its entry here.
 
 **Section** (`src/styles/layout/section.css`, `.section`)
 - One band of page content: `<section class="section" aria-labelledby="x-heading"><h2 id="x-heading" class="section__title">…</h2>…</section>`. Boxed to `--wrap`, hairline on top, white.
@@ -227,8 +229,23 @@ Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`
 **Logo strip** (`src/styles/components/logo-strip.css`, `ul.logo-strip`)
 - A centred, wrapping row of linked logos (R1 sponsors from `SPONSORS`). Each `.logo-strip__logo` keeps its proportions inside 280px (42vw on small screens) × 72px; the link gets a faint background on hover.
 
+**Field** (`src/styles/components/field.css`; React: `members/TextField.jsx`, `members/PasswordField.jsx`)
+- `.field` stacks `.field__label` (a `<span>` inside it is a muted aside like "(optional)"), an optional `.field__hint`, the control, and `.field__error`. The control is `.input`: 48px tall, 16px text (no iOS zoom), 10px corners, dark fill; `textarea.input` for notes (90px, resizable); `.field--code` for one-time codes.
+- **Invalid**: `aria-invalid="true"` on the control, the error linked with `aria-describedby`. The border turns `--danger-border-on-dark` and the message is `--danger-on-dark`, bold. Forms focus the first invalid field and put "Please fix the highlighted fields." in the status line.
+- `.password-input` puts a Show/Hide toggle inside the input; `.password-count` is a live length bar (`--ok`, `--over`), not a strength meter.
+
+**Status** (`src/styles/components/status.css`; React: `members/FormStatus.jsx`)
+- The one polite live region per form: `<p class="status" role="status" aria-live="polite">`. Always in the page, so changes are announced; no space while empty, unless `--reserve` (test plan: the buttons below don't move when a message appears). `--error` coral, `--success` green, both bold.
+
+**Badge** (`src/styles/components/badge.css`)
+- A short label in a pill on dark surfaces: `<span class="badge badge--danger">Dangerous</span>`. Colours: default faint white, `--serious`, `--danger`, `--muted` (locked), `--success` (done), `--beta`. `--small` is the 0.68rem uppercase size used inline (Beta tag, content-card states). Prints as a black outline.
+
+**Choices** (`src/styles/components/choices.css`): a fieldset of radio pills, `.choices` > `.choices__legend` + `label.choice` (test plan: Module 1 / Module 2). The checked pill gets an orange border and tint.
+
+**Stepper** (`src/styles/components/stepper.css`): − [n] + for riding faults; 40px buttons and a 2.75rem input sharing one border, focus rings drawn inside.
+
 **Other cards and panels**
-- `.feedback-panel`, `.upload-box`, `.report-row`, `.stepper`, `.skill-results`: the test-plan tool (`src/components/TestPlanner.jsx`).
+- `.feedback-panel`, `.upload-box`, `.report-row`, `.skill-results`: the test-plan tool (`src/components/TestPlanner.jsx`).
 - Members: `.member-page`, auth cards, forms, `.content-card` (stretched link) and `.member-dialog`, in `legacy-members.css` with components in `src/components/members/`.
 
 **Partner section** (`src/components/PartnerSection.jsx`, `#partner.partner`): main copy plus a "Get in touch" aside (Instagram, YouTube, and email when `PARTNER_EMAIL` is set).

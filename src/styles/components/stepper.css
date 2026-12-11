@@ -1,0 +1,58 @@
+/*
+ * Stepper: − [n] + for a small whole number (test plan: riding faults per item).
+ *
+ *   <span class="stepper">
+ *     <button type="button" class="stepper__btn" aria-label="Fewer riding faults for …">−</button>
+ *     <input type="number" class="stepper__input" min="0" aria-label="Riding faults for …">
+ *     <button type="button" class="stepper__btn" aria-label="More riding faults for …">+</button>
+ *   </span>
+ *
+ * The parts share one border, so their focus rings are drawn inside (offset −2px).
+ */
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid var(--white-a22);
+  border-radius: var(--radius-m);
+}
+
+.stepper__btn {
+  inline-size: 40px;
+  block-size: var(--target-m);
+  border: 0;
+  background: var(--white-a06);
+  color: var(--white);
+  font: inherit;
+  font-size: 1.15rem;
+  cursor: pointer;
+  transition: background var(--dur-fast) ease;
+}
+
+.stepper__btn:hover {
+  background: var(--white-a14);
+}
+
+.stepper__input {
+  inline-size: 2.75rem;
+  block-size: var(--target-m);
+  padding: 0;
+  border: 0;
+  border-inline: 1px solid var(--white-a14);
+  background: var(--night-950);
+  color: var(--white);
+  font: inherit;
+  text-align: center;
+  appearance: textfield;
+}
+
+.stepper__input::-webkit-outer-spin-button,
+.stepper__input::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.stepper__btn:focus-visible,
+.stepper__input:focus-visible {
+  outline-offset: -2px;
+}

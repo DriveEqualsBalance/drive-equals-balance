@@ -10,24 +10,24 @@
 export default function TextField({ id, label, hint, error, className = '', ...inputProps }) {
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined
   return (
-    <div className={`member-field ${className}`.trim()}>
-      <label className="member-field__label" htmlFor={id}>
+    <div className={`field ${className}`.trim()}>
+      <label className="field__label" htmlFor={id}>
         {label}
       </label>
       {hint ? (
-        <p className="member-field__hint" id={`${id}-hint`}>
+        <p className="field__hint" id={`${id}-hint`}>
           {hint}
         </p>
       ) : null}
       <input
         id={id}
-        className="member-field__input"
+        className="input"
         aria-invalid={error ? 'true' : undefined}
         aria-describedby={describedBy}
         {...inputProps}
       />
       {error ? (
-        <p className="member-field__error" id={`${id}-error`}>
+        <p className="field__error" id={`${id}-error`}>
           {error}
         </p>
       ) : null}

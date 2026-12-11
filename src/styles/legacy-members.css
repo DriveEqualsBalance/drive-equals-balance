@@ -123,161 +123,6 @@
   gap: 0.9rem;
 }
 
-.member-field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.member-field__label {
-  color: var(--white);
-  font-weight: 600;
-  font-size: 0.95rem;
-}
-
-.member-field__hint {
-  margin: 0;
-  color: var(--white-a66);
-  font-size: 0.85rem;
-}
-
-.member-field__input {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 48px;
-  padding: 0.65rem 0.85rem;
-  border: 1px solid var(--white-a32);
-  border-radius: 10px;
-  background: var(--black-a35);
-  color: var(--white);
-  font: inherit;
-  font-size: 1rem; /* ≥16px: no zoom on iOS focus */
-}
-
-.member-field__input:focus-visible {
-  border-color: var(--orange-300);
-}
-
-.member-field__input[aria-invalid='true'] {
-  border-color: var(--coral-400b);
-}
-
-.member-field__input[readonly] {
-  color: var(--white-a70);
-}
-
-.member-field--code .member-field__input {
-  max-width: 12rem;
-  font-family: var(--mono);
-  font-size: 1.35rem;
-  letter-spacing: 0.3em;
-}
-
-.member-field__error {
-  margin: 0;
-  color: var(--coral-200);
-  font-weight: 600;
-  font-size: 0.88rem;
-}
-
-/* Password input with Show/Hide toggle */
-.password-input {
-  position: relative;
-  display: flex;
-}
-
-.password-input__input {
-  padding-right: 5rem;
-}
-
-.password-input__toggle {
-  position: absolute;
-  top: 50%;
-  right: 6px;
-  transform: translateY(-50%);
-  min-width: 4rem;
-  min-height: 36px;
-  padding: 0.3rem 0.7rem;
-  border: 1px solid var(--white-a28);
-  border-radius: 8px;
-  background: var(--white-a08);
-  color: var(--white);
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.password-input__toggle:hover {
-  background: var(--white-a16);
-}
-
-/* Live length counter (not a "strength meter": no composition advice) */
-.password-count {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  margin: 0.1rem 0 0;
-  color: var(--white-a72);
-  font-size: 0.85rem;
-}
-
-.password-count__bar {
-  display: block;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--white-a14);
-  overflow: hidden;
-}
-
-.password-count__fill {
-  display: block;
-  width: 0;
-  height: 100%;
-  background: var(--orange-300);
-  transition: width 0.15s ease;
-}
-
-.password-count--ok {
-  color: var(--green-200);
-}
-
-.password-count--ok .password-count__fill {
-  background: var(--green-400);
-}
-
-.password-count--over {
-  color: var(--coral-200);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .password-count__fill {
-    transition: none;
-  }
-}
-
-/* Status line (role="status") */
-.member-status {
-  min-height: 1.4em;
-  margin: 0;
-  color: var(--white-a80);
-  font-size: 0.92rem;
-}
-
-.member-status:empty {
-  min-height: 0;
-}
-
-.member-status--error {
-  color: var(--coral-200);
-  font-weight: 600;
-}
-
-.member-status--success {
-  color: var(--green-200);
-  font-weight: 600;
-}
-
 .member-form__actions {
   display: flex;
   flex-wrap: wrap;
@@ -314,11 +159,6 @@
 .member-confirm p {
   margin: 0;
 }
-
-
-
-
-
 
 .sign-out {
   display: inline-flex;
@@ -359,7 +199,7 @@
   color: var(--white-a80);
 }
 
-.member-dialog .member-status {
+.member-dialog .status {
   margin: 0 0 0.6rem;
 }
 
@@ -414,22 +254,6 @@
 
 .content-card__kind {
   color: var(--accent);
-}
-
-.content-card__badge {
-  padding: 0.05rem 0.5rem;
-  border-radius: 999px;
-  font-size: 0.68rem;
-}
-
-.content-card__badge--locked {
-  background: var(--white-a14);
-  color: var(--white);
-}
-
-.content-card__badge--done {
-  background: var(--green-400-a20);
-  color: var(--green-200);
 }
 
 .member-page .content-card__title {

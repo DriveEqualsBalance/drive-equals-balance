@@ -250,9 +250,9 @@ function ReportRow({ item, entry, hidden, draft, onUpdate, onDraft, onDraftDone 
 function FaultBadges({ entry }) {
   return (
     <>
-      {entry.dangerous ? <span className="fault-badge fault-badge--dangerous">Dangerous</span> : null}
-      {entry.serious ? <span className="fault-badge fault-badge--serious">Serious</span> : null}
-      {entry.riding > 0 ? <span className="fault-badge">{plural(entry.riding, 'riding fault')}</span> : null}
+      {entry.dangerous ? <span className="badge badge--danger">Dangerous</span> : null}
+      {entry.serious ? <span className="badge badge--serious">Serious</span> : null}
+      {entry.riding > 0 ? <span className="badge">{plural(entry.riding, 'riding fault')}</span> : null}
     </>
   )
 }
@@ -492,7 +492,7 @@ export default function TestPlanner() {
     <main className="feedback-page" id="main" tabIndex={-1}>
       <section className="feedback-hero" aria-labelledby="feedback-title">
         <p className="feedback-eyebrow">
-          Your next step <span className="beta-tag">Beta</span>
+          Your next step <span className="badge badge--small badge--beta">Beta</span>
         </p>
         <h1 id="feedback-title">Turn your test result into a practice plan</h1>
         <p className="feedback-hero__lede">
@@ -516,10 +516,10 @@ export default function TestPlanner() {
 
       <section className="feedback-panel" aria-label="Test report practice planner">
         <form id="report-form" noValidate onSubmit={submit}>
-          <fieldset className="module-choice">
-            <legend>Which test did you take?</legend>
+          <fieldset className="choices module-choice">
+            <legend className="choices__legend">Which test did you take?</legend>
             {['mod1', 'mod2'].map((module) => (
-              <label key={module}>
+              <label className="choice" key={module}>
                 <input
                   type="radio"
                   name="module"
@@ -664,21 +664,23 @@ export default function TestPlanner() {
             </fieldset>
           </div>
 
-          <label className="custom-notes-label" htmlFor="custom-notes">
+          <div className="field custom-notes">
+          <label className="field__label" htmlFor="custom-notes">
             Examiner’s fault descriptions or other notes <span>(optional; on the back of your report)</span>
           </label>
           <textarea
             id="custom-notes"
-            className="custom-notes"
+            className="input"
             maxLength={500}
             rows={3}
             placeholder="For example: “Hesitant at roundabouts”"
             value={state.notes}
             onChange={(event) => changeNotes(event.target.value)}
           ></textarea>
+          </div>
 
           <p
-            className={`feedback-status${isError ? ' feedback-status--error' : ''}`}
+            className={`status status--reserve feedback-status${isError ? ' status--error' : ''}`}
             id="feedback-status"
             role="status"
             aria-live="polite"

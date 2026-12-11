@@ -1,0 +1,154 @@
+/*
+ * Field: a labelled form control on a dark page (member forms, the test-plan notes).
+ * React: src/components/members/TextField.jsx and PasswordField.jsx render it.
+ *
+ *   <div class="field">
+ *     <label class="field__label" for="email">Email</label>
+ *     <p class="field__hint" id="email-hint">…</p>                    optional
+ *     <input class="input" id="email" aria-describedby="email-hint email-error" aria-invalid="true">
+ *     <p class="field__error" id="email-error">Enter your email.</p>   only when invalid
+ *   </div>
+ *
+ * Invalid: set aria-invalid="true" on the control and link the error with aria-describedby;
+ * the border turns coral (--danger-border-on-dark) and the message is coral, bold.
+ * Variants: .field--code (a short one-time code), textarea.input (multi-line notes).
+ */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.field__label {
+  color: var(--white);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+/* "(optional)" and similar asides inside a label. */
+.field__label > span {
+  color: var(--white-a55);
+  font-weight: 400;
+}
+
+.field__hint {
+  margin: 0;
+  color: var(--white-a66);
+  font-size: 0.85rem;
+}
+
+.field__error {
+  margin: 0;
+  color: var(--danger-on-dark);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.input {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: var(--target-l);
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--white-a32);
+  border-radius: var(--radius-media);
+  background: var(--black-a35);
+  color: var(--white);
+  font: inherit;
+  font-size: 1rem; /* ≥16px: no zoom on iOS focus */
+}
+
+.input:focus-visible {
+  border-color: var(--accent-on-dark);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--danger-border-on-dark);
+}
+
+.input[readonly] {
+  color: var(--white-a70);
+}
+
+textarea.input {
+  display: block;
+  min-block-size: 90px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.field--code .input {
+  max-inline-size: 12rem;
+  font-family: var(--mono);
+  font-size: 1.35rem;
+  letter-spacing: 0.3em;
+}
+
+/* ——— Password: a Show/Hide toggle inside the input, and a live length counter ——— */
+.password-input {
+  position: relative;
+  display: flex;
+}
+
+.password-input .input {
+  padding-right: 5rem;
+}
+
+.password-input__toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  min-inline-size: 4rem;
+  min-block-size: 36px;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--white-a28);
+  border-radius: var(--radius-m);
+  background: var(--white-a08);
+  color: var(--white);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.password-input__toggle:hover {
+  background: var(--white-a16);
+}
+
+/* A length count, not a "strength meter": no composition advice. */
+.password-count {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0.1rem 0 0;
+  color: var(--white-a72);
+  font-size: 0.85rem;
+}
+
+.password-count__bar {
+  display: block;
+  overflow: hidden;
+  block-size: 4px;
+  border-radius: 2px;
+  background: var(--white-a14);
+}
+
+.password-count__fill {
+  display: block;
+  inline-size: 0;
+  block-size: 100%;
+  background: var(--accent-on-dark);
+  transition: width var(--dur-fast) ease;
+}
+
+.password-count--ok {
+  color: var(--success-on-dark);
+}
+
+.password-count--ok .password-count__fill {
+  background: var(--green-400);
+}
+
+.password-count--over {
+  color: var(--danger-on-dark);
+}

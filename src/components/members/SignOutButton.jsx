@@ -30,7 +30,7 @@ export default function SignOutButton({ className = 'button button--secondary' }
       <button type="button" className={className} onClick={signOut} aria-disabled={pending || undefined}>
         {pending ? 'Signing out…' : 'Sign out'}
       </button>
-      <span className="member-status member-status--error sign-out__error" role="status" aria-live="polite">
+      <span className="status status--error sign-out__error" role="status" aria-live="polite">
         {error}
       </span>
     </span>

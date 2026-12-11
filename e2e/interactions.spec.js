@@ -158,3 +158,38 @@ test.describe('YouTube embeds', () => {
     await expect(page.locator('iframe[title="R1 Series: introduction"]')).toBeFocused()
   })
 })
+
+test.describe('form fields', () => {
+  test('an invalid field gets aria-invalid, a coral border and a linked message', async ({ page }) => {
+    await openPage(page, '/login/')
+    const email = page.getByLabel('Email address')
+    const before = await email.evaluate((el) => getComputedStyle(el).borderTopColor)
+
+    await page.getByRole('button', { name: 'Sign in' }).click()
+    await expect(email).toHaveAttribute('aria-invalid', 'true')
+    await expect(email).toBeFocused()
+    await expect(email).toHaveAccessibleDescription('Enter your email address.')
+    await expect(page.getByLabel('Password', { exact: true })).toHaveAccessibleDescription('Enter your password.')
+    await expect(page.getByRole('status')).toHaveText('Please fix the highlighted fields.')
+
+    const colours = await email.evaluate((el) => {
+      const token = (name) => {
+        const probe = document.createElement('span')
+        probe.style.color = `var(${name})`
+        document.body.append(probe)
+        const colour = getComputedStyle(probe).color
+        probe.remove()
+        return colour
+      }
+      return {
+        border: getComputedStyle(el).borderTopColor,
+        borderToken: token('--danger-border-on-dark'),
+        message: getComputedStyle(document.getElementById('login-email-error')).color,
+        messageToken: token('--danger-on-dark'),
+      }
+    })
+    expect(colours.border).not.toBe(before)
+    expect(colours.border).toBe(colours.borderToken)
+    expect(colours.message).toBe(colours.messageToken)
+  })
+})

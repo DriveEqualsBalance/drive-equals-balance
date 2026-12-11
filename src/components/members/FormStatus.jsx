@@ -6,7 +6,7 @@
 export default function FormStatus({ id, status }) {
   const kind = status.message ? status.kind : 'info'
   return (
-    <p id={id} className={`member-status member-status--${kind}`} role="status" aria-live="polite">
+    <p id={id} className={`status status--${kind}`} role="status" aria-live="polite">
       {status.message}
     </p>
   )

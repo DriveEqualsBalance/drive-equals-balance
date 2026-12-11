@@ -48,7 +48,7 @@ export default function MarkCompleteButton({ slug, completed: initial }) {
         ) : null}
         {completed ? 'Completed' : 'Mark as complete'}
       </button>
-      <p className={`member-status member-status--${status.message ? status.kind : 'info'}`} role="status" aria-live="polite">
+      <p className={`status status--${status.message ? status.kind : 'info'}`} role="status" aria-live="polite">
         {status.message}
       </p>
     </div>

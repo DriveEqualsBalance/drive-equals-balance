@@ -10,8 +10,8 @@ export default function ContentCard({ item }) {
   const meta = (
     <p className="content-card__meta">
       <span className="content-card__kind">{kindLabels[item.kind] || 'Lesson'}</span>
-      {item.locked ? <span className="content-card__badge content-card__badge--locked">{tierLabel(item.requiredTier)}</span> : null}
-      {item.completed ? <span className="content-card__badge content-card__badge--done">Completed</span> : null}
+      {item.locked ? <span className="badge badge--small badge--muted">{tierLabel(item.requiredTier)}</span> : null}
+      {item.completed ? <span className="badge badge--small badge--success">Completed</span> : null}
     </p>
   )
   return (

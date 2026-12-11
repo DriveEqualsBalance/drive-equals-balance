@@ -147,7 +147,7 @@ export default function VerifyEmailForm({ devHint }) {
         pattern="[0-9]*"
         maxLength={6}
         required
-        className="member-field--code"
+        className="field--code"
         error={errors.code}
         ref={codeRef}
       />

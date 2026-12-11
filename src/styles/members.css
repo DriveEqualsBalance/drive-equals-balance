@@ -14,3 +14,8 @@
 @import './components/media.css' layer(components);
 @import './components/nav.css' layer(components);
 @import './components/footer.css' layer(components);
+@import './components/field.css' layer(components);
+@import './components/status.css' layer(components);
+@import './components/badge.css' layer(components);
+@import './components/choices.css' layer(components);
+@import './components/stepper.css' layer(components);

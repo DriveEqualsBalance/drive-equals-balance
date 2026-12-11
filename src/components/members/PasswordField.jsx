@@ -59,12 +59,12 @@ export default function PasswordField({ id, label, autoComplete, minLength, maxL
   }
 
   return (
-    <div className="member-field member-field--password">
-      <label className="member-field__label" htmlFor={id}>
+    <div className="field">
+      <label className="field__label" htmlFor={id}>
         {label}
       </label>
       {hint ? (
-        <p className="member-field__hint" id={`${id}-hint`}>
+        <p className="field__hint" id={`${id}-hint`}>
           {hint}
         </p>
       ) : null}
@@ -73,7 +73,7 @@ export default function PasswordField({ id, label, autoComplete, minLength, maxL
           ref={inputRef}
           id={id}
           name={name || id}
-          className="member-field__input password-input__input"
+          className="input"
           type={shown ? 'text' : 'password'}
           autoComplete={autoComplete}
           autoCapitalize="none"
@@ -114,7 +114,7 @@ export default function PasswordField({ id, label, autoComplete, minLength, maxL
         </span>
       ) : null}
       {error ? (
-        <p className="member-field__error" id={`${id}-error`}>
+        <p className="field__error" id={`${id}-error`}>
           {error}
         </p>
       ) : null}

@@ -107,7 +107,7 @@ export default function DeleteAccount({ email }) {
         </p>
         {step === 'confirm' ? (
           <>
-            <p className="member-status member-status--error" role="status" aria-live="polite">
+            <p className="status status--error" role="status" aria-live="polite">
               {error}
             </p>
             <div className="member-form__actions">
@@ -124,7 +124,7 @@ export default function DeleteAccount({ email }) {
             <p>For your security, enter your password to confirm.</p>
             <input type="email" name="username" autoComplete="username" value={email} readOnly hidden />
             <PasswordField id="delete-password" name="password" label="Password" autoComplete="current-password" error={fieldError} />
-            <p className="member-status member-status--error" role="status" aria-live="polite">
+            <p className="status status--error" role="status" aria-live="polite">
               {error}
             </p>
             <div className="member-form__actions">
