@@ -15,7 +15,8 @@
     "test:api": "cd backend && go vet ./... && go test -race ./...",
     "check:members": "test ! -e src/app/api && ! grep -rlE \"^['\\\"]use server['\\\"]\" src && ! grep -rlE 'googletagmanager|contentsquare|<script src' 'src/app/(members)' 'src/app/(legal)' src/components/members && echo 'members checks passed'",
     "test:e2e": "playwright test",
-    "test:e2e:update": "playwright test --update-snapshots"
+    "test:e2e:update": "playwright test --update-snapshots",
+    "lint:css": "node scripts/check-css.mjs"
   },
   "dependencies": {
     "next": "16.5.1",
