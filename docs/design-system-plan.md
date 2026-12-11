@@ -1,8 +1,28 @@
 # Design system and frontend standards plan
 
-Status: proposal · 2026-12-11
-Scope: `index.html`, `r1-series.html`, `test-plan/index.html`, `src/style.css` (2,819 lines), `src/*-html.js`, `src/main.js`, `src/r1-series.js`, `src/test-plan.js`, `DESIGN.md`
+Status: Phase 0 done (`145bff2`), Phase 1 in progress · updated 2026-12-11
+Scope: originally the Vite site (`index.html`, `r1-series.html`, `test-plan/index.html`, `src/style.css` at 2,819 lines, `src/*-html.js`, `src/main.js`, `src/r1-series.js`, `src/test-plan.js`) and `DESIGN.md`. The site has since moved to Next.js 16.5 on the `migrate-next-16.5` branch; see "Next.js update" below for where everything lives now.
 Method: read every file above, rendered all three pages with `npm run dev` at 1440×900 and 375×812, measured contrast and computed styles in the browser, and counted raw values in `style.css` with `grep`.
+
+## Next.js update
+
+The findings in §3 were written against the Vite build, so their file and line references point at the old files. The CSS findings still hold, because `src/style.css` moved across almost unchanged. Use this table to find each file now:
+
+| Vite file (cited in §3) | Next.js equivalent |
+|---|---|
+| `index.html`, `src/main.js` | `src/app/(site)/page.jsx`, `src/components/HeroVideo.jsx`, `src/components/HeroSocial.jsx` |
+| `r1-series.html`, `src/r1-series.js` | `src/app/(site)/r1-series/page.jsx` |
+| `test-plan/index.html`, `src/test-plan.js` | `src/app/(tools)/test-plan/page.jsx`, `src/components/TestPlanner.jsx` |
+| `src/site-nav-html.js`, `src/init-site-nav.js` | `src/components/SiteNav.jsx`, `src/hooks/useSiteNav.js` |
+| `src/site-footer-html.js` | `src/components/SiteFooter.jsx` |
+| `src/partner-section-html.js` | `src/components/PartnerSection.jsx` |
+| `<head>` tags and analytics | `src/lib/page-metadata.js`, each page's `metadata` export, `src/app/(site)/layout.jsx` |
+| `src/style.css` | `src/style.css`, plus `src/members.css` for the members and legal pages |
+
+What the migration changed:
+- **Already fixed by server rendering:** S2 (content only after JS) and the "JS-injected" half of P3, because every page now ships its HTML. §5.3, the build-time HTML step, is no longer needed.
+- **New pages in scope:** the members area (`/signup/`, `/login/`, `/verify-email/`, `/forgot-password/`, `/reset-password/`, `/account/`, `/members/`) and the legal pages (`/privacy/`, `/terms/`) use `style.css` and `members.css` with a dark theme. They already have `<main id="main">`. Every Phase 1+ change has to be checked on them too.
+- **CSS entry points:** each route group's root layout (`src/app/(site|tools|members|legal)/layout.jsx`) imports `@/style.css`, and members and legal also import `@/members.css`. The §5.1 layer structure replaces those imports with one `@/styles/index.css`. Check that Turbopack keeps `@import … layer()` order before relying on it; if not, use one file per layer with an `@layer` block inside it.
 
 ---
 
@@ -326,6 +346,8 @@ The key point: **layer order beats specificity.** Wrapping today's `style.css` i
 
 ### 5.3 Markup: from JS strings to build-time HTML
 
+**Superseded:** the Next.js migration server-renders every page, so this step is no longer needed. Kept for the record.
+
 Today, `innerHTML` builds the whole page (DESIGN.md §4.2). Keep the string functions, but run them **at build time**: add a ~30-line local Vite plugin using `transformIndexHtml`. It replaces `<!-- @nav -->`, `<!-- @footer -->` and `<!-- @partner -->` in each HTML entry with the output of `getSiteNavHtml()` and the other functions, imported in Node. Static page content (hero, sections) moves into the `.html` files. Page JS then only *enhances*: the nav menu, the video, the planner and the YouTube facades.
 
 What this gets:
@@ -343,7 +365,9 @@ What this gets:
 
 Each phase ships on its own and leaves the live site working. Effort: S ≤ ½ day, M 1–2 days, L 3–5 days.
 
-### Phase 0: Quick wins (≤ 1 day, no visual redesign)
+### Phase 0: Quick wins (≤ 1 day, no visual redesign) — done in `145bff2`
+
+All items shipped, except that the hero video has only an H.264 MP4 source and a 77 KB JPEG poster: no AV1 WebM or AVIF poster yet. The hero video's pause control moved to Phase 1.
 
 | Item | Effort | Acceptance criteria |
 |---|---|---|
@@ -367,7 +391,7 @@ Each phase ships on its own and leaves the live site working. Effort: S ≤ ½ d
 | Fluid type scale and `font-size: 100%` root. | S | No px font-size outside tokens. Text scales with the browser's default-size setting. |
 | Hero video pause/play toggle. Pause automatically when the hero is off-screen (IntersectionObserver). | S | WCAG 2.2.2 met. The toggle is keyboard reachable, has an accessible name, and reflects state with `aria-pressed`. |
 | Mobile menu: return focus on Escape, rename the label, close on `matchMedia` change. | S | Keyboard-only walkthrough passes. Screen reader reads "Menu, collapsed/expanded". |
-| Playwright smoke and visual-regression suite (3 pages × 3 widths) plus axe. | M | CI fails on new serious/critical axe violations or a >0.5% pixel diff without an approved baseline. |
+| Playwright smoke and visual-regression suite (marketing, tool, legal and signed-out members pages × 3 widths) plus axe. Do this **first**, before any CSS refactor. | M | `npm run test:e2e` fails on new serious/critical axe violations or a >0.5% pixel diff without an approved baseline. |
 | Update DESIGN.md (§7). | S | Every token and component in the doc exists in code. |
 
 ### Phase 2: Component refactor and theme switch (≈2 weeks)
