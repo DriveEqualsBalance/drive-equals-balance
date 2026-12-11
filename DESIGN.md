@@ -133,7 +133,7 @@ There are about 25 distinct sizes. Don't add new ones: reuse the nearest. The pl
 |---|---|
 | ≤600px | Tighter dark-page padding, shorter upload box |
 | ≥640px | Galleries show 2 items per view |
-| ≤768px / ≥769px | Nav switches between menu button and inline links; logo 44px / 100px; hero social icons hidden on mobile; scroll fade runs on mobile only |
+| ≤768px / ≥769px | Nav switches between menu button and inline links; bar 56px / 64px (`--nav-h`), logo 44px / 48px; hero social icons hidden on mobile |
 | Section ≤860px (window ≤900px) | Split layouts stack (container query); the R1 caption centres (still a window query) |
 | ≤1024px / ≥1025px | Root 16px / 18px; h1 and h2 shrink; section padding shrinks; footer one column or three |
 | ≥1024px | Galleries show 4 per view |
@@ -158,7 +158,7 @@ There are about 25 distinct sizes. Don't add new ones: reuse the nearest. The pl
 
 ## 3. Components
 
-Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`src/styles/components/button.css`), **Link** (`link.css`) and **Media** (`media.css`). Everything else is still styled in `src/styles/legacy.css` (and `legacy-members.css`). When a component moves to `@layer components`, give it a file in `src/styles/components/` and update its entry here.
+Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`src/styles/components/button.css`), **Link** (`link.css`), **Media** (`media.css`) and **Site nav** (`nav.css`). Everything else is still styled in `src/styles/legacy.css` (and `legacy-members.css`). When a component moves to `@layer components`, give it a file in `src/styles/components/` and update its entry here.
 
 **Section** (`src/styles/layout/section.css`, `.section`)
 - One band of page content: `<section class="section" aria-labelledby="x-heading"><h2 id="x-heading" class="section__title">…</h2>…</section>`. Boxed to `--wrap`, hairline on top, white.
@@ -171,9 +171,11 @@ Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`
 **Skip link** (`src/components/SiteNav.jsx`, `.skip-link`)
 - First focusable element on every page; hidden until focused; jumps to `<main id="main" tabIndex={-1}>`, which every page must have.
 
-**Site nav** (`src/components/SiteNav.jsx`, `src/hooks/useSiteNav.js`, `.site-nav`)
+**Site nav** (`src/components/SiteNav.jsx`, `src/hooks/useSiteNav.js`, `src/styles/components/nav.css`, `.site-nav`)
 - Fixed header: logo, menu button (≤768px), links Mission, Lessons, Project R1, Test plan, Sign in / Members, Account, and **Partner** as the orange pill (`.site-nav__link--cta`). The current page has `aria-current="page"`.
+- Height: `--nav-h`, 56px (64px from 769px), plus the notch inset. `--site-nav-offset` is that total; content that starts under the bar pads by it, and `html { scroll-padding-top }` is it plus 1rem, so in-page links land with the heading clear of the bar.
 - Variants: transparent over a hero; `--on-light` (white bar, dark text) once the hero has scrolled away and the nav isn't over the footer; `--solid-dark` on pages without a hero (`theme="dark"`).
+- The switch uses one IntersectionObserver watching a 1px line along the bar's bottom edge for the hero and the footer. No scroll listeners; the line is re-measured when the bar or the window resizes.
 - Menu: button labelled "Menu" with `aria-expanded`/`aria-controls`. Closes on link click, outside click, Escape (focus returns to the button) and on widening past 768px.
 - Sign-in label comes from the `deb_signed_in` hint cookie, applied before first paint by an inline script.
 
@@ -195,7 +197,7 @@ Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`
 - States: hover; pressed (`:active`, primary only); focus ring offset 3px (2px on quiet); `:disabled` or `aria-disabled="true"` at 65% opacity; `aria-busy="true"` shows a progress cursor. Members forms set `aria-disabled` while a request is pending, not `disabled`, so focus stays on the button.
 - `:visited` keeps the label colour on links.
 - The button never sets its own margin or width: the parent does (e.g. `.member-form__actions > .button` goes full width on phones).
-- Still separate, until their own steps: the nav's "Partner" pill (`.site-nav__link--cta`, moves with the nav) and the gallery's "Watch more on YouTube" tile (`.lessons-gallery__cta-card`, moves with the gallery). The test plan's "What do S and D mean?" toggle (`.severity-help`) keeps its own rules, because legacy hides it on wide screens and a component class would override that.
+- Still separate: the nav's "Partner" pill (`.site-nav__link--cta`, a smaller pill styled in `nav.css`) and, until its own step, the gallery's "Watch more on YouTube" tile (`.lessons-gallery__cta-card`, moves with the gallery). The test plan's "What do S and D mean?" toggle (`.severity-help`) keeps its own rules, because legacy hides it on wide screens and a component class would override that.
 
 **Link** (`src/styles/components/link.css`, `.link`; render with `src/components/TextLink.jsx`)
 - Text links in copy or on their own line: `<TextLink href={termsUrl}>terms</TextLink>`. Navigation, footer and card links are separate components.
@@ -310,7 +312,7 @@ src/app/
 
 | File | Kind | Role |
 |---|---|---|
-| `src/components/SiteNav.jsx` + `src/hooks/useSiteNav.js` | client | Nav, skip link, menu behaviour, scroll theme (§3) |
+| `src/components/SiteNav.jsx` + `src/hooks/useSiteNav.js` | client | Nav, skip link, menu behaviour, light/dark switch (§3) |
 | `src/components/HeroVideo.jsx` | client | Hero video and its toggle |
 | `src/components/HeroSocial.jsx`, `PartnerSection.jsx`, `SiteFooter.jsx`, `Icon.jsx` | server | Shared sections |
 | `src/components/TestPlanner.jsx` | client | Test-plan tool; state in `localStorage['deb.testFeedback.v1']` |

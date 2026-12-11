@@ -60,6 +60,64 @@ test.describe('mobile menu', () => {
   })
 })
 
+test.describe('site nav', () => {
+  test('switches to the light bar past the hero and back to dark over the footer, without scroll listeners', async ({
+    page,
+  }) => {
+    // Count scroll listeners on the window (React's own delegated listener sits on the document).
+    await page.addInitScript(() => {
+      window.__scrollListeners = 0
+      const add = window.addEventListener.bind(window)
+      window.addEventListener = (type, ...rest) => {
+        if (type === 'scroll') window.__scrollListeners++
+        return add(type, ...rest)
+      }
+    })
+    await openPage(page, '/')
+    const nav = page.locator('header.site-nav')
+    await expect(nav).not.toHaveClass(/site-nav--on-light/)
+
+    await page.locator('#mission').scrollIntoViewIfNeeded()
+    await expect(nav).toHaveClass(/site-nav--on-light/)
+
+    // At the bottom the bar is dark only if the footer reaches up under it: on tall windows the
+    // footer is shorter than the space below the bar, so the bar stays light over Partner.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    const footerUnderBar = await page.evaluate(
+      () =>
+        document.querySelector('.site-footer').getBoundingClientRect().top <
+        document.querySelector('.site-nav__bar').getBoundingClientRect().bottom
+    )
+    if (footerUnderBar) await expect(nav).not.toHaveClass(/site-nav--on-light/)
+    else await expect(nav).toHaveClass(/site-nav--on-light/)
+
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await expect(nav).not.toHaveClass(/site-nav--on-light/)
+    expect(await page.evaluate(() => window.__scrollListeners)).toBe(0)
+  })
+
+  for (const [path, ids] of [
+    ['/', ['project-r1', 'mission', 'lessons', 'partner']],
+    ['/r1-series/', ['overview', 'collab', 'watch', 'sponsors', 'partner']],
+  ]) {
+    test(`in-page links on ${path} leave the section heading clear of the bar`, async ({ page }) => {
+      await openPage(page, path)
+      for (const id of ids) {
+        await page.evaluate((hash) => (location.hash = hash), id)
+        await expect(page).toHaveURL(new RegExp(`#${id}$`))
+        const { navBottom, headingTop } = await page.evaluate((target) => {
+          const heading = document.getElementById(target).querySelector('h2')
+          return {
+            navBottom: document.querySelector('.site-nav__bar').getBoundingClientRect().bottom,
+            headingTop: heading.getBoundingClientRect().top,
+          }
+        }, id)
+        expect(headingTop, `#${id} heading`).toBeGreaterThanOrEqual(navBottom)
+      }
+    })
+  }
+})
+
 test.describe('YouTube embeds', () => {
   test('nothing loads from YouTube until a video is played', async ({ page }) => {
     const playerRequests = []

@@ -180,10 +180,19 @@
     0 6px 12px -2px var(--black-a12),
     0 14px 28px -6px var(--black-a14);
   --target-m: 44px;
+  /* Fixed site nav: the bar's height, and the space content leaves for it (bar + notch inset). */
+  --nav-h: 56px;
+  --site-nav-offset: calc(var(--nav-h) + env(safe-area-inset-top, 0px));
   --dur-fast: 120ms;
   --dur-base: 200ms;
   --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
   --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+}
+
+@media (min-width: 769px) {
+  :root {
+    --nav-h: 64px;
+  }
 }
 
 /* Dark pages (test plan, members, legal): links use the light orange (8.7:1 on --night-900). */

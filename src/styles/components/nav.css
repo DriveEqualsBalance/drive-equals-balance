@@ -1,0 +1,305 @@
+/*
+ * Site nav (src/components/SiteNav.jsx): a fixed bar, --nav-h tall (56px, 64px from 769px).
+ * Three looks: transparent over the hero (default), white once the hero has scrolled away
+ * (--on-light, set by useSiteNav.js) and solid dark on pages without a hero (--solid-dark).
+ * Below 769px the links fold into a drop-down menu behind the toggle.
+ */
+
+/* In-page links (#mission, #lessons…) land with the target clear of the bar. */
+html {
+  scroll-padding-top: calc(var(--site-nav-offset) + 1rem);
+}
+
+.site-nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 200;
+  text-align: start;
+}
+
+.site-nav__bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  box-sizing: border-box;
+  block-size: var(--site-nav-offset);
+  padding: env(safe-area-inset-top, 0px) clamp(16px, 3vw, 28px) 0;
+  border-bottom: 1px solid transparent;
+  transition:
+    background var(--dur-base) ease,
+    border-color var(--dur-base) ease;
+}
+
+.site-nav__brand {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin: 0 0 0 -0.35rem;
+  padding: 0.2rem 0.35rem 0.2rem 0;
+  border-radius: var(--radius-m);
+  transition: background var(--dur-fast) ease;
+}
+
+.site-nav__brand:hover,
+.site-nav__brand:focus-visible {
+  background: var(--white-a08);
+}
+
+.site-nav__brand img {
+  display: block;
+  inline-size: 44px;
+  block-size: 44px;
+  object-fit: contain;
+}
+
+.site-nav__toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  inline-size: var(--target-m);
+  block-size: var(--target-m);
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-m);
+  background: var(--white-a06);
+  color: var(--text-h);
+  cursor: pointer;
+  transition: background var(--dur-fast) ease;
+}
+
+.site-nav__toggle:hover {
+  background: var(--white-a12);
+}
+
+.site-nav__toggle-bars {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  inline-size: 20px;
+}
+
+.site-nav__toggle-bar {
+  display: block;
+  block-size: 2px;
+  inline-size: 100%;
+  border-radius: 1px;
+  background: currentColor;
+  transition:
+    transform var(--dur-base) ease,
+    opacity var(--dur-base) ease;
+}
+
+.site-nav--menu-open .site-nav__toggle-bar:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.site-nav--menu-open .site-nav__toggle-bar:nth-child(2) {
+  opacity: 0;
+}
+
+.site-nav--menu-open .site-nav__toggle-bar:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+.site-nav__menu {
+  flex: 1;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.site-nav__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.15rem 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-nav__list a {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-m);
+  color: var(--white);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    color var(--dur-fast) ease,
+    background var(--dur-fast) ease;
+}
+
+.site-nav__list a:hover,
+.site-nav__list a:focus-visible {
+  background: var(--white-a12);
+}
+
+.site-nav__list a[aria-current='page'] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Partner: the one call to action in the bar. */
+.site-nav__list a.site-nav__link--cta,
+.site-nav__list a.site-nav__link--cta:visited {
+  padding: 0.5rem 1.05rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  box-shadow: 0 2px 14px var(--black-a25);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.site-nav__list a.site-nav__link--cta:hover,
+.site-nav__list a.site-nav__link--cta:focus-visible {
+  background: var(--accent-hover);
+}
+
+.site-nav__list a.site-nav__link--cta:active {
+  background: var(--accent-pressed);
+}
+
+/* "Sign in" vs "Members": both are in the markup; <header data-auth> picks one (SiteNav.jsx). */
+.site-nav[data-auth='in'] .site-nav__auth--out,
+.site-nav:not([data-auth='in']) .site-nav__auth--in {
+  display: none;
+}
+
+@media (min-width: 769px) {
+  .site-nav__brand:hover,
+  .site-nav__brand:focus-visible {
+    background: var(--white-a12);
+  }
+
+  .site-nav__brand img {
+    inline-size: 48px;
+    block-size: 48px;
+  }
+}
+
+@media (max-width: 768px) {
+  .site-nav__toggle {
+    display: flex;
+  }
+
+  .site-nav__menu {
+    position: absolute;
+    inset: 100% 0 auto;
+    flex: none;
+    max-block-size: 0;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      max-height 0.28s ease,
+      opacity var(--dur-base) ease,
+      visibility var(--dur-base) ease;
+  }
+
+  .site-nav--menu-open .site-nav__menu {
+    max-block-size: 24rem;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .site-nav__list {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    box-sizing: border-box;
+    inline-size: 100%;
+    gap: 0;
+    padding: 0.5rem 0 1rem;
+    border-bottom: 1px solid var(--white-a10);
+    background: var(--night-990-a97);
+    backdrop-filter: blur(12px);
+  }
+
+  .site-nav__list a {
+    padding: 0.75rem clamp(16px, 3vw, 28px);
+    border-radius: 0;
+    color: var(--white-a92);
+    font-size: 1rem;
+  }
+
+  .site-nav__list a:hover,
+  .site-nav__list a:focus-visible {
+    color: var(--white);
+    background: var(--white-a08);
+  }
+
+  .site-nav__list a.site-nav__link--cta {
+    margin: 0.35rem clamp(16px, 3vw, 28px) 0.5rem;
+    padding: 0.65rem 1.15rem;
+    text-align: center;
+  }
+}
+
+/* ——— Past the hero: white bar, dark text ——— */
+.site-nav--on-light .site-nav__bar {
+  border-bottom-color: var(--black-a08);
+  background: var(--white-a97);
+}
+
+.site-nav--on-light .site-nav__brand:hover,
+.site-nav--on-light .site-nav__brand:focus-visible {
+  background: var(--black-a05);
+}
+
+.site-nav--on-light .site-nav__toggle {
+  background: var(--black-a06);
+  color: var(--gray-900);
+}
+
+.site-nav--on-light .site-nav__toggle:hover {
+  background: var(--black-a10);
+}
+
+.site-nav--on-light .site-nav__list a:not(.site-nav__link--cta) {
+  color: var(--gray-800);
+}
+
+.site-nav--on-light .site-nav__list a:not(.site-nav__link--cta):hover,
+.site-nav--on-light .site-nav__list a:not(.site-nav__link--cta):focus-visible {
+  color: var(--gray-900);
+  background: var(--black-a06);
+}
+
+.site-nav--on-light .site-nav__list a[aria-current='page'] {
+  color: var(--accent-ink);
+}
+
+@media (min-width: 769px) {
+  .site-nav--on-light .site-nav__bar {
+    background: var(--white-a96);
+  }
+}
+
+@media (max-width: 768px) {
+  .site-nav--on-light .site-nav__list {
+    border-bottom-color: var(--black-a08);
+    background: var(--white-a98);
+    backdrop-filter: none;
+  }
+
+  .site-nav--on-light .site-nav__list a:not(.site-nav__link--cta):hover,
+  .site-nav--on-light .site-nav__list a:not(.site-nav__link--cta):focus-visible {
+    background: var(--black-a05);
+  }
+}
+
+/* ——— Pages without a hero (pair with <body data-nav-theme="dark">) ——— */
+.site-nav--solid-dark .site-nav__bar {
+  border-bottom-color: var(--white-a08);
+  background: var(--night-925-a94);
+  backdrop-filter: blur(10px);
+}
