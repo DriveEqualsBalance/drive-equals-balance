@@ -35,7 +35,7 @@ export default async function MembersPage() {
             ))}
           </ul>
         ) : (
-          <p className="member-empty">New lessons are on the way. Check back soon.</p>
+          <p className="placeholder">New lessons are on the way. Check back soon.</p>
         )}
       </section>
     </PageShell>

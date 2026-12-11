@@ -37,24 +37,24 @@ export default async function AccountPage() {
         </div>
       </header>
 
-      <section className="member-section" aria-labelledby="profile-heading">
+      <section className="panel member-section" aria-labelledby="profile-heading">
         <h2 id="profile-heading" tabIndex={-1}>
           Profile
         </h2>
         <ProfileForm name={user.name} />
       </section>
 
-      <section className="member-section" aria-labelledby="password-heading">
+      <section className="panel member-section" aria-labelledby="password-heading">
         <h2 id="password-heading" tabIndex={-1}>
           Password
         </h2>
-        <p className="member-section__lede">Changing your password signs you out on every other device.</p>
+        <p className="panel__lede">Changing your password signs you out on every other device.</p>
         <ChangePasswordForm email={user.email} minLength={config.passwordMinLength} maxLength={config.passwordMaxLength} />
       </section>
 
-      <section className="member-section" aria-labelledby="sessions-heading">
+      <section className="panel member-section" aria-labelledby="sessions-heading">
         <h2 id="sessions-heading">Devices</h2>
-        <p className="member-section__lede">
+        <p className="panel__lede">
           Lost a phone or used a shared computer? Sign out everywhere, then sign in again on the devices you use.
         </p>
         <div className="member-form__actions">
@@ -62,9 +62,9 @@ export default async function AccountPage() {
         </div>
       </section>
 
-      <section className="member-section member-section--danger" aria-labelledby="delete-heading">
+      <section className="panel panel--danger member-section" aria-labelledby="delete-heading">
         <h2 id="delete-heading">Delete account</h2>
-        <p className="member-section__lede">Permanently delete your account and your progress. You’ll need your password.</p>
+        <p className="panel__lede">Permanently delete your account and your progress. You’ll need your password.</p>
         <div className="member-form__actions">
           <DeleteAccount email={user.email} />
         </div>

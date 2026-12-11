@@ -19,3 +19,7 @@
 @import './components/badge.css' layer(components);
 @import './components/choices.css' layer(components);
 @import './components/stepper.css' layer(components);
+@import './components/panel.css' layer(components);
+@import './components/content-card.css' layer(components);
+@import './components/dialog.css' layer(components);
+@import './components/notice.css' layer(components);

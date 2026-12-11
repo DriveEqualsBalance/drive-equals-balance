@@ -1,0 +1,44 @@
+/*
+ * Dialog: a native modal <dialog> on the dark pages (src/components/members/Dialog.jsx, which
+ * calls showModal() for the focus trap, Escape and the inert page behind).
+ *
+ *   <dialog class="dialog" aria-labelledby="x-title" aria-describedby="x-desc">
+ *     <h2 id="x-title">Delete your account?</h2>
+ *     <p id="x-desc">…</p>
+ *     …status, form or buttons…
+ *   </dialog>
+ */
+.dialog {
+  box-sizing: border-box;
+  inline-size: min(calc(100% - 2rem), 480px);
+  padding: 1.5rem;
+  border: 1px solid var(--white-a16);
+  border-radius: var(--radius-panel);
+  background: var(--night-850);
+  box-shadow: 0 30px 90px var(--black-a60);
+  color: var(--gray-100b);
+  text-align: start;
+
+  @media (max-width: 480px) {
+    padding: 1.15rem;
+  }
+}
+
+.dialog::backdrop {
+  background: var(--black-a70);
+}
+
+.dialog h2 {
+  margin: 0 0 0.6rem;
+  color: var(--white);
+  font-size: 1.3rem;
+}
+
+.dialog p {
+  margin: 0 0 0.9rem;
+  color: var(--white-a80);
+}
+
+.dialog .status {
+  margin: 0 0 0.6rem;
+}

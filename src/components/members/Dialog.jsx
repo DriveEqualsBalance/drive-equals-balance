@@ -43,7 +43,7 @@ export default function Dialog({ open, onClose, labelledBy, describedBy, initial
   }, [onClose])
 
   return (
-    <dialog ref={ref} className="member-dialog" aria-labelledby={labelledBy} aria-describedby={describedBy}>
+    <dialog ref={ref} className="dialog" aria-labelledby={labelledBy} aria-describedby={describedBy}>
       {open ? children : null}
     </dialog>
   )

@@ -1,0 +1,91 @@
+/*
+ * Content card: one item in the members catalogue (src/components/members/ContentCard.jsx).
+ *
+ *   <article class="content-card" aria-labelledby="content-x">
+ *     <p class="content-card__meta"><span class="content-card__kind">Video</span> <span class="badge …"></p>
+ *     <h3 id="content-x" class="content-card__title"><a href="…">Title</a></h3>
+ *     <p class="content-card__summary">…</p>
+ *   </article>
+ *
+ * The title link stretches over the whole card (its ::after), and carries the focus ring there.
+ * Variant: --locked (dimmed, a plain title and a .content-card__note instead of a link).
+ */
+.content-card {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  padding: 1.2rem 1.25rem;
+  border: 1px solid var(--white-a12);
+  border-radius: var(--radius-card);
+  background: var(--white-a055);
+  transition:
+    border-color var(--dur-fast) ease,
+    background var(--dur-fast) ease;
+}
+
+.content-card:not(.content-card--locked):hover,
+.content-card:not(.content-card--locked):focus-within {
+  border-color: var(--orange-300-a70);
+  background: var(--white-a08);
+}
+
+.content-card--locked {
+  opacity: 0.72;
+}
+
+.content-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.content-card__kind {
+  color: var(--accent);
+}
+
+.content-card__title {
+  margin: 0;
+  font-size: 1.12rem;
+  line-height: 1.3;
+}
+
+.content-card__title a {
+  color: var(--white);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.content-card__title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+}
+
+.content-card__title a:focus-visible {
+  outline: none;
+}
+
+.content-card__title a:focus-visible::after {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.content-card__summary,
+.content-card__note {
+  margin: 0;
+  color: var(--white-a74);
+  font-size: 0.93rem;
+}
+
+.content-card__note {
+  font-style: italic;
+}

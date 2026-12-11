@@ -15,7 +15,7 @@ export default function PrivacyPage() {
       <p className="member-eyebrow">Draft</p>
       <h1 id="privacy-title">Privacy policy</h1>
       <div className="legal-body">
-        <p className="member-notice">
+        <p className="notice">
           This is a placeholder. The final policy will be published before member accounts open to the public.
         </p>
         <h2>What we hold for a member account</h2>

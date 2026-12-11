@@ -160,7 +160,7 @@ There are about 25 distinct sizes. Don't add new ones: reuse the nearest. The pl
 
 ## 3. Components
 
-Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`src/styles/components/button.css`), **Link** (`link.css`), **Media** (`media.css`), **Site nav** (`nav.css`), **Hero** (`hero.css`), **Footer** (`footer.css`), **Gallery** (`gallery.css`), **Tile** (`tile.css`), **Logo strip** (`logo-strip.css`), **Field**, **Status**, **Badge**, **Choices** and **Stepper**. Still in `legacy-members.css` besides page layout: the members content card, dialog and notice. Everything else is still styled in `src/styles/legacy.css` (and `legacy-members.css`). When a component moves to `@layer components`, give it a file in `src/styles/components/` and update its entry here.
+Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`src/styles/components/button.css`), **Link** (`link.css`), **Media** (`media.css`), **Site nav** (`nav.css`), **Hero** (`hero.css`), **Footer** (`footer.css`), **Gallery** (`gallery.css`), **Tile** (`tile.css`), **Logo strip** (`logo-strip.css`), **Field**, **Status**, **Badge**, **Choices**, **Stepper**, **Panel**, **Content card**, **Dialog** and **Notice**. `legacy-members.css` now holds only the member pages' layout (page background, headings, form spacing, catalogue grid, article prose). Everything else is still styled in `src/styles/legacy.css`. When a component moves to `@layer components`, give it a file in `src/styles/components/` and update its entry here.
 
 **Section** (`src/styles/layout/section.css`, `.section`)
 - One band of page content: `<section class="section" aria-labelledby="x-heading"><h2 id="x-heading" class="section__title">…</h2>…</section>`. Boxed to `--wrap`, hairline on top, white.
@@ -246,7 +246,15 @@ Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`
 
 **Other cards and panels**
 - `.feedback-panel`, `.upload-box`, `.report-row`, `.skill-results`: the test-plan tool (`src/components/TestPlanner.jsx`).
-- Members: `.member-page`, auth cards, forms, `.content-card` (stretched link) and `.member-dialog`, in `legacy-members.css` with components in `src/components/members/`.
+- Members: page layout (`.member-page`, `.member-hero`, `.member-form` spacing, the catalogue grid, `.member-article__body` prose) in `legacy-members.css`; React in `src/components/members/`.
+
+**Panel** (`src/styles/components/panel.css`): the translucent card holding a form (sign-in box, each `/account/` section), `--radius-panel`; `--danger` adds a coral border; `.panel__lede` under the heading.
+
+**Content card** (`src/styles/components/content-card.css`; React: `members/ContentCard.jsx`): one catalogue item. `__meta` (kind + badges), `__title` whose link stretches over the card with the focus ring on its `::after`, `__summary`; `--locked` is dimmed with a `__note` instead of a link.
+
+**Dialog** (`src/styles/components/dialog.css`; React: `members/Dialog.jsx`): native modal `<dialog class="dialog">` (showModal gives the focus trap, Escape and the inert page), 480px max, `--radius-panel`, a 70% black backdrop.
+
+**Notice and placeholder** (`src/styles/components/notice.css`): `.notice` is a callout with a 3px orange stripe (legal pages). `.placeholder` is a dashed box for something not there yet (an empty catalogue); `--media` is the darker frame for a lesson's video "coming soon" (`role="note"`).
 
 **Partner section** (`src/components/PartnerSection.jsx`, `#partner.partner`): main copy plus a "Get in touch" aside (Instagram, YouTube, and email when `PARTNER_EMAIL` is set).
 
@@ -281,12 +289,12 @@ Migrated so far: **Section** and **Split** (`src/styles/layout/`), **Button** (`
 
 | Command | What it checks |
 |---|---|
-| `npm run test:e2e` | Builds the app and serves it on :3100 with the API pointed at a closed port (member pages render signed out). Runs every spec in `e2e/` on 8 pages × 375/768/1024/1440px: |
+| `npm run test:e2e` | Builds the app and serves it on :3100, with `API_ORIGIN` pointed at `e2e/mock-api.mjs` on :3199 (never the local Go API). Without a session cookie the mock says signed out; `signIn(page)` sets its fixture cookie for a verified member with a fixed catalogue. Runs on 8 signed-out pages plus 5 signed-in member pages (`memberPages` in `e2e/pages.js`: catalogue, article, locked item, account, delete dialog) × 375/768/1024/1440px: |
 | | `smoke.spec.js`: 200, one `h1`, `main#main`, skip link moves focus, no page errors |
-| | `visual.spec.js`: full-page screenshots, ≤10 differing pixels at a 0.02 per-pixel colour tolerance, tight enough to catch a colour change such as `--accent-ink` to `--accent` (third-party requests blocked, YouTube thumbnails replaced by a local stand-in and loaded before the shot, reduced motion on) |
-| | `a11y.spec.js`: axe WCAG 2.2 A/AA; serious or critical violations fail unless listed in `e2e/axe-baseline.json` (empty today) |
-| | `focus.spec.js`: tabs through every element; the ring is drawn and ≥3:1 against what's painted behind it |
-| | `interactions.spec.js`: hero video toggle; mobile menu Escape and breakpoint behaviour; YouTube facades (no player before a click, click and Enter load it with focus, failed thumbnails) |
+| | `visual.spec.js` and `members-visual.spec.js`: full-page screenshots, ≤10 differing pixels at a 0.02 per-pixel colour tolerance, tight enough to catch a colour change such as `--accent-ink` to `--accent` (third-party requests blocked, YouTube thumbnails replaced by a local stand-in and loaded before the shot, reduced motion on) |
+| | `a11y.spec.js`: axe WCAG 2.2 A/AA, signed out and signed in; serious or critical violations fail unless listed in `e2e/axe-baseline.json` (empty today) |
+| | `focus.spec.js`: tabs through every element, signed out and signed in; the ring is drawn and ≥3:1 against what's painted behind it |
+| | `interactions.spec.js`: hero video toggle; mobile menu Escape and breakpoint behaviour; YouTube facades (no player before a click, click and Enter load it with focus, failed thumbnails); the nav's light/dark switch and in-page links; an invalid sign-in field |
 | | `typography.spec.js`: text grows 1.25× when the browser default goes from 16px to 20px |
 | `npm run lint:css` | No raw colours or px font sizes outside `tokens.css` |
 | `npm run check:members` | No Next API routes or Server Actions, no analytics in member or legal code |

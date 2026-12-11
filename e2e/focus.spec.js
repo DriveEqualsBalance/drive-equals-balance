@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { openPage, pages } from './pages.js'
+import { memberPages, openPage, pages, signIn } from './pages.js'
 
 /*
  * Tabs through every focusable element and checks the focus ring is drawn (≥2px solid) and
@@ -76,8 +76,12 @@ function measureFocused() {
   return { label, ok: contrast >= 3, reason: `ring ${style.outlineColor} on rgb(${surface.r}, ${surface.g}, ${surface.b}) = ${contrast.toFixed(2)}:1` }
 }
 
-for (const { name, path } of pages) {
+// Signed out, then the signed-in member pages (mock API); states that need a click are left to the screenshots.
+const allPages = [...pages, ...memberPages.filter((entry) => !entry.open).map((entry) => ({ ...entry, member: true }))]
+
+for (const { name, path, member } of allPages) {
   test(`${name}: every focusable element shows a ring with ≥3:1 contrast`, async ({ page }) => {
+    if (member) await signIn(page)
     await openPage(page, path)
     const seen = new Set()
     const failures = []

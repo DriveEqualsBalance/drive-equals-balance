@@ -10,7 +10,7 @@ export default function AuthCard({ id, eyebrow, title, lede, children }) {
         <h1 id={id}>{title}</h1>
         {lede ? <p className="member-hero__lede">{lede}</p> : null}
       </header>
-      <section className="member-panel" aria-labelledby={id}>
+      <section className="panel" aria-labelledby={id}>
         {children}
       </section>
     </>

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
-import { openPage, pages } from './pages.js'
+import { memberPages, openPage, pages, signIn } from './pages.js'
 
 /*
  * axe against WCAG 2.2 A/AA. A serious or critical violation fails the test unless it is in
@@ -11,8 +11,12 @@ import { openPage, pages } from './pages.js'
  */
 const baseline = JSON.parse(readFileSync(new URL('./axe-baseline.json', import.meta.url), 'utf8'))
 
-for (const { name, path } of pages) {
+// Signed out, then the signed-in member pages (mock API); states that need a click are left to the screenshots.
+const allPages = [...pages, ...memberPages.filter((entry) => !entry.open).map((entry) => ({ ...entry, member: true }))]
+
+for (const { name, path, member } of allPages) {
   test(`${name}: has no new serious or critical axe violations`, async ({ page }, testInfo) => {
+    if (member) await signIn(page)
     await openPage(page, path)
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

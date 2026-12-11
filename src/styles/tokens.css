@@ -169,6 +169,9 @@
   --radius-s: 4px;
   --radius-m: 8px;
   --radius-pill: 999px;
+  /* Dark-page cards (14px) and panels and dialogs (16px), until the v2 theme (plan §4.4). */
+  --radius-card: 14px;
+  --radius-panel: 16px;
   /* Minimum height for buttons; 48px clears WCAG 2.5.8 with room for gloves and bright sun. */
   --target-l: 48px;
   /* Content column: sections are boxed to this width. */

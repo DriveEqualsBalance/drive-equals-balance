@@ -13,7 +13,7 @@ export default function TermsPage() {
       <p className="member-eyebrow">Draft</p>
       <h1 id="terms-title">Terms of use</h1>
       <div className="legal-body">
-        <p className="member-notice">
+        <p className="notice">
           This is a placeholder. The final terms will be published before member accounts open to the public.
         </p>
         <h2>Membership</h2>

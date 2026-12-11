@@ -48,7 +48,7 @@ export default async function ContentPage({ params }) {
           {item.summary ? <p className="member-hero__lede">{item.summary}</p> : null}
         </header>
         {media ? (
-          <div className="member-media" role="note">
+          <div className="placeholder placeholder--media member-media" role="note">
             <p>
               {media.available
                 ? `This ${MEDIA_LABELS[media.type] || 'file'} will play here.`
