@@ -1,7 +1,9 @@
 import '@/styles/members.css'
-import { sharedMetadata } from '@/lib/page-metadata'
+import { sharedMetadata, sharedViewport } from '@/lib/page-metadata'
 import SessionKeepAlive from '@/components/members/SessionKeepAlive'
 import { displayFont } from '@/lib/fonts'
+
+export const viewport = sharedViewport
 
 export const metadata = {
   ...sharedMetadata,

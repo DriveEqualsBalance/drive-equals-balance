@@ -1,5 +1,8 @@
 import Image from 'next/image'
 import r1Cover from '@/assets/r1-cover.jpg'
+import { pageMetadata } from '@/lib/page-metadata'
+import { r1StructuredData } from '@/lib/structured-data'
+import JsonLd from '@/components/JsonLd'
 import HeroSocial from '@/components/HeroSocial'
 import Icon from '@/components/Icon'
 import PartnerSection from '@/components/PartnerSection'
@@ -16,12 +19,14 @@ import { homeUrl } from '@/lib/site-urls'
 import { SPONSORS } from '@/lib/sponsors'
 import TextLink from '@/components/TextLink'
 
-/** Served at /r1-series.html through a rewrite in next.config.mjs. */
-export const metadata = {
+/** Served at /r1-series.html through a rewrite in next.config.mjs; that historic URL is the canonical one. */
+export const metadata = pageMetadata({
   title: 'Project R1 — Drive Equals Balance',
   description:
     'Project R1: full UK motorcycle licence training on a Yamaha R1 — a seven-part London series with Drive Equals Balance and Driving School TV.',
-}
+  path: 'r1-series.html',
+  image: { url: 'og/r1-series.jpg', width: 1200, height: 630, alt: 'Dan and Francis with the Yamaha R1' },
+})
 
 /** First episode or trailer (leave empty to show channel links only). */
 const r1SeriesYoutubeVideoId = ''
@@ -57,6 +62,7 @@ function WatchSectionMedia() {
 export default function R1SeriesPage() {
   return (
     <>
+      <JsonLd data={r1StructuredData} />
       <SiteNav currentPage="project-r1" />
       <main id="main" tabIndex={-1}>
       <section id="center" className="hero hero--photo">

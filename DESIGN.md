@@ -164,7 +164,8 @@ Line heights: `--leading-body` 1.55, `--leading-ui` 1.3, `--leading-display` 1.1
 - **Mobile crop**: `object-position` per hero at ≤768px. The video's rider is centred; the R1 photo uses `30% center` to keep Dan in the slice.
 - **YouTube videos**: `<YouTubeEmbed>` facades (§3). The thumbnail loads lazily from `i.ytimg.com`; the `youtube-nocookie.com` player loads only when someone presses play.
 - **Icons**: SVG sprite `public/icons.svg` with `youtube-icon`, `instagram-icon`, `subscribe-icon`, `email-icon`, used via `<Icon name="…">` (`src/components/Icon.jsx`). On orange fills icons are made dark with `filter: brightness(0)`; on dark backgrounds, white with `brightness(0) invert(1)`.
-- **Logo**: `src/assets/logo.png` (nav only). Favicon `public/favicon-32.png`, home-screen icon `public/apple-touch-icon.png`, both set in `src/lib/page-metadata.js`.
+- **Logo**: `src/assets/logo.png` (nav only). Favicon `public/favicon-32.png`, home-screen icon `public/apple-touch-icon.png`, both set in `src/lib/page-metadata.js`. Manifest icons `public/icon-192.png` and `icon-512.png` (logo on tarmac, inside the maskable safe zone).
+- **Share cards**: `public/og/home.jpg` (from the video poster) and `public/og/r1-series.jpg` (from the R1 cover), 1200×630. `node scripts/make-meta-images.mjs` rebuilds them and the manifest icons from their sources (sharp, which also drops EXIF).
 - **Sponsor logos**: `src/assets/PassmastersMC.webp`, `rnc-logo.png`, `macna-logo.svg`, `chigee-logo.webp`, max 72px tall.
 
 ### 2.8 Focus and motion
@@ -361,7 +362,13 @@ src/app/
 
 - Each group has its own root layout, so moving between groups is a full page load (the nav uses plain `<a>`).
 - Every layout wraps the page in `<div id="app">`; `base/base.css` makes it the full-height flex column.
-- Metadata: each page exports `metadata`; `sharedMetadata` in `src/lib/page-metadata.js` adds the icons.
+- Metadata (`src/lib/page-metadata.js`):
+  - Every root layout exports `metadata = sharedMetadata` and `viewport = sharedViewport`: `metadataBase` (`NEXT_PUBLIC_SITE_ORIGIN`, default `https://www.driveequalsbalance.com`, plus any base path), icons, a site-wide share card, `theme-color` #16181b and `color-scheme: dark`.
+  - Public pages export `metadata = pageMetadata({ title, description, path, image? })`, which writes the canonical URL, Open Graph and Twitter tags in one go so they can't drift apart. R1's canonical is the historic `/r1-series.html`.
+  - Member pages export just a `title` (they're `noindex` and have no canonical).
+  - `src/app/manifest.js` serves `/manifest.webmanifest`, linked from every page.
+  - JSON-LD: `<JsonLd data>` (`src/components/JsonLd.jsx`) with data from `src/lib/structured-data.js`: Organization, Person (Dan) and WebSite on home, CreativeWorkSeries on R1. State only what the page says. Add a VideoObject when an R1 episode is embedded (Google needs its upload date).
+  - `e2e/meta.spec.js` checks all of this.
 
 ### 6.3 Components and data
 
@@ -401,7 +408,7 @@ Content data lives at the top of each page: `lessonGalleryVideos`, `testRouteGal
 - **No `dangerouslySetInnerHTML`** except fixed strings (gtag, the nav hint script) and Go-sanitised article HTML (`SanitizedHtml`).
 
 **A new page**
-1. Add `page.jsx` under the right group: `(site)` (analytics), `(tools)` (dark, none), `(members)` or `(legal)`. Export `metadata` with `title` and `description`.
+1. Add `page.jsx` under the right group: `(site)` (analytics), `(tools)` (dark, none), `(members)` or `(legal)`. Export `metadata`: `pageMetadata({ title, description, path })` for a public page (add a share card in `public/og/` if it has its own photo), just `{ title }` for a member page. Add it to `publicPages` or `otherPages` in `e2e/meta.spec.js`.
 2. Render `<SiteNav currentPage="…" />` (add `theme="dark"` without a hero), a `<main id="main" tabIndex={-1}>` holding the content (a hero inside it must be `id="center"`), then `<SiteFooter currentPage="…" />`.
 3. Add its URL to `src/lib/site-urls.js` and, if it's in the nav, an `<li>` in `SiteNav.jsx`.
 4. Add it to `e2e/pages.js` and record baselines (§5.3).

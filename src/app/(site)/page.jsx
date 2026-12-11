@@ -1,5 +1,8 @@
 import Image from 'next/image'
 import r1Cover from '@/assets/r1-cover.jpg'
+import { pageMetadata } from '@/lib/page-metadata'
+import { homeStructuredData } from '@/lib/structured-data'
+import JsonLd from '@/components/JsonLd'
 import HeroSocial from '@/components/HeroSocial'
 import HeroVideo from '@/components/HeroVideo'
 import Icon from '@/components/Icon'
@@ -11,11 +14,12 @@ import { BOOK_LESSON_URL, DRIVING_SCHOOL_TV_URL, YOUTUBE_VIDEOS_URL } from '@/li
 import { r1SeriesPageUrl } from '@/lib/site-urls'
 import TextLink from '@/components/TextLink'
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: 'Motorcycle lessons and test-route videos — Drive Equals Balance',
   description:
     'Free motorcycle lessons and Mod 1 and Mod 2 test-route videos from Dan, a UK motorcycle instructor. Book a lesson or follow Project R1 on YouTube.',
-}
+  path: '',
+})
 
 /** YouTube IDs from the watch URL (…watch?v=____). Swap in four of your lesson clips. */
 const lessonGalleryVideos = [
@@ -45,6 +49,7 @@ function GalleryVideos({ videos }) {
 export default function HomePage() {
   return (
     <>
+      <JsonLd data={homeStructuredData} />
       <SiteNav currentPage="home" />
       <main id="main" tabIndex={-1}>
       <section id="center" className="hero">
