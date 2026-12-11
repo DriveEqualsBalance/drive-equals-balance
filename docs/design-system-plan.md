@@ -396,15 +396,28 @@ All items shipped, except that the hero video has only an H.264 MP4 source and a
 
 ### Phase 2: Component refactor and theme switch (≈2 weeks)
 
-| Item | Effort | Acceptance criteria |
-|---|---|---|
-| Build-time partials for nav, footer and partner. Move static page content into HTML (§5.3). | L | `curl /` returns the full content. With JS disabled, all three pages are readable and navigable. |
-| Migrate components one PR at a time (§5.2 step 3): button → link → media → section/split → nav → hero → footer → gallery → tiles → forms. | L | Each PR deletes its block from `legacy.css`. There's one `.button` implementation (down from 5) and one `.media` (down from 4). |
-| Switch to the dark tarmac theme (token values flip, `color-scheme: dark`). Add the chalk sponsor strip. Remove the eyebrows, gradients, chevrons and orange headings. | M | All contrast pairs in §4.2 verified in axe. Orange appears only on primary actions, the current nav item and links. |
-| Nav: SVG logo at 40px, bar ≤64px, IntersectionObserver instead of scroll maths. CTA becomes "Book a lesson". | M | No section heading is hidden under the bar after anchor navigation. No scroll listeners left in `init-site-nav.js`. |
-| YouTube facade component. | M | Home page loads 0 YouTube iframes until a click. Lighthouse TBT on mobile <200ms. |
-| Sponsors and social links from one data array. | S | Adding a sponsor is a one-line change, and it shows up in both the strip and the footer. |
-| Container queries for `.split` and `.gallery`. Logical properties throughout. | S | Layout correct at 375, 768, 1024 and 1440. No viewport media queries inside component files. |
+Adjusted for Next.js. The build-time partials item is gone, because server rendering already ships every page's HTML (see "Next.js update"). The fluid type scale came in from Phase 1.
+
+The order keeps the site looking consistent at every commit. Steps 2–11 move one block at a time into `@layer components` (§5.2 step 3) and **keep today's look**. They write against role tokens, so step 12 can restyle the whole site by changing token values and deleting the leftovers. Each component step:
+- adds `src/styles/components/<block>.css`, imported in `@layer components` from both entry files;
+- switches the JSX to the new classes and deletes the block's rules from `legacy.css` (and `legacy-members.css` where it applies);
+- keeps screenshot diffs to a deliberate, reviewed minimum. Where several look-alikes merge into one component, small differences between them are evened out, and the re-recorded baselines are checked image by image.
+
+| Step | Item | Effort | Acceptance criteria |
+|---|---|---|---|
+| 1 | **Done.** Sponsors and social links from one data list: `src/lib/site-links.js` (channel URLs and `SOCIAL_LINKS`, strings only so the client test-plan tool can import it) and `src/lib/sponsors.js` (`SPONSORS`, with logos). Rendered links, link text and alt text are identical to before on all static pages. | S | Adding a sponsor is one entry, and it shows up in both the R1 logo row and the footer. No channel URL is typed out more than once. Screenshots unchanged. |
+| 2 | `.button`: replaces `.btn`, `.watch-all-videos`, `.lessons-gallery__cta-card` (as a button), `.site-nav__link--cta`, `.feedback-submit` and the members `.btn`. Variants `--primary`, `--secondary`, `--quiet`. | M | One button implementation, down from 6. States covered: hover, pressed, focus-visible, disabled, `aria-busy`. |
+| 3 | `.link`: inline, standalone and external. | S | `.featured__inline-link`, `.featured__collab-link` and `.text-button` (as a link) are gone. |
+| 4 | `.media` plus a YouTube facade: a poster and play button that swap in the iframe on click. | M | One media wrapper, down from 4. The home page loads 0 YouTube iframes until a click. Lighthouse mobile TBT <200ms. |
+| 5 | `.section`, `.wrap` and `.split`, with a container query on `.split`. | M | `.mission`/`.featured`/`#lessons`/`.partner` wrappers and the three grids are gone. Layout is correct at 375, 768, 1024 and 1440. |
+| 6 | `.nav`: IntersectionObserver instead of scroll maths, bar ≤64px. | M | No scroll listeners in `useSiteNav.js`. No section heading is hidden under the bar after anchor navigation. |
+| 7 | `.hero`, with the video toggle. | M | `#center.hero-container` rules gone. The hero video tests still pass. |
+| 8 | `.footer`, 2 or 3 columns by container width. | S | `.site-footer*` rules gone. |
+| 9 | `.gallery`, with a container query for 2, 3 or 4 items. | S | `.lessons-gallery*` rules gone. No viewport media queries in the file. |
+| 10 | `.tile` and `.logo-strip`. | S | Partner CTAs, the R1 fact card and the sponsor row use them. |
+| 11 | Form controls, `.badge` and `.status` (test-plan tool and members forms). | L | Invalid state uses `aria-invalid` with a `--danger` border and message. `legacy-members.css` shrinks to page layout only. |
+| 12 | **Theme switch**: the §4.5 token values, `color-scheme: dark`, the fluid 7-step type scale, and the chalk sponsor strip. Remove the eyebrows, gradients, chevrons, orange headings and radii over 8px. Nav CTA becomes "Book a lesson". | M | All §4.2 contrast pairs pass in axe. Orange appears only on primary actions, the current nav item and links. All baselines re-recorded and reviewed. |
+| 13 | Delete `legacy.css` once it is empty, and update DESIGN.md. | S | No `legacy` layer left. `DESIGN.md` describes v2. |
 
 ### Phase 3: Polish and performance (≈1 week)
 

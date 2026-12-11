@@ -5,6 +5,7 @@ import Icon from '@/components/Icon'
 import PartnerSection from '@/components/PartnerSection'
 import SiteFooter from '@/components/SiteFooter'
 import SiteNav from '@/components/SiteNav'
+import { DRIVING_SCHOOL_TV_URL, YOUTUBE_VIDEOS_URL } from '@/lib/site-links'
 import { r1SeriesPageUrl } from '@/lib/site-urls'
 
 export const metadata = {
@@ -98,7 +99,7 @@ export default function HomePage() {
                   <strong>Project R1</strong> follows real training toward a full UK licence on a Yamaha R1, filmed
                   with Francis Noakes from{' '}
                   <a
-                    href="https://www.youtube.com/@drivingschooltv"
+                    href={DRIVING_SCHOOL_TV_URL}
                     className="featured__inline-link"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -194,7 +195,7 @@ export default function HomePage() {
                 <li>Confidence for traffic and real roads</li>
               </ul>
               <a
-                href="https://www.youtube.com/@driveequalsbalance/videos"
+                href={YOUTUBE_VIDEOS_URL}
                 className="watch-all-videos"
                 target="_blank"
                 rel="noopener noreferrer"

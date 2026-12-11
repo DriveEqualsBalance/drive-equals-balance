@@ -69,7 +69,7 @@ export const videos = {
 /** Used when an item has no specific video. */
 export const defaultVideo = { mod1: 'mod1Tips', mod2: 'mod2Route' }
 
-export const CHANNEL_URL = 'https://www.youtube.com/@driveequalsbalance/videos'
+export { YOUTUBE_VIDEOS_URL as CHANNEL_URL } from './site-links'
 
 const OFF_ROAD = 'Practise in a safe off-road area or at your training school’s site.'
 

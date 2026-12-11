@@ -1,5 +1,6 @@
 import Icon from './Icon'
 import { PARTNER_EMAIL } from '@/lib/site-constants'
+import { INSTAGRAM_URL, YOUTUBE_URL } from '@/lib/site-links'
 
 /** Partner with Drive Equals Balance: main copy plus aside CTAs (home and Project R1). */
 export default function PartnerSection() {
@@ -27,7 +28,7 @@ export default function PartnerSection() {
           <ul className="partner__cta-list">
             <li>
               <a
-                href="https://www.instagram.com/drive.equals.balance"
+                href={INSTAGRAM_URL}
                 className="partner__cta partner__cta--instagram"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -38,7 +39,7 @@ export default function PartnerSection() {
             </li>
             <li>
               <a
-                href="https://www.youtube.com/@driveequalsbalance"
+                href={YOUTUBE_URL}
                 className="partner__cta partner__cta--youtube"
                 target="_blank"
                 rel="noopener noreferrer"

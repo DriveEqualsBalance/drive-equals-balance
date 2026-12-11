@@ -286,9 +286,11 @@ src/app/
 | `src/components/TestPlanner.jsx` | client | Test-plan tool; state in `localStorage['deb.testFeedback.v1']` |
 | `src/components/members/*` | mixed | Member forms, dialogs, cards |
 | `src/lib/site-constants.js` | data | `PARTNER_EMAIL` (blank hides the email CTA and contact column) |
+| `src/lib/site-links.js` | data | Every channel URL (`YOUTUBE_URL`, `INSTAGRAM_URL`, `DRIVING_SCHOOL_TV_URL` …) and `SOCIAL_LINKS` (hero icons and footer). Strings only: the test-plan tool imports it. |
+| `src/lib/sponsors.js` | data | `SPONSORS`: the R1 logo row and the footer Partners list |
 | `src/lib/test-feedback-data.js` | data | Report items, pass rules, videos, helpers |
 
-Content data lives at the top of each page: `lessonGalleryVideos`, `testRouteGalleryVideos`, `MOD2_TEST_ROUTES_PLAYLIST` (`(site)/page.jsx`); `sponsors`, `r1SeriesYoutubeVideoId` (`(site)/r1-series/page.jsx`); `partners` (`SiteFooter.jsx`).
+Content data lives at the top of each page: `lessonGalleryVideos`, `testRouteGalleryVideos`, `MOD2_TEST_ROUTES_PLAYLIST` (`(site)/page.jsx`); `r1SeriesYoutubeVideoId` (`(site)/r1-series/page.jsx`). Links and sponsors are shared, so they live in `src/lib/` (above): never type a channel URL into a page.
 
 ### 6.4 Third-party scripts and embeds
 
@@ -325,7 +327,7 @@ Content data lives at the top of each page: `lessonGalleryVideos`, `testRouteGal
 
 **A Project R1 episode or trailer**: set `r1SeriesYoutubeVideoId`; "Where to watch" then shows the embed. Keep the facts in step (§4).
 
-**A sponsor**: logo in `src/assets/` (lower-case extension); add `{ href, logo, width, height, alt }` to `sponsors` in the R1 page and `{ href, name }` to `partners` in `SiteFooter.jsx`. (One shared list is an open item.)
+**A sponsor**: logo in `src/assets/` (lower-case extension), then one `{ href, name, logo, width, height }` entry in `SPONSORS` (`src/lib/sponsors.js`). Add `alt` only if the logo needs different wording from `name`. It appears in the R1 logo row and the footer.
 
 **A report item**: add it to `reportItems.mod1` or `.mod2` in `src/lib/test-feedback-data.js`.
 

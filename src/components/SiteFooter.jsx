@@ -1,23 +1,8 @@
 import Icon from './Icon'
 import { PARTNER_EMAIL } from '@/lib/site-constants'
+import { SOCIAL_LINKS } from '@/lib/site-links'
+import { SPONSORS } from '@/lib/sponsors'
 import { homeUrl } from '@/lib/site-urls'
-
-const partners = [
-  { href: 'https://passmastersmct.co.uk/', name: 'Pass Masters Motorcycle Training' },
-  { href: 'https://www.rncmotorcycles.co.uk/', name: 'RNC Motorcycles' },
-  { href: 'https://www.macna.com/en', name: 'MACNA' },
-  { href: 'https://chigee.com/', name: 'Chigee' },
-]
-
-const socials = [
-  { href: 'https://www.youtube.com/@driveequalsbalance', icon: 'youtube-icon', label: 'YouTube' },
-  { href: 'https://www.instagram.com/drive.equals.balance', icon: 'instagram-icon', label: 'Instagram' },
-  {
-    href: 'https://www.youtube.com/@driveequalsbalance?sub_confirmation=1',
-    icon: 'subscribe-icon',
-    label: 'Subscribe on YouTube',
-  },
-]
 
 /**
  * Shared site footer.
@@ -33,7 +18,7 @@ export default function SiteFooter({ currentPage }) {
         <section className="site-footer__block" aria-labelledby="footer-partners-heading">
           <h2 id="footer-partners-heading">Partners</h2>
           <div className="site-footer__partner-links">
-            {partners.map((partner) => (
+            {SPONSORS.map((partner) => (
               <a
                 key={partner.href}
                 href={partner.href}
@@ -52,7 +37,7 @@ export default function SiteFooter({ currentPage }) {
         <section className="site-footer__block site-footer__block--social" aria-labelledby="footer-social-heading">
           <h2 id="footer-social-heading">Social</h2>
           <ul className="site-footer__social-list">
-            {socials.map((social) => (
+            {SOCIAL_LINKS.map((social) => (
               <li key={social.href}>
                 <a href={social.href} className="site-footer__social-link" target="_blank" rel="noopener noreferrer">
                   <Icon name={social.icon} className="site-footer__social-icon" />

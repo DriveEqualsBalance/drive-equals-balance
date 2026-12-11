@@ -1,14 +1,17 @@
-import chigeeLogo from '@/assets/chigee-logo.webp'
-import macnaLogo from '@/assets/macna-logo.svg'
-import passmastersLogo from '@/assets/PassmastersMC.webp'
 import r1Cover from '@/assets/r1-cover.jpg'
-import rncLogo from '@/assets/rnc-logo.png'
 import HeroSocial from '@/components/HeroSocial'
 import Icon from '@/components/Icon'
 import PartnerSection from '@/components/PartnerSection'
 import SiteFooter from '@/components/SiteFooter'
 import SiteNav from '@/components/SiteNav'
+import {
+  DRIVING_SCHOOL_TV_URL,
+  DRIVING_SCHOOL_TV_VIDEOS_URL,
+  YOUTUBE_SUBSCRIBE_URL,
+  YOUTUBE_VIDEOS_URL,
+} from '@/lib/site-links'
 import { homeUrl } from '@/lib/site-urls'
+import { SPONSORS } from '@/lib/sponsors'
 
 /** Served at /r1-series.html through a rewrite in next.config.mjs. */
 export const metadata = {
@@ -22,19 +25,6 @@ const r1SeriesYoutubeVideoId = ''
 
 const YOUTUBE_ALLOW =
   'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
-
-const sponsors = [
-  {
-    href: 'https://passmastersmct.co.uk/',
-    logo: passmastersLogo,
-    width: 280,
-    height: 120,
-    alt: 'Pass Masters Motorcycle Training',
-  },
-  { href: 'https://www.rncmotorcycles.co.uk/', logo: rncLogo, width: 200, height: 80, alt: 'RNC Motorcycles' },
-  { href: 'https://www.macna.com/en', logo: macnaLogo, width: 220, height: 80, alt: 'MACNA riding gear' },
-  { href: 'https://chigee.com/', logo: chigeeLogo, width: 220, height: 80, alt: 'Chigee' },
-]
 
 function WatchSectionMedia() {
   if (r1SeriesYoutubeVideoId) {
@@ -58,7 +48,7 @@ function WatchSectionMedia() {
     <div className="mission__media">
       <div className="featured__placeholder">
         <a
-          href="https://www.youtube.com/@driveequalsbalance/videos"
+          href={YOUTUBE_VIDEOS_URL}
           className="watch-all-videos"
           target="_blank"
           rel="noopener noreferrer"
@@ -67,7 +57,7 @@ function WatchSectionMedia() {
           <span>Watch on Drive Equals Balance</span>
         </a>
         <a
-          href="https://www.youtube.com/@drivingschooltv/videos"
+          href={DRIVING_SCHOOL_TV_VIDEOS_URL}
           className="featured__collab-link"
           target="_blank"
           rel="noopener noreferrer"
@@ -171,7 +161,7 @@ export default function R1SeriesPage() {
                   I’m <strong>Dan Norford</strong>, motorcycle instructor behind Drive Equals Balance. I’m coaching{' '}
                   <strong>Francis Noakes</strong> from the{' '}
                   <a
-                    href="https://www.youtube.com/@drivingschooltv"
+                    href={DRIVING_SCHOOL_TV_URL}
                     className="featured__inline-link"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -222,7 +212,7 @@ export default function R1SeriesPage() {
                 <p>
                   All seven episodes are free on YouTube. Subscribe on{' '}
                   <a
-                    href="https://www.youtube.com/@driveequalsbalance?sub_confirmation=1"
+                    href={YOUTUBE_SUBSCRIBE_URL}
                     className="featured__inline-link"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -231,7 +221,7 @@ export default function R1SeriesPage() {
                   </a>{' '}
                   so you don’t miss a release, and follow{' '}
                   <a
-                    href="https://www.youtube.com/@drivingschooltv"
+                    href={DRIVING_SCHOOL_TV_URL}
                     className="featured__inline-link"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -253,7 +243,7 @@ export default function R1SeriesPage() {
             Sponsors
           </h2>
           <ul className="r1-sponsors__list" role="list">
-            {sponsors.map((sponsor) => (
+            {SPONSORS.map((sponsor) => (
               <li className="r1-sponsors__item" key={sponsor.href}>
                 <a href={sponsor.href} className="r1-sponsors__link" target="_blank" rel="noopener noreferrer">
                   <img
@@ -261,7 +251,7 @@ export default function R1SeriesPage() {
                     src={sponsor.logo.src}
                     width={sponsor.width}
                     height={sponsor.height}
-                    alt={sponsor.alt}
+                    alt={sponsor.alt ?? sponsor.name}
                   />
                 </a>
               </li>
