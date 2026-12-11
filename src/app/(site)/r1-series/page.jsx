@@ -4,6 +4,7 @@ import Icon from '@/components/Icon'
 import PartnerSection from '@/components/PartnerSection'
 import SiteFooter from '@/components/SiteFooter'
 import SiteNav from '@/components/SiteNav'
+import YouTubeEmbed from '@/components/YouTubeEmbed'
 import {
   DRIVING_SCHOOL_TV_URL,
   DRIVING_SCHOOL_TV_VIDEOS_URL,
@@ -24,24 +25,11 @@ export const metadata = {
 /** First episode or trailer (leave empty to show channel links only). */
 const r1SeriesYoutubeVideoId = ''
 
-const YOUTUBE_ALLOW =
-  'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
-
 function WatchSectionMedia() {
   if (r1SeriesYoutubeVideoId) {
     return (
       <div className="mission__media">
-        <div className="mission__video">
-          <iframe
-            width="560"
-            height="315"
-            src={`https://www.youtube-nocookie.com/embed/${r1SeriesYoutubeVideoId}`}
-            title="Project R1: full A licence on a Yamaha R1"
-            loading="lazy"
-            allow={YOUTUBE_ALLOW}
-            allowFullScreen
-          ></iframe>
-        </div>
+        <YouTubeEmbed id={r1SeriesYoutubeVideoId} title="Project R1: full A licence on a Yamaha R1" />
       </div>
     )
   }
@@ -170,17 +158,7 @@ export default function R1SeriesPage() {
               </div>
             </div>
             <div className="mission__media">
-              <div className="mission__video">
-                <iframe
-                  width="560"
-                  height="315"
-                  src="https://www.youtube-nocookie.com/embed/vMC5i_98EAI"
-                  title="R1 Series: introduction"
-                  loading="lazy"
-                  allow={YOUTUBE_ALLOW}
-                  allowFullScreen
-                ></iframe>
-              </div>
+              <YouTubeEmbed id="vMC5i_98EAI" title="R1 Series: introduction" />
               <p className="r1-series__caption">
                 <TextLink href={homeUrl}>
                   More on the Drive Equals Balance approach

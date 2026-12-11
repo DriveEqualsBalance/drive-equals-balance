@@ -761,36 +761,6 @@ p {
   margin: 1.35rem 0 0;
 }
 
-.featured__teaser-link {
-  display: block;
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow:
-    0 4px 6px -1px var(--black-a08),
-    0 12px 24px -4px var(--black-a12);
-  transition:
-    box-shadow 0.2s ease,
-    transform 0.15s ease;
-}
-
-.featured__teaser-link:hover {
-  box-shadow:
-    0 6px 12px -2px var(--black-a12),
-    0 14px 28px -6px var(--black-a14);
-}
-
-.featured__teaser-link:focus-visible {
-  outline-offset: 3px;
-}
-
-.featured__teaser-cover {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-}
-
 .r1-series__fact-card {
   border: 1px solid var(--gray-200);
   border-radius: 10px;
@@ -953,24 +923,6 @@ p {
     margin-inline: auto;
     width: 100%;
   }
-}
-
-.mission__video {
-  width: 100%;
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow:
-    0 4px 6px -1px var(--black-a08),
-    0 12px 24px -4px var(--black-a12);
-}
-
-.mission__video iframe {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  height: auto;
-  min-height: 200px;
-  border: 0;
 }
 
 #lessons {
@@ -1283,25 +1235,6 @@ p {
 
 
 
-#lessons .video-container {
-  margin: 0;
-  width: 100%;
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow:
-    0 4px 6px -1px var(--black-a08),
-    0 12px 24px -4px var(--black-a12);
-}
-
-#lessons .video-container iframe {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  height: auto;
-  min-height: 200px;
-  border: 0;
-}
-
 .lessons-gallery {
   margin-top: 2.5rem;
   padding-top: 2rem;
@@ -1354,24 +1287,6 @@ p {
     flex: 0 0 calc((100% - 3 * 1rem) / 4);
     max-width: calc((100% - 3 * 1rem) / 4);
   }
-}
-
-.lessons-gallery__embed {
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow:
-    0 4px 6px -1px var(--black-a08),
-    0 12px 24px -4px var(--black-a12);
-  background: var(--black);
-}
-
-.lessons-gallery__embed iframe {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  height: auto;
-  min-height: 160px;
-  border: 0;
 }
 
 .lessons-gallery__cta-card {

@@ -5,6 +5,7 @@ import Icon from '@/components/Icon'
 import PartnerSection from '@/components/PartnerSection'
 import SiteFooter from '@/components/SiteFooter'
 import SiteNav from '@/components/SiteNav'
+import YouTubeEmbed from '@/components/YouTubeEmbed'
 import { DRIVING_SCHOOL_TV_URL, YOUTUBE_VIDEOS_URL } from '@/lib/site-links'
 import { r1SeriesPageUrl } from '@/lib/site-urls'
 import TextLink from '@/components/TextLink'
@@ -32,23 +33,10 @@ const testRouteGalleryVideos = [
   { id: 'IWmG9Z2b8lE', title: 'Mod 2 at Garretts Green — test route with commentary' },
 ]
 
-const YOUTUBE_ALLOW =
-  'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
-
 function GalleryVideos({ videos }) {
   return videos.map((video) => (
     <div className="lessons-gallery__item" role="listitem" key={video.id}>
-      <div className="lessons-gallery__embed">
-        <iframe
-          width="560"
-          height="315"
-          src={`https://www.youtube-nocookie.com/embed/${video.id}`}
-          title={video.title}
-          allow={YOUTUBE_ALLOW}
-          allowFullScreen
-          loading="lazy"
-        ></iframe>
-      </div>
+      <YouTubeEmbed id={video.id} title={video.title} />
     </div>
   ))
 }
@@ -115,11 +103,11 @@ export default function HomePage() {
             <div className="mission__media">
               <a
                 href={r1SeriesPageUrl}
-                className="featured__teaser-link"
+                className="media media--link"
                 aria-label="About Project R1 (opens Project R1 page)"
               >
                 <img
-                  className="featured__teaser-cover"
+                  className="media__frame"
                   src={r1Cover.src}
                   alt="Project R1: Yamaha R1"
                   width="800"
@@ -159,17 +147,7 @@ export default function HomePage() {
               </div>
             </div>
             <div className="mission__media">
-              <div className="mission__video">
-                <iframe
-                  width="560"
-                  height="315"
-                  src="https://www.youtube-nocookie.com/embed/dsiLphjd0XM"
-                  title="Drive Equals Balance — mission"
-                  loading="lazy"
-                  allow={YOUTUBE_ALLOW}
-                  allowFullScreen
-                ></iframe>
-              </div>
+              <YouTubeEmbed id="dsiLphjd0XM" title="Drive Equals Balance — mission" />
             </div>
           </div>
         </div>
@@ -201,17 +179,7 @@ export default function HomePage() {
               </a>
             </div>
             <div className="lessons__media">
-              <div className="video-container">
-                <iframe
-                  width="360"
-                  height="215"
-                  src="https://www.youtube-nocookie.com/embed/42WVzo9OBtU"
-                  title="Drive Equals Balance — free motorcycle lesson on YouTube"
-                  loading="lazy"
-                  allow={YOUTUBE_ALLOW}
-                  allowFullScreen
-                ></iframe>
-              </div>
+              <YouTubeEmbed id="42WVzo9OBtU" title="Drive Equals Balance — free motorcycle lesson on YouTube" />
             </div>
           </div>
           <section className="lessons-gallery" aria-labelledby="lessons-gallery-heading">

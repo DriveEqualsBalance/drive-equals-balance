@@ -167,6 +167,14 @@
   --radius-pill: 999px;
   /* Minimum height for buttons; 48px clears WCAG 2.5.8 with room for gloves and bright sun. */
   --target-l: 48px;
+  /* Video and image frames. 10px until the v2 theme (plan §4.4) brings every radius to 8px or less. */
+  --radius-media: 10px;
+  --shadow-media:
+    0 4px 6px -1px var(--black-a08),
+    0 12px 24px -4px var(--black-a12);
+  --shadow-media-hover:
+    0 6px 12px -2px var(--black-a12),
+    0 14px 28px -6px var(--black-a14);
   --target-m: 44px;
   --dur-fast: 120ms;
   --dur-base: 200ms;

@@ -143,7 +143,7 @@ There are about 25 distinct sizes. Don't add new ones: reuse the nearest. The pl
 - **Home hero video**: `public/hero-background.mp4`, 10s, 1280×720 H.264, no audio, 2.6 MB, with `public/hero-poster.jpg` (77 KB). `preload="none"`. `src/components/HeroVideo.jsx` plays it only when motion is allowed and data saver is off, pauses it off-screen, and renders the pause button (§3). The 54 MB source `.mov` is kept outside the repo.
 - **R1 hero**: `src/assets/r1-cover.jpg` (432 KB) as `<img class="hero-background hero-background--cover" fetchpriority="high">`; also the home teaser cover.
 - **Scrim**: `.hero-bg-overlay`, two radial gradients and a linear gradient of black (22–52%); lighter on R1.
-- **YouTube embeds**: `youtube-nocookie.com`, all `loading="lazy"`, 16:9 in one of three identical wrappers (`.mission__video`, `#lessons .video-container`, `.lessons-gallery__embed`).
+- **YouTube videos**: `<YouTubeEmbed>` facades (§3). The thumbnail loads lazily from `i.ytimg.com`; the `youtube-nocookie.com` player loads only when someone presses play.
 - **Icons**: SVG sprite `public/icons.svg` with `youtube-icon`, `instagram-icon`, `subscribe-icon`, `email-icon`, used via `<Icon name="…">` (`src/components/Icon.jsx`). On orange fills icons are made dark with `filter: brightness(0)`; on dark backgrounds, white with `brightness(0) invert(1)`.
 - **Logo**: `src/assets/logo.png` (nav only). Favicon `public/favicon-32.png`, home-screen icon `public/apple-touch-icon.png`, both set in `src/lib/page-metadata.js`.
 - **Sponsor logos**: `src/assets/PassmastersMC.webp`, `rnc-logo.png`, `macna-logo.svg`, `chigee-logo.webp`, max 72px tall.
@@ -158,7 +158,7 @@ There are about 25 distinct sizes. Don't add new ones: reuse the nearest. The pl
 
 ## 3. Components
 
-Migrated so far: **Button** (`src/styles/components/button.css`) and **Link** (`link.css`). Everything else is still styled in `src/styles/legacy.css` (and `legacy-members.css`). When a component moves to `@layer components`, give it a file in `src/styles/components/` and update its entry here.
+Migrated so far: **Button** (`src/styles/components/button.css`), **Link** (`link.css`) and **Media** (`media.css`). Everything else is still styled in `src/styles/legacy.css` (and `legacy-members.css`). When a component moves to `@layer components`, give it a file in `src/styles/components/` and update its entry here.
 
 **Skip link** (`src/components/SiteNav.jsx`, `.skip-link`)
 - First focusable element on every page; hidden until focused; jumps to `<main id="main" tabIndex={-1}>`, which every page must have.
@@ -197,9 +197,11 @@ Migrated so far: **Button** (`src/styles/components/button.css`) and **Link** (`
 - Focus: the global ring with a `--radius-s` corner. Print: links take the text colour.
 - Footer links: `.site-footer__partner-link` (orange, chevron), `.site-footer__collab-link` (pill), social and contact links with icons; all ≥44px tall.
 
-**Media frames**
-- 16:9 iframe wrappers listed in §2.7, 10px radius, media shadow.
-- `.featured__teaser-link`: the clickable R1 cover on the home page.
+**Media** (`src/styles/components/media.css`, `.media`) and **YouTube embed** (`src/components/YouTubeEmbed.jsx`)
+- One 16:9 frame (`aspect-ratio`, no minimum heights) for videos and images: `--radius-media` (10px until the v2 theme), `--shadow-media`. Children take `.media__frame`. The frame doesn't clip (`overflow` is left visible), so focus rings drawn outside its children stay visible.
+- `<YouTubeEmbed id title />`: a facade. It renders a link to the video's YouTube page showing the `i.ytimg.com` thumbnail and a play button, labelled "Play video: {title}". It works without JavaScript. A plain click (or Enter) swaps in the `youtube-nocookie.com` player with `autoplay=1` and moves focus into it; modified clicks open YouTube as usual. Nothing loads from YouTube's player domains until then. A thumbnail that fails to load is dropped, leaving the dark frame and play button.
+- Play button: a 64px dark disc with a white triangle; `--accent` with an `--on-accent` triangle on hover and focus.
+- `.media--link`: an image that links (the Project R1 teaser on the home page), with a stronger shadow on hover.
 
 **Galleries** (`.lessons-gallery` > `.lessons-gallery__scroller` > `.lessons-gallery__item`)
 - `<section>` with a heading; horizontal `scroll-snap` scroller, `tabindex="0"`, `role="list"`; 85vw/320px items, 2 per view ≥640px, 4 per view ≥1024px.
@@ -236,7 +238,7 @@ Migrated so far: **Button** (`src/styles/components/button.css`) and **Link** (`
 
 - **WCAG 2.2 AA** on every page. Text contrast ≥4.5:1 (≥3:1 for large text), focus ring and controls ≥3:1, targets ≥24px, one `h1`, a `<main id="main">`, a working skip link.
 - **Motion**: §2.1 rule 5.
-- **Media budget**: hero video ≤3 MB with a poster; YouTube via `youtube-nocookie.com` and `loading="lazy"`; images sized with `width`/`height`. Still to meet (plan Phase 3): AVIF/WebP with `srcset`, and no iframes before interaction.
+- **Media budget**: hero video ≤3 MB with a poster; no YouTube player before someone presses play (`<YouTubeEmbed>`, checked by `interactions.spec.js`); images sized with `width`/`height`. Still to meet (plan Phase 3): AVIF/WebP with `srcset`.
 - **Third-party scripts** load `async` and only on `(site)` pages. There's no consent banner yet (open item in the plan).
 
 ### 5.2 Checks
@@ -245,10 +247,10 @@ Migrated so far: **Button** (`src/styles/components/button.css`) and **Link** (`
 |---|---|
 | `npm run test:e2e` | Builds the app and serves it on :3100 with the API pointed at a closed port (member pages render signed out). Runs every spec in `e2e/` on 8 pages × 375/768/1440px: |
 | | `smoke.spec.js`: 200, one `h1`, `main#main`, skip link moves focus, no page errors |
-| | `visual.spec.js`: full-page screenshots, ≤10 differing pixels at a 0.02 per-pixel colour tolerance, tight enough to catch a colour change such as `--accent-ink` to `--accent` (YouTube masked, third-party requests blocked, reduced motion on) |
+| | `visual.spec.js`: full-page screenshots, ≤10 differing pixels at a 0.02 per-pixel colour tolerance, tight enough to catch a colour change such as `--accent-ink` to `--accent` (third-party requests blocked, YouTube thumbnails replaced by a local stand-in and loaded before the shot, reduced motion on) |
 | | `a11y.spec.js`: axe WCAG 2.2 A/AA; serious or critical violations fail unless listed in `e2e/axe-baseline.json` (empty today) |
 | | `focus.spec.js`: tabs through every element; the ring is drawn and ≥3:1 against what's painted behind it |
-| | `interactions.spec.js`: hero video toggle; mobile menu Escape and breakpoint behaviour |
+| | `interactions.spec.js`: hero video toggle; mobile menu Escape and breakpoint behaviour; YouTube facades (no player before a click, click and Enter load it with focus, failed thumbnails) |
 | | `typography.spec.js`: text grows 1.25× when the browser default goes from 16px to 20px |
 | `npm run lint:css` | No raw colours or px font sizes outside `tokens.css` |
 | `npm run check:members` | No Next API routes or Server Actions, no analytics in member or legal code |

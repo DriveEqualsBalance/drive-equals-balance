@@ -59,3 +59,44 @@ test.describe('mobile menu', () => {
     await expect(toggle).toHaveAttribute('aria-expanded', 'false')
   })
 })
+
+test.describe('YouTube embeds', () => {
+  test('nothing loads from YouTube until a video is played', async ({ page }) => {
+    const playerRequests = []
+    page.on('request', (request) => {
+      if (/(^|\.)youtube(-nocookie)?\.com$/.test(new URL(request.url()).hostname)) playerRequests.push(request.url())
+    })
+    await openPage(page, '/')
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+    await expect(page.locator('iframe')).toHaveCount(0)
+    expect(playerRequests).toEqual([])
+    // Nine videos on the home page (mission, featured lesson, 4 lessons, 3 test routes), each a real link to YouTube (works without JavaScript).
+    const facades = page.getByRole('link', { name: /^Play video: / })
+    await expect(facades).toHaveCount(9)
+    await expect(facades.first()).toHaveAttribute('href', /^https:\/\/www\.youtube\.com\/watch\?v=/)
+  })
+
+  test('a click swaps in the player with autoplay and moves focus into it', async ({ page }) => {
+    await openPage(page, '/')
+    await page.getByRole('link', { name: 'Play video: Drive Equals Balance — mission' }).click()
+    const frame = page.locator('iframe[title="Drive Equals Balance — mission"]')
+    await expect(frame).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/dsiLphjd0XM?autoplay=1')
+    await expect(frame).toBeFocused()
+    await expect(page.locator('iframe')).toHaveCount(1)
+  })
+
+  test('a thumbnail that fails to load leaves a clean dark frame, not a broken image', async ({ page }) => {
+    await openPage(page, '/r1-series/', { thumbnails: false })
+    const video = page.getByRole('link', { name: 'Play video: R1 Series: introduction' })
+    await video.scrollIntoViewIfNeeded()
+    await expect(video.locator('img')).toHaveCount(0)
+    await expect(video.locator('.media__play')).toBeVisible()
+  })
+
+  test('Enter on a focused video plays it too', async ({ page }) => {
+    await openPage(page, '/r1-series/')
+    await page.getByRole('link', { name: 'Play video: R1 Series: introduction' }).focus()
+    await page.keyboard.press('Enter')
+    await expect(page.locator('iframe[title="R1 Series: introduction"]')).toBeFocused()
+  })
+})
