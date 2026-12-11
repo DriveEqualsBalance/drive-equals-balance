@@ -92,7 +92,7 @@ export default function SignInForm({ next, notice }) {
       </p>
       <FormStatus id="login-status" status={status} />
       <div className="member-form__actions">
-        <button type="submit" className="btn btn--primary member-submit" aria-disabled={pending || undefined}>
+        <button type="submit" className="button button--primary" aria-disabled={pending || undefined}>
           {pending ? 'Signing in…' : 'Sign in'}
         </button>
       </div>

@@ -66,10 +66,10 @@ export default function ForgotPasswordForm({ devHint }) {
         {devHint ? <p className="member-form__small">Local development: the link is printed in the API console ([dev-mail]).</p> : null}
         <p className="member-form__small">Nothing there? Check your spam folder, or try again in a few minutes.</p>
         <div className="member-form__actions">
-          <a className="btn btn--primary member-submit" href={loginUrl}>
+          <a className="button button--primary" href={loginUrl}>
             Back to sign in
           </a>
-          <button type="button" className="btn member-btn--quiet" onClick={() => { setSentTo(''); requestFocus('forgot-email') }}>
+          <button type="button" className="button button--secondary" onClick={() => { setSentTo(''); requestFocus('forgot-email') }}>
             Use a different email
           </button>
         </div>
@@ -93,7 +93,7 @@ export default function ForgotPasswordForm({ devHint }) {
       />
       <FormStatus id="forgot-status" status={status} />
       <div className="member-form__actions">
-        <button type="submit" className="btn btn--primary member-submit" aria-disabled={pending || undefined}>
+        <button type="submit" className="button button--primary" aria-disabled={pending || undefined}>
           {pending ? 'Sending…' : 'Email me a reset link'}
         </button>
       </div>

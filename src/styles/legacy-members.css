@@ -25,13 +25,13 @@
   width: min(100%, 1040px);
 }
 
-.member-page a:not(.btn) {
+.member-page a:not(.button) {
   color: var(--orange-300);
   font-weight: 600;
   text-underline-offset: 3px;
 }
 
-.member-page a:not(.btn):hover {
+.member-page a:not(.button):hover {
   color: var(--orange-200);
 }
 
@@ -302,15 +302,6 @@
   justify-content: center;
 }
 
-.member-submit {
-  min-height: 48px;
-}
-
-.member-page .btn[aria-disabled='true'],
-.member-dialog .btn[aria-disabled='true'] {
-  opacity: 0.65;
-  cursor: progress;
-}
 
 .member-form__small,
 .member-form__alt,
@@ -337,41 +328,10 @@
   margin: 0;
 }
 
-/* Extra buttons (with .btn from legacy.css) */
-.member-btn--quiet {
-  min-height: 48px;
-  background: transparent;
-  color: var(--white);
-  border-color: var(--white-a40);
-}
 
-.member-btn--quiet:hover {
-  background: var(--white-a10);
-  border-color: var(--white-a75);
-}
 
-.member-btn--danger {
-  min-height: 48px;
-  background: var(--red-750);
-  color: var(--white);
-  border-color: var(--red-750);
-}
 
-.member-btn--danger:hover {
-  background: var(--red-800);
-  border-color: var(--red-800);
-}
 
-.member-btn--done {
-  background: var(--green-900);
-  color: var(--green-100);
-  border-color: var(--green-400);
-}
-
-.member-page .btn:focus-visible,
-.member-dialog .btn:focus-visible {
-  outline-offset: 3px;
-}
 
 .sign-out {
   display: inline-flex;
@@ -616,7 +576,7 @@
     padding-top: calc(var(--site-nav-offset) + 1.75rem);
   }
 
-  .member-form__actions > .btn {
+  .member-form__actions > .button {
     flex: 1 1 100%;
   }
 
@@ -625,6 +585,3 @@
   }
 }
 
-.progress-toggle__tick {
-  margin-right: 0.45rem;
-}

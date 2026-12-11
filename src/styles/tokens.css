@@ -146,6 +146,35 @@
   --on-accent: var(--ink);
   --accent-bg: var(--orange-a10);
   --accent-border: var(--orange-a50);
+  /* Pressed fill: the accent darkened 15% toward ink, rather than a new hex value. */
+  --accent-pressed: color-mix(in oklch, var(--accent), var(--ink) 15%);
+  /* Orange for text on dark pages (8.7:1 on --night-900). */
+  --accent-on-dark: var(--orange-300);
+  --accent-on-dark-hover: var(--orange-200b);
+  /* Destructive actions (white label 6.5:1) and the "done" state (7.9:1). */
+  --danger: var(--red-750);
+  --danger-hover: var(--red-800);
+  --success-bg: var(--green-900);
+  --success-text: var(--green-100);
+  --success-border: var(--green-400);
+
+  /* Shape, size and motion */
+  --radius-s: 4px;
+  --radius-m: 8px;
+  --radius-pill: 999px;
+  /* Minimum height for buttons; 48px clears WCAG 2.5.8 with room for gloves and bright sun. */
+  --target-l: 48px;
+  --target-m: 44px;
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
   --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
   --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* No movement for people who ask for less of it. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+  }
 }

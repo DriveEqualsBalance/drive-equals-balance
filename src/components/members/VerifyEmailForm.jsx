@@ -152,12 +152,12 @@ export default function VerifyEmailForm({ devHint }) {
       />
       <FormStatus id="verify-status" status={status} />
       <div className="member-form__actions">
-        <button type="submit" className="btn btn--primary member-submit" aria-disabled={pending || undefined}>
+        <button type="submit" className="button button--primary" aria-disabled={pending || undefined}>
           {pending ? 'Verifying…' : 'Verify email'}
         </button>
         <button
           type="button"
-          className="btn member-btn--quiet"
+          className="button button--secondary"
           onClick={resend}
           aria-disabled={cooldown > 0 || undefined}
           aria-describedby={cooldown > 0 ? 'verify-cooldown' : undefined}

@@ -72,13 +72,13 @@ export default function HomePage() {
               href="https://passmastersmct.co.uk/course/"
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn--primary"
+              className="button button--primary"
             >
               Book a lesson
             </a>
           </li>
           <li>
-            <a href="#lessons" className="btn btn--secondary">
+            <a href="#lessons" className="button button--secondary">
               Watch free lessons
             </a>
           </li>
@@ -110,7 +110,7 @@ export default function HomePage() {
                   YouTube.
                 </p>
                 <p className="featured__teaser-cta">
-                  <a href={r1SeriesPageUrl} className="btn btn--primary">
+                  <a href={r1SeriesPageUrl} className="button button--primary">
                     About Project R1
                   </a>
                 </p>
@@ -196,11 +196,11 @@ export default function HomePage() {
               </ul>
               <a
                 href={YOUTUBE_VIDEOS_URL}
-                className="watch-all-videos"
+                className="button button--primary"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <Icon name="youtube-icon" className="watch-all-videos__icon" />
+                <Icon name="youtube-icon" className="button__icon" />
                 <span>Watch all videos on YouTube</span>
               </a>
             </div>

@@ -16,10 +16,10 @@ export default function MembersError({ reset }) {
             <p className="member-hero__lede">We couldn’t load this page. Please try again in a moment.</p>
           </header>
           <div className="member-form__actions member-form__actions--center">
-            <button type="button" className="btn btn--primary member-submit" onClick={() => reset()}>
+            <button type="button" className="button button--primary" onClick={() => reset()}>
               Try again
             </button>
-            <a className="btn member-btn--quiet" href={membersUrl}>
+            <a className="button button--secondary" href={membersUrl}>
               Members home
             </a>
           </div>

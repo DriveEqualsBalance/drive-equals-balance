@@ -89,7 +89,7 @@ export default function ChangePasswordForm({ email, minLength, maxLength }) {
       <PasswordField id="change-confirm" name="confirm" label="Confirm new password" autoComplete="new-password" error={errors.confirm} />
       <FormStatus id="change-status" status={status} />
       <div className="member-form__actions">
-        <button type="submit" className="btn btn--primary member-submit" aria-disabled={pending || undefined}>
+        <button type="submit" className="button button--primary" aria-disabled={pending || undefined}>
           {pending ? 'Changing…' : 'Change password'}
         </button>
       </div>

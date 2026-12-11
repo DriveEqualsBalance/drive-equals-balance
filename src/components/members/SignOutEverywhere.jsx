@@ -32,7 +32,7 @@ export default function SignOutEverywhere() {
 
   return (
     <>
-      <button type="button" className="btn member-btn--quiet" onClick={() => setOpen(true)}>
+      <button type="button" className="button button--secondary" onClick={() => setOpen(true)}>
         Sign out everywhere
       </button>
       <Dialog open={open} onClose={close} labelledBy="everywhere-title" describedBy="everywhere-desc" initialFocusId="everywhere-cancel">
@@ -44,10 +44,10 @@ export default function SignOutEverywhere() {
           {error}
         </p>
         <div className="member-form__actions">
-          <button type="button" className="btn btn--primary member-submit" onClick={confirm} aria-disabled={pending || undefined}>
+          <button type="button" className="button button--primary" onClick={confirm} aria-disabled={pending || undefined}>
             {pending ? 'Signing out…' : 'Sign out everywhere'}
           </button>
-          <button type="button" id="everywhere-cancel" className="btn member-btn--quiet" onClick={close}>
+          <button type="button" id="everywhere-cancel" className="button button--secondary" onClick={close}>
             Cancel
           </button>
         </div>

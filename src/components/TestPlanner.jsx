@@ -572,7 +572,7 @@ export default function TestPlanner() {
                 </p>
                 <button
                   type="button"
-                  className="text-button"
+                  className="button button--quiet"
                   id="remove-image"
                   onClick={() => {
                     clearPhoto()
@@ -604,7 +604,7 @@ export default function TestPlanner() {
                   <span aria-hidden="true">Item</span>
                   <button
                     type="button"
-                    className="text-button severity-help"
+                    className="severity-help"
                     id="severity-help"
                     aria-expanded={severityOpen}
                     aria-controls="severity-key"
@@ -650,7 +650,7 @@ export default function TestPlanner() {
               </div>
               <button
                 type="button"
-                className="text-button report-checklist__toggle"
+                className="button button--quiet report-checklist__toggle"
                 id="toggle-all"
                 ref={toggleAllRef}
                 aria-controls="checklist-rows"
@@ -685,10 +685,10 @@ export default function TestPlanner() {
             {status.message}
           </p>
           <div className="feedback-actions">
-            <button className="btn btn--primary feedback-submit" type="submit">
+            <button className="button button--primary" type="submit">
               Build my practice plan
             </button>
-            <button className="text-button" type="button" id="clear-plan" onClick={clearSaved}>
+            <button className="button button--quiet" type="button" id="clear-plan" onClick={clearSaved}>
               Clear saved plan
             </button>
           </div>
@@ -760,16 +760,16 @@ export default function TestPlanner() {
               <div className="results-actions">
                 <button
                   type="button"
-                  className="btn btn--primary feedback-submit"
+                  className="button button--primary"
                   id="print-plan"
                   onClick={() => window.print()}
                 >
                   Print or save as PDF
                 </button>
-                <button type="button" className="btn btn--secondary feedback-submit" id="copy-plan" onClick={copyPlan}>
+                <button type="button" className="button button--secondary" id="copy-plan" onClick={copyPlan}>
                   Copy as text
                 </button>
-                <button type="button" className="text-button" id="edit-plan" onClick={editPlan}>
+                <button type="button" className="button button--quiet" id="edit-plan" onClick={editPlan}>
                   Edit my faults
                 </button>
               </div>

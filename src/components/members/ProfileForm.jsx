@@ -68,7 +68,7 @@ export default function ProfileForm({ name }) {
       />
       <FormStatus id="profile-status" status={status} />
       <div className="member-form__actions">
-        <button type="submit" className="btn btn--primary member-submit" aria-disabled={pending || undefined}>
+        <button type="submit" className="button button--primary" aria-disabled={pending || undefined}>
           {pending ? 'Saving…' : 'Save name'}
         </button>
       </div>

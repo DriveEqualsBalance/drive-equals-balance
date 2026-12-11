@@ -57,7 +57,8 @@ src/styles/
 - `order.css` is its own first import because Turbopack hoists `@import`. Without it the order statement lands at the end of the bundle and `legacy` becomes the lowest layer.
 - `!important` inverts layer precedence. Legacy has 5 (`[hidden]`, `.visually-hidden`, print rules); keep new code free of them.
 - Native CSS nesting (`&`, nested `@media`) is used throughout. There are no CSS Modules.
-- Only `reset`, `base` etc. are empty today. When adding the first rule to a new layer, check the screenshot suite: anything in `base` or `reset` loses to legacy.
+- `components` holds the migrated components (`src/styles/components/*.css`, each imported with `layer(components)` from both entry files). `reset`, `base`, `layout`, `pages` and `utilities` are still empty. When adding the first rule to one, check the screenshot suite: anything in `base` or `reset` loses to legacy.
+- **The catch with layers:** a component rule beats legacy for every property it sets, including `display`. A legacy rule that hides or repositions an element stops working once that element gets a component class. Check legacy for rules on the element's other classes before migrating it.
 
 ### 2.3 Colour
 
@@ -74,10 +75,16 @@ src/styles/
 | `--accent-ink-hover` | `--orange-ink-hover` `#8F3900` | Hover for the above | |
 | `--on-accent` | `--ink` `#16181B` | Labels and icons on orange fills | 6.1:1 on `#FF6600` |
 | `--focus-ring` | `--ink`, white on dark surfaces | The focus ring (§2.8) | 17.8:1 on white, 21:1 on black |
+| `--accent-pressed` | accent mixed 15% toward ink | Pressed (`:active`) fill | |
+| `--accent-on-dark`, `--accent-on-dark-hover` | `--orange-300`, `--orange-200b` | Orange text on dark pages (quiet buttons, member links) | 8.7:1 on `--night-900` |
+| `--danger`, `--danger-hover` | `--red-750`, `--red-800` | Destructive buttons | white label 6.5:1 |
+| `--success-bg`, `--success-text`, `--success-border` | greens | "Completed" state | 7.9:1 |
 | `--accent-bg`, `--accent-border` | orange at 10% / 50% | Footer collab-link hover | |
 | `--border` | white at 14% | Hairlines on dark | |
 
 **Palette** (`tokens.css`, "Palette" and "Translucent palette"). Every colour the site uses, named and unchanged from before tokens existed: Tailwind-style greys (`--gray-50` … `--gray-950`), near-blacks (`--night-850` … `--night-990`), `--ink`, oranges, reds, greens, coral and `--instagram`. Alpha variants are `base-aNN` (`--white-a12` = white at 12%). Prefer a role token; reach for the palette only where no role fits, and add a role if the need repeats.
+
+**Shape, size and motion** (`tokens.css`, end of Roles): `--radius-s` 4px, `--radius-m` 8px, `--radius-pill` 999px; `--target-m` 44px and `--target-l` 48px minimum heights; `--dur-fast` 120ms and `--dur-base` 200ms, both 0ms under `prefers-reduced-motion`. Migrated components use these; legacy still has literals.
 
 **Surfaces.**
 
@@ -150,7 +157,7 @@ There are about 25 distinct sizes. Don't add new ones: reuse the nearest. The pl
 
 ## 3. Components
 
-Components are still styled in `src/styles/legacy.css` (and `legacy-members.css`). When one moves to `@layer components`, give it a file in `src/styles/components/` and update its entry here.
+Migrated so far: **Button** (`src/styles/components/button.css`). Everything else is still styled in `src/styles/legacy.css` (and `legacy-members.css`). When a component moves to `@layer components`, give it a file in `src/styles/components/` and update its entry here.
 
 **Skip link** (`src/components/SiteNav.jsx`, `.skip-link`)
 - First focusable element on every page; hidden until focused; jumps to `<main id="main" tabIndex={-1}>`, which every page must have.
@@ -168,10 +175,18 @@ Components are still styled in `src/styles/legacy.css` (and `legacy-members.css`
 **Hero video toggle** (`src/components/HeroVideo.jsx`, `.hero-video-toggle`)
 - 40px (38px on mobile) round button, bottom-left, outside the `aria-hidden` layer. Name "Pause background video"; `aria-pressed="true"` when paused. The visitor's choice overrides the reduced-motion default either way; scrolling away pauses without changing the button.
 
-**Buttons** (`.btn`, `.btn--primary`, `.btn--secondary`)
-- `.btn`: 600 weight, 1rem, `.7rem 1.4rem` padding, 8px radius, 2px border, focus offset 3px.
-- `--primary`: `--accent` fill, `--on-accent` label. `--secondary`: glass button for dark backgrounds (white 10% fill, 50% border, blur).
-- Look-alikes with their own rules, to be merged in Phase 2: `.watch-all-videos`, `.lessons-gallery__cta-card`, `.site-nav__link--cta`, `.feedback-submit`, `.text-button`, members `.btn` variants.
+**Button** (`src/styles/components/button.css`, `.button`)
+- The one implementation for actions, on `<a>` or `<button>`: `<a class="button button--primary" href="…">Book a lesson</a>`. An optional leading icon takes `.button__icon` (22px).
+- Base: 600 weight, 1rem, `.7rem 1.4rem` padding, `--radius-m`, 2px border, at least `--target-l` (48px) tall.
+- Variants:
+  - `--primary`: `--accent` fill, `--on-accent` label (6.1:1); icon turned dark.
+  - `--secondary`: outline on dark backgrounds (white 10% fill with blur, white 50% border).
+  - `--quiet`: looks like a link, for minor actions on dark pages (`--accent-on-dark`, underlined, 44px tall).
+  - `--danger`: destructive actions. `--done`: the "Completed" state of the members' mark-complete toggle.
+- States: hover; pressed (`:active`, primary only); focus ring offset 3px (2px on quiet); `:disabled` or `aria-disabled="true"` at 65% opacity; `aria-busy="true"` shows a progress cursor. Members forms set `aria-disabled` while a request is pending, not `disabled`, so focus stays on the button.
+- `:visited` keeps the label colour on links.
+- The button never sets its own margin or width: the parent does (e.g. `.member-form__actions > .button` goes full width on phones).
+- Still separate, until their own steps: the nav's "Partner" pill (`.site-nav__link--cta`, moves with the nav) and the gallery's "Watch more on YouTube" tile (`.lessons-gallery__cta-card`, moves with the gallery). The test plan's "What do S and D mean?" toggle (`.severity-help`) keeps its own rules, because legacy hides it on wide screens and a component class would override that.
 
 **Links**
 - Inline links on light: `.featured__inline-link`, `.featured__collab-link` in `--accent-ink`, underlined.

@@ -37,7 +37,7 @@ export default function MarkCompleteButton({ slug, completed: initial }) {
     <div className="progress-toggle">
       <button
         type="button"
-        className={`btn ${completed ? 'member-btn--done' : 'btn--primary'} member-submit`}
+        className={`button ${completed ? 'button--done' : 'button--primary'}`}
         aria-disabled={pending || undefined}
         onClick={toggle}
       >

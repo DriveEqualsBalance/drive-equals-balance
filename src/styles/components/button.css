@@ -1,0 +1,146 @@
+/*
+ * Button: the one implementation for actions, as <a> or <button>.
+ * Replaces .btn, .watch-all-videos, .feedback-submit, .text-button and the members
+ * .member-btn--* classes. See DESIGN.md §3.
+ *
+ *   <a class="button button--primary" href="…">Book a lesson</a>
+ *   <button class="button button--primary" type="submit">
+ *     <svg class="button__icon" …/> Save
+ *   </button>
+ *
+ * Variants: --primary (orange fill), --secondary (outline on dark), --quiet (looks like a
+ * link, for minor actions on dark pages), --danger, --done.
+ * States: :hover, :active (pressed), :focus-visible (global ring, offset here),
+ * :disabled / [aria-disabled='true'], [aria-busy='true'].
+ * Layout (margins, width) belongs to the parent, never to the button.
+ */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  box-sizing: border-box;
+  min-block-size: var(--target-l);
+  padding: 0.7rem 1.4rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius-m);
+  font-family: var(--sans);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-base) ease,
+    border-color var(--dur-base) ease,
+    color var(--dur-base) ease;
+
+  &:focus-visible {
+    outline-offset: 3px;
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+
+  &[aria-busy='true'] {
+    cursor: progress;
+  }
+}
+
+.button__icon {
+  inline-size: 22px;
+  block-size: 22px;
+  flex-shrink: 0;
+}
+
+/* :visited is listed with each variant so links keep their label colour after a visit. */
+.button--primary {
+  &,
+  &:visited {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+
+  &:hover {
+    background-color: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  &:active {
+    background-color: var(--accent-pressed);
+    border-color: var(--accent-pressed);
+  }
+
+  /* The icon sprite's fill is hard-coded; this makes it match the dark label. */
+  & .button__icon {
+    filter: brightness(0);
+  }
+}
+
+.button--secondary {
+  &,
+  &:visited {
+    background-color: var(--white-a10);
+    border-color: var(--white-a50);
+    color: var(--white);
+    backdrop-filter: blur(8px);
+  }
+
+  &:hover {
+    background-color: var(--white-a18);
+    border-color: var(--white-a85);
+  }
+
+  & .button__icon {
+    filter: brightness(0) invert(1);
+  }
+}
+
+.button--quiet {
+  &,
+  &:visited {
+    min-block-size: var(--target-m);
+    padding: 0 0.25rem;
+    border: 0;
+    background: none;
+    color: var(--accent-on-dark);
+    font-size: 0.92rem;
+    font-weight: 400;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  &:hover {
+    color: var(--accent-on-dark-hover);
+  }
+
+  &:focus-visible {
+    outline-offset: 2px;
+    border-radius: var(--radius-s);
+  }
+}
+
+.button--danger {
+  &,
+  &:visited {
+    background-color: var(--danger);
+    border-color: var(--danger);
+    color: var(--white);
+  }
+
+  &:hover {
+    background-color: var(--danger-hover);
+    border-color: var(--danger-hover);
+  }
+}
+
+.button--done {
+  background-color: var(--success-bg);
+  border-color: var(--success-border);
+  color: var(--success-text);
+}

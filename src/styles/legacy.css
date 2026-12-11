@@ -1267,62 +1267,13 @@ p {
   align-items: center;
 }
 
-.btn {
-  font-family: var(--sans);
-  font-weight: 600;
-  font-size: 1rem;
-  line-height: 1.2;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 8px;
-  padding: 0.7rem 1.4rem;
-  text-decoration: none;
-  border: 2px solid transparent;
-  cursor: pointer;
-  box-sizing: border-box;
-  transition:
-    background 0.2s ease,
-    color 0.2s ease,
-    border-color 0.2s ease,
-    transform 0.15s ease;
-}
 
-.btn--primary {
-  background: var(--accent);
-  color: var(--on-accent);
-  border-color: var(--accent);
-}
 
-.btn--primary:hover {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
-}
 
-.btn--secondary {
-  background: var(--white-a10);
-  color: var(--white);
-  border-color: var(--white-a50);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
 
-.btn--secondary:hover {
-  background: var(--white-a18);
-  border-color: var(--white-a85);
-}
 
-.btn:focus-visible {
-  outline-offset: 3px;
-}
 
-a.btn.btn--primary:visited {
-  color: var(--on-accent);
-}
 
-a.btn.btn--secondary:visited {
-  color: var(--white);
-}
 
 /* Lessons block — aligns with .mission (heading + two columns) */
 #lessons .free-lesson-lede {
@@ -1360,42 +1311,14 @@ a.btn.btn--secondary:visited {
   border-radius: 2px;
 }
 
-.watch-all-videos {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
+/* Spacing above the YouTube button (a .button) in the Lessons copy and R1 "Where to watch". */
+.lessons__copy > .button,
+.featured__placeholder > .button {
   margin-top: 1.5rem;
-  padding: 0.7rem 1.35rem;
-  background: var(--accent);
-  color: var(--on-accent);
-  border: none;
-  border-radius: 8px;
-  font-size: 1rem;
-  font-family: inherit;
-  font-weight: 600;
-  text-decoration: none;
-  box-shadow: 0 2px 8px var(--black-a08);
-  transition:
-    background 0.2s ease,
-    box-shadow 0.2s ease;
-  cursor: pointer;
 }
 
-.watch-all-videos:hover {
-  background: var(--accent-hover);
-  box-shadow: 0 4px 14px var(--black-a10);
-}
 
-.watch-all-videos:focus-visible {
-  outline-offset: 3px;
-}
 
-.watch-all-videos__icon {
-  width: 22px;
-  height: 22px;
-  flex-shrink: 0;
-  filter: brightness(0);
-}
 
 #lessons .video-container {
   margin: 0;
@@ -2130,27 +2053,6 @@ body[data-nav-theme='dark'] {
   }
 }
 
-.text-button {
-  min-height: 44px;
-  padding: 0 0.25rem;
-  border: 0;
-  background: none;
-  color: var(--orange-300);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-  font: inherit;
-  font-size: 0.92rem;
-}
-
-.text-button:hover {
-  color: var(--orange-200b);
-}
-
-.text-button:focus-visible {
-  border-radius: 4px;
-}
-
 /* Checklist */
 .report-checklist {
   min-width: 0;
@@ -2208,11 +2110,23 @@ body[data-nav-theme='dark'] {
 .severity-help {
   min-height: 44px;
   padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-on-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  font-family: inherit;
+  line-height: inherit;
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
   text-align: left;
+}
+
+.severity-help:hover {
+  color: var(--accent-on-dark-hover);
 }
 
 .severity-key {
@@ -2417,17 +2331,6 @@ body[data-nav-theme='dark'] {
   gap: 0.75rem 1rem;
 }
 
-.feedback-submit {
-  min-height: 48px;
-  cursor: pointer;
-  font: inherit;
-  font-weight: 700;
-}
-
-.feedback-submit:focus-visible {
-  outline-offset: 3px;
-}
-
 /* Results */
 .skill-results {
   margin-top: 2rem;
@@ -2565,7 +2468,7 @@ body[data-nav-theme='dark'] {
   width: 22px;
   height: 22px;
   flex: 0 0 auto;
-  /* The sprite's path fill is hard-coded dark; same trick as .watch-all-videos__icon */
+  /* The sprite's path fill is hard-coded dark; same trick as .button__icon */
   filter: brightness(0) invert(1);
 }
 

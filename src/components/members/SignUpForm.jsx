@@ -117,7 +117,7 @@ export default function SignUpForm({ minLength, maxLength, next }) {
       </p>
       <FormStatus id="signup-status" status={status} />
       <div className="member-form__actions">
-        <button type="submit" className="btn btn--primary member-submit" aria-disabled={pending || undefined}>
+        <button type="submit" className="button button--primary" aria-disabled={pending || undefined}>
           {pending ? 'Creating account…' : 'Create account'}
         </button>
       </div>

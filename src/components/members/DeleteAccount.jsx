@@ -91,7 +91,7 @@ export default function DeleteAccount({ email }) {
 
   return (
     <>
-      <button type="button" className="btn member-btn--danger" onClick={() => setOpen(true)}>
+      <button type="button" className="button button--danger" onClick={() => setOpen(true)}>
         Delete my account
       </button>
       <Dialog
@@ -111,10 +111,10 @@ export default function DeleteAccount({ email }) {
               {error}
             </p>
             <div className="member-form__actions">
-              <button type="button" className="btn member-btn--danger" onClick={confirm} aria-disabled={pending || undefined}>
+              <button type="button" className="button button--danger" onClick={confirm} aria-disabled={pending || undefined}>
                 {pending ? 'Deleting…' : 'Delete my account'}
               </button>
-              <button type="button" id="delete-cancel" className="btn member-btn--quiet" onClick={close}>
+              <button type="button" id="delete-cancel" className="button button--secondary" onClick={close}>
                 Cancel
               </button>
             </div>
@@ -128,10 +128,10 @@ export default function DeleteAccount({ email }) {
               {error}
             </p>
             <div className="member-form__actions">
-              <button type="submit" className="btn member-btn--danger" aria-disabled={pending || undefined}>
+              <button type="submit" className="button button--danger" aria-disabled={pending || undefined}>
                 {pending ? 'Deleting…' : 'Confirm and delete'}
               </button>
-              <button type="button" className="btn member-btn--quiet" onClick={close}>
+              <button type="button" className="button button--secondary" onClick={close}>
                 Cancel
               </button>
             </div>

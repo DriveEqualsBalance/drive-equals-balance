@@ -89,7 +89,7 @@ export default function ResetPasswordForm({ minLength, maxLength }) {
             : 'Open the link from the email again, or request a new one.'}
         </p>
         <div className="member-form__actions">
-          <a className="btn btn--primary member-submit" href={forgotPasswordUrl}>
+          <a className="button button--primary" href={forgotPasswordUrl}>
             Request a new link
           </a>
         </div>
@@ -112,7 +112,7 @@ export default function ResetPasswordForm({ minLength, maxLength }) {
       <PasswordField id="reset-confirm" name="confirm" label="Confirm new password" autoComplete="new-password" error={errors.confirm} />
       <FormStatus id="reset-status" status={status} />
       <div className="member-form__actions">
-        <button type="submit" className="btn btn--primary member-submit" aria-disabled={pending || tokenState !== 'ok' || undefined}>
+        <button type="submit" className="button button--primary" aria-disabled={pending || tokenState !== 'ok' || undefined}>
           {pending ? 'Saving…' : 'Set new password'}
         </button>
       </div>

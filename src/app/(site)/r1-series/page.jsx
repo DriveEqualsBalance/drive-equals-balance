@@ -49,11 +49,11 @@ function WatchSectionMedia() {
       <div className="featured__placeholder">
         <a
           href={YOUTUBE_VIDEOS_URL}
-          className="watch-all-videos"
+          className="button button--primary"
           target="_blank"
           rel="noopener noreferrer"
         >
-          <Icon name="youtube-icon" className="watch-all-videos__icon" />
+          <Icon name="youtube-icon" className="button__icon" />
           <span>Watch on Drive Equals Balance</span>
         </a>
         <a
@@ -92,12 +92,12 @@ export default function R1SeriesPage() {
         </div>
         <ul className="hero-ctas">
           <li>
-            <a href="#watch" className="btn btn--primary">
+            <a href="#watch" className="button button--primary">
               Where to watch
             </a>
           </li>
           <li>
-            <a href={`${homeUrl}#lessons`} className="btn btn--secondary">
+            <a href={`${homeUrl}#lessons`} className="button button--secondary">
               More free lessons
             </a>
           </li>

@@ -8,7 +8,7 @@ import { homeUrl } from '@/lib/site-urls'
  * POST /api/auth/sign-out (204, idempotent), then replace the page so Back doesn't show member data.
  * @param {{ className?: string, statusId?: string }} props
  */
-export default function SignOutButton({ className = 'btn member-btn--quiet' }) {
+export default function SignOutButton({ className = 'button button--secondary' }) {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
 
