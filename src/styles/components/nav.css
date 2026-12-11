@@ -29,6 +29,9 @@ html {
   padding: env(safe-area-inset-top, 0px) clamp(16px, 3vw, 28px) 0;
   border-bottom: 1px solid transparent;
   background: var(--scrim-top);
+  /* Size the gradient to the border box. Otherwise it repeats under the transparent border and
+     its dark top edge shows as a 1px line under the bar. */
+  background-origin: border-box;
   transition:
     background var(--dur-base) ease,
     border-color var(--dur-base) ease;
