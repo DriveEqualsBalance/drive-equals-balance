@@ -230,7 +230,7 @@ test.describe('form fields', () => {
     const email = page.getByLabel('Email address')
     const before = await email.evaluate((el) => getComputedStyle(el).borderTopColor)
 
-    await page.getByRole('button', { name: 'Sign in' }).click()
+    await page.getByRole('button', { name: 'Log in' }).click()
     await expect(email).toHaveAttribute('aria-invalid', 'true')
     await expect(email).toBeFocused()
     await expect(email).toHaveAccessibleDescription('Enter your email address.')

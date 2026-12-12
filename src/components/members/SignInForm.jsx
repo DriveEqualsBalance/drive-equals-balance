@@ -42,10 +42,10 @@ export default function SignInForm({ next, notice }) {
     }
 
     setPending(true)
-    setStatus({ message: 'Signing in…', kind: 'info' })
+    setStatus({ message: 'Logging in…', kind: 'info' })
     try {
       await api('POST', '/api/auth/sign-in', { email, password })
-      setStatus({ message: 'Signed in. Taking you there…', kind: 'success' })
+      setStatus({ message: 'Logged in. Taking you there…', kind: 'success' })
       // A full page load, so the nav and every layout pick up the new session.
       window.location.assign(safeNext(next) || membersUrl)
     } catch (error) {
@@ -64,7 +64,7 @@ export default function SignInForm({ next, notice }) {
         window.location.assign(verifyEmailUrl)
       } else if (code === 'rate_limited') {
         setStatus({
-          message: `Too many sign-in attempts. Please wait and try again ${waitText(error.retryAfter)}, or reset your password.`,
+          message: `Too many login attempts. Please wait and try again ${waitText(error.retryAfter)}, or reset your password.`,
           kind: 'error',
         })
       } else {
@@ -94,7 +94,7 @@ export default function SignInForm({ next, notice }) {
       <FormStatus id="login-status" status={status} />
       <div className="member-form__actions">
         <button type="submit" className="button button--primary" aria-disabled={pending || undefined}>
-          {pending ? 'Signing in…' : 'Sign in'}
+          {pending ? 'Logging in…' : 'Log in'}
         </button>
       </div>
       <p className="member-form__alt">

@@ -68,7 +68,7 @@ export default function ForgotPasswordForm({ devHint }) {
         <p className="member-form__small">Nothing there? Check your spam folder, or try again in a few minutes.</p>
         <div className="member-form__actions">
           <a className="button button--primary" href={loginUrl}>
-            Back to sign in
+            Back to log in
           </a>
           <button type="button" className="button button--secondary" onClick={() => { setSentTo(''); requestFocus('forgot-email') }}>
             Use a different email
@@ -99,7 +99,7 @@ export default function ForgotPasswordForm({ devHint }) {
         </button>
       </div>
       <p className="member-form__alt">
-        Remembered it? <TextLink href={loginUrl}>Sign in</TextLink>
+        Remembered it? <TextLink href={loginUrl}>Log in</TextLink>
       </p>
     </form>
   )

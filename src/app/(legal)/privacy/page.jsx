@@ -21,8 +21,8 @@ export default function PrivacyPage() {
         <ul>
           <li>Your email address and, if you add one, a display name.</li>
           <li>Your password, stored only as a salted one-way hash (argon2id). We can never see it.</li>
-          <li>Your active sign-in sessions and which lessons you have marked complete.</li>
-          <li>A security log of sign-ins and account changes, kept for 12 months.</li>
+          <li>Your active login sessions and which lessons you have marked complete.</li>
+          <li>A security log of logins and account changes, kept for 12 months.</li>
         </ul>
         <h2>What we don’t do</h2>
         <ul>

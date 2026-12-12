@@ -23,7 +23,7 @@ export default async function AccountPage() {
       <header className="member-hero member-hero--left">
         <h1 id="account-title">Your account</h1>
         <p className="member-hero__lede">
-          Signed in as <strong>{user.email}</strong>
+          Logged in as <strong>{user.email}</strong>
           {since ? (
             <>
               {' '}
@@ -54,7 +54,7 @@ export default async function AccountPage() {
       <section className="panel member-section" aria-labelledby="sessions-heading">
         <h2 id="sessions-heading">Devices</h2>
         <p className="panel__lede">
-          Lost a phone or used a shared computer? Sign out everywhere, then sign in again on the devices you use.
+          Lost a phone or used a shared computer? Log out everywhere, then log in again on the devices you use.
         </p>
         <div className="member-form__actions">
           <SignOutEverywhere />

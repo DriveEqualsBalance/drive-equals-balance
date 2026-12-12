@@ -17,7 +17,7 @@ export default async function ResetPasswordPage() {
       <AuthCard
         id="reset-title"
         title="Choose a new password"
-        lede="After you save it, you’ll be signed in here and signed out on every other device."
+        lede="After you save it, you’ll be logged in here and logged out on every other device."
       >
         <ResetPasswordForm minLength={config.passwordMinLength} maxLength={config.passwordMaxLength} />
       </AuthCard>

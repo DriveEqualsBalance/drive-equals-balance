@@ -46,7 +46,7 @@ export default function ChangePasswordForm({ email, minLength, maxLength }) {
     try {
       await api('POST', '/api/account/password', { currentPassword, newPassword })
       form.reset()
-      setStatus({ message: 'Password changed. Every other device has been signed out.', kind: 'success' })
+      setStatus({ message: 'Password changed. Every other device has been logged out.', kind: 'success' })
       requestFocus('password-heading')
     } catch (error) {
       const code = error instanceof ApiError ? error.code : ''

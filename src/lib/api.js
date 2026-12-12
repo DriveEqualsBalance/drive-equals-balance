@@ -149,7 +149,7 @@ export function errorMessage(error) {
     case 'unavailable':
       return 'This isn’t available right now. Please try again later.'
     case 'unauthenticated':
-      return 'Your session has ended. Please sign in again.'
+      return 'Your session has ended. Please log in again.'
     case 'not_found':
       return 'We couldn’t find that.'
     default:

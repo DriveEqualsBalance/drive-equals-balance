@@ -55,7 +55,7 @@ export default function ResetPasswordForm({ minLength, maxLength }) {
     setStatus({ message: 'Saving your new password…', kind: 'info' })
     try {
       await api('POST', '/api/auth/password/reset', { token: tokenRef.current, password })
-      setStatus({ message: 'Password changed. You’re signed in, and every other device has been signed out.', kind: 'success' })
+      setStatus({ message: 'Password changed. You’re logged in, and every other device has been logged out.', kind: 'success' })
       window.location.assign(membersUrl)
     } catch (error) {
       setPending(false)

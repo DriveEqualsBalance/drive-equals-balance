@@ -28,7 +28,7 @@ export default function SignOutButton({ className = 'button button--secondary' }
   return (
     <span className="sign-out">
       <button type="button" className={className} onClick={signOut} aria-disabled={pending || undefined}>
-        {pending ? 'Signing out…' : 'Sign out'}
+        {pending ? 'Logging out…' : 'Log out'}
       </button>
       <span className="status status--error sign-out__error" role="status" aria-live="polite">
         {error}

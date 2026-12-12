@@ -123,7 +123,7 @@ export default function SignUpForm({ minLength, maxLength, next }) {
         </button>
       </div>
       <p className="member-form__alt">
-        Already a member? <TextLink href={loginUrl}>Sign in</TextLink>
+        Already a member? <TextLink href={loginUrl}>Log in</TextLink>
       </p>
     </form>
   )

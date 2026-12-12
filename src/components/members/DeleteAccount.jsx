@@ -103,7 +103,7 @@ export default function DeleteAccount({ email }) {
       >
         <h2 id="delete-title">Delete your account?</h2>
         <p id="delete-desc">
-          This permanently deletes your account, your sign-in sessions and your progress. It can’t be undone.
+          This permanently deletes your account, your login sessions and your progress. It can’t be undone.
         </p>
         {step === 'confirm' ? (
           <>

@@ -33,19 +33,19 @@ export default function SignOutEverywhere() {
   return (
     <>
       <button type="button" className="button button--secondary" onClick={() => setOpen(true)}>
-        Sign out everywhere
+        Log out everywhere
       </button>
       <Dialog open={open} onClose={close} labelledBy="everywhere-title" describedBy="everywhere-desc" initialFocusId="everywhere-cancel">
-        <h2 id="everywhere-title">Sign out everywhere?</h2>
+        <h2 id="everywhere-title">Log out everywhere?</h2>
         <p id="everywhere-desc">
-          This signs you out on every device and browser, including this one. You’ll need your password to sign in again.
+          This logs you out on every device and browser, including this one. You’ll need your password to log in again.
         </p>
         <p className="status status--error" role="status" aria-live="polite">
           {error}
         </p>
         <div className="member-form__actions">
           <button type="button" className="button button--primary" onClick={confirm} aria-disabled={pending || undefined}>
-            {pending ? 'Signing out…' : 'Sign out everywhere'}
+            {pending ? 'Logging out…' : 'Log out everywhere'}
           </button>
           <button type="button" id="everywhere-cancel" className="button button--secondary" onClick={close}>
             Cancel

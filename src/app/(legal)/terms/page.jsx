@@ -16,7 +16,7 @@ export default function TermsPage() {
           This is a placeholder. The final terms will be published before member accounts open to the public.
         </p>
         <h2>Membership</h2>
-        <p>Membership is free. You need a verified email address to sign in.</p>
+        <p>Membership is free. You need a verified email address to log in.</p>
         <h2>Your account</h2>
         <p>
           Keep your password to yourself and use one you don’t use anywhere else. You can delete your account at any
