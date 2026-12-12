@@ -5,6 +5,7 @@
  * - With no session cookie, /api/me says signed out: pages render exactly as with no API at all.
  * - A `deb_session=e2e-member` cookie (see SIGNED_IN_COOKIE in pages.js) is a verified member
  *   with a fixed catalogue: one completed lesson, one open lesson with a body, one locked item.
+ * - POST /api/auth/sign-out clears both cookies (204).
  * - Anything else answers 404, so a page that calls an unexpected endpoint fails visibly.
  *
  * Fixed dates and names keep screenshots stable.
@@ -76,6 +77,13 @@ const server = http.createServer((request, response) => {
   }
   if (request.method === 'GET' && pathname === '/api/me') {
     return send(response, 200, { user: member ? USER : null })
+  }
+  if (request.method === 'POST' && pathname === '/api/auth/sign-out') {
+    // Idempotent, like Go: clears the session and the display-only sign-in hint.
+    response.writeHead(204, {
+      'Set-Cookie': ['deb_session=; Path=/; Max-Age=0', 'deb_signed_in=; Path=/; Max-Age=0'],
+    })
+    return response.end()
   }
   if (!member) return send(response, 401, { error: { code: 'unauthenticated' } })
 

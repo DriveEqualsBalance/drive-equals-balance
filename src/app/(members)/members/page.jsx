@@ -13,7 +13,7 @@ export default async function MembersPage() {
   const done = items.filter((item) => item.completed).length
 
   return (
-    <PageShell currentPage="members" signedIn width="wide" labelledBy="members-title">
+    <PageShell currentPage="members" signedIn user={user} width="wide" labelledBy="members-title">
       <header className="member-hero">
         <h1 id="members-title">{user.name ? `Welcome back, ${user.name}` : 'Welcome back'}</h1>
         <p className="member-hero__lede">

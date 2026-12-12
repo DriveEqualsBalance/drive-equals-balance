@@ -19,7 +19,7 @@ export default async function AccountPage() {
   const since = user.createdAt ? memberSince(user.createdAt) : null
 
   return (
-    <PageShell currentPage="account" signedIn width="narrow" labelledBy="account-title">
+    <PageShell currentPage="account" signedIn user={user} width="narrow" labelledBy="account-title">
       <header className="member-hero member-hero--left">
         <h1 id="account-title">Your account</h1>
         <p className="member-hero__lede">

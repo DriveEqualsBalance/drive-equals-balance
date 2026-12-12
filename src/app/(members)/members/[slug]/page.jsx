@@ -18,12 +18,12 @@ const MEDIA_LABELS = { video: 'video', download: 'download', audio: 'audio' }
 export default async function ContentPage({ params }) {
   const { slug } = await params
   const path = `/members/${encodeURIComponent(slug)}/`
-  await requireMember(path)
+  const { user } = await requireMember(path)
   const { status, data } = await getForMember(`/api/content/${encodeURIComponent(slug)}`, path)
 
   if (status === 403) {
     return (
-      <PageShell currentPage="members" signedIn width="narrow" labelledBy="content-title">
+      <PageShell currentPage="members" signedIn user={user} width="narrow" labelledBy="content-title">
         <BackLink />
         <header className="member-hero member-hero--left">
           <h1 id="content-title">This one is for {tierLabel(data?.requiredTier)} members</h1>
@@ -38,7 +38,7 @@ export default async function ContentPage({ params }) {
   const item = data?.item || {}
   const media = item.media
   return (
-    <PageShell currentPage="members" signedIn width="narrow" labelledBy="content-title">
+    <PageShell currentPage="members" signedIn user={user} width="narrow" labelledBy="content-title">
       <BackLink />
       <article className="member-article" aria-labelledby="content-title">
         <header className="member-hero member-hero--left">

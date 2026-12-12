@@ -4,14 +4,15 @@ import { useRef, useSyncExternalStore } from 'react'
 import Image from 'next/image'
 import logo from '@/assets/logo.png'
 import { useSiteNav } from '@/hooks/useSiteNav'
-import { accountUrl, homeUrl, loginUrl, membersUrl, r1SeriesPageUrl, testPlanUrl } from '@/lib/site-urls'
+import { homeUrl, loginUrl, r1SeriesPageUrl, testPlanUrl } from '@/lib/site-urls'
 import { BOOK_LESSON_URL } from '@/lib/site-links'
+import AccountMenu from './AccountMenu'
 
 /*
  * Sign-in state for statically prerendered pages: Go sets a display-only, non-HttpOnly
  * `deb_signed_in=1` cookie next to the session cookie (members-api.md §1). It grants nothing;
  * a stale hint only leads to /login/. The inline script below applies it before first paint,
- * so the nav shows "Members" or "Sign in" without a flash; CSS picks the label from
+ * so the nav shows the account badge or "Log in" without a flash; CSS picks the label from
  * `<header data-auth>`. After hydration React reads the same cookie, so the two agree.
  */
 const HINT_RE = /(?:^|;\s*)deb_signed_in=1(?:;|$)/
@@ -21,7 +22,8 @@ const readHint = () => HINT_RE.test(document.cookie)
 const serverHint = () => false
 
 /**
- * Shared fixed site navigation (same links on every page).
+ * Shared fixed site navigation (same links on every page). Signed out, the last link is "Log in";
+ * signed in, an account badge at the right-hand end opens Members area, Account settings and Log out.
  * @param {object} props
  * @param {'home' | 'project-r1' | 'test-plan' | 'members' | 'account' | 'login' | 'legal'} props.currentPage sets aria-current on the matching link
  * @param {'dark'} [props.theme] solid dark bar for pages without a hero; pair it with `<body data-nav-theme="dark">`
@@ -29,8 +31,9 @@ const serverHint = () => false
  *   Leave it out on static pages: the nav then reads the `deb_signed_in` hint cookie, with an inline
  *   script so it's right before first paint. `null` reads the hint after hydration only (no inline
  *   script), for client-rendered pages under the nonce CSP such as (members)/error.jsx.
+ * @param {{ name?: string | null, email?: string } | null} [props.user] the signed-in member, for the account menu
  */
-export default function SiteNav({ currentPage, theme, signedIn }) {
+export default function SiteNav({ currentPage, theme, signedIn, user }) {
   const navRef = useRef(null)
   const solidDark = theme === 'dark'
   const { menuOpen, onLight, toggleMenu, closeMenu } = useSiteNav(navRef, solidDark)
@@ -95,21 +98,9 @@ export default function SiteNav({ currentPage, theme, signedIn }) {
             </li>
             <li className="site-nav__auth site-nav__auth--out">
               <a href={loginUrl} aria-current={current('login')}>
-                Sign in
+                Log in
               </a>
             </li>
-            <li className="site-nav__auth site-nav__auth--in">
-              <a href={membersUrl} aria-current={current('members')}>
-                Members
-              </a>
-            </li>
-            {knowsSession && signedIn ? (
-              <li className="site-nav__auth site-nav__auth--in">
-                <a href={accountUrl} aria-current={current('account')}>
-                  Account
-                </a>
-              </li>
-            ) : null}
             <li>
               <a href={BOOK_LESSON_URL} target="_blank" rel="noopener noreferrer" className="site-nav__link--cta">
                 Book a lesson<span className="visually-hidden"> (opens in new tab)</span>
@@ -117,6 +108,9 @@ export default function SiteNav({ currentPage, theme, signedIn }) {
             </li>
           </ul>
         </nav>
+        {knowsSession && !signedIn ? null : (
+          <AccountMenu user={knowsSession ? user : null} currentPage={currentPage} onOpen={closeMenu} />
+        )}
       </div>
       {knowsSession || signedIn === null ? null : (
         // Runs while the HTML is parsed (static pages have no CSP). On the client it is inert

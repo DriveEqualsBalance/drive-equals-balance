@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { openPage } from './pages.js'
+import { openPage, signIn } from './pages.js'
 
 test.describe('hero video toggle', () => {
   test('stays paused under reduced motion until the visitor presses play', async ({ page }) => {
@@ -57,6 +57,71 @@ test.describe('mobile menu', () => {
 
     await page.setViewportSize({ width: 375, height: 812 })
     await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  })
+})
+
+test.describe('account in the nav', () => {
+  test('signed out: the nav offers "Log in" and no account badge', async ({ page }) => {
+    await openPage(page, '/test-plan/')
+    const header = page.locator('header.site-nav')
+    // Below 769px the link sits in the closed drop-down, out of role queries; find it by its href.
+    await expect(header.locator('a[href="/login/"]')).toHaveText('Log in')
+    await expect(header.locator('.account-menu')).toBeHidden()
+    await expect(header.locator('.site-nav__list a[href="/members/"]')).toHaveCount(0)
+  })
+
+  test('signed in: the badge opens Members area, Account settings and Log out; Escape closes it', async ({ page }) => {
+    await signIn(page)
+    await openPage(page, '/account/')
+    const header = page.locator('header.site-nav')
+    await expect(header.getByRole('link', { name: 'Log in' })).toBeHidden()
+
+    const badge = header.getByRole('button', { name: 'Account: Sam' })
+    await expect(badge).toBeVisible()
+    await expect(badge).toHaveAttribute('aria-expanded', 'false')
+    await badge.click()
+    await expect(badge).toHaveAttribute('aria-expanded', 'true')
+    await expect(header.getByText('rider@example.com')).toBeVisible()
+    await expect(header.getByRole('link', { name: 'Members area' })).toHaveAttribute('href', '/members/')
+    await expect(header.getByRole('link', { name: 'Account settings' })).toHaveAttribute('aria-current', 'page')
+
+    await header.getByRole('link', { name: 'Members area' }).focus()
+    await page.keyboard.press('Escape')
+    await expect(badge).toHaveAttribute('aria-expanded', 'false')
+    await expect(badge).toBeFocused()
+    await expect(header.getByRole('link', { name: 'Members area' })).toBeHidden()
+
+    await badge.click()
+    await page.mouse.click(10, 400)
+    await expect(badge).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  test('static pages show the badge from the sign-in hint before any script runs', async ({ page }) => {
+    await page.context().addCookies([{ name: 'deb_signed_in', value: '1', domain: 'localhost', path: '/' }])
+    await page.addInitScript(() => {
+      document.addEventListener('DOMContentLoaded', () => {
+        window.__authBeforeHydration = document.querySelector('header.site-nav')?.dataset.auth
+      })
+    })
+    await openPage(page, '/r1-series/')
+    expect(await page.evaluate(() => window.__authBeforeHydration)).toBe('in')
+    const header = page.locator('header.site-nav')
+    await expect(header.getByRole('button', { name: 'Account' })).toBeVisible()
+    await expect(header.getByRole('link', { name: 'Log in' })).toBeHidden()
+  })
+
+  test('Log out signs out and lands on the home page', async ({ page }) => {
+    await signIn(page)
+    await openPage(page, '/members/')
+    const header = page.locator('header.site-nav')
+    await header.getByRole('button', { name: 'Account: Sam' }).click()
+    const signOut = page.waitForRequest((request) => request.url().endsWith('/api/auth/sign-out'))
+    await header.getByRole('button', { name: 'Log out' }).click()
+    expect((await signOut).method()).toBe('POST')
+    await page.waitForURL((url) => url.pathname === '/')
+    const cookies = await page.context().cookies()
+    expect(cookies.find((cookie) => cookie.name === 'deb_session')).toBeUndefined()
+    await expect(page.locator('header.site-nav')).toHaveAttribute('data-auth', 'out')
   })
 })
 
