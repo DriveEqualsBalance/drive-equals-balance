@@ -145,7 +145,7 @@ func (s *Server) ChangePassword(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.audit(r, u.ID, "password.changed")
-	s.send(ctx, mail.PasswordChanged(u.Email))
+	s.send(ctx, mail.PasswordChanged(u.Email, s.cfg.PublicOrigin))
 	s.cookies.Set(w, token, expires, s.now())
 	api.NoContent(w)
 }

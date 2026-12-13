@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"strings"
 	"sync"
 )
 
@@ -20,22 +21,41 @@ const (
 	KindAccountDeleted    = "account_deleted"
 )
 
-// Message is one email. Code and Link are set for the kinds that carry them.
+// Message is one email, as parts: the HTML (see HTML) and the plain text (Text) are both built
+// from them, so the two can't drift apart. Link is the button's target; Code, Link and Links are
+// set for the kinds that carry them.
 type Message struct {
 	To      string
 	Kind    string
 	Subject string
-	Code    string
-	Link    string
-	Body    string
+	Heading string
+	Paras   []string // body paragraphs, before the code or button
+	Code    string   // shown large, in its own box
+	Link    string   // the button's URL
+	Button  string   // the button's label
+	Links   []Link   // secondary text links, after the button
+	Note    string   // small print at the end
 }
 
-// Text is the plain-text body to send: Body, then the link on its own line when there is one.
+// Link is a secondary text link.
+type Link struct{ Text, URL string }
+
+// Text is the plain-text version: the paragraphs, then the code, button link, links and note.
 func (m Message) Text() string {
-	if m.Link == "" {
-		return m.Body
+	parts := append([]string(nil), m.Paras...)
+	if m.Code != "" {
+		parts = append(parts, "Your code: "+m.Code)
 	}
-	return m.Body + "\n\n" + m.Link
+	if m.Link != "" {
+		parts = append(parts, m.Button+": "+m.Link)
+	}
+	for _, l := range m.Links {
+		parts = append(parts, l.Text+": "+l.URL)
+	}
+	if m.Note != "" {
+		parts = append(parts, m.Note)
+	}
+	return strings.Join(parts, "\n\n")
 }
 
 // Mailer sends a message.
@@ -60,7 +80,8 @@ func (c *Console) Send(_ context.Context, m Message) error {
 	if m.Link != "" {
 		line += " link=" + m.Link
 	}
-	_, err := fmt.Fprintf(c.W, "%s\n[dev-mail]   %s\n", line, m.Body)
+	body := strings.ReplaceAll(m.Text(), "\n\n", "\n[dev-mail]   ")
+	_, err := fmt.Fprintf(c.W, "%s\n[dev-mail]   %s\n", line, body)
 	return err
 }
 

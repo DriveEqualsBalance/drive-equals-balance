@@ -18,6 +18,7 @@ const ResendEndpoint = "https://api.resend.com"
 type Resend struct {
 	APIKey   string
 	From     string
+	Origin   string       // PUBLIC_ORIGIN, for the logo and links in the HTML layout
 	Endpoint string       // defaults to ResendEndpoint; tests point it at a local server
 	Client   *http.Client // defaults to a client with a 10s timeout
 }
@@ -27,12 +28,17 @@ var defaultResendClient = &http.Client{Timeout: 10 * time.Second}
 // Send implements Mailer. Errors carry the HTTP status and Resend's message, never the key,
 // recipient or message content, because the caller logs them.
 func (r *Resend) Send(ctx context.Context, m Message) error {
+	html, err := m.HTML(r.Origin)
+	if err != nil {
+		return fmt.Errorf("resend: render %s: %w", m.Kind, err)
+	}
 	body, err := json.Marshal(struct {
 		From    string   `json:"from"`
 		To      []string `json:"to"`
 		Subject string   `json:"subject"`
 		Text    string   `json:"text"`
-	}{r.From, []string{m.To}, m.Subject, m.Text()})
+		HTML    string   `json:"html"`
+	}{r.From, []string{m.To}, m.Subject, m.Text(), html})
 	if err != nil {
 		return err
 	}

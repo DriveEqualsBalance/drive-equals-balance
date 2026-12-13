@@ -615,7 +615,7 @@ func (s *Server) ResetPassword(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.audit(r, u.ID, "password.reset")
-	s.send(ctx, mail.PasswordChanged(u.Email))
+	s.send(ctx, mail.PasswordChanged(u.Email, s.cfg.PublicOrigin))
 	s.cookies.Set(w, token, sessExp, s.now())
 	u, err = s.userByID(ctx, s.ent, u.ID)
 	if err != nil || u == nil {

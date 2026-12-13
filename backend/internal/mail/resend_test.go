@@ -16,6 +16,7 @@ func TestResendSendsOneEmail(t *testing.T) {
 		To      []string `json:"to"`
 		Subject string   `json:"subject"`
 		Text    string   `json:"text"`
+		HTML    string   `json:"html"`
 	}
 	var auth, ctype string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -31,7 +32,7 @@ func TestResendSendsOneEmail(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	r := &Resend{APIKey: "re_test_key", From: "Drive Equals Balance <no-reply@example.com>", Endpoint: srv.URL}
+	r := &Resend{APIKey: "re_test_key", From: "Drive Equals Balance <no-reply@example.com>", Origin: "https://www.example.com", Endpoint: srv.URL}
 	if err := r.Send(context.Background(), ResetLink("rider@example.com", "https://www.example.com/reset-password/#t=xyz")); err != nil {
 		t.Fatal(err)
 	}
@@ -41,9 +42,11 @@ func TestResendSendsOneEmail(t *testing.T) {
 	if got.From != r.From || len(got.To) != 1 || got.To[0] != "rider@example.com" || got.Subject != "Reset your Drive Equals Balance password" {
 		t.Errorf("payload %+v", got)
 	}
-	// The reset link is not in Body, so the text must carry it.
 	if !strings.Contains(got.Text, "https://www.example.com/reset-password/#t=xyz") || !strings.Contains(got.Text, "within 30 minutes") {
 		t.Errorf("text %q", got.Text)
+	}
+	if !strings.Contains(got.HTML, `href="https://www.example.com/reset-password/#t=xyz"`) || !strings.Contains(got.HTML, "https://www.example.com/apple-touch-icon.png") {
+		t.Errorf("html has no button link or logo: %s", got.HTML)
 	}
 }
 
@@ -67,14 +70,5 @@ func TestResendReportsFailures(t *testing.T) {
 		if strings.Contains(err.Error(), secret) {
 			t.Errorf("error %q leaks %q", err, secret)
 		}
-	}
-}
-
-func TestMessageText(t *testing.T) {
-	if got := VerifyCode("a@example.com", "654321").Text(); !strings.Contains(got, "654321") {
-		t.Errorf("verify text %q has no code", got)
-	}
-	if got := PasswordChanged("a@example.com").Text(); got != PasswordChanged("a@example.com").Body {
-		t.Errorf("plain message text %q", got)
 	}
 }

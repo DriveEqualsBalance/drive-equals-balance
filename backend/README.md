@@ -24,6 +24,7 @@ go run .                  # real server on :8080 (refuses to start while a migra
 go run . -stub            # fixtures only, no database, on :8090: for frontend work
 go run . seed             # re-seed the content catalogue (upsert by slug)
 go run . invite a@b.com   # add an address to the invite list (SIGNUP_MODE=invite)
+go run . preview-mail     # render every email to HTML + text files and print the folder (no database, nothing sent)
 go test -race ./...       # all tests, against local Postgres (TEST_DATABASE_URL)
 scripts/exit-flow.sh      # end-to-end curl check against a running server (see below)
 ```
@@ -44,6 +45,12 @@ To start again with an empty database: `dropdb deb_dev && createdb deb_dev && go
 ## Tests
 
 `go test ./...` needs Postgres. `TestMain` (in `internal/server`) creates a uniquely named template database on `TEST_DATABASE_URL`'s server and migrates it with the real migrator. Each test then gets its own copy (`CREATE DATABASE … TEMPLATE …`), dropped when the test ends, and the template is dropped at the end of the run. If Postgres is unreachable, the database tests are **skipped** with the reason, unless `CI` is set, in which case they fail. `concurrency_test.go` fires parallel requests at the throttle, single-use codes and mail quota; run it with `-race`.
+
+## Emails
+
+Each email is built in `internal/mail/templates.go` as parts: subject, heading, paragraphs, an optional code, button and links, and small print. The HTML (`internal/mail/layout.html`, one layout for all of them) and the plain text are both generated from those parts, and Resend sends both. The layout uses the site's colours (tarmac page, asphalt card, chalk text, signal button) with tables and inline styles, because mail apps ignore most CSS. It declares a dark colour scheme so apps that support that don't invert it. The logo is `PUBLIC_ORIGIN/apple-touch-icon.png`, so in production it loads from the live site.
+
+To change wording, edit the builder. To change the look, edit `layout.html`. Then run `go run . preview-mail` and open the `index.html` it prints (the logo loads from `PUBLIC_ORIGIN`, so keep `npm run dev` running).
 
 ## Changing the schema
 
@@ -95,7 +102,7 @@ internal/server/            the real handlers (Postgres via ent), sessions, thro
 internal/stub/              fixtures for every route (go run . -stub)
 internal/db/                Postgres open (pgx pool), Migrate, Pending/CheckUpToDate
 internal/content/           tiers, CanAccess, the seeded catalogue, Markdown -> sanitised HTML
-internal/mail/              Mailer interface, console mailer, in-memory mailer for tests, templates
+internal/mail/              Mailer interface; Resend, console and in-memory (tests) mailers; email builders and HTML layout
 internal/config/            env parsing and the production guard
 scripts/exit-flow.sh        the local v1 exit-criteria flow, with curl
 ```
@@ -136,4 +143,4 @@ It runs this flow: sign-up → verify with the code from the console → catalog
 
 ## Not built yet
 
-Real email sending, the HIBP check, Turnstile, Stream and R2 media (items report `media.available: false`), data export, sessions list, email change, passkeys, Google, Stripe and hosting. See the spec.
+The HIBP check, Turnstile, Stream and R2 media (items report `media.available: false`), data export, sessions list, email change, passkeys, Google, Stripe and hosting. See the spec.

@@ -5,6 +5,7 @@
 //	go run . migrate         apply pending Postgres migrations (migrations/) to DATABASE_URL
 //	go run . seed            upsert the content catalogue
 //	go run . invite <email>  add an address to the invite list (SIGNUP_MODE=invite)
+//	go run . preview-mail [dir]  render every email to HTML and text files (no database, no sending)
 //
 // Configuration is read from the environment; see README.md.
 package main
@@ -18,10 +19,13 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
+	"strings"
 	"syscall"
 	"time"
 
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/config"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/mail"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/stub"
 )
 
@@ -56,6 +60,22 @@ func run(stubMode bool, port string, args []string) error {
 		log.Printf("STUB mode: fixtures only, no database. Origin %s. Verify code %s, reset token %q, header %s picks errors.",
 			origin, stub.GoodCode, stub.GoodToken, stub.ScenarioHeader)
 		return serve(port, stub.New("deb_session").Handler(origin), nil)
+	}
+
+	if len(args) > 0 && args[0] == "preview-mail" {
+		dir := filepath.Join(os.TempDir(), "deb-mail-preview")
+		if len(args) > 1 {
+			dir = args[1]
+		}
+		origin := strings.TrimRight(os.Getenv("PUBLIC_ORIGIN"), "/")
+		if origin == "" {
+			origin = "http://localhost:3000"
+		}
+		if err := mail.WritePreviews(dir, origin); err != nil {
+			return err
+		}
+		log.Printf("wrote email previews to %s (open index.html; the logo loads from %s)", dir, origin)
+		return nil
 	}
 
 	cfg, err := config.Load(os.Getenv)
