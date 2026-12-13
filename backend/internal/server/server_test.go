@@ -649,7 +649,7 @@ func TestRehashOnLogin(t *testing.T) {
 	h := newHarness(t)
 	h.signUp("rider@example.com")
 	stronger := auth.Params{Memory: 128, Time: 2, Threads: 1}
-	s2 := New(Options{Config: withArgon(h.s.cfg, stronger), DB: h.db, Mailer: h.mail, Now: h.clock.Now})
+	s2 := New(Options{Config: withArgon(h.s.cfg, stronger), Client: h.ent, DB: h.db, Mailer: h.mail, Now: h.clock.Now})
 	h.h = s2.Handler()
 	h.s = s2
 	h.expect(h.signIn("rider@example.com", goodPW), 200, "")

@@ -3,7 +3,6 @@ package server
 import (
 	"context"
 	"crypto/hmac"
-	"database/sql"
 	"errors"
 	"log"
 	"net/http"
@@ -13,6 +12,7 @@ import (
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/emailtoken"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/invite"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/passwordcredential"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/session"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/user"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/api"
@@ -403,7 +403,11 @@ func (s *Server) checkPassword(r *http.Request, u *userRow, norm, password strin
 func (s *Server) rehash(ctx context.Context, userID, password string) {
 	hash, err := s.hasher.Hash(ctx, password)
 	if err == nil {
-		_, err = s.db.ExecContext(ctx, `UPDATE password_credentials SET hash = ?, updated_at = ? WHERE user_id = ?`, hash, ms(s.now()), userID)
+		err = s.ent.PasswordCredential.Update().
+			Where(passwordcredential.UserID(userID)).
+			SetHash(hash).
+			SetUpdatedAt(s.now()).
+			Exec(ctx)
 	}
 	if err != nil {
 		// Not fatal: the old hash still works and we'll try again next time.
@@ -537,12 +541,10 @@ func (s *Server) ResetPassword(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ctx := r.Context()
-	var tokID, userID string
-	var expires int64
-	var used sql.NullInt64
-	err := s.db.QueryRowContext(ctx, `SELECT id, user_id, expires_at, used_at FROM email_tokens WHERE token_hash = ? AND purpose = 'reset_password'`,
-		sha(in.Token)).Scan(&tokID, &userID, &expires, &used)
-	if errors.Is(err, sql.ErrNoRows) || (err == nil && (used.Valid || !s.now().Before(fromMS(expires)))) {
+	tok, err := s.ent.EmailToken.Query().
+		Where(emailtoken.TokenHash(sha(in.Token)), emailtoken.PurposeEQ(emailtoken.PurposeResetPassword)).
+		Only(ctx)
+	if ent.IsNotFound(err) || (err == nil && (tok.UsedAt != nil || !s.now().Before(tok.ExpiresAt))) {
 		api.InvalidToken(w)
 		return
 	}
@@ -550,7 +552,8 @@ func (s *Server) ResetPassword(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	u, err := s.userByID(ctx, s.ent, userID)
+	tokID := tok.ID
+	u, err := s.userByID(ctx, s.ent, tok.UserID)
 	if err != nil || u == nil {
 		s.fail(w, r, errors.Join(err, errors.New("reset token without user")))
 		return
