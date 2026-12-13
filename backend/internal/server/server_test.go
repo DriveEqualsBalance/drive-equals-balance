@@ -499,7 +499,8 @@ func TestStepUpDeleteAndCascade(t *testing.T) {
 	h.expect(h.do("GET", "/api/me", s, nil), 200, "")
 
 	// No row anywhere still references the user; audit rows are kept but anonymised.
-	rows, err := h.db.Query(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`)
+	rows, err := h.db.Query(`SELECT table_name FROM information_schema.tables
+		WHERE table_schema = 'public' AND table_type = 'BASE TABLE' AND table_name <> 'schema_migrations'`)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -511,12 +512,12 @@ func TestStepUpDeleteAndCascade(t *testing.T) {
 	}
 	rows.Close()
 	for _, tbl := range tables {
-		cols, _ := h.db.Query(`SELECT name FROM pragma_table_info(?)`, tbl)
+		cols, _ := h.db.Query(`SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = $1`, tbl)
 		for cols.Next() {
 			var c string
 			cols.Scan(&c)
 			if c == "user_id" || (tbl == "users" && c == "id") {
-				if n := h.count(fmt.Sprintf(`SELECT COUNT(*) FROM %q WHERE %q = ?`, tbl, c), uid); n != 0 {
+				if n := h.count(fmt.Sprintf(`SELECT COUNT(*) FROM %q WHERE %q = $1`, tbl, c), uid); n != 0 {
 					t.Errorf("%s.%s still has %d rows for the deleted user", tbl, c, n)
 				}
 			}
@@ -613,15 +614,15 @@ func TestTiersAndContent(t *testing.T) {
 
 	// Grant premium: the item opens. An expired entitlement does not count.
 	uid := h.userID("rider@example.com")
-	now := ms(h.clock.Now())
-	h.db.Exec(`INSERT INTO entitlements (id, user_id, tier, source, starts_at, ends_at, created_at) VALUES ('e1', ?, 'premium', 'manual', ?, ?, ?)`, uid, now-1000, now-1, now)
+	now := h.clock.Now()
+	h.exec(`INSERT INTO entitlements (id, user_id, tier, source, starts_at, ends_at, created_at) VALUES ('e1', $1, 'premium', 'manual', $2, $3, $4)`, uid, now.Add(-time.Second), now.Add(-time.Millisecond), now)
 	h.expect(h.do("GET", "/api/content/advanced-cornering", s, nil), 403, "forbidden")
-	h.db.Exec(`INSERT INTO entitlements (id, user_id, tier, source, starts_at, created_at) VALUES ('e2', ?, 'premium', 'manual', ?, ?)`, uid, now, now)
+	h.exec(`INSERT INTO entitlements (id, user_id, tier, source, starts_at, created_at) VALUES ('e2', $1, 'premium', 'manual', $2, $3)`, uid, now, now)
 	h.expect(h.do("GET", "/api/content/advanced-cornering", s, nil), 200, "")
-	h.db.Exec(`INSERT INTO entitlements (id, user_id, tier, source, starts_at, created_at) VALUES ('e3', ?, 'premium', 'manual', ?, ?)`, uid, now+60_000, now)
+	h.exec(`INSERT INTO entitlements (id, user_id, tier, source, starts_at, created_at) VALUES ('e3', $1, 'premium', 'manual', $2, $3)`, uid, now.Add(time.Minute), now)
 
 	// Drafts are invisible.
-	h.db.Exec(`UPDATE content SET published_at = NULL WHERE slug = 'slow-control'`)
+	h.exec(`UPDATE content SET published_at = NULL WHERE slug = 'slow-control'`)
 	h.expect(h.do("GET", "/api/content/slow-control", s, nil), 404, "not_found")
 }
 
@@ -649,7 +650,7 @@ func TestRehashOnLogin(t *testing.T) {
 	h := newHarness(t)
 	h.signUp("rider@example.com")
 	stronger := auth.Params{Memory: 128, Time: 2, Threads: 1}
-	s2 := New(Options{Config: withArgon(h.s.cfg, stronger), Client: h.ent, DB: h.db, Mailer: h.mail, Now: h.clock.Now})
+	s2 := New(Options{Config: withArgon(h.s.cfg, stronger), Client: h.ent, Mailer: h.mail, Now: h.clock.Now})
 	h.h = s2.Handler()
 	h.s = s2
 	h.expect(h.signIn("rider@example.com", goodPW), 200, "")

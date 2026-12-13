@@ -1,14 +1,16 @@
 package server
 
 import (
-	"database/sql"
 	"encoding/json"
 	"errors"
 	"net/http"
 	"time"
 
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/auditlog"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/emailsend"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/emailtoken"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/loginthrottle"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/passwordcredential"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/session"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/api"
@@ -75,7 +77,7 @@ func (s *Server) Reauth(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	now := s.now()
-	if _, err := s.db.ExecContext(r.Context(), `UPDATE sessions SET last_auth_at = ? WHERE id = ?`, ms(now), p.SessionID); err != nil {
+	if err := s.ent.Session.Update().Where(session.ID(p.SessionID)).SetLastAuthAt(now).Exec(r.Context()); err != nil {
 		s.fail(w, r, err)
 		return
 	}
@@ -178,7 +180,13 @@ func (s *Server) UpdateAccount(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ctx := r.Context()
-	if _, err := s.db.ExecContext(ctx, `UPDATE users SET name = ?, updated_at = ? WHERE id = ?`, name, ms(s.now()), u.ID); err != nil {
+	upd := s.ent.User.UpdateOneID(u.ID).SetUpdatedAt(s.now())
+	if name != nil {
+		upd.SetName(*name)
+	} else {
+		upd.ClearName()
+	}
+	if err := upd.Exec(ctx); err != nil {
 		s.fail(w, r, err)
 		return
 	}
@@ -196,7 +204,7 @@ func (s *Server) RevokeAllSessions(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if _, err := s.db.ExecContext(r.Context(), `DELETE FROM sessions WHERE user_id = ?`, p.UserID); err != nil {
+	if _, err := s.ent.Session.Delete().Where(session.UserID(p.UserID)).Exec(r.Context()); err != nil {
 		s.fail(w, r, err)
 		return
 	}
@@ -213,17 +221,17 @@ func (s *Server) DeleteAccount(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ctx := r.Context()
-	err := s.withSQLTx(ctx, func(tx *sql.Tx) error {
-		if _, err := tx.ExecContext(ctx, `UPDATE audit_log SET user_id = NULL, user_agent = NULL WHERE user_id = ?`, u.ID); err != nil {
+	err := s.withTx(ctx, func(tx *ent.Tx) error {
+		if err := tx.AuditLog.Update().Where(auditlog.UserID(u.ID)).ClearUserID().ClearUserAgent().Exec(ctx); err != nil {
 			return err
 		}
-		if _, err := tx.ExecContext(ctx, `DELETE FROM users WHERE id = ?`, u.ID); err != nil {
+		if err := tx.User.DeleteOneID(u.ID).Exec(ctx); err != nil { // cascades to every user_id row
 			return err
 		}
-		if _, err := tx.ExecContext(ctx, `DELETE FROM login_throttle WHERE key = ?`, s.accountKey(u.EmailNorm)); err != nil {
+		if _, err := tx.LoginThrottle.Delete().Where(loginthrottle.ID(s.accountKey(u.EmailNorm))).Exec(ctx); err != nil {
 			return err
 		}
-		_, err := tx.ExecContext(ctx, `DELETE FROM email_sends WHERE key = ?`, mac(s.keyEmail, u.EmailNorm))
+		_, err := tx.EmailSend.Delete().Where(emailsend.Key(mac(s.keyEmail, u.EmailNorm))).Exec(ctx)
 		return err
 	})
 	if err != nil {

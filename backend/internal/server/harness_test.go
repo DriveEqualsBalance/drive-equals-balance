@@ -75,7 +75,7 @@ func newHarness(t *testing.T, mutate ...func(*config.Config)) *harness {
 	t.Cleanup(func() { client.Close() }) // registered after the drop, so it runs first
 	clk := &clock{t: time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)}
 	mem := &mail.Memory{}
-	s := New(Options{Config: cfg, Client: client, DB: conn, Mailer: mem, Now: clk.Now})
+	s := New(Options{Config: cfg, Client: client, Mailer: mem, Now: clk.Now})
 	if err := s.Seed(context.Background()); err != nil {
 		t.Fatal(err)
 	}
@@ -197,6 +197,14 @@ func (h *harness) count(query string, args ...any) int {
 		h.t.Fatal(err)
 	}
 	return n
+}
+
+// exec runs a statement (Postgres SQL, $n placeholders) to set up a test, failing the test on error.
+func (h *harness) exec(query string, args ...any) {
+	h.t.Helper()
+	if _, err := h.db.Exec(query, args...); err != nil {
+		h.t.Fatal(err)
+	}
 }
 
 func (h *harness) userID(email string) string {

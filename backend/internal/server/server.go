@@ -7,7 +7,6 @@ import (
 	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
-	"database/sql"
 	"encoding/binary"
 	"encoding/hex"
 	"errors"
@@ -50,7 +49,6 @@ const (
 type Server struct {
 	cfg     config.Config
 	ent     *ent.Client
-	db      *sql.DB // the same pool as ent; for queries not yet ported to ent
 	mailer  mail.Mailer
 	now     func() time.Time
 	hasher  *auth.Hasher
@@ -72,12 +70,11 @@ type Server struct {
 type Options struct {
 	Config config.Config
 	Client *ent.Client
-	DB     *sql.DB // the pool behind Client
 	Mailer mail.Mailer
 	Now    func() time.Time
 }
 
-// New builds a server. The database must already be migrated.
+// New builds a server. The database must already be migrated (go run . migrate).
 func New(o Options) *Server {
 	if o.Now == nil {
 		o.Now = time.Now
@@ -89,7 +86,6 @@ func New(o Options) *Server {
 	return &Server{
 		cfg:         c,
 		ent:         o.Client,
-		db:          o.DB,
 		mailer:      o.Mailer,
 		now:         o.Now,
 		hasher:      auth.NewHasher(c.Argon2, c.HashConcurrency),
@@ -114,17 +110,6 @@ func (s *Server) Handler() http.Handler {
 		Now:          s.now,
 	})
 }
-
-// querier is satisfied by *sql.DB and *sql.Tx.
-type querier interface {
-	ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)
-	QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
-	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
-}
-
-func ms(t time.Time) int64 { return t.UnixMilli() }
-
-func fromMS(v int64) time.Time { return time.UnixMilli(v).UTC() }
 
 func newID(prefix string) string { return prefix + "_" + strings.ToLower(rand.Text()) }
 
@@ -165,19 +150,6 @@ func (s *Server) withTx(ctx context.Context, fn func(tx *ent.Tx) error) (err err
 		if rerr := tx.Rollback(); rerr != nil {
 			err = errors.Join(err, rerr)
 		}
-		return err
-	}
-	return tx.Commit()
-}
-
-// withSQLTx runs fn in a database/sql transaction (for code not yet ported to ent).
-func (s *Server) withSQLTx(ctx context.Context, fn func(tx *sql.Tx) error) error {
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return err
-	}
-	if err := fn(tx); err != nil {
-		tx.Rollback()
 		return err
 	}
 	return tx.Commit()

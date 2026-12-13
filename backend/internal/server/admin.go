@@ -8,8 +8,13 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/auditlog"
 	entcontent "github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/content"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/emailsend"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/emailtoken"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/invite"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/loginthrottle"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/session"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/content"
 )
 
@@ -80,18 +85,32 @@ func (s *Server) Invite(ctx context.Context, email string) error {
 // retention.
 func (s *Server) Cleanup(ctx context.Context) error {
 	now := s.now()
-	stmts := []struct {
-		q    string
-		args []any
-	}{
-		{`DELETE FROM sessions WHERE expires_at <= ? OR absolute_expires_at <= ?`, []any{ms(now), ms(now)}},
-		{`DELETE FROM email_tokens WHERE expires_at <= ?`, []any{ms(now.Add(-24 * time.Hour))}},
-		{`DELETE FROM login_throttle WHERE last_failed_at <= ? AND (locked_until IS NULL OR locked_until <= ?)`, []any{ms(now.Add(-accountDecay)), ms(now)}},
-		{`DELETE FROM email_sends WHERE sent_at <= ?`, []any{ms(now.Add(-time.Hour))}},
-		{`DELETE FROM audit_log WHERE created_at <= ?`, []any{ms(now.Add(-auditRetention))}},
+	steps := []func() (int, error){
+		func() (int, error) {
+			return s.ent.Session.Delete().
+				Where(session.Or(session.ExpiresAtLTE(now), session.AbsoluteExpiresAtLTE(now))).
+				Exec(ctx)
+		},
+		func() (int, error) {
+			return s.ent.EmailToken.Delete().Where(emailtoken.ExpiresAtLTE(now.Add(-24 * time.Hour))).Exec(ctx)
+		},
+		func() (int, error) {
+			return s.ent.LoginThrottle.Delete().
+				Where(
+					loginthrottle.LastFailedAtLTE(now.Add(-accountDecay)),
+					loginthrottle.Or(loginthrottle.LockedUntilIsNil(), loginthrottle.LockedUntilLTE(now)),
+				).
+				Exec(ctx)
+		},
+		func() (int, error) {
+			return s.ent.EmailSend.Delete().Where(emailsend.SentAtLTE(now.Add(-time.Hour))).Exec(ctx)
+		},
+		func() (int, error) {
+			return s.ent.AuditLog.Delete().Where(auditlog.CreatedAtLTE(now.Add(-auditRetention))).Exec(ctx)
+		},
 	}
-	for _, st := range stmts {
-		if _, err := s.db.ExecContext(ctx, st.q, st.args...); err != nil {
+	for _, step := range steps {
+		if _, err := step(); err != nil {
 			return err
 		}
 	}
