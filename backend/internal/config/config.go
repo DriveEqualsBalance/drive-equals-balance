@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"errors"
 	"fmt"
+	"net/url"
 	"strconv"
 	"strings"
 
@@ -18,6 +19,7 @@ type Config struct {
 	Port               string
 	PublicOrigin       string
 	DBPath             string
+	DatabaseURL        string // Postgres connection URL
 	SessionCookie      string
 	CookieSecure       bool
 	MailMode           string // console
@@ -33,6 +35,10 @@ type Config struct {
 
 // Dev reports whether this is a development build.
 func (c Config) Dev() bool { return c.Env == "development" }
+
+// DevDatabaseURL is the development default for DATABASE_URL: the local Homebrew Postgres as the
+// current OS user.
+const DevDatabaseURL = "postgres://localhost:5432/deb_dev?sslmode=disable"
 
 const devSecret = "dev-only-secret-change-me-in-any-shared-environment"
 
@@ -75,6 +81,11 @@ func Load(getenv func(string) string) (Config, error) {
 	c.Port = get("PORT", "8080")
 	c.PublicOrigin = strings.TrimRight(get("PUBLIC_ORIGIN", "http://localhost:3000"), "/")
 	c.DBPath = get("DB_PATH", "data/dev.db")
+	defDB := ""
+	if dev {
+		defDB = DevDatabaseURL
+	}
+	c.DatabaseURL = get("DATABASE_URL", defDB)
 	c.CookieSecure = boolv("COOKIE_SECURE", !dev)
 	defCookie := "__Host-deb_session"
 	if !c.CookieSecure {
@@ -138,11 +149,41 @@ func (c Config) Validate() error {
 		if len(c.ServerSecret) < 32 || string(c.ServerSecret) == devSecret {
 			errs = append(errs, errors.New("SERVER_SECRET must be set (32+ bytes) outside development"))
 		}
+		if err := checkDatabaseURL(c.DatabaseURL); err != nil {
+			errs = append(errs, err)
+		}
 		if c.Argon2.Memory < auth.DefaultParams.Memory || c.Argon2.Time < auth.DefaultParams.Time {
 			errs = append(errs, errors.New("ARGON2 parameters below the OWASP minimum outside development"))
 		}
 	}
 	return errors.Join(errs...)
+}
+
+// checkDatabaseURL refuses, outside development, a missing DATABASE_URL or one that allows a
+// plaintext connection: sslmode must be require, verify-ca or verify-full (libpq's default,
+// prefer, silently falls back to plaintext, and so do allow and disable).
+func checkDatabaseURL(raw string) error {
+	if raw == "" {
+		return errors.New("DATABASE_URL must be set outside development")
+	}
+	mode := ""
+	if u, err := url.Parse(raw); err == nil && u.Scheme != "" {
+		mode = u.Query().Get("sslmode")
+	} else {
+		for _, kv := range strings.Fields(raw) { // key=value form
+			if k, v, ok := strings.Cut(kv, "="); ok && k == "sslmode" {
+				mode = strings.Trim(v, "'")
+			}
+		}
+	}
+	switch mode {
+	case "require", "verify-ca", "verify-full":
+		return nil
+	case "":
+		return errors.New("DATABASE_URL must set sslmode=require (or verify-ca/verify-full) outside development")
+	default:
+		return fmt.Errorf("DATABASE_URL sslmode=%s is not allowed outside development (use require, verify-ca or verify-full)", mode)
+	}
 }
 
 // SubKey derives a purpose-specific key from SERVER_SECRET, so one secret feeds the throttle

@@ -15,13 +15,19 @@ import (
 
 // runReal opens and migrates the database, then runs a subcommand (seed, invite) or the server.
 func runReal(cfg config.Config, args []string) error {
-	conn, err := db.Open(cfg.DBPath)
+	if len(args) > 0 && args[0] == "migrate" {
+		if len(args) != 1 {
+			return fmt.Errorf("usage: go run . migrate")
+		}
+		return runMigrate(cfg)
+	}
+	conn, err := db.OpenSQLite(cfg.DBPath)
 	if err != nil {
 		return fmt.Errorf("open database %s: %w", cfg.DBPath, err)
 	}
 	defer conn.Close()
 	ctx := context.Background()
-	if err := db.Migrate(ctx, conn); err != nil {
+	if err := db.MigrateSQLite(ctx, conn); err != nil {
 		return fmt.Errorf("migrate: %w", err)
 	}
 	srv := server.New(server.Options{Config: cfg, DB: conn, Mailer: &mail.Console{W: os.Stdout}})
@@ -44,7 +50,7 @@ func runReal(cfg config.Config, args []string) error {
 			log.Printf("invited %s", args[1])
 			return nil
 		default:
-			return fmt.Errorf("unknown command %q (want seed or invite)", args[0])
+			return fmt.Errorf("unknown command %q (want migrate, seed or invite)", args[0])
 		}
 	}
 
@@ -55,4 +61,25 @@ func runReal(cfg config.Config, args []string) error {
 	}
 	log.Printf("env=%s origin=%s db=%s cookie=%s signup=%s mail=%s", cfg.Env, cfg.PublicOrigin, cfg.DBPath, cfg.SessionCookie, cfg.SignupMode, cfg.MailMode)
 	return serve(cfg.Port, srv.Handler(), func(ctx context.Context) { srv.RunCleanup(ctx, time.Hour) })
+}
+
+// runMigrate applies the pending Postgres migrations (migrations/) to DATABASE_URL and exits.
+func runMigrate(cfg config.Config) error {
+	ctx := context.Background()
+	client, conn, err := db.Open(ctx, cfg.DatabaseURL)
+	if err != nil {
+		return fmt.Errorf("open database %s: %w", db.Redact(cfg.DatabaseURL), err)
+	}
+	defer client.Close()
+	ran, err := db.Migrate(ctx, conn)
+	for _, name := range ran {
+		log.Printf("applied %s", name)
+	}
+	if err != nil {
+		return fmt.Errorf("migrate: %w", err)
+	}
+	if len(ran) == 0 {
+		log.Printf("%s is up to date", db.Redact(cfg.DatabaseURL))
+	}
+	return nil
 }

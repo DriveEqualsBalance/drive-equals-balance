@@ -66,12 +66,12 @@ func newHarness(t *testing.T, mutate ...func(*config.Config)) *harness {
 	for _, m := range mutate {
 		m(&cfg)
 	}
-	conn, err := db.Open(filepath.Join(t.TempDir(), "test.db"))
+	conn, err := db.OpenSQLite(filepath.Join(t.TempDir(), "test.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { conn.Close() })
-	if err := db.Migrate(context.Background(), conn); err != nil {
+	if err := db.MigrateSQLite(context.Background(), conn); err != nil {
 		t.Fatal(err)
 	}
 	clk := &clock{t: time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)}

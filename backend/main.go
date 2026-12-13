@@ -2,6 +2,7 @@
 //
 //	go run .                 the real server on :8080 (SQLite in data/dev.db, mail printed to stdout)
 //	go run . -stub           fixtures only, no database, on :8090 (for frontend work)
+//	go run . migrate         apply pending Postgres migrations (migrations/) to DATABASE_URL
 //	go run . seed            upsert the content catalogue
 //	go run . invite <email>  add an address to the invite list (SIGNUP_MODE=invite)
 //

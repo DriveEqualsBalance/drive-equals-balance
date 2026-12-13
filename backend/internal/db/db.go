@@ -1,5 +1,5 @@
-// Package db opens the SQLite database (modernc.org/sqlite, pure Go) and applies the embedded
-// migrations.
+// Package db opens the database and applies migrations. Postgres (postgres.go) is replacing the
+// SQLite code in this file (modernc.org/sqlite, pure Go), which goes once every handler is on ent.
 package db
 
 import (
@@ -21,9 +21,9 @@ import (
 //go:embed migrations/*.sql
 var migrations embed.FS
 
-// Open opens (creating if needed) the database at path, with foreign keys on, WAL, a busy timeout
+// OpenSQLite opens (creating if needed) the database at path, with foreign keys on, WAL, a busy timeout
 // and IMMEDIATE transactions (so concurrent writers queue instead of failing).
-func Open(path string) (*sql.DB, error) {
+func OpenSQLite(path string) (*sql.DB, error) {
 	if dir := filepath.Dir(path); dir != "." {
 		if err := os.MkdirAll(dir, 0o700); err != nil {
 			return nil, err
@@ -49,9 +49,9 @@ func Open(path string) (*sql.DB, error) {
 	return db, nil
 }
 
-// Migrate applies every migrations/NNNN_*.sql not yet recorded in schema_migrations, each in its
+// MigrateSQLite applies every migrations/NNNN_*.sql not yet recorded in schema_migrations, each in its
 // own transaction.
-func Migrate(ctx context.Context, db *sql.DB) error {
+func MigrateSQLite(ctx context.Context, db *sql.DB) error {
 	if _, err := db.ExecContext(ctx, `CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, applied_at INTEGER NOT NULL)`); err != nil {
 		return err
 	}
