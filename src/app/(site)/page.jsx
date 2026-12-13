@@ -11,7 +11,7 @@ import SiteFooter from '@/components/SiteFooter'
 import SiteNav from '@/components/SiteNav'
 import YouTubeEmbed from '@/components/YouTubeEmbed'
 import { BOOK_LESSON_URL, DRIVING_SCHOOL_TV_URL, YOUTUBE_VIDEOS_URL } from '@/lib/site-links'
-import { r1SeriesPageUrl } from '@/lib/site-urls'
+import { loginUrl, membersUrl, r1SeriesPageUrl, signupUrl } from '@/lib/site-urls'
 import TextLink from '@/components/TextLink'
 
 export const metadata = pageMetadata({
@@ -71,9 +71,15 @@ export default function HomePage() {
               Book a lesson
             </a>
           </li>
-          <li>
+          {/* Static page: both are in the HTML, the sign-in hint shows one (utilities/auth.css). */}
+          <li data-show-when="out">
             <a href="#lessons" className="button button--secondary">
               Watch free lessons
+            </a>
+          </li>
+          <li data-show-when="in">
+            <a href={membersUrl} className="button button--secondary">
+              Members area
             </a>
           </li>
         </ul>
@@ -215,6 +221,36 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+      </section>
+
+      <section id="members" className="section" aria-labelledby="members-heading">
+        <h2 id="members-heading" className="section__title">
+          Members
+        </h2>
+        <div className="members-promo" data-show-when="out">
+          <p className="members-promo__lede">
+            Get more with a free account: extra lessons, test-route breakdowns and guides, and a record of the
+            lessons you’ve finished. All you need is an email address.
+          </p>
+          <div className="members-promo__actions">
+            <a href={signupUrl} className="button button--primary">
+              Create a free account
+            </a>
+            <p className="members-promo__aside">
+              Already a member? <TextLink href={loginUrl}>Log in</TextLink>
+            </p>
+          </div>
+        </div>
+        <div className="members-promo" data-show-when="in">
+          <p className="members-promo__lede">
+            Your member lessons, test-route breakdowns and guides are in the members area.
+          </p>
+          <div className="members-promo__actions">
+            <a href={membersUrl} className="button button--primary">
+              Go to the members area
+            </a>
+          </div>
+        </div>
       </section>
 
       <PartnerSection />

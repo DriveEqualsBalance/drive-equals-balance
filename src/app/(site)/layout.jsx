@@ -14,7 +14,8 @@ export const metadata = sharedMetadata
  */
 export default function SiteLayout({ children }) {
   return (
-    <html lang="en" className={displayFont.variable}>
+    // SiteNav's pre-paint script may add data-auth="in" here from the sign-in hint (this element only).
+    <html lang="en" className={displayFont.variable} suppressHydrationWarning>
       <body>
         <div id="app">{children}</div>
         <ConsentBanner />

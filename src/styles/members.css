@@ -23,3 +23,4 @@
 @import './components/notice.css' layer(components);
 @import './pages/members.css' layer(pages);
 @import './utilities/visually-hidden.css' layer(utilities);
+@import './utilities/auth.css' layer(utilities);

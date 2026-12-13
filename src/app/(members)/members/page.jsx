@@ -6,19 +6,28 @@ export const metadata = { title: 'Members — Drive Equals Balance' }
 
 const PATH = '/members/'
 
-export default async function MembersPage() {
+export default async function MembersPage({ searchParams }) {
   const { user } = await requireMember(PATH)
   const { data } = await getForMember('/api/content', PATH)
   const items = Array.isArray(data?.items) ? data.items : []
-  const done = items.filter((item) => item.completed).length
+  // Progress counts only what this member can open: locked items aren't theirs to finish.
+  const open = items.filter((item) => !item.locked)
+  const done = open.filter((item) => item.completed).length
+  // Set by /verify-email/ right after sign-up (VerifyEmailForm.jsx).
+  const isNew = (await searchParams)?.welcome === '1'
+  const greeting = isNew ? 'Welcome' : 'Welcome back'
 
   return (
     <PageShell currentPage="members" signedIn user={user} width="wide" labelledBy="members-title">
       <header className="member-hero">
-        <h1 id="members-title">{user.name ? `Welcome back, ${user.name}` : 'Welcome back'}</h1>
+        <h1 id="members-title">{user.name ? `${greeting}, ${user.name}` : greeting}</h1>
         <p className="member-hero__lede">
           Lessons, test-route breakdowns and guides for members.
-          {items.length ? ` You’ve completed ${done} of ${items.length}.` : ''}
+          {isNew
+            ? ' Mark each one as complete when you’ve finished it, and your progress shows here.'
+            : open.length
+              ? ` You’ve completed ${done} of ${open.length}.`
+              : ''}
         </p>
       </header>
       <section className="member-catalogue" aria-labelledby="catalogue-title">

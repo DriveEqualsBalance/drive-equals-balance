@@ -170,6 +170,82 @@ html {
   background: var(--action-pressed);
 }
 
+/* ——— A group of links behind one button: "Projects" (NavGroup.jsx) ——— */
+.site-nav__group {
+  position: relative;
+}
+
+/* Looks like the links beside it; a current page inside the group colours it like a current link. */
+.site-nav__group-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0.5rem 0.6rem 0.5rem 0.75rem;
+  border: none;
+  border-radius: var(--radius-m);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition:
+    color var(--dur-fast) ease,
+    background var(--dur-fast) ease;
+}
+
+.site-nav__group-toggle:hover,
+.site-nav__group-toggle:focus-visible,
+.site-nav__group-toggle[aria-expanded='true'] {
+  background: var(--white-a12);
+}
+
+.site-nav__group-toggle--current {
+  color: var(--signal);
+  font-weight: 600;
+}
+
+.site-nav__chevron {
+  inline-size: 0.85em;
+  block-size: 0.85em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--dur-fast) ease;
+}
+
+.site-nav__group-toggle[aria-expanded='true'] .site-nav__chevron {
+  transform: rotate(180deg);
+}
+
+/* Wide screens: a panel under the button, like the account menu's. */
+.site-nav__sub {
+  position: absolute;
+  inset-block-start: calc(100% + 0.5rem);
+  inset-inline-start: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  min-inline-size: 12rem;
+  margin: 0;
+  padding: 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface-0);
+  box-shadow: var(--shadow-overlay);
+  list-style: none;
+}
+
+.site-nav__sub[hidden] {
+  display: none;
+}
+
+.site-nav__list .site-nav__sub a {
+  padding: 0.6rem 0.75rem;
+  border-radius: calc(var(--radius-m) - 2px);
+}
+
 /* ——— Account badge and its menu (AccountMenu.jsx) ——— */
 .account-menu {
   position: relative;
@@ -360,7 +436,7 @@ html {
   }
 
   .site-nav--menu-open .site-nav__menu {
-    max-block-size: 24rem;
+    max-block-size: 32rem;
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
@@ -388,6 +464,38 @@ html {
   .site-nav__list a:hover,
   .site-nav__list a:focus-visible {
     background: var(--white-a08);
+  }
+
+  /* In the menu sheet the group opens in place: a full-width row, its links indented under it. */
+  .site-nav__group-toggle {
+    justify-content: space-between;
+    box-sizing: border-box;
+    inline-size: 100%;
+    padding: 0.75rem clamp(16px, 3vw, 28px);
+    border-radius: 0;
+    font-size: 1rem;
+    text-align: start;
+  }
+
+  .site-nav__group-toggle:hover,
+  .site-nav__group-toggle:focus-visible,
+  .site-nav__group-toggle[aria-expanded='true'] {
+    background: var(--white-a08);
+  }
+
+  .site-nav__sub {
+    position: static;
+    min-inline-size: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .site-nav__list .site-nav__sub a {
+    padding: 0.75rem clamp(16px, 3vw, 28px) 0.75rem calc(clamp(16px, 3vw, 28px) + 1rem);
+    border-radius: 0;
   }
 
   .site-nav__list a.site-nav__link--cta {

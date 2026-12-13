@@ -69,7 +69,8 @@ export default function VerifyEmailForm({ devHint }) {
       await api('POST', '/api/auth/verify-email', { email: email.trim(), code })
       forgetPendingEmail()
       setStatus({ message: 'Email verified. Taking you to the members area…', kind: 'success' })
-      window.location.assign(takePendingNext() || membersUrl)
+      // A brand-new member: /members/ greets them with "Welcome" rather than "Welcome back".
+      window.location.assign(takePendingNext() || `${membersUrl}?welcome=1`)
     } catch (error) {
       setPending(false)
       if (error instanceof ApiError && error.code === 'invalid_token') {

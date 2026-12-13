@@ -60,6 +60,46 @@ test.describe('mobile menu', () => {
   })
 })
 
+test.describe('Projects in the nav', () => {
+  test('opens to Project R1, marks it current on its page, and Escape closes it', async ({ page }) => {
+    await openPage(page, '/r1-series/')
+    const nav = page.getByRole('navigation', { name: 'Site' })
+    // At 768px and below the links sit behind the menu button.
+    const menu = page.getByRole('button', { name: 'Menu' })
+    const inSheet = await menu.isVisible()
+    if (inSheet) await menu.click()
+    const projects = nav.getByRole('button', { name: 'Projects' })
+    await expect(projects).toHaveAttribute('aria-expanded', 'false')
+    await expect(nav.getByRole('link', { name: 'Project R1' })).toBeHidden()
+
+    await projects.click()
+    await expect(projects).toHaveAttribute('aria-expanded', 'true')
+    const r1 = nav.getByRole('link', { name: 'Project R1' })
+    await expect(r1).toHaveAttribute('href', '/r1-series.html')
+    await expect(r1).toHaveAttribute('aria-current', 'page')
+
+    await r1.focus()
+    await page.keyboard.press('Escape')
+    await expect(projects).toHaveAttribute('aria-expanded', 'false')
+    await expect(projects).toBeFocused()
+    // On phones Escape closes the group only, not the menu around it.
+    if (inSheet) await expect(menu).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  test('a click outside closes it', async ({ page }) => {
+    await openPage(page, '/')
+    const menu = page.getByRole('button', { name: 'Menu' })
+    if (await menu.isVisible()) await menu.click()
+    const projects = page.getByRole('navigation', { name: 'Site' }).getByRole('button', { name: 'Projects' })
+    await projects.click()
+    await expect(projects).toHaveAttribute('aria-expanded', 'true')
+    // Near the bottom, clear of the menu sheet on narrow screens.
+    await page.mouse.click(10, page.viewportSize().height - 20)
+    // On narrow screens the click closes the menu sheet too, which hides the button from role queries.
+    await expect(page.locator('.site-nav__group-toggle')).toHaveAttribute('aria-expanded', 'false')
+  })
+})
+
 test.describe('account in the nav', () => {
   test('signed out: the nav offers "Log in" and no account badge', async ({ page }) => {
     await openPage(page, '/test-plan/')
@@ -122,6 +162,49 @@ test.describe('account in the nav', () => {
     const cookies = await page.context().cookies()
     expect(cookies.find((cookie) => cookie.name === 'deb_session')).toBeUndefined()
     await expect(page.locator('header.site-nav')).toHaveAttribute('data-auth', 'out')
+  })
+})
+
+test.describe('members on the home page and the members area', () => {
+  test('signed out: the home page offers a free account and keeps "Watch free lessons" in the hero', async ({ page }) => {
+    await openPage(page, '/')
+    const section = page.locator('#members')
+    await expect(section.getByRole('link', { name: 'Create a free account' })).toHaveAttribute('href', '/signup/')
+    await expect(section.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login/')
+    await expect(section.getByRole('link', { name: 'Go to the members area' })).toBeHidden()
+    await expect(page.locator('.hero__actions').getByRole('link', { name: 'Watch free lessons' })).toBeVisible()
+    await expect(page.locator('.hero__actions').getByRole('link', { name: 'Members area' })).toBeHidden()
+  })
+
+  test('signed in (hint): the home page links to the members area before any script runs', async ({ page }) => {
+    await page.context().addCookies([{ name: 'deb_signed_in', value: '1', domain: 'localhost', path: '/' }])
+    await page.addInitScript(() => {
+      document.addEventListener('DOMContentLoaded', () => {
+        window.__htmlAuthBeforeHydration = document.documentElement.dataset.auth
+      })
+    })
+    await openPage(page, '/')
+    expect(await page.evaluate(() => window.__htmlAuthBeforeHydration)).toBe('in')
+    const section = page.locator('#members')
+    await expect(section.getByRole('link', { name: 'Go to the members area' })).toHaveAttribute('href', '/members/')
+    await expect(section.getByRole('link', { name: 'Create a free account' })).toBeHidden()
+    await expect(page.locator('.hero__actions').getByRole('link', { name: 'Members area' })).toBeVisible()
+    await expect(page.locator('.hero__actions').getByRole('link', { name: 'Watch free lessons' })).toBeHidden()
+  })
+
+  test('progress counts only the items the member can open', async ({ page }) => {
+    await signIn(page)
+    await openPage(page, '/members/')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome back, Sam')
+    // Mock catalogue: two open items (one completed) and one locked item.
+    await expect(page.locator('.member-hero__lede')).toContainText('You’ve completed 1 of 2.')
+  })
+
+  test('a brand-new member is welcomed, not welcomed back', async ({ page }) => {
+    await signIn(page)
+    await openPage(page, '/members/?welcome=1')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome, Sam')
+    await expect(page.locator('.member-hero__lede')).not.toContainText('You’ve completed')
   })
 })
 

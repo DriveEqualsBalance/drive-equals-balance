@@ -1,12 +1,13 @@
 'use client'
 
-import { useRef, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
 import Image from 'next/image'
 import logo from '@/assets/logo.png'
 import { useSiteNav } from '@/hooks/useSiteNav'
 import { homeUrl, loginUrl, r1SeriesPageUrl, testPlanUrl } from '@/lib/site-urls'
 import { BOOK_LESSON_URL } from '@/lib/site-links'
 import AccountMenu from './AccountMenu'
+import NavGroup from './NavGroup'
 
 /*
  * Sign-in state for statically prerendered pages: Go sets a display-only, non-HttpOnly
@@ -14,15 +15,18 @@ import AccountMenu from './AccountMenu'
  * a stale hint only leads to /login/. The inline script below applies it before first paint,
  * so the nav shows the account badge or "Log in" without a flash; CSS picks the label from
  * `<header data-auth>`. After hydration React reads the same cookie, so the two agree.
+ * The script and an effect also copy the state to `<html data-auth>`, so page content can switch
+ * too: `data-show-when="in"` / `"out"` (src/styles/utilities/auth.css).
  */
 const HINT_RE = /(?:^|;\s*)deb_signed_in=1(?:;|$)/
-const HINT_SCRIPT = `(function(){var s=document.currentScript;try{if(${HINT_RE}.test(document.cookie))s.parentNode.setAttribute('data-auth','in')}catch(e){}})()`
+const HINT_SCRIPT = `(function(){var s=document.currentScript;try{if(${HINT_RE}.test(document.cookie)){s.parentNode.setAttribute('data-auth','in');document.documentElement.setAttribute('data-auth','in')}}catch(e){}})()`
 const noSubscribe = () => () => {}
 const readHint = () => HINT_RE.test(document.cookie)
 const serverHint = () => false
 
 /**
- * Shared fixed site navigation (same links on every page). Signed out, the last link is "Log in";
+ * Shared fixed site navigation (same links on every page). Project R1 sits under a "Projects"
+ * group (NavGroup.jsx). Signed out, the last link is "Log in";
  * signed in, an account badge at the right-hand end opens Members area, Account settings and Log out.
  * @param {object} props
  * @param {'home' | 'project-r1' | 'test-plan' | 'members' | 'account' | 'login' | 'legal'} props.currentPage sets aria-current on the matching link
@@ -40,6 +44,11 @@ export default function SiteNav({ currentPage, theme, signedIn, user }) {
   const hint = useSyncExternalStore(noSubscribe, readHint, serverHint)
   const knowsSession = typeof signedIn === 'boolean'
   const auth = (knowsSession ? signedIn : hint) ? 'in' : 'out'
+
+  // <html> isn't rendered by this component, so keep its copy in step after hydration.
+  useEffect(() => {
+    document.documentElement.setAttribute('data-auth', auth)
+  }, [auth])
 
   const className = [
     'site-nav',
@@ -86,11 +95,11 @@ export default function SiteNav({ currentPage, theme, signedIn, user }) {
             <li>
               <a href={`${homeUrl}#lessons`}>Lessons</a>
             </li>
-            <li>
-              <a href={r1SeriesPageUrl} aria-current={current('project-r1')}>
-                Project R1
-              </a>
-            </li>
+            <NavGroup
+              label="Projects"
+              menuOpen={menuOpen}
+              links={[{ href: r1SeriesPageUrl, label: 'Project R1', current: currentPage === 'project-r1' }]}
+            />
             <li>
               <a href={testPlanUrl} aria-current={current('test-plan')}>
                 Test plan

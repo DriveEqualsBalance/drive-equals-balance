@@ -102,3 +102,30 @@
 .featured__placeholder > .button {
   margin-top: 1.5rem;
 }
+
+/* Members (home): sign-up pitch when signed out, a way back in when signed in (data-show-when). */
+.members-promo {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  max-width: var(--measure);
+}
+
+.members-promo__lede {
+  margin: 0;
+  font-size: var(--step-1);
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.members-promo__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.members-promo__aside {
+  margin: 0;
+  color: var(--text-muted);
+}
