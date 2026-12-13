@@ -6,28 +6,49 @@ import (
 	"log"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
+
+	entcontent "github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/content"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/content"
 )
 
 // Seed upserts the catalogue in content.Seed (Markdown rendered and sanitised here, at seed time).
 // Existing rows keep their id and first publish date.
 func (s *Server) Seed(ctx context.Context) error {
-	now := ms(s.now())
+	now := s.now()
 	for _, it := range content.Seed {
-		var html any
+		var html *string
 		if it.BodyMarkdown != "" {
 			h, err := content.RenderMarkdown(it.BodyMarkdown)
 			if err != nil {
 				return fmt.Errorf("render %s: %w", it.Slug, err)
 			}
-			html = h
+			html = &h
 		}
-		if _, err := s.db.ExecContext(ctx, `INSERT INTO content (id, slug, title, summary, kind, required_tier, body_md, body_html, published_at, sort_order)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-			ON CONFLICT(slug) DO UPDATE SET title = excluded.title, summary = excluded.summary, kind = excluded.kind,
-				required_tier = excluded.required_tier, body_md = excluded.body_md, body_html = excluded.body_html,
-				published_at = COALESCE(content.published_at, excluded.published_at), sort_order = excluded.sort_order`,
-			newID("cnt"), it.Slug, it.Title, it.Summary, it.Kind, it.RequiredTier, it.BodyMarkdown, html, now, it.SortOrder); err != nil {
+		err := s.ent.Content.Create().
+			SetID(newID("cnt")).
+			SetSlug(it.Slug).
+			SetTitle(it.Title).
+			SetSummary(it.Summary).
+			SetKind(entcontent.Kind(it.Kind)).
+			SetRequiredTier(it.RequiredTier).
+			SetBodyMd(it.BodyMarkdown).
+			SetNillableBodyHTML(html).
+			SetPublishedAt(now).
+			SetSortOrder(it.SortOrder).
+			OnConflict(
+				sql.ConflictColumns(entcontent.FieldSlug),
+				sql.ResolveWith(func(u *sql.UpdateSet) {
+					for _, f := range []string{entcontent.FieldTitle, entcontent.FieldSummary, entcontent.FieldKind,
+						entcontent.FieldRequiredTier, entcontent.FieldBodyMd, entcontent.FieldBodyHTML, entcontent.FieldSortOrder} {
+						u.SetExcluded(f)
+					}
+					// Keep the first publish date.
+					u.Set(entcontent.FieldPublishedAt, sql.Expr(`COALESCE("content"."published_at", "excluded"."published_at")`))
+				}),
+			).
+			Exec(ctx)
+		if err != nil {
 			return fmt.Errorf("seed %s: %w", it.Slug, err)
 		}
 	}
@@ -36,12 +57,9 @@ func (s *Server) Seed(ctx context.Context) error {
 
 // SeedIfEmpty seeds when the content table is empty (development convenience).
 func (s *Server) SeedIfEmpty(ctx context.Context) error {
-	var n int
-	if err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM content`).Scan(&n); err != nil {
+	has, err := s.ent.Content.Query().Exist(ctx)
+	if err != nil || has {
 		return err
-	}
-	if n > 0 {
-		return nil
 	}
 	return s.Seed(ctx)
 }

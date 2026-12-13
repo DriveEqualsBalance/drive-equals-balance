@@ -1,5 +1,5 @@
-// Package server is the real members API: SQLite-backed handlers for every route in
-// internal/api's table.
+// Package server is the real members API: Postgres-backed handlers (through ent) for every route
+// in internal/api's table.
 package server
 
 import (
@@ -8,14 +8,18 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"database/sql"
+	"encoding/binary"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"log"
 	"net/http"
 	"strings"
 	"sync/atomic"
 	"time"
 
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/emailsend"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/api"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/auth"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/config"
@@ -45,7 +49,8 @@ const (
 // Server implements api.Endpoints and api.SessionResolver.
 type Server struct {
 	cfg     config.Config
-	db      *sql.DB
+	ent     *ent.Client
+	db      *sql.DB // the same pool as ent; for queries not yet ported to ent
 	mailer  mail.Mailer
 	now     func() time.Time
 	hasher  *auth.Hasher
@@ -66,7 +71,8 @@ type Server struct {
 // Options configures New. Now and Mailer default to time.Now and a console mailer on stdout.
 type Options struct {
 	Config config.Config
-	DB     *sql.DB
+	Client *ent.Client
+	DB     *sql.DB // the pool behind Client
 	Mailer mail.Mailer
 	Now    func() time.Time
 }
@@ -82,6 +88,7 @@ func New(o Options) *Server {
 	c := o.Config
 	return &Server{
 		cfg:         c,
+		ent:         o.Client,
 		db:          o.DB,
 		mailer:      o.Mailer,
 		now:         o.Now,
@@ -141,8 +148,30 @@ func (s *Server) fail(w http.ResponseWriter, r *http.Request, err error) {
 	api.InternalError(w)
 }
 
-// withTx runs fn in a transaction.
-func (s *Server) withTx(ctx context.Context, fn func(tx *sql.Tx) error) error {
+// withTx runs fn in an ent transaction: committed if fn returns nil, rolled back if it returns an
+// error or panics.
+func (s *Server) withTx(ctx context.Context, fn func(tx *ent.Tx) error) (err error) {
+	tx, err := s.ent.Tx(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		if v := recover(); v != nil {
+			tx.Rollback()
+			panic(v)
+		}
+	}()
+	if err := fn(tx); err != nil {
+		if rerr := tx.Rollback(); rerr != nil {
+			err = errors.Join(err, rerr)
+		}
+		return err
+	}
+	return tx.Commit()
+}
+
+// withSQLTx runs fn in a database/sql transaction (for code not yet ported to ent).
+func (s *Server) withSQLTx(ctx context.Context, fn func(tx *sql.Tx) error) error {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return err
@@ -159,48 +188,71 @@ var errStale = errors.New("stale")
 
 // audit records a security event. It never fails the request.
 func (s *Server) audit(r *http.Request, userID, event string) {
-	var uid any
-	if userID != "" {
-		uid = userID
-	}
-	ipHash := hex.EncodeToString(mac(s.keyIP, api.ClientIP(r)))[:32]
 	ua := r.UserAgent()
 	if len(ua) > 200 {
 		ua = ua[:200]
 	}
-	if _, err := s.db.ExecContext(context.WithoutCancel(r.Context()),
-		`INSERT INTO audit_log (id, user_id, event, ip_hash, user_agent, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
-		newID("aud"), uid, event, ipHash, ua, ms(s.now())); err != nil {
+	c := s.ent.AuditLog.Create().
+		SetID(newID("aud")).
+		SetEvent(event).
+		SetIPHash(hex.EncodeToString(mac(s.keyIP, api.ClientIP(r)))[:32]).
+		SetUserAgent(ua).
+		SetCreatedAt(s.now())
+	if userID != "" {
+		c.SetUserID(userID)
+	}
+	if err := c.Exec(context.WithoutCancel(r.Context())); err != nil {
 		log.Printf("audit %s: %v", event, err)
 	}
 }
 
 // sendLimited sends the message built by build, unless the address has had mailPerHour emails in
 // the last hour. build runs only when the quota allows (so a new code isn't issued, invalidating
-// the previous one, when nothing will be sent). Errors are logged, never returned to the caller,
-// so responses don't differ.
-func (s *Server) sendLimited(ctx context.Context, emailNorm string, build func() (mail.Message, error)) {
+// the previous one, when nothing will be sent), inside the quota's transaction. Errors are
+// logged, never returned to the caller, so responses don't differ.
+func (s *Server) sendLimited(ctx context.Context, emailNorm string, build func(tx *ent.Tx) (mail.Message, error)) {
 	ctx = context.WithoutCancel(ctx)
 	key := mac(s.keyEmail, emailNorm)
-	now := s.now()
-	var n int
-	if err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM email_sends WHERE key = ? AND sent_at > ?`, key, ms(now.Add(-time.Hour))).Scan(&n); err != nil {
+	var m mail.Message
+	send := false
+	err := s.withTx(ctx, func(tx *ent.Tx) error {
+		// Serialise count-then-insert per address. Under READ COMMITTED two requests at 4 of 5 would
+		// otherwise both count 4 and both send. The lock is released at commit or rollback.
+		// (Hand-written SQL: ent has no advisory-lock builder.)
+		if _, err := tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock($1)`, quotaLockKey(key)); err != nil {
+			return err
+		}
+		now := s.now()
+		n, err := tx.EmailSend.Query().Where(emailsend.Key(key), emailsend.SentAtGT(now.Add(-time.Hour))).Count(ctx)
+		if err != nil {
+			return err
+		}
+		if n >= mailPerHour {
+			log.Printf("mail quota reached for an address; not sending")
+			return nil
+		}
+		if m, err = build(tx); err != nil {
+			return fmt.Errorf("build: %w", err)
+		}
+		if err := tx.EmailSend.Create().SetKey(key).SetSentAt(now).Exec(ctx); err != nil {
+			return err
+		}
+		send = true
+		return nil
+	})
+	if err != nil {
 		log.Printf("mail quota: %v", err)
 		return
 	}
-	if n >= mailPerHour {
-		log.Printf("mail quota reached for an address; not sending")
-		return
+	if send {
+		s.send(ctx, m)
 	}
-	m, err := build()
-	if err != nil {
-		log.Printf("mail build: %v", err)
-		return
-	}
-	if _, err := s.db.ExecContext(ctx, `INSERT INTO email_sends (key, sent_at) VALUES (?, ?)`, key, ms(now)); err != nil {
-		log.Printf("mail quota insert: %v", err)
-	}
-	s.send(ctx, m)
+}
+
+// quotaLockKey maps an address's quota key to a pg_advisory_xact_lock key (its first 8 bytes). A
+// collision with another address or lock only makes one wait briefly for the other.
+func quotaLockKey(key []byte) int64 {
+	return int64(binary.BigEndian.Uint64(key[:8]))
 }
 
 // send sends a notification without the quota (password changed, locked, deleted).

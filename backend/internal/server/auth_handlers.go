@@ -10,6 +10,11 @@ import (
 	"strings"
 	"time"
 
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/emailtoken"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/invite"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/session"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/user"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/api"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/auth"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/mail"
@@ -25,7 +30,7 @@ func (s *Server) Me(w http.ResponseWriter, r *http.Request) {
 		api.WriteJSON(w, http.StatusOK, map[string]any{"user": nil})
 		return
 	}
-	u, err := s.userByID(r.Context(), s.db, p.UserID)
+	u, err := s.userByID(r.Context(), s.ent, p.UserID)
 	if err != nil {
 		s.fail(w, r, err)
 		return
@@ -92,7 +97,7 @@ func (s *Server) SignUp(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	u, err := s.userByEmail(ctx, s.db, norm)
+	u, err := s.userByEmail(ctx, s.ent, norm)
 	if err != nil {
 		s.fail(w, r, err)
 		return
@@ -100,17 +105,22 @@ func (s *Server) SignUp(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case u == nil:
 		id := newID("usr")
-		now := ms(s.now())
-		err := s.withTx(ctx, func(tx *sql.Tx) error {
-			if _, err := tx.ExecContext(ctx, `INSERT INTO users (id, email, email_norm, name, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)`,
-				id, display, norm, name, now, now); err != nil {
+		now := s.now()
+		err := s.withTx(ctx, func(tx *ent.Tx) error {
+			if err := tx.User.Create().
+				SetID(id).
+				SetEmail(display).
+				SetEmailNorm(norm).
+				SetNillableName(name).
+				SetCreatedAt(now).
+				SetUpdatedAt(now).
+				Exec(ctx); err != nil {
 				return err
 			}
-			_, err := tx.ExecContext(ctx, `INSERT INTO password_credentials (user_id, hash, updated_at) VALUES (?, ?, ?)`, id, hash, now)
-			return err
+			return tx.PasswordCredential.Create().SetUserID(id).SetHash(hash).SetUpdatedAt(now).Exec(ctx)
 		})
 		if err != nil {
-			if strings.Contains(err.Error(), "UNIQUE") { // a concurrent sign-up for the same address won
+			if ent.IsConstraintError(err) { // a concurrent sign-up for the same address won (unique email_norm)
 				api.WriteJSON(w, http.StatusAccepted, accepted)
 				return
 			}
@@ -130,15 +140,14 @@ func (s *Server) SignUp(w http.ResponseWriter, r *http.Request) {
 				s.fail(w, r, err)
 				return
 			}
-			s.sendLimited(ctx, norm, func() (mail.Message, error) { return mail.InviteOnly(display), nil })
+			s.sendLimited(ctx, norm, func(*ent.Tx) (mail.Message, error) { return mail.InviteOnly(display), nil })
 			break
 		}
 		s.sendVerifyCode(ctx, id, display, norm)
 	case !u.verified():
 		// Replace the pending password, so whoever controls the inbox decides it (a squatter can't
 		// pre-register an address and keep it).
-		if _, err := s.db.ExecContext(ctx, `INSERT INTO password_credentials (user_id, hash, updated_at) VALUES (?, ?, ?)
-			ON CONFLICT(user_id) DO UPDATE SET hash = excluded.hash, updated_at = excluded.updated_at`, u.ID, hash, ms(s.now())); err != nil {
+		if err := s.setPassword(ctx, s.ent, u.ID, hash, s.now()); err != nil {
 			s.fail(w, r, err)
 			return
 		}
@@ -146,14 +155,14 @@ func (s *Server) SignUp(w http.ResponseWriter, r *http.Request) {
 	default:
 		// Verified account: the submitted password is discarded and the owner is told.
 		s.audit(r, u.ID, "signup.duplicate")
-		s.sendLimited(ctx, norm, func() (mail.Message, error) { return mail.AlreadyRegistered(u.Email, s.cfg.PublicOrigin), nil })
+		s.sendLimited(ctx, norm, func(*ent.Tx) (mail.Message, error) { return mail.AlreadyRegistered(u.Email, s.cfg.PublicOrigin), nil })
 	}
 	api.WriteJSON(w, http.StatusAccepted, accepted)
 }
 
 func (s *Server) sendVerifyCode(ctx context.Context, userID, to, norm string) {
-	s.sendLimited(ctx, norm, func() (mail.Message, error) {
-		code, err := s.issueVerifyCode(ctx, userID)
+	s.sendLimited(ctx, norm, func(tx *ent.Tx) (mail.Message, error) {
+		code, err := s.issueVerifyCodeTx(ctx, tx, userID)
 		return mail.VerifyCode(to, code), err
 	})
 }
@@ -163,9 +172,7 @@ func (s *Server) invited(ctx context.Context, norm string) (bool, error) {
 	if s.cfg.SignupMode != "invite" {
 		return true, nil
 	}
-	var n int
-	err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM invites WHERE email_norm = ?`, norm).Scan(&n)
-	return n > 0, err
+	return s.ent.Invite.Query().Where(invite.ID(norm)).Exist(ctx)
 }
 
 func isSixDigits(s string) bool {
@@ -204,7 +211,7 @@ func (s *Server) VerifyEmail(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ctx := r.Context()
-	u, err := s.userByEmail(ctx, s.db, norm)
+	u, err := s.userByEmail(ctx, s.ent, norm)
 	if err != nil {
 		s.fail(w, r, err)
 		return
@@ -213,14 +220,11 @@ func (s *Server) VerifyEmail(w http.ResponseWriter, r *http.Request) {
 		api.InvalidToken(w)
 		return
 	}
-	var tokID string
-	var stored []byte
-	var attempts int
-	var expires int64
-	err = s.db.QueryRowContext(ctx, `SELECT id, token_hash, attempts, expires_at FROM email_tokens
-		WHERE user_id = ? AND purpose = 'verify_email' AND used_at IS NULL ORDER BY created_at DESC LIMIT 1`, u.ID).
-		Scan(&tokID, &stored, &attempts, &expires)
-	if errors.Is(err, sql.ErrNoRows) {
+	tok, err := s.ent.EmailToken.Query().
+		Where(emailtoken.UserID(u.ID), emailtoken.PurposeEQ(emailtoken.PurposeVerifyEmail), emailtoken.UsedAtIsNil()).
+		Order(ent.Desc(emailtoken.FieldCreatedAt)).
+		First(ctx)
+	if ent.IsNotFound(err) {
 		api.InvalidToken(w)
 		return
 	}
@@ -228,21 +232,26 @@ func (s *Server) VerifyEmail(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	if attempts >= verifyMaxAttempts || !s.now().Before(fromMS(expires)) {
+	tokID := tok.ID
+	if tok.Attempts >= verifyMaxAttempts || !s.now().Before(tok.ExpiresAt) {
 		api.InvalidToken(w)
 		return
 	}
-	// Count the attempt before comparing, atomically, so parallel guesses can't exceed the limit.
-	res, err := s.db.ExecContext(ctx, `UPDATE email_tokens SET attempts = attempts + 1 WHERE id = ? AND attempts < ? AND used_at IS NULL`, tokID, verifyMaxAttempts)
+	// Count the attempt before comparing, atomically (one conditional UPDATE), so parallel guesses
+	// can't exceed the limit.
+	n, err := s.ent.EmailToken.Update().
+		Where(emailtoken.ID(tokID), emailtoken.AttemptsLT(verifyMaxAttempts), emailtoken.UsedAtIsNil()).
+		AddAttempts(1).
+		Save(ctx)
 	if err != nil {
 		s.fail(w, r, err)
 		return
 	}
-	if n, _ := res.RowsAffected(); n != 1 {
+	if n != 1 {
 		api.InvalidToken(w)
 		return
 	}
-	if !hmac.Equal(stored, s.codeHash(tokID, code)) {
+	if !hmac.Equal(tok.TokenHash, s.codeHash(tokID, code)) {
 		s.audit(r, u.ID, "verify.failed")
 		api.InvalidToken(w)
 		return
@@ -253,29 +262,26 @@ func (s *Server) VerifyEmail(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !invited {
-		_, _ = s.db.ExecContext(ctx, `UPDATE email_tokens SET used_at = ? WHERE id = ?`, ms(s.now()), tokID)
+		_ = s.ent.EmailToken.UpdateOneID(tokID).SetUsedAt(s.now()).Exec(ctx)
 		s.audit(r, u.ID, "signup.closed")
 		api.SignupClosed(w)
 		return
 	}
 	var token string
 	var expiresAt time.Time
-	err = s.withTx(ctx, func(tx *sql.Tx) error {
-		now := ms(s.now())
-		res, err := tx.ExecContext(ctx, `UPDATE email_tokens SET used_at = ? WHERE id = ? AND used_at IS NULL`, now, tokID)
-		if err != nil {
+	err = s.withTx(ctx, func(tx *ent.Tx) error {
+		now := s.now()
+		if err := s.useToken(ctx, tx, tokID); err != nil {
 			return err
 		}
-		if n, _ := res.RowsAffected(); n != 1 {
-			return errStale
-		}
-		if _, err := tx.ExecContext(ctx, `UPDATE users SET email_verified_at = ?, updated_at = ? WHERE id = ?`, now, now, u.ID); err != nil {
+		if err := tx.User.UpdateOneID(u.ID).SetEmailVerifiedAt(now).SetUpdatedAt(now).Exec(ctx); err != nil {
 			return err
 		}
 		if err := s.grantMember(ctx, tx, u.ID); err != nil {
 			return err
 		}
-		token, expiresAt, err = s.createSession(ctx, tx, r, u.ID, false)
+		var err error
+		token, expiresAt, err = s.createSession(ctx, tx.Client(), r, u.ID, false)
 		return err
 	})
 	if errors.Is(err, errStale) {
@@ -288,7 +294,7 @@ func (s *Server) VerifyEmail(w http.ResponseWriter, r *http.Request) {
 	}
 	s.audit(r, u.ID, "signup.verified")
 	s.cookies.Set(w, token, expiresAt, s.now())
-	u, err = s.userByID(ctx, s.db, u.ID)
+	u, err = s.userByID(ctx, s.ent, u.ID)
 	if err != nil || u == nil {
 		s.fail(w, r, errors.Join(err, errors.New("user vanished")))
 		return
@@ -312,7 +318,7 @@ func (s *Server) ResendVerification(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ctx := r.Context()
-	u, err := s.userByEmail(ctx, s.db, norm)
+	u, err := s.userByEmail(ctx, s.ent, norm)
 	if err != nil {
 		s.fail(w, r, err)
 		return
@@ -357,11 +363,11 @@ func (s *Server) checkPassword(r *http.Request, u *userRow, norm, password strin
 	}
 
 	ok, rehash := false, false
-	if u == nil || !u.Hash.Valid {
+	if u == nil || u.Hash == nil {
 		s.dummyVerifies.Add(1)
 		err = s.hasher.VerifyDummy(ctx, password)
 	} else {
-		ok, rehash, err = s.hasher.Verify(ctx, u.Hash.String, password)
+		ok, rehash, err = s.hasher.Verify(ctx, *u.Hash, password)
 	}
 	if errors.Is(err, auth.ErrBusy) {
 		return pwBusy, time.Second, false, nil
@@ -422,7 +428,7 @@ func (s *Server) SignIn(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ctx := r.Context()
-	u, err := s.userByEmail(ctx, s.db, norm)
+	u, err := s.userByEmail(ctx, s.ent, norm)
 	if err != nil {
 		s.fail(w, r, err)
 		return
@@ -451,7 +457,7 @@ func (s *Server) SignIn(w http.ResponseWriter, r *http.Request) {
 		api.EmailNotVerified(w)
 		return
 	}
-	token, expires, err := s.createSession(ctx, s.db, r, u.ID, true)
+	token, expires, err := s.createSession(ctx, s.ent, r, u.ID, true)
 	if err != nil {
 		s.fail(w, r, err)
 		return
@@ -464,7 +470,7 @@ func (s *Server) SignIn(w http.ResponseWriter, r *http.Request) {
 // SignOut revokes the current session, if any, and clears the cookies. It is idempotent.
 func (s *Server) SignOut(w http.ResponseWriter, r *http.Request) {
 	if p, err := api.CurrentUser(r.Context()); err == nil {
-		if _, err := s.db.ExecContext(r.Context(), `DELETE FROM sessions WHERE id = ?`, p.SessionID); err != nil {
+		if _, err := s.ent.Session.Delete().Where(session.ID(p.SessionID)).Exec(r.Context()); err != nil {
 			s.fail(w, r, err)
 			return
 		}
@@ -492,7 +498,7 @@ func (s *Server) ForgotPassword(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ctx := r.Context()
-	u, err := s.userByEmail(ctx, s.db, norm)
+	u, err := s.userByEmail(ctx, s.ent, norm)
 	if err != nil {
 		s.fail(w, r, err)
 		return
@@ -505,8 +511,8 @@ func (s *Server) ForgotPassword(w http.ResponseWriter, r *http.Request) {
 		}
 	default:
 		s.audit(r, u.ID, "password.reset_requested")
-		s.sendLimited(ctx, norm, func() (mail.Message, error) {
-			token, err := s.issueResetToken(ctx, u.ID)
+		s.sendLimited(ctx, norm, func(tx *ent.Tx) (mail.Message, error) {
+			token, err := s.issueResetTokenTx(ctx, tx, u.ID)
 			return mail.ResetLink(u.Email, s.resetLink(token)), err
 		})
 	}
@@ -544,7 +550,7 @@ func (s *Server) ResetPassword(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	u, err := s.userByID(ctx, s.db, userID)
+	u, err := s.userByID(ctx, s.ent, userID)
 	if err != nil || u == nil {
 		s.fail(w, r, errors.Join(err, errors.New("reset token without user")))
 		return
@@ -565,32 +571,32 @@ func (s *Server) ResetPassword(w http.ResponseWriter, r *http.Request) {
 	}
 	var token string
 	var sessExp time.Time
-	err = s.withTx(ctx, func(tx *sql.Tx) error {
-		now := ms(s.now())
-		res, err := tx.ExecContext(ctx, `UPDATE email_tokens SET used_at = ? WHERE id = ? AND used_at IS NULL`, now, tokID)
-		if err != nil {
+	err = s.withTx(ctx, func(tx *ent.Tx) error {
+		now := s.now()
+		if err := s.useToken(ctx, tx, tokID); err != nil {
 			return err
 		}
-		if n, _ := res.RowsAffected(); n != 1 {
-			return errStale
-		}
-		if _, err := tx.ExecContext(ctx, `INSERT INTO password_credentials (user_id, hash, updated_at) VALUES (?, ?, ?)
-			ON CONFLICT(user_id) DO UPDATE SET hash = excluded.hash, updated_at = excluded.updated_at`, u.ID, hash, now); err != nil {
+		if err := s.setPassword(ctx, tx.Client(), u.ID, hash, now); err != nil {
 			return err
 		}
-		if _, err := tx.ExecContext(ctx, `UPDATE users SET email_verified_at = COALESCE(email_verified_at, ?), updated_at = ? WHERE id = ?`, now, now, u.ID); err != nil {
+		// email_verified_at = COALESCE(email_verified_at, now): a reset proves the inbox.
+		if err := tx.User.Update().Where(user.ID(u.ID), user.EmailVerifiedAtIsNil()).SetEmailVerifiedAt(now).Exec(ctx); err != nil {
+			return err
+		}
+		if err := tx.User.UpdateOneID(u.ID).SetUpdatedAt(now).Exec(ctx); err != nil {
 			return err
 		}
 		if err := s.grantMember(ctx, tx, u.ID); err != nil {
 			return err
 		}
-		if _, err := tx.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ?`, u.ID); err != nil {
+		if _, err := tx.Session.Delete().Where(session.UserID(u.ID)).Exec(ctx); err != nil {
 			return err
 		}
-		if _, err := tx.ExecContext(ctx, `UPDATE email_tokens SET used_at = ? WHERE user_id = ? AND used_at IS NULL`, now, u.ID); err != nil {
+		if err := tx.EmailToken.Update().Where(emailtoken.UserID(u.ID), emailtoken.UsedAtIsNil()).SetUsedAt(now).Exec(ctx); err != nil {
 			return err
 		}
-		token, sessExp, err = s.createSession(ctx, tx, r, u.ID, true)
+		var err error
+		token, sessExp, err = s.createSession(ctx, tx.Client(), r, u.ID, true)
 		return err
 	})
 	if errors.Is(err, errStale) {
@@ -608,7 +614,7 @@ func (s *Server) ResetPassword(w http.ResponseWriter, r *http.Request) {
 	s.audit(r, u.ID, "password.reset")
 	s.send(ctx, mail.PasswordChanged(u.Email))
 	s.cookies.Set(w, token, sessExp, s.now())
-	u, err = s.userByID(ctx, s.db, u.ID)
+	u, err = s.userByID(ctx, s.ent, u.ID)
 	if err != nil || u == nil {
 		s.fail(w, r, errors.Join(err, errors.New("user vanished")))
 		return

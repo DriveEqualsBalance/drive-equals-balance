@@ -6,12 +6,13 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
-	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/user"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/api"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/auth"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/config"
@@ -46,14 +47,15 @@ type harness struct {
 	t     *testing.T
 	s     *Server
 	h     http.Handler
-	db    *sql.DB
+	ent   *ent.Client
+	db    *sql.DB // the same pool, for raw reads in assertions
 	mail  *mail.Memory
 	clock *clock
 	ip    string // RemoteAddr host for the next requests
 }
 
-// newHarness builds a real server on a temp SQLite file, with fast argon2 parameters, no
-// per-minute request limit, an in-memory mailer and a fake clock.
+// newHarness builds a real server on its own Postgres database (a copy of the migrated template),
+// with fast argon2 parameters, no per-minute request limit, an in-memory mailer and a fake clock.
 func newHarness(t *testing.T, mutate ...func(*config.Config)) *harness {
 	t.Helper()
 	cfg, err := config.Load(func(string) string { return "" })
@@ -66,21 +68,18 @@ func newHarness(t *testing.T, mutate ...func(*config.Config)) *harness {
 	for _, m := range mutate {
 		m(&cfg)
 	}
-	conn, err := db.OpenSQLite(filepath.Join(t.TempDir(), "test.db"))
+	client, conn, err := db.Open(context.Background(), newTestDB(t))
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { conn.Close() })
-	if err := db.MigrateSQLite(context.Background(), conn); err != nil {
-		t.Fatal(err)
-	}
+	t.Cleanup(func() { client.Close() }) // registered after the drop, so it runs first
 	clk := &clock{t: time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)}
 	mem := &mail.Memory{}
-	s := New(Options{Config: cfg, DB: conn, Mailer: mem, Now: clk.Now})
+	s := New(Options{Config: cfg, Client: client, DB: conn, Mailer: mem, Now: clk.Now})
 	if err := s.Seed(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	return &harness{t: t, s: s, h: s.Handler(), db: conn, mail: mem, clock: clk, ip: "192.0.2.10"}
+	return &harness{t: t, s: s, h: s.Handler(), ent: client, db: conn, mail: mem, clock: clk, ip: "192.0.2.10"}
 }
 
 type resp struct {
@@ -190,6 +189,7 @@ func (h *harness) signIn(email, pw string) resp {
 	return h.do("POST", "/api/auth/sign-in", "", map[string]any{"email": email, "password": pw})
 }
 
+// count runs a COUNT query (Postgres SQL, $n placeholders) and returns the number.
 func (h *harness) count(query string, args ...any) int {
 	h.t.Helper()
 	var n int
@@ -201,8 +201,8 @@ func (h *harness) count(query string, args ...any) int {
 
 func (h *harness) userID(email string) string {
 	h.t.Helper()
-	var id string
-	if err := h.db.QueryRow(`SELECT id FROM users WHERE email_norm = ?`, strings.ToLower(email)).Scan(&id); err != nil {
+	id, err := h.ent.User.Query().Where(user.EmailNorm(strings.ToLower(email))).OnlyID(context.Background())
+	if err != nil {
 		h.t.Fatal(err)
 	}
 	return id

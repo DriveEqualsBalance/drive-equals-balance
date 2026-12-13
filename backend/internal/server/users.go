@@ -3,9 +3,7 @@ package server
 import (
 	"context"
 	"crypto/rand"
-	"database/sql"
 	"encoding/base64"
-	"errors"
 	"fmt"
 	"math/big"
 	"net/http"
@@ -15,6 +13,12 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/emailtoken"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/entitlement"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/passwordcredential"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/session"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/user"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/api"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/content"
 )
@@ -23,75 +27,92 @@ type userRow struct {
 	ID         string
 	Email      string
 	EmailNorm  string
-	Name       sql.NullString
-	VerifiedAt sql.NullInt64
-	CreatedAt  int64
-	Hash       sql.NullString // password hash, if the user has a password
+	Name       *string
+	VerifiedAt *time.Time
+	CreatedAt  time.Time
+	Hash       *string // password hash, if the user has a password
 }
 
-func (u *userRow) verified() bool { return u.VerifiedAt.Valid }
+func (u *userRow) verified() bool { return u.VerifiedAt != nil }
 
 func (u *userRow) JSON() api.User {
 	var name *string
-	if u.Name.Valid {
-		n := u.Name.String
+	if u.Name != nil {
+		n := *u.Name
 		name = &n
 	}
-	return api.User{ID: u.ID, Email: u.Email, Name: name, EmailVerified: u.verified(), CreatedAt: api.Time(fromMS(u.CreatedAt))}
+	return api.User{ID: u.ID, Email: u.Email, Name: name, EmailVerified: u.verified(), CreatedAt: api.Time(u.CreatedAt)}
 }
 
-const userCols = `u.id, u.email, u.email_norm, u.name, u.email_verified_at, u.created_at, p.hash`
-
-func scanUser(row *sql.Row) (*userRow, error) {
-	var u userRow
-	err := row.Scan(&u.ID, &u.Email, &u.EmailNorm, &u.Name, &u.VerifiedAt, &u.CreatedAt, &u.Hash)
-	if errors.Is(err, sql.ErrNoRows) {
+// toUserRow converts a user loaded with its password edge; not found is (nil, nil).
+func toUserRow(u *ent.User, err error) (*userRow, error) {
+	if ent.IsNotFound(err) {
 		return nil, nil
 	}
 	if err != nil {
 		return nil, err
 	}
-	return &u, nil
+	row := &userRow{ID: u.ID, Email: u.Email, EmailNorm: u.EmailNorm, Name: u.Name, VerifiedAt: u.EmailVerifiedAt, CreatedAt: u.CreatedAt}
+	if p := u.Edges.Password; p != nil {
+		h := p.Hash
+		row.Hash = &h
+	}
+	return row, nil
 }
 
-func (s *Server) userByEmail(ctx context.Context, q querier, norm string) (*userRow, error) {
-	return scanUser(q.QueryRowContext(ctx, `SELECT `+userCols+` FROM users u LEFT JOIN password_credentials p ON p.user_id = u.id WHERE u.email_norm = ?`, norm))
+// userByEmail loads a user and their password hash by normalised email; nil if there is none.
+// c is s.ent or a transaction's client.
+func (s *Server) userByEmail(ctx context.Context, c *ent.Client, norm string) (*userRow, error) {
+	return toUserRow(c.User.Query().Where(user.EmailNorm(norm)).WithPassword().Only(ctx))
 }
 
-func (s *Server) userByID(ctx context.Context, q querier, id string) (*userRow, error) {
-	return scanUser(q.QueryRowContext(ctx, `SELECT `+userCols+` FROM users u LEFT JOIN password_credentials p ON p.user_id = u.id WHERE u.id = ?`, id))
+// userByID loads a user and their password hash by id; nil if there is none.
+func (s *Server) userByID(ctx context.Context, c *ent.Client, id string) (*userRow, error) {
+	return toUserRow(c.User.Query().Where(user.ID(id)).WithPassword().Only(ctx))
 }
 
 // activeTiers lists the user's tiers whose entitlement is active now.
 func (s *Server) activeTiers(ctx context.Context, userID string) ([]string, error) {
-	now := ms(s.now())
-	rows, err := s.db.QueryContext(ctx, `SELECT DISTINCT tier FROM entitlements
-		WHERE user_id = ? AND starts_at <= ? AND (ends_at IS NULL OR ends_at > ?) ORDER BY tier`, userID, now, now)
+	now := s.now()
+	all, err := s.ent.Entitlement.Query().
+		Where(
+			entitlement.UserID(userID),
+			entitlement.StartsAtLTE(now),
+			entitlement.Or(entitlement.EndsAtIsNil(), entitlement.EndsAtGT(now)),
+		).
+		Unique(true).
+		Order(ent.Asc(entitlement.FieldTier)).
+		Select(entitlement.FieldTier).
+		Strings(ctx)
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
 	tiers := []string{}
-	for rows.Next() {
-		var t string
-		if err := rows.Scan(&t); err != nil {
-			return nil, err
-		}
+	for _, t := range all {
 		if content.Rank(t) > 0 {
 			tiers = append(tiers, t)
 		}
 	}
-	return tiers, rows.Err()
+	return tiers, nil
 }
 
 // grantMember gives the free member tier (once).
-func (s *Server) grantMember(ctx context.Context, tx *sql.Tx, userID string) error {
-	now := ms(s.now())
-	_, err := tx.ExecContext(ctx, `INSERT INTO entitlements (id, user_id, tier, source, starts_at, created_at)
-		SELECT ?, ?, 'member', 'signup', ?, ? WHERE NOT EXISTS (
-			SELECT 1 FROM entitlements WHERE user_id = ? AND tier = 'member' AND source = 'signup')`,
-		newID("ent"), userID, now, now, userID)
-	return err
+func (s *Server) grantMember(ctx context.Context, tx *ent.Tx, userID string) error {
+	has, err := tx.Entitlement.Query().
+		Where(entitlement.UserID(userID), entitlement.Tier("member"), entitlement.Source("signup")).
+		Exist(ctx)
+	if err != nil || has {
+		return err
+	}
+	now := s.now()
+	return tx.Entitlement.Create().
+		SetID(newID("ent")).
+		SetUserID(userID).
+		SetTier("member").
+		SetSource("signup").
+		SetStartsAt(now).
+		SetCreatedAt(now).
+		Exec(ctx)
 }
 
 // normEmail validates an address and returns it trimmed (for display) and lower-cased (for lookup).
@@ -111,20 +132,20 @@ func normEmail(in string) (display, norm string, ok bool) {
 	return display, strings.ToLower(display), true
 }
 
-// cleanName validates a display name: trimmed, empty means none, at most 80 code points, no
-// control characters.
-func cleanName(in *string) (sql.NullString, bool) {
+// cleanName validates a display name: trimmed, empty means none (nil), at most 80 code points,
+// no control characters.
+func cleanName(in *string) (*string, bool) {
 	if in == nil {
-		return sql.NullString{}, true
+		return nil, true
 	}
 	n := strings.TrimSpace(*in)
 	if n == "" {
-		return sql.NullString{}, true
+		return nil, true
 	}
 	if !utf8.ValidString(n) || utf8.RuneCountInString(n) > 80 || strings.ContainsFunc(n, unicode.IsControl) {
-		return sql.NullString{}, false
+		return nil, false
 	}
-	return sql.NullString{String: n, Valid: true}, true
+	return &n, true
 }
 
 func randomCode() (string, error) {
@@ -146,36 +167,66 @@ func randomToken() string {
 func (s *Server) codeHash(id, code string) []byte { return mac(s.keyCode, "verify_email", id, code) }
 
 // issueVerifyCode replaces any open verify code for the user with a new one and returns it.
-func (s *Server) issueVerifyCode(ctx context.Context, userID string) (string, error) {
-	code, err := randomCode()
-	if err != nil {
-		return "", err
-	}
-	err = s.withTx(ctx, func(tx *sql.Tx) error {
-		now := s.now()
-		if _, err := tx.ExecContext(ctx, `UPDATE email_tokens SET used_at = ? WHERE user_id = ? AND purpose = 'verify_email' AND used_at IS NULL`, ms(now), userID); err != nil {
-			return err
-		}
-		id := newID("evt")
-		_, err := tx.ExecContext(ctx, `INSERT INTO email_tokens (id, user_id, purpose, token_hash, expires_at, created_at) VALUES (?, ?, 'verify_email', ?, ?, ?)`,
-			id, userID, s.codeHash(id, code), ms(now.Add(verifyCodeTTL)), ms(now))
+func (s *Server) issueVerifyCode(ctx context.Context, userID string) (code string, err error) {
+	err = s.withTx(ctx, func(tx *ent.Tx) error {
+		code, err = s.issueVerifyCodeTx(ctx, tx, userID)
 		return err
 	})
 	return code, err
 }
 
+// issueVerifyCodeTx is issueVerifyCode inside the caller's transaction.
+func (s *Server) issueVerifyCodeTx(ctx context.Context, tx *ent.Tx, userID string) (string, error) {
+	code, err := randomCode()
+	if err != nil {
+		return "", err
+	}
+	now := s.now()
+	if err := tx.EmailToken.Update().
+		Where(emailtoken.UserID(userID), emailtoken.PurposeEQ(emailtoken.PurposeVerifyEmail), emailtoken.UsedAtIsNil()).
+		SetUsedAt(now).
+		Exec(ctx); err != nil {
+		return "", err
+	}
+	id := newID("evt")
+	err = tx.EmailToken.Create().
+		SetID(id).
+		SetUserID(userID).
+		SetPurpose(emailtoken.PurposeVerifyEmail).
+		SetTokenHash(s.codeHash(id, code)).
+		SetExpiresAt(now.Add(verifyCodeTTL)).
+		SetCreatedAt(now).
+		Exec(ctx)
+	return code, err
+}
+
 // issueResetToken replaces any open reset token for the user and returns the new raw token.
-func (s *Server) issueResetToken(ctx context.Context, userID string) (string, error) {
-	token := randomToken()
-	err := s.withTx(ctx, func(tx *sql.Tx) error {
-		now := s.now()
-		if _, err := tx.ExecContext(ctx, `UPDATE email_tokens SET used_at = ? WHERE user_id = ? AND purpose = 'reset_password' AND used_at IS NULL`, ms(now), userID); err != nil {
-			return err
-		}
-		_, err := tx.ExecContext(ctx, `INSERT INTO email_tokens (id, user_id, purpose, token_hash, expires_at, created_at) VALUES (?, ?, 'reset_password', ?, ?, ?)`,
-			newID("rst"), userID, sha(token), ms(now.Add(resetTTL)), ms(now))
+func (s *Server) issueResetToken(ctx context.Context, userID string) (token string, err error) {
+	err = s.withTx(ctx, func(tx *ent.Tx) error {
+		token, err = s.issueResetTokenTx(ctx, tx, userID)
 		return err
 	})
+	return token, err
+}
+
+// issueResetTokenTx is issueResetToken inside the caller's transaction.
+func (s *Server) issueResetTokenTx(ctx context.Context, tx *ent.Tx, userID string) (string, error) {
+	token := randomToken()
+	now := s.now()
+	if err := tx.EmailToken.Update().
+		Where(emailtoken.UserID(userID), emailtoken.PurposeEQ(emailtoken.PurposeResetPassword), emailtoken.UsedAtIsNil()).
+		SetUsedAt(now).
+		Exec(ctx); err != nil {
+		return "", err
+	}
+	err := tx.EmailToken.Create().
+		SetID(newID("rst")).
+		SetUserID(userID).
+		SetPurpose(emailtoken.PurposeResetPassword).
+		SetTokenHash(sha(token)).
+		SetExpiresAt(now.Add(resetTTL)).
+		SetCreatedAt(now).
+		Exec(ctx)
 	return token, err
 }
 
@@ -186,24 +237,30 @@ func (s *Server) resetLink(token string) string {
 
 // --- sessions ---
 
-// createSession stores a new session and returns its raw token and expiry.
-func (s *Server) createSession(ctx context.Context, q querier, r *http.Request, userID string, passwordProof bool) (string, time.Time, error) {
+// createSession stores a new session and returns its raw token and expiry. c is s.ent or a
+// transaction's client.
+func (s *Server) createSession(ctx context.Context, c *ent.Client, r *http.Request, userID string, passwordProof bool) (string, time.Time, error) {
 	token := randomToken()
 	now := s.now()
 	expires := now.Add(sessionIdle)
-	var lastAuth any
-	if passwordProof {
-		lastAuth = ms(now)
-	}
 	ua := r.UserAgent()
 	if len(ua) > 200 {
 		ua = ua[:200]
 	}
-	_, err := q.ExecContext(ctx, `INSERT INTO sessions (id, token_hash, user_id, created_at, last_seen_at, expires_at, absolute_expires_at, last_auth_at, user_agent, ip_hash)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		newID("ses"), sha(token), userID, ms(now), ms(now), ms(expires), ms(now.Add(sessionAbsolute)), lastAuth, ua,
-		fmt.Sprintf("%x", mac(s.keyIP, api.ClientIP(r)))[:32])
-	return token, expires, err
+	create := c.Session.Create().
+		SetID(newID("ses")).
+		SetTokenHash(sha(token)).
+		SetUserID(userID).
+		SetCreatedAt(now).
+		SetLastSeenAt(now).
+		SetExpiresAt(expires).
+		SetAbsoluteExpiresAt(now.Add(sessionAbsolute)).
+		SetUserAgent(ua).
+		SetIPHash(fmt.Sprintf("%x", mac(s.keyIP, api.ClientIP(r)))[:32])
+	if passwordProof {
+		create.SetLastAuthAt(now)
+	}
+	return token, expires, create.Exec(ctx)
 }
 
 // Resolve implements api.SessionResolver. It extends the sliding expiry when less than
@@ -215,35 +272,63 @@ func (s *Server) Resolve(w http.ResponseWriter, r *http.Request) *api.Principal 
 		return nil
 	}
 	ctx := r.Context()
-	var id, userID string
-	var expires, absolute, lastSeen int64
-	var lastAuth sql.NullInt64
-	err := s.db.QueryRowContext(ctx, `SELECT id, user_id, expires_at, absolute_expires_at, last_seen_at, last_auth_at FROM sessions WHERE token_hash = ?`,
-		sha(token)).Scan(&id, &userID, &expires, &absolute, &lastSeen, &lastAuth)
+	sess, err := s.ent.Session.Query().Where(session.TokenHash(sha(token))).Only(ctx)
 	now := s.now()
-	if err != nil || !now.Before(fromMS(expires)) || !now.Before(fromMS(absolute)) {
+	if err != nil || !now.Before(sess.ExpiresAt) || !now.Before(sess.AbsoluteExpiresAt) {
 		if err == nil {
-			_, _ = s.db.ExecContext(ctx, `DELETE FROM sessions WHERE id = ?`, id)
-		} else if !errors.Is(err, sql.ErrNoRows) {
+			_ = s.ent.Session.DeleteOneID(sess.ID).Exec(ctx)
+		} else if !ent.IsNotFound(err) {
 			return nil // database trouble: treat as signed out, but don't clear the cookie
 		}
 		s.cookies.Clear(w)
 		return nil
 	}
-	if fromMS(expires).Sub(now) < sessionRefresh {
+	// Updates are by id only: if the session was revoked meanwhile they touch no row (nothing is
+	// re-created), and the cookie is only extended when the row was.
+	if sess.ExpiresAt.Sub(now) < sessionRefresh {
 		newExp := now.Add(sessionIdle)
-		if abs := fromMS(absolute); newExp.After(abs) {
-			newExp = abs
+		if newExp.After(sess.AbsoluteExpiresAt) {
+			newExp = sess.AbsoluteExpiresAt
 		}
-		if _, err := s.db.ExecContext(ctx, `UPDATE sessions SET expires_at = ?, last_seen_at = ? WHERE id = ?`, ms(newExp), ms(now), id); err == nil {
+		n, err := s.ent.Session.Update().Where(session.ID(sess.ID)).SetExpiresAt(newExp).SetLastSeenAt(now).Save(ctx)
+		if err == nil && n == 1 {
 			s.cookies.Set(w, token, newExp, now)
 		}
-	} else if now.Sub(fromMS(lastSeen)) > lastSeenEvery {
-		_, _ = s.db.ExecContext(ctx, `UPDATE sessions SET last_seen_at = ? WHERE id = ?`, ms(now), id)
+	} else if now.Sub(sess.LastSeenAt) > lastSeenEvery {
+		_ = s.ent.Session.Update().Where(session.ID(sess.ID)).SetLastSeenAt(now).Exec(ctx)
 	}
-	p := &api.Principal{UserID: userID, SessionID: id}
-	if lastAuth.Valid {
-		p.LastAuthAt = fromMS(lastAuth.Int64)
+	p := &api.Principal{UserID: sess.UserID, SessionID: sess.ID}
+	if sess.LastAuthAt != nil {
+		p.LastAuthAt = *sess.LastAuthAt
 	}
 	return p
+}
+
+// useToken marks an email token used, inside tx. It returns errStale unless this call is the one
+// that used it (a concurrent request may have won): the conditional update is the single-use
+// guarantee under READ COMMITTED.
+func (s *Server) useToken(ctx context.Context, tx *ent.Tx, id string) error {
+	n, err := tx.EmailToken.Update().Where(emailtoken.ID(id), emailtoken.UsedAtIsNil()).SetUsedAt(s.now()).Save(ctx)
+	if err != nil {
+		return err
+	}
+	if n != 1 {
+		return errStale
+	}
+	return nil
+}
+
+// setPassword stores the user's password hash, creating the credential row or replacing it.
+// c is s.ent or a transaction's client.
+func (s *Server) setPassword(ctx context.Context, c *ent.Client, userID, hash string, now time.Time) error {
+	return c.PasswordCredential.Create().
+		SetUserID(userID).
+		SetHash(hash).
+		SetUpdatedAt(now).
+		OnConflictColumns(passwordcredential.FieldUserID).
+		Update(func(u *ent.PasswordCredentialUpsert) {
+			u.UpdateHash()
+			u.UpdateUpdatedAt()
+		}).
+		Exec(ctx)
 }

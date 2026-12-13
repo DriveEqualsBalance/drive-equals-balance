@@ -7,6 +7,10 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/emailtoken"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/passwordcredential"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/session"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/api"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/auth"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/mail"
@@ -18,7 +22,7 @@ func (s *Server) currentRow(w http.ResponseWriter, r *http.Request) (*api.Princi
 	if !ok {
 		return nil, nil, false
 	}
-	u, err := s.userByID(r.Context(), s.db, p.UserID)
+	u, err := s.userByID(r.Context(), s.ent, p.UserID)
 	if err != nil {
 		s.fail(w, r, err)
 		return nil, nil, false
@@ -116,18 +120,22 @@ func (s *Server) ChangePassword(w http.ResponseWriter, r *http.Request) {
 	}
 	var token string
 	var expires time.Time
-	err = s.withTx(ctx, func(tx *sql.Tx) error {
-		now := ms(s.now())
-		if _, err := tx.ExecContext(ctx, `UPDATE password_credentials SET hash = ?, updated_at = ? WHERE user_id = ?`, hash, now, u.ID); err != nil {
+	err = s.withTx(ctx, func(tx *ent.Tx) error {
+		now := s.now()
+		if err := tx.PasswordCredential.Update().Where(passwordcredential.UserID(u.ID)).SetHash(hash).SetUpdatedAt(now).Exec(ctx); err != nil {
 			return err
 		}
-		if _, err := tx.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ?`, u.ID); err != nil {
+		if _, err := tx.Session.Delete().Where(session.UserID(u.ID)).Exec(ctx); err != nil {
 			return err
 		}
-		if _, err := tx.ExecContext(ctx, `UPDATE email_tokens SET used_at = ? WHERE user_id = ? AND purpose = 'reset_password' AND used_at IS NULL`, now, u.ID); err != nil {
+		if err := tx.EmailToken.Update().
+			Where(emailtoken.UserID(u.ID), emailtoken.PurposeEQ(emailtoken.PurposeResetPassword), emailtoken.UsedAtIsNil()).
+			SetUsedAt(now).
+			Exec(ctx); err != nil {
 			return err
 		}
-		token, expires, err = s.createSession(ctx, tx, r, u.ID, true)
+		var err error
+		token, expires, err = s.createSession(ctx, tx.Client(), r, u.ID, true)
 		return err
 	})
 	if err != nil {
@@ -174,7 +182,7 @@ func (s *Server) UpdateAccount(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	u, err := s.userByID(ctx, s.db, u.ID)
+	u, err := s.userByID(ctx, s.ent, u.ID)
 	if err != nil || u == nil {
 		s.fail(w, r, errors.Join(err, errors.New("user vanished")))
 		return
@@ -205,7 +213,7 @@ func (s *Server) DeleteAccount(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ctx := r.Context()
-	err := s.withTx(ctx, func(tx *sql.Tx) error {
+	err := s.withSQLTx(ctx, func(tx *sql.Tx) error {
 		if _, err := tx.ExecContext(ctx, `UPDATE audit_log SET user_id = NULL, user_agent = NULL WHERE user_id = ?`, u.ID); err != nil {
 			return err
 		}

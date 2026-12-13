@@ -1,18 +1,37 @@
 package server
 
 import (
-	"database/sql"
-	"errors"
 	"net/http"
 
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent"
+	entcontent "github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/content"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/progress"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/api"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/content"
 )
 
 type contentRow struct {
 	ID, Slug, Title, Summary, Kind, RequiredTier string
-	BodyHTML                                     sql.NullString
+	BodyHTML                                     *string
 	Completed                                    bool
+}
+
+// toContentRow converts an item loaded with (at most) the current user's progress row.
+func toContentRow(c *ent.Content) contentRow {
+	row := contentRow{ID: c.ID, Slug: c.Slug, Title: c.Title, Summary: c.Summary, Kind: string(c.Kind), RequiredTier: c.RequiredTier, BodyHTML: c.BodyHTML}
+	for _, p := range c.Edges.Progress {
+		row.Completed = p.Completed // no progress row means not completed
+	}
+	return row
+}
+
+// publishedContent queries published items (published_at set and not in the future, so drafts
+// stay hidden) with the user's progress row attached (the old LEFT JOIN).
+func (s *Server) publishedContent(userID string) *ent.ContentQuery {
+	now := s.now()
+	return s.ent.Content.Query().
+		Where(entcontent.PublishedAtNotNil(), entcontent.PublishedAtLTE(now)).
+		WithProgress(func(q *ent.ProgressQuery) { q.Where(progress.UserID(userID)) })
 }
 
 func (c contentRow) summary(userTier string) api.ContentSummary {
@@ -40,27 +59,16 @@ func (s *Server) ListContent(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	now := ms(s.now())
-	rows, err := s.db.QueryContext(r.Context(), `SELECT c.id, c.slug, c.title, c.summary, c.kind, c.required_tier, COALESCE(pr.completed, 0)
-		FROM content c LEFT JOIN progress pr ON pr.content_id = c.id AND pr.user_id = ?
-		WHERE c.published_at IS NOT NULL AND c.published_at <= ? ORDER BY c.sort_order, c.slug`, p.UserID, now)
+	all, err := s.publishedContent(p.UserID).
+		Order(ent.Asc(entcontent.FieldSortOrder), ent.Asc(entcontent.FieldSlug)).
+		All(r.Context())
 	if err != nil {
 		s.fail(w, r, err)
 		return
 	}
-	defer rows.Close()
 	items := []api.ContentSummary{}
-	for rows.Next() {
-		var c contentRow
-		if err := rows.Scan(&c.ID, &c.Slug, &c.Title, &c.Summary, &c.Kind, &c.RequiredTier, &c.Completed); err != nil {
-			s.fail(w, r, err)
-			return
-		}
-		items = append(items, c.summary(tier))
-	}
-	if err := rows.Err(); err != nil {
-		s.fail(w, r, err)
-		return
+	for _, c := range all {
+		items = append(items, toContentRow(c).summary(tier))
 	}
 	api.WriteJSON(w, http.StatusOK, map[string]any{"items": items})
 }
@@ -72,12 +80,8 @@ func (s *Server) loadAccessible(w http.ResponseWriter, r *http.Request) (*api.Pr
 	if !ok {
 		return nil, nil, "", false
 	}
-	var c contentRow
-	err := s.db.QueryRowContext(r.Context(), `SELECT c.id, c.slug, c.title, c.summary, c.kind, c.required_tier, c.body_html, COALESCE(pr.completed, 0)
-		FROM content c LEFT JOIN progress pr ON pr.content_id = c.id AND pr.user_id = ?
-		WHERE c.slug = ? AND c.published_at IS NOT NULL AND c.published_at <= ?`, p.UserID, r.PathValue("slug"), ms(s.now())).
-		Scan(&c.ID, &c.Slug, &c.Title, &c.Summary, &c.Kind, &c.RequiredTier, &c.BodyHTML, &c.Completed)
-	if errors.Is(err, sql.ErrNoRows) {
+	item, err := s.publishedContent(p.UserID).Where(entcontent.Slug(r.PathValue("slug"))).Only(r.Context())
+	if ent.IsNotFound(err) {
 		api.NotFound(w)
 		return nil, nil, "", false
 	}
@@ -85,6 +89,7 @@ func (s *Server) loadAccessible(w http.ResponseWriter, r *http.Request) (*api.Pr
 		s.fail(w, r, err)
 		return nil, nil, "", false
 	}
+	c := toContentRow(item)
 	tier, err := s.userTier(r, p.UserID)
 	if err != nil {
 		s.fail(w, r, err)
@@ -105,7 +110,10 @@ func (s *Server) GetContent(w http.ResponseWriter, r *http.Request) {
 	}
 	d := api.ContentDetail{ContentSummary: c.summary(tier)}
 	if c.Kind == "article" {
-		html := c.BodyHTML.String
+		html := ""
+		if c.BodyHTML != nil {
+			html = *c.BodyHTML
+		}
 		d.BodyHTML = &html
 	} else {
 		d.Media = &api.Media{Type: c.Kind, Available: false} // Stream and R2 are deferred
@@ -129,9 +137,18 @@ func (s *Server) PutProgress(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	now := s.now()
-	if _, err := s.db.ExecContext(r.Context(), `INSERT INTO progress (user_id, content_id, completed, updated_at) VALUES (?, ?, ?, ?)
-		ON CONFLICT(user_id, content_id) DO UPDATE SET completed = excluded.completed, updated_at = excluded.updated_at`,
-		p.UserID, c.ID, *in.Completed, ms(now)); err != nil {
+	err := s.ent.Progress.Create().
+		SetUserID(p.UserID).
+		SetContentID(c.ID).
+		SetCompleted(*in.Completed).
+		SetUpdatedAt(now).
+		OnConflictColumns(progress.FieldUserID, progress.FieldContentID).
+		Update(func(u *ent.ProgressUpsert) {
+			u.UpdateCompleted()
+			u.UpdateUpdatedAt()
+		}).
+		Exec(r.Context())
+	if err != nil {
 		s.fail(w, r, err)
 		return
 	}

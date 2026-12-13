@@ -85,7 +85,7 @@ func (s *Server) throttleWait(ctx context.Context, key []byte, decay time.Durati
 // throttleFail records a failure. If lockAt > 0 and the count reaches it, the key is locked and
 // lockedNow is true.
 func (s *Server) throttleFail(ctx context.Context, key []byte, decay time.Duration, lockAt int) (lockedNow bool, err error) {
-	err = s.withTx(ctx, func(tx *sql.Tx) error {
+	err = s.withSQLTx(ctx, func(tx *sql.Tx) error {
 		row, err := s.loadThrottle(ctx, tx, key)
 		if err != nil {
 			return err
