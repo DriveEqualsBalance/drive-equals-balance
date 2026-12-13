@@ -1,5 +1,5 @@
-// Package mail sends the account emails. v1 has only the console mailer (dev) and an in-memory
-// one (tests); a Resend or Postmark mailer is one new type behind the same interface.
+// Package mail sends the account emails: Resend in shared environments, the console mailer in
+// development and an in-memory one in tests, all behind Mailer.
 package mail
 
 import (
@@ -28,6 +28,14 @@ type Message struct {
 	Code    string
 	Link    string
 	Body    string
+}
+
+// Text is the plain-text body to send: Body, then the link on its own line when there is one.
+func (m Message) Text() string {
+	if m.Link == "" {
+		return m.Body
+	}
+	return m.Body + "\n\n" + m.Link
 }
 
 // Mailer sends a message.

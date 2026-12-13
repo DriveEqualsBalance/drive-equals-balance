@@ -66,7 +66,9 @@ Everything comes from the environment, and the development defaults need no setu
 | `MIGRATE_DEV_URL` | same as `TEST_DATABASE_URL` | `cmd/migrategen` only: where its scratch database is created. |
 | `SESSION_COOKIE` | `deb_session` | `__Host-deb_session` when `COOKIE_SECURE=true`. |
 | `COOKIE_SECURE` | `false` (`true` elsewhere) | Adds `Secure` to both cookies, and HSTS. |
-| `MAIL_MODE` | `console` | The only mode so far. A Resend or Postmark mailer is one type behind `mail.Mailer`. |
+| `MAIL_MODE` | `console` | `console` prints each email as a `[dev-mail]` line (codes and links included). `resend` sends through Resend's API and is required outside development. |
+| `MAIL_FROM` | — | With `resend`: the From address, e.g. `Drive Equals Balance <no-reply@your-domain>`, on a domain verified in Resend. |
+| `RESEND_API_KEY` | — | With `resend`: a **sending-only** API key. A send failure is logged (status and Resend's message, never the key or recipient) and the response doesn't change. |
 | `SIGNUP_MODE` | `open` | `invite`: everyone still gets 202, non-invited addresses get an "invite only" email, and verify answers 403 `signup_closed`. |
 | `PASSWORD_MIN` / `PASSWORD_MAX` | `15` / `128` | Code points after NFC. |
 | `ARGON2_M` / `ARGON2_T` / `ARGON2_P` | `19456` / `2` / `1` | argon2id (memory in KiB). A changed value triggers a rehash at the next sign-in. |

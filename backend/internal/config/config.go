@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"errors"
 	"fmt"
+	"net/mail"
 	"net/url"
 	"strconv"
 	"strings"
@@ -21,7 +22,9 @@ type Config struct {
 	DatabaseURL        string // Postgres connection URL
 	SessionCookie      string
 	CookieSecure       bool
-	MailMode           string // console
+	MailMode           string // console | resend
+	MailFrom           string // From address for resend, on a domain verified in Resend
+	ResendAPIKey       string
 	Argon2             auth.Params
 	HashConcurrency    int
 	PasswordMin        int
@@ -91,6 +94,8 @@ func Load(getenv func(string) string) (Config, error) {
 	}
 	c.SessionCookie = get("SESSION_COOKIE", defCookie)
 	c.MailMode = get("MAIL_MODE", "console")
+	c.MailFrom = get("MAIL_FROM", "")
+	c.ResendAPIKey = get("RESEND_API_KEY", "")
 	c.Argon2 = auth.Params{
 		Memory:  uint32(intv("ARGON2_M", int(auth.DefaultParams.Memory))),
 		Time:    uint32(intv("ARGON2_T", int(auth.DefaultParams.Time))),
@@ -125,8 +130,17 @@ func (c Config) Validate() error {
 	if c.SignupMode != "open" && c.SignupMode != "invite" {
 		errs = append(errs, fmt.Errorf("SIGNUP_MODE must be open or invite, not %q", c.SignupMode))
 	}
-	if c.MailMode != "console" {
-		errs = append(errs, fmt.Errorf("MAIL_MODE %q is not implemented yet (only console)", c.MailMode))
+	switch c.MailMode {
+	case "console":
+	case "resend":
+		if c.ResendAPIKey == "" {
+			errs = append(errs, errors.New("RESEND_API_KEY must be set when MAIL_MODE=resend"))
+		}
+		if _, err := mail.ParseAddress(c.MailFrom); err != nil {
+			errs = append(errs, errors.New(`MAIL_FROM must be an address such as "Drive Equals Balance <no-reply@your-domain>" when MAIL_MODE=resend`))
+		}
+	default:
+		errs = append(errs, fmt.Errorf("MAIL_MODE must be console or resend, not %q", c.MailMode))
 	}
 	if c.PasswordMin < 8 || c.PasswordMax < 64 || c.PasswordMax < c.PasswordMin {
 		errs = append(errs, errors.New("PASSWORD_MIN must be at least 8 and PASSWORD_MAX at least 64 and above the minimum"))

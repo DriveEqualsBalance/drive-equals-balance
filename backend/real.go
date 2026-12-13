@@ -44,7 +44,11 @@ func runReal(cfg config.Config, args []string) error {
 	if err := db.CheckUpToDate(ctx, conn); err != nil {
 		return fmt.Errorf("%s: %w", db.Redact(cfg.DatabaseURL), err)
 	}
-	srv := server.New(server.Options{Config: cfg, Client: client, Mailer: &mail.Console{W: os.Stdout}})
+	var mailer mail.Mailer = &mail.Console{W: os.Stdout}
+	if cfg.MailMode == "resend" {
+		mailer = &mail.Resend{APIKey: cfg.ResendAPIKey, From: cfg.MailFrom}
+	}
+	srv := server.New(server.Options{Config: cfg, Client: client, Mailer: mailer})
 
 	if len(args) > 0 {
 		switch args[0] {

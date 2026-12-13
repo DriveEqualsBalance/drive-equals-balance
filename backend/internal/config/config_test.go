@@ -41,7 +41,7 @@ func TestProductionRefusesDevShortcuts(t *testing.T) {
 }
 
 func TestBadValues(t *testing.T) {
-	for k, v := range map[string]string{"APP_ENV": "prod", "SIGNUP_MODE": "closed", "PASSWORD_MIN": "x", "PASSWORD_MAX": "32", "COOKIE_SECURE": "maybe", "MAIL_MODE": "resend"} {
+	for k, v := range map[string]string{"APP_ENV": "prod", "SIGNUP_MODE": "closed", "PASSWORD_MIN": "x", "PASSWORD_MAX": "32", "COOKIE_SECURE": "maybe", "MAIL_MODE": "smtp"} {
 		if _, err := Load(env(map[string]string{k: v})); err == nil {
 			t.Errorf("%s=%s accepted", k, v)
 		}
@@ -116,5 +116,26 @@ func TestDatabaseURLGuard(t *testing.T) {
 	// Development accepts the local default (sslmode=disable).
 	if _, err := Load(env(map[string]string{"DATABASE_URL": "postgres://localhost:5432/deb_dev?sslmode=disable"})); err != nil {
 		t.Errorf("development refused a local sslmode=disable URL: %v", err)
+	}
+}
+
+func TestResendMailConfig(t *testing.T) {
+	// MAIL_MODE=resend needs both the key and a From address, in any environment.
+	for name, over := range map[string]map[string]string{
+		"no key":   {"MAIL_MODE": "resend", "MAIL_FROM": "Drive Equals Balance <no-reply@example.com>"},
+		"no from":  {"MAIL_MODE": "resend", "RESEND_API_KEY": "re_x"},
+		"bad from": {"MAIL_MODE": "resend", "RESEND_API_KEY": "re_x", "MAIL_FROM": "not an address"},
+	} {
+		if _, err := Load(env(over)); err == nil {
+			t.Errorf("%s: accepted", name)
+		}
+	}
+	c, err := Load(env(map[string]string{"MAIL_MODE": "resend", "RESEND_API_KEY": "re_x", "MAIL_FROM": "Drive Equals Balance <no-reply@example.com>"}))
+	if err != nil || c.MailMode != "resend" || c.ResendAPIKey != "re_x" || c.MailFrom != "Drive Equals Balance <no-reply@example.com>" {
+		t.Fatalf("resend config %+v: %v", c, err)
+	}
+	// Production with Resend configured passes every check.
+	if _, err := Load(env(prodEnv(map[string]string{"MAIL_MODE": "resend", "RESEND_API_KEY": "re_x", "MAIL_FROM": "no-reply@example.com"}))); err != nil {
+		t.Errorf("production with resend refused: %v", err)
 	}
 }
