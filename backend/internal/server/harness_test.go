@@ -105,6 +105,12 @@ func (r resp) cookie(name string) (*http.Cookie, bool) {
 // do sends a request through the full middleware. body is JSON-encoded if not nil.
 func (h *harness) do(method, path, session string, body any, hdr ...string) resp {
 	h.t.Helper()
+	return h.doFrom(h.ip, method, path, session, body, hdr...)
+}
+
+// doFrom is do from a given client IP. It reads no mutable harness state and never fails the
+// test, so goroutines can call it concurrently.
+func (h *harness) doFrom(ip, method, path, session string, body any, hdr ...string) resp {
 	var rdr *strings.Reader
 	if body != nil {
 		b, _ := json.Marshal(body)
@@ -113,7 +119,7 @@ func (h *harness) do(method, path, session string, body any, hdr ...string) resp
 		rdr = strings.NewReader("")
 	}
 	req := httptest.NewRequest(method, "http://localhost:8080"+path, rdr)
-	req.RemoteAddr = h.ip + ":40000"
+	req.RemoteAddr = ip + ":40000"
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
