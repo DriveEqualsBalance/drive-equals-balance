@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"net/http"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -15,6 +16,7 @@ import (
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/invite"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/loginthrottle"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/session"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/api"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/content"
 )
 
@@ -115,6 +117,18 @@ func (s *Server) Cleanup(ctx context.Context) error {
 		}
 	}
 	return nil
+}
+
+// ScheduledCleanup is GET /api/internal/cleanup (Access Cron): Vercel's scheduler calls it hourly,
+// because on Vercel the server may be paused between requests and RunCleanup's ticker can't be
+// relied on.
+func (s *Server) ScheduledCleanup(w http.ResponseWriter, r *http.Request) {
+	if err := s.Cleanup(r.Context()); err != nil {
+		log.Printf("scheduled cleanup: %v", err)
+		api.InternalError(w)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }
 
 // RunCleanup runs Cleanup every interval until ctx is done.

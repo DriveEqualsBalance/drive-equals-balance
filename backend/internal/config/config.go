@@ -19,7 +19,9 @@ type Config struct {
 	Env                string // development | staging | production
 	Port               string
 	PublicOrigin       string
-	DatabaseURL        string // Postgres connection URL
+	ExtraOrigins       []string // a Vercel preview's own URLs, also accepted as Origin
+	CronSecret         string   // bearer token Vercel's scheduler sends to /api/internal/cleanup
+	DatabaseURL        string   // Postgres connection URL
 	SessionCookie      string
 	CookieSecure       bool
 	MailMode           string // console | resend
@@ -82,6 +84,22 @@ func Load(getenv func(string) string) (Config, error) {
 	dev := c.Dev()
 	c.Port = get("PORT", "8080")
 	c.PublicOrigin = strings.TrimRight(get("PUBLIC_ORIGIN", "http://localhost:3000"), "/")
+	// On a Vercel preview, the site is served from the deployment's own URLs, so those must pass
+	// the Origin check. VERCEL_BRANCH_URL stays the same across a branch's deployments, so it is
+	// the default PUBLIC_ORIGIN there (for email links). Production only trusts PUBLIC_ORIGIN.
+	if getenv("VERCEL_ENV") == "preview" {
+		var vercel []string
+		for _, k := range []string{"VERCEL_BRANCH_URL", "VERCEL_URL"} {
+			if h := get(k, ""); h != "" {
+				vercel = append(vercel, "https://"+h)
+			}
+		}
+		if get("PUBLIC_ORIGIN", "") == "" && len(vercel) > 0 {
+			c.PublicOrigin, vercel = vercel[0], vercel[1:]
+		}
+		c.ExtraOrigins = vercel
+	}
+	c.CronSecret = get("CRON_SECRET", "")
 	defDB := ""
 	if dev {
 		defDB = DevDatabaseURL
@@ -157,6 +175,9 @@ func (c Config) Validate() error {
 		}
 		if c.MailMode == "console" {
 			errs = append(errs, errors.New("MAIL_MODE=console is for development only"))
+		}
+		if len(c.CronSecret) < 16 {
+			errs = append(errs, errors.New("CRON_SECRET must be set (16+ characters) outside development, for the scheduled cleanup"))
 		}
 		if len(c.ServerSecret) < 32 || string(c.ServerSecret) == devSecret {
 			errs = append(errs, errors.New("SERVER_SECRET must be set (32+ bytes) outside development"))

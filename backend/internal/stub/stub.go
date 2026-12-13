@@ -118,6 +118,12 @@ func (s *Server) signIn(w http.ResponseWriter, email string) {
 	s.cookies.Set(w, "stub-session", now.Add(30*24*time.Hour), now)
 }
 
+// ScheduledCleanup has nothing to clean in the stub. (The stub sets no CRON_SECRET, so the
+// router never lets a request reach it.)
+func (s *Server) ScheduledCleanup(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNoContent)
+}
+
 func (s *Server) Health(w http.ResponseWriter, r *http.Request) {
 	api.WriteJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 }

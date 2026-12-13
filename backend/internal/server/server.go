@@ -103,6 +103,8 @@ func New(o Options) *Server {
 func (s *Server) Handler() http.Handler {
 	return api.NewRouter(api.Routes(s), api.Options{
 		PublicOrigin: s.cfg.PublicOrigin,
+		ExtraOrigins: s.cfg.ExtraOrigins,
+		CronSecret:   s.cfg.CronSecret,
 		Resolver:     s,
 		StepUpWindow: stepUpWindow,
 		TrustProxy:   s.cfg.TrustProxy,

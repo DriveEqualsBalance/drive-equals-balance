@@ -1,11 +1,13 @@
 package api
 
 import (
+	"crypto/subtle"
 	"fmt"
 	"log"
 	"net"
 	"net/http"
 	"runtime/debug"
+	"slices"
 	"strings"
 	"time"
 )
@@ -19,6 +21,8 @@ type SessionResolver interface {
 // Options configures NewRouter.
 type Options struct {
 	PublicOrigin string          // exact Origin required on unsafe methods, e.g. http://localhost:3000
+	ExtraOrigins []string        // also accepted (a Vercel preview's own deployment URLs)
+	CronSecret   string          // bearer token for Cron routes; empty means they never run
 	Resolver     SessionResolver // resolves the session once per request
 	StepUpWindow time.Duration   // how recent the last password proof must be for StepUp routes
 	TrustProxy   bool            // take the client IP from X-Forwarded-For (only behind our own proxy)
@@ -56,7 +60,7 @@ func NewRouter(routes []Route, opt Options) http.Handler {
 
 	var h http.Handler = mux
 	h = resolveSession(h, opt.Resolver)
-	h = requestChecks(h, opt.PublicOrigin)
+	h = requestChecks(h, append([]string{opt.PublicOrigin}, opt.ExtraOrigins...))
 	h = clientIP(h, opt.TrustProxy)
 	h = securityHeaders(h, opt.HSTS)
 	h = recoverPanics(h)
@@ -89,6 +93,17 @@ func checkPublic(routes []Route) {
 func guard(rt Route, opt Options) http.Handler {
 	if rt.Access == Public {
 		return rt.Handler
+	}
+	if rt.Access == Cron {
+		want := []byte("Bearer " + opt.CronSecret)
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			got := []byte(r.Header.Get("Authorization"))
+			if opt.CronSecret == "" || subtle.ConstantTimeCompare(got, want) != 1 {
+				Unauthenticated(w)
+				return
+			}
+			rt.Handler(w, r)
+		})
 	}
 	stepUp := rt.Access == StepUp
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -129,14 +144,15 @@ func isUnsafe(method string) bool {
 	return true
 }
 
-func requestChecks(next http.Handler, publicOrigin string) http.Handler {
+func requestChecks(next http.Handler, origins []string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !PathOK(r) {
 			InvalidRequest(w)
 			return
 		}
 		if isUnsafe(r.Method) {
-			if publicOrigin == "" || r.Header.Get("Origin") != publicOrigin {
+			o := r.Header.Get("Origin")
+			if o == "" || !slices.Contains(origins, o) {
 				BadOrigin(w)
 				return
 			}

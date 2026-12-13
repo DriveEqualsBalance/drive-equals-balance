@@ -22,8 +22,10 @@ import (
 
 const (
 	testOrigin = "http://localhost:3000"
-	goodPW     = "a perfectly fine passphrase"
-	otherPW    = "another perfectly fine passphrase"
+	// testCronSecret is the harness's CRON_SECRET, for the scheduled cleanup route.
+	testCronSecret = "harness-cron-secret-0123456789"
+	goodPW         = "a perfectly fine passphrase"
+	otherPW        = "another perfectly fine passphrase"
 )
 
 type clock struct {
@@ -65,6 +67,7 @@ func newHarness(t *testing.T, mutate ...func(*config.Config)) *harness {
 	cfg.Argon2 = auth.Params{Memory: 64, Time: 1, Threads: 1}
 	cfg.RateLimitPerMinute = 0
 	cfg.TrustProxy = false
+	cfg.CronSecret = testCronSecret
 	for _, m := range mutate {
 		m(&cfg)
 	}

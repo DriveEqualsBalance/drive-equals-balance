@@ -1,6 +1,8 @@
 package config
 
 import (
+	"maps"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -63,6 +65,7 @@ func prodEnv(over map[string]string) map[string]string {
 		"MAIL_MODE":     "console",
 		"SERVER_SECRET": strings.Repeat("s", 48),
 		"DATABASE_URL":  "postgres://app:pw@db.example.com:5432/deb?sslmode=require",
+		"CRON_SECRET":   strings.Repeat("c", 32),
 	}
 	for k, v := range over {
 		m[k] = v
@@ -137,5 +140,55 @@ func TestResendMailConfig(t *testing.T) {
 	// Production with Resend configured passes every check.
 	if _, err := Load(env(prodEnv(map[string]string{"MAIL_MODE": "resend", "RESEND_API_KEY": "re_x", "MAIL_FROM": "no-reply@example.com"}))); err != nil {
 		t.Errorf("production with resend refused: %v", err)
+	}
+}
+
+func TestCronSecret(t *testing.T) {
+	ok := prodEnv(map[string]string{"MAIL_MODE": "resend", "RESEND_API_KEY": "re_x", "MAIL_FROM": "no-reply@example.com"})
+	if c, err := Load(env(ok)); err != nil || c.CronSecret != strings.Repeat("c", 32) {
+		t.Fatalf("production with CRON_SECRET: %v", err)
+	}
+	for name, v := range map[string]string{"unset": "", "short": "too-short"} {
+		over := maps.Clone(ok)
+		over["CRON_SECRET"] = v
+		if _, err := Load(env(over)); err == nil || !strings.Contains(err.Error(), "CRON_SECRET") {
+			t.Errorf("production with CRON_SECRET %s: %v", name, err)
+		}
+	}
+	// Development doesn't need one (cleanup runs in-process there).
+	if _, err := Load(env(nil)); err != nil {
+		t.Errorf("development without CRON_SECRET: %v", err)
+	}
+}
+
+func TestVercelPreviewOrigins(t *testing.T) {
+	base := prodEnv(map[string]string{
+		"APP_ENV": "staging", "MAIL_MODE": "resend", "RESEND_API_KEY": "re_x", "MAIL_FROM": "no-reply@example.com",
+		"VERCEL_ENV": "preview", "VERCEL_URL": "deb-abc123-team.vercel.app", "VERCEL_BRANCH_URL": "deb-git-feature-team.vercel.app",
+	})
+	delete(base, "PUBLIC_ORIGIN")
+	c, err := Load(env(base))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Email links use the branch URL, which stays the same across the branch's deployments.
+	if c.PublicOrigin != "https://deb-git-feature-team.vercel.app" {
+		t.Errorf("PublicOrigin = %q", c.PublicOrigin)
+	}
+	if !slices.Equal(c.ExtraOrigins, []string{"https://deb-abc123-team.vercel.app"}) {
+		t.Errorf("ExtraOrigins = %v", c.ExtraOrigins)
+	}
+	// An explicit PUBLIC_ORIGIN wins; both Vercel URLs are still accepted.
+	base["PUBLIC_ORIGIN"] = "https://staging.example.com"
+	c, _ = Load(env(base))
+	if c.PublicOrigin != "https://staging.example.com" || !slices.Equal(c.ExtraOrigins, []string{"https://deb-git-feature-team.vercel.app", "https://deb-abc123-team.vercel.app"}) {
+		t.Errorf("explicit origin: %q %v", c.PublicOrigin, c.ExtraOrigins)
+	}
+	// Production never trusts the deployment URLs: only PUBLIC_ORIGIN.
+	prod := prodEnv(map[string]string{"MAIL_MODE": "resend", "RESEND_API_KEY": "re_x", "MAIL_FROM": "no-reply@example.com",
+		"VERCEL_ENV": "production", "VERCEL_URL": "deb-abc123-team.vercel.app", "VERCEL_BRANCH_URL": "deb-git-main-team.vercel.app"})
+	c, _ = Load(env(prod))
+	if c.PublicOrigin != "https://www.example.com" || len(c.ExtraOrigins) != 0 {
+		t.Errorf("production: %q %v", c.PublicOrigin, c.ExtraOrigins)
 	}
 }

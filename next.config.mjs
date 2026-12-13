@@ -4,7 +4,11 @@
  */
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || ''
 
-/** Where the Go backend listens (backend/main.go). Next proxies /api/* to it. */
+/**
+ * Where the Go backend listens (backend/main.go). Locally, Next proxies /api/* to it. On Vercel,
+ * vercel.json's top-level rewrite sends /api/* straight to the Go service, so this rewrite never
+ * runs there; server code gets API_ORIGIN at runtime from the service binding instead.
+ */
 const apiOrigin = process.env.API_ORIGIN || 'http://localhost:8080'
 
 /** @type {import('next').NextConfig} */

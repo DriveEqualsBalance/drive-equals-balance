@@ -58,6 +58,16 @@ func TestRouteWalk(t *testing.T) {
 				t.Errorf("%s with %s cookie = %d %s, want 401 unauthenticated", rt.Key(), name, r.Code, r.Body)
 			}
 		}
+		if rt.Access == api.Cron {
+			// A session never opens a Cron route; the CRON_SECRET bearer does.
+			if r := h.do(rt.Method, path(rt), h.signUp(fmt.Sprintf("cron%d@example.com", i)), nil); r.Code != 401 {
+				t.Errorf("%s with a live session = %d, want 401", rt.Key(), r.Code)
+			}
+			if r := h.do(rt.Method, path(rt), "", nil, "Authorization", "Bearer "+testCronSecret); r.Code == 401 {
+				t.Errorf("%s with the cron secret = 401", rt.Key())
+			}
+			continue
+		}
 		// A live session gets past the middleware on every route (whatever the handler then says).
 		// (A fresh verified account each time: no password proof, so DELETE /api/account stops at step-up.)
 		live := h.signUp(fmt.Sprintf("live%d@example.com", i))
@@ -719,4 +729,22 @@ func TestCleanup(t *testing.T) {
 			t.Errorf("%s: %d rows left after cleanup", tbl, n)
 		}
 	}
+}
+
+// The scheduled cleanup (Vercel calls GET /api/internal/cleanup hourly with the CRON_SECRET bearer)
+// runs Cleanup: an expired session is gone afterwards, a live one stays.
+func TestScheduledCleanup(t *testing.T) {
+	h := newHarness(t)
+	h.signUp("old@example.com")
+	h.clock.Advance(91 * 24 * time.Hour) // past the 90-day absolute limit
+	fresh := h.signUp("fresh@example.com")
+	if n := h.count(`SELECT count(*) FROM sessions`); n != 2 {
+		t.Fatalf("sessions before = %d, want 2", n)
+	}
+	h.expect(h.do("GET", "/api/internal/cleanup", "", nil), 401, "unauthenticated")
+	h.expect(h.do("GET", "/api/internal/cleanup", "", nil, "Authorization", "Bearer "+testCronSecret), 204, "")
+	if n := h.count(`SELECT count(*) FROM sessions`); n != 1 {
+		t.Errorf("sessions after = %d, want 1", n)
+	}
+	h.expect(h.do("GET", "/api/me", fresh, nil), 200, "")
 }

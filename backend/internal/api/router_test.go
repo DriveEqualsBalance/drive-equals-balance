@@ -22,6 +22,7 @@ type okEndpoints struct{}
 func ok(w http.ResponseWriter, _ *http.Request) { WriteJSON(w, 200, map[string]bool{"ok": true}) }
 
 func (okEndpoints) Health(w http.ResponseWriter, r *http.Request)             { ok(w, r) }
+func (okEndpoints) ScheduledCleanup(w http.ResponseWriter, r *http.Request)   { ok(w, r) }
 func (okEndpoints) Me(w http.ResponseWriter, r *http.Request)                 { ok(w, r) }
 func (okEndpoints) AuthConfig(w http.ResponseWriter, r *http.Request)         { ok(w, r) }
 func (okEndpoints) SignUp(w http.ResponseWriter, r *http.Request)             { ok(w, r) }
@@ -60,9 +61,11 @@ const origin = "http://localhost:3000"
 func testRouter() http.Handler {
 	now := time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
 	return NewRouter(Routes(okEndpoints{}), Options{
-		PublicOrigin: origin, Resolver: cookieResolver{now}, Now: func() time.Time { return now },
+		PublicOrigin: origin, Resolver: cookieResolver{now}, Now: func() time.Time { return now }, CronSecret: cronSecret,
 	})
 }
+
+const cronSecret = "router-test-cron-secret"
 
 func send(h http.Handler, method, target, cookie string, hdr map[string]string, body string) *httptest.ResponseRecorder {
 	req := httptest.NewRequest(method, "http://api.test"+target, strings.NewReader(body))
@@ -350,5 +353,67 @@ func TestRoutesCoverEndpoints(t *testing.T) {
 	n := reflect.TypeFor[Endpoints]().NumMethod()
 	if got := len(Routes(okEndpoints{})); got != n {
 		t.Fatalf("%d routes for %d Endpoints methods", got, n)
+	}
+}
+
+// Cron routes run only with the CRON_SECRET bearer token; anything else gets the same 401 as an
+// unknown route, session or not.
+func TestCronAccess(t *testing.T) {
+	h := testRouter()
+	var cron []Route
+	for _, rt := range Routes(okEndpoints{}) {
+		if rt.Access == Cron {
+			cron = append(cron, rt)
+		}
+	}
+	if len(cron) == 0 {
+		t.Fatal("no Cron routes")
+	}
+	for _, rt := range cron {
+		for name, hdr := range map[string]map[string]string{
+			"no token":      nil,
+			"wrong token":   {"Authorization": "Bearer nope"},
+			"no Bearer":     {"Authorization": cronSecret},
+			"basic":         {"Authorization": "Basic " + cronSecret},
+			"token + extra": {"Authorization": "Bearer " + cronSecret + "x"},
+		} {
+			for _, cookie := range []string{"", "fresh"} {
+				rec := send(h, rt.Method, examplePath(rt), cookie, hdr, "")
+				if rec.Code != 401 || !strings.Contains(rec.Body.String(), `"unauthenticated"`) {
+					t.Errorf("%s %s, cookie %q = %d %s, want 401 unauthenticated", rt.Key(), name, cookie, rec.Code, rec.Body)
+				}
+			}
+		}
+		if rec := send(h, rt.Method, examplePath(rt), "", map[string]string{"Authorization": "Bearer " + cronSecret}, ""); rec.Code != 200 {
+			t.Errorf("%s with the secret = %d %s, want 200", rt.Key(), rec.Code, rec.Body)
+		}
+	}
+	// With no secret configured, Cron routes never run, even for "Bearer ".
+	now := time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
+	open := NewRouter(Routes(okEndpoints{}), Options{PublicOrigin: origin, Resolver: cookieResolver{now}, Now: func() time.Time { return now }})
+	for _, rt := range cron {
+		if rec := send(open, rt.Method, examplePath(rt), "", map[string]string{"Authorization": "Bearer "}, ""); rec.Code != 401 {
+			t.Errorf("%s with no secret configured = %d, want 401", rt.Key(), rec.Code)
+		}
+	}
+}
+
+// ExtraOrigins (preview deployments' own URLs) pass the Origin check too; nothing else does.
+func TestExtraOrigins(t *testing.T) {
+	now := time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
+	h := NewRouter(Routes(okEndpoints{}), Options{
+		PublicOrigin: "https://deb-git-feature.vercel.app", ExtraOrigins: []string{"https://deb-abc123.vercel.app"},
+		Resolver: cookieResolver{now}, Now: func() time.Time { return now },
+	})
+	for o, want := range map[string]int{
+		"https://deb-git-feature.vercel.app": 200,
+		"https://deb-abc123.vercel.app":      200,
+		"https://deb-other.vercel.app":       403,
+		"http://deb-abc123.vercel.app":       403,
+		"":                                   403,
+	} {
+		if rec := send(h, "POST", "/api/auth/sign-in", "", map[string]string{"Origin": o}, `{}`); rec.Code != want {
+			t.Errorf("Origin %q = %d, want %d", o, rec.Code, want)
+		}
 	}
 }

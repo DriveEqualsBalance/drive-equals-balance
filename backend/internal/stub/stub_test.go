@@ -48,6 +48,13 @@ func TestStubServesTheWholeContract(t *testing.T) {
 			target = rt.Example
 		}
 		rec := call(h, rt.Method, target, true, nil, bodies[rt.Key()])
+		if rt.Access == api.Cron {
+			// The stub has no CRON_SECRET, so its Cron routes stay closed; the frontend never calls them.
+			if rec.Code != 401 {
+				t.Errorf("%s signed in = %d, want 401 (no cron secret in the stub)", rt.Key(), rec.Code)
+			}
+			continue
+		}
 		if rec.Code >= 300 {
 			t.Errorf("%s signed in = %d %s", rt.Key(), rec.Code, rec.Body)
 		}

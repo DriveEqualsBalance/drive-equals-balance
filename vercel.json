@@ -1,0 +1,41 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "web": {
+      "root": "./",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "api",
+          "format": "url",
+          "env": "API_ORIGIN"
+        }
+      ]
+    },
+    "api": {
+      "root": "backend/",
+      "buildCommand": "go run . migrate && go build -ldflags '-s -w' -o \"$VERCEL_OUTPUT_FILE\" ."
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "api"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "web"
+      }
+    }
+  ],
+  "schedules": {
+    "cleanup": {
+      "schedule": "0 * * * *",
+      "path": "/api/internal/cleanup",
+      "requestMethod": "GET"
+    }
+  }
+}

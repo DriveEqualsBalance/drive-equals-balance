@@ -19,6 +19,9 @@ const (
 	// StepUp: a session whose last password proof is within the step-up window
 	// (403 reauth_required otherwise).
 	StepUp
+	// Cron: only Vercel's scheduler, which sends "Authorization: Bearer <CRON_SECRET>". Sessions
+	// don't count; without the token the answer is the same 401 as an unknown route.
+	Cron
 )
 
 func (a Access) String() string {
@@ -27,6 +30,8 @@ func (a Access) String() string {
 		return "public"
 	case StepUp:
 		return "step-up"
+	case Cron:
+		return "cron"
 	default:
 		return "session"
 	}
@@ -65,6 +70,7 @@ type Endpoints interface {
 	ListContent(http.ResponseWriter, *http.Request)
 	GetContent(http.ResponseWriter, *http.Request)
 	PutProgress(http.ResponseWriter, *http.Request)
+	ScheduledCleanup(http.ResponseWriter, *http.Request)
 }
 
 // Routes is the route table (docs/specs/members-api.md §3). Paths have no trailing slash.
@@ -90,5 +96,9 @@ func Routes(e Endpoints) []Route {
 		{Method: "GET", Path: "/api/content", Access: Session, Handler: e.ListContent},
 		{Method: "GET", Path: "/api/content/{slug}", Access: Session, Example: "/api/content/roundabouts-101", Handler: e.GetContent},
 		{Method: "PUT", Path: "/api/progress/{slug}", Access: Session, Example: "/api/progress/roundabouts-101", Handler: e.PutProgress},
+
+		// GET because that's what the scheduler sends without an Origin header; the bearer token,
+		// not the method, is what protects it.
+		{Method: "GET", Path: "/api/internal/cleanup", Access: Cron, Handler: e.ScheduledCleanup},
 	}
 }

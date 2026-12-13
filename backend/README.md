@@ -141,6 +141,29 @@ API_LOG=/tmp/deb-api.log backend/scripts/exit-flow.sh         # terminal 2 (abou
 
 It runs this flow: sign-up → verify with the code from the console → catalogue → article → premium 403 → progress → sign-out → forgot → reset → old sessions gone → 10 bad passwords (waiting out the delays) → lock → reset while locked.
 
+## Deploying on Vercel
+
+The repo deploys as one Vercel project with two **Services** (Beta), set in the root `vercel.json`: `web` (Next.js, the repo root) and `api` (this folder). The project's Framework Preset must be **Services**.
+
+- **Routing:** `/api/*` goes to `api` and everything else to `web`. Server-rendered member pages reach Go through a service binding, which sets `API_ORIGIN` at runtime.
+- **Build:** the `api` build runs `go run . migrate` against that environment's `DATABASE_URL`, then builds the binary. The server refuses to start with a migration pending, so this keeps them in step. The previous deployment keeps serving until the new one is live, so migrations must be additive: add columns and tables, and drop them in a later release.
+- **Cleanup:** the `cleanup` schedule calls `GET /api/internal/cleanup` hourly with `Authorization: Bearer $CRON_SECRET`. That route has its own access rule (`Cron`): no session opens it, and without the token it answers like an unknown route. Locally, `RunCleanup`'s ticker still runs. Schedules start inactive on previews.
+- **Previews:** with `VERCEL_ENV=preview`, the Origin check also accepts the deployment's own URLs (`VERCEL_URL`, `VERCEL_BRANCH_URL`), and `PUBLIC_ORIGIN` defaults to the branch URL, so email links point at the preview. Production accepts only `PUBLIC_ORIGIN`.
+
+Environment variables for `api`. They're needed at build time too, because the build runs `migrate`, which validates the whole config:
+
+| Variable | Production | Preview |
+|---|---|---|
+| `APP_ENV` | `production` | `staging` |
+| `PUBLIC_ORIGIN` | `https://www.driveequalsbalance.com` | leave unset (the branch URL) |
+| `DATABASE_URL` | from the Postgres integration, `sslmode=require` | a separate database or branch |
+| `SERVER_SECRET` | 32+ random bytes, sensitive | a different value |
+| `CRON_SECRET` | 16+ random characters, sensitive | any value |
+| `MAIL_MODE`, `MAIL_FROM`, `RESEND_API_KEY` | `resend`, your address, a sending key | the same |
+| `TRUST_PROXY` | `true` | `true` |
+
+The per-minute request limiter is in memory, so it applies per instance; the account and IP throttles are in Postgres and hold across instances.
+
 ## Not built yet
 
 The HIBP check, Turnstile, Stream and R2 media (items report `media.available: false`), data export, sessions list, email change, passkeys, Google, Stripe and hosting. See the spec.
