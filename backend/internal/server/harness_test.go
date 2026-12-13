@@ -48,7 +48,7 @@ type harness struct {
 	s     *Server
 	h     http.Handler
 	ent   *ent.Client
-	db    *sql.DB // the same pool, for raw reads in assertions
+	pool  *sql.DB // the same connection pool, for raw reads in assertions
 	mail  *mail.Memory
 	clock *clock
 	ip    string // RemoteAddr host for the next requests
@@ -79,7 +79,7 @@ func newHarness(t *testing.T, mutate ...func(*config.Config)) *harness {
 	if err := s.Seed(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	return &harness{t: t, s: s, h: s.Handler(), ent: client, db: conn, mail: mem, clock: clk, ip: "192.0.2.10"}
+	return &harness{t: t, s: s, h: s.Handler(), ent: client, pool: conn, mail: mem, clock: clk, ip: "192.0.2.10"}
 }
 
 type resp struct {
@@ -199,7 +199,7 @@ func (h *harness) signIn(email, pw string) resp {
 func (h *harness) count(query string, args ...any) int {
 	h.t.Helper()
 	var n int
-	if err := h.db.QueryRow(query, args...).Scan(&n); err != nil {
+	if err := h.pool.QueryRow(query, args...).Scan(&n); err != nil {
 		h.t.Fatal(err)
 	}
 	return n
@@ -208,7 +208,7 @@ func (h *harness) count(query string, args ...any) int {
 // exec runs a statement (Postgres SQL, $n placeholders) to set up a test, failing the test on error.
 func (h *harness) exec(query string, args ...any) {
 	h.t.Helper()
-	if _, err := h.db.Exec(query, args...); err != nil {
+	if _, err := h.pool.Exec(query, args...); err != nil {
 		h.t.Fatal(err)
 	}
 }

@@ -16,7 +16,7 @@ Status: frozen 2026-12-10 for the v1 local build. Source: the engineering-manage
 | Step-up | Password re-entry within 10 minutes for delete account (`/api/account/reauth`). Change password takes the current password directly. |
 | Analytics | None on member pages. |
 | Sign-up mode | `SIGNUP_MODE=open` locally (invite mode is supported but off). |
-| Toolchain | Go 1.27 (`go 1.27`, `toolchain go1.27.5`). SQLite via `modernc.org/sqlite`. |
+| Toolchain | Go 1.27 (`go 1.27`, `toolchain go1.27.5`). Postgres via `pgx` (`github.com/jackc/pgx/v5/stdlib`) and the ent ORM (`entgo.io/ent`), with versioned SQL migrations in `backend/migrations/`. |
 | Dev ports | Next `http://localhost:3000` (`PUBLIC_ORIGIN`), Go `:8080`. |
 
 ## API contract

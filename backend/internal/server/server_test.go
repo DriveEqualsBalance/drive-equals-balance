@@ -499,7 +499,7 @@ func TestStepUpDeleteAndCascade(t *testing.T) {
 	h.expect(h.do("GET", "/api/me", s, nil), 200, "")
 
 	// No row anywhere still references the user; audit rows are kept but anonymised.
-	rows, err := h.db.Query(`SELECT table_name FROM information_schema.tables
+	rows, err := h.pool.Query(`SELECT table_name FROM information_schema.tables
 		WHERE table_schema = 'public' AND table_type = 'BASE TABLE' AND table_name <> 'schema_migrations'`)
 	if err != nil {
 		t.Fatal(err)
@@ -512,7 +512,7 @@ func TestStepUpDeleteAndCascade(t *testing.T) {
 	}
 	rows.Close()
 	for _, tbl := range tables {
-		cols, _ := h.db.Query(`SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = $1`, tbl)
+		cols, _ := h.pool.Query(`SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = $1`, tbl)
 		for cols.Next() {
 			var c string
 			cols.Scan(&c)
@@ -655,7 +655,7 @@ func TestRehashOnLogin(t *testing.T) {
 	h.s = s2
 	h.expect(h.signIn("rider@example.com", goodPW), 200, "")
 	var hash string
-	h.db.QueryRow(`SELECT hash FROM password_credentials`).Scan(&hash)
+	h.pool.QueryRow(`SELECT hash FROM password_credentials`).Scan(&hash)
 	if !strings.HasPrefix(hash, "$argon2id$v=19$m=128,t=2,p=1$") {
 		t.Fatalf("not rehashed: %s", hash)
 	}

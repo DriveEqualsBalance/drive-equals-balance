@@ -10,7 +10,7 @@ import (
 
 // PasswordCredential is a user's password, at most one per user.
 //
-// Key choice: in SQLite user_id was the primary key. ent can't use an edge (foreign-key) field as
+// Key choice: in the original schema user_id was the primary key. ent can't use an edge (foreign-key) field as
 // the id, so the table gets a surrogate bigint identity "id" that nothing reads, and user_id keeps
 // what mattered: NOT NULL, UNIQUE (one password per user, the upsert target) and the foreign key
 // to users with ON DELETE CASCADE.

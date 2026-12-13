@@ -4,19 +4,33 @@ The Go server owns all of `/api/*`, auth included. The contract is [`docs/specs/
 
 Go 1.27: `go.mod` says `go 1.27` and `toolchain go1.27.5`. An older local Go downloads that toolchain automatically (`GOTOOLCHAIN=auto`, the default).
 
+## Prerequisites
+
+Postgres 16, local, no Docker. On a Mac:
+
+```sh
+brew install postgresql@16 && brew services start postgresql@16
+createdb deb_dev          # the development database (DATABASE_URL's default)
+```
+
+The defaults connect to `localhost:5432` as your OS user with no password. Tests create and drop their own databases on the same server.
+
 ## Run
 
 ```sh
 cd backend
-go run .                  # real server on :8080, SQLite in data/dev.db (created, migrated and seeded on first run)
+go run . migrate          # apply pending migrations to DATABASE_URL (run after every pull that adds one)
+go run .                  # real server on :8080 (refuses to start while a migration is pending; seeds content in development if empty)
 go run . -stub            # fixtures only, no database, on :8090: for frontend work
 go run . seed             # re-seed the content catalogue (upsert by slug)
 go run . invite a@b.com   # add an address to the invite list (SIGNUP_MODE=invite)
-go test ./...             # all tests (add -race if cgo is available)
+go test -race ./...       # all tests, against local Postgres (TEST_DATABASE_URL)
 scripts/exit-flow.sh      # end-to-end curl check against a running server (see below)
 ```
 
-`npm run dev` at the repo root starts Next and `go run .` together. `npm run test:api` runs `go test ./...`.
+`npm run dev` at the repo root starts Next and the API together (`dev:api` runs `go run . migrate && go run .`). `npm run test:api` runs `go vet` and `go test -race ./...`.
+
+The server never changes the schema itself: only `go run . migrate` does. Each migration runs in its own transaction, is recorded in `schema_migrations`, and runs under a Postgres advisory lock, so two `migrate` runs at once can't both apply it.
 
 Emails aren't sent in development. They're printed to the server's stdout:
 
@@ -25,7 +39,18 @@ Emails aren't sent in development. They're printed to the server's stdout:
 [dev-mail] to=rider@example.com kind=reset_link subject="Reset your Drive Equals Balance password" link=http://localhost:3000/reset-password/#token=…
 ```
 
-To start again with an empty database, delete `backend/data/`.
+To start again with an empty database: `dropdb deb_dev && createdb deb_dev && go run . migrate`.
+
+## Tests
+
+`go test ./...` needs Postgres. `TestMain` (in `internal/server`) creates a uniquely named template database on `TEST_DATABASE_URL`'s server and migrates it with the real migrator. Each test then gets its own copy (`CREATE DATABASE … TEMPLATE …`), dropped when the test ends, and the template is dropped at the end of the run. If Postgres is unreachable, the database tests are **skipped** with the reason, unless `CI` is set, in which case they fail. `concurrency_test.go` fires parallel requests at the throttle, single-use codes and mail quota; run it with `-race`.
+
+## Changing the schema
+
+1. Edit `ent/schema/*.go`.
+2. `go generate ./ent` regenerates the ent code in `ent/`.
+3. `go run ./cmd/migrategen <short_name>` writes the next migration to `migrations/` (Atlas format, `<timestamp>_<name>.sql`) and updates `migrations/atlas.sum`. It replays the existing migrations on a scratch database (made on `MIGRATE_DEV_URL`, by default the local server, and dropped afterwards) and diffs them against the schema. It writes nothing if the schema hasn't changed.
+4. Read the SQL, then commit the schema, the generated code and the migration together. Never edit a migration that has been applied anywhere: add a new one. `go run . migrate` refuses files that don't match `atlas.sum`.
 
 ## Configuration
 
@@ -33,10 +58,12 @@ Everything comes from the environment, and the development defaults need no setu
 
 | Variable | Default (development) | Notes |
 |---|---|---|
-| `APP_ENV` | `development` | `development`, `staging` or `production`. Outside development the server **refuses to start** if: `PUBLIC_ORIGIN` isn't https; the cookie isn't `__Host-`/`Secure`; `MAIL_MODE=console`; `SERVER_SECRET` is missing; or the argon2 parameters are below the OWASP minimum. |
+| `APP_ENV` | `development` | `development`, `staging` or `production`. Outside development the server **refuses to start** if: `DATABASE_URL` is unset or allows plaintext (see below); `PUBLIC_ORIGIN` isn't https; the cookie isn't `__Host-`/`Secure`; `MAIL_MODE=console`; `SERVER_SECRET` is missing; or the argon2 parameters are below the OWASP minimum. |
 | `PORT` | `8080` | Also `-port`. The stub defaults to 8090 (`STUB_PORT` or `-port`). |
 | `PUBLIC_ORIGIN` | `http://localhost:3000` | The exact `Origin` required on POST, PUT, PATCH and DELETE (otherwise 403 `bad_origin`). Also the base of email links; the `Host` header is never used. |
-| `DB_PATH` | `data/dev.db` | SQLite file (WAL). Relative to the working directory. |
+| `DATABASE_URL` | `postgres://localhost:5432/deb_dev?sslmode=disable` | Postgres (pgx). No default outside development: it **must be set** and use `sslmode=require`, `verify-ca` or `verify-full`, or the server refuses to start. Logs show only its host and database. |
+| `TEST_DATABASE_URL` | `postgres://localhost:5432/postgres?sslmode=disable` | Tests only: the server (and a database on it to connect to) where test databases are created and dropped. |
+| `MIGRATE_DEV_URL` | same as `TEST_DATABASE_URL` | `cmd/migrategen` only: where its scratch database is created. |
 | `SESSION_COOKIE` | `deb_session` | `__Host-deb_session` when `COOKIE_SECURE=true`. |
 | `COOKIE_SECURE` | `false` (`true` elsewhere) | Adds `Secure` to both cookies, and HSTS. |
 | `MAIL_MODE` | `console` | The only mode so far. A Resend or Postmark mailer is one type behind `mail.Mailer`. |
@@ -51,7 +78,10 @@ Everything comes from the environment, and the development defaults need no setu
 ## Layout
 
 ```
-main.go, real.go            flags and subcommands, HTTP server with graceful shutdown, request log
+main.go, real.go            flags and subcommands (migrate, seed, invite), HTTP server with graceful shutdown, request log
+ent/schema/                 the database schema (ent); everything else in ent/ is generated (go generate ./ent)
+migrations/                 versioned SQL migrations generated from ent/schema, embedded in the binary
+cmd/migrategen/             writes the next migration (go run ./cmd/migrategen <name>)
 internal/api/               shared by the real server and the stub:
   routes.go                 THE route table and the Endpoints interface (one method per route)
   public_routes.go          the public allowlist, with a reason for each entry (NewRouter panics if it disagrees with the table)
@@ -59,9 +89,9 @@ internal/api/               shared by the real server and the stub:
                             session resolve, per-route Session / StepUp check, 401-or-404 catch-all
   context.go, cookies.go, respond.go, shapes.go
 internal/auth/              argon2id PHC hashing (semaphore, dummy hash) and the NIST password policy + blocklist.txt
-internal/server/            the real handlers (SQLite), sessions, throttle and lock, mail quota, audit, seed, cleanup
+internal/server/            the real handlers (Postgres via ent), sessions, throttle and lock, mail quota, audit, seed, cleanup
 internal/stub/              fixtures for every route (go run . -stub)
-internal/db/                open (pragmas) + embedded migrations (migrations/0001_init.sql)
+internal/db/                Postgres open (pgx pool), Migrate, Pending/CheckUpToDate
 internal/content/           tiers, CanAccess, the seeded catalogue, Markdown -> sanitised HTML
 internal/mail/              Mailer interface, console mailer, in-memory mailer for tests, templates
 internal/config/            env parsing and the production guard
@@ -96,7 +126,7 @@ Point Next at it with `API_ORIGIN=http://localhost:8090`.
 ## Exit-criteria check
 
 ```sh
-cd backend && go run . 2>&1 | tee /tmp/deb-api.log            # terminal 1
+cd backend && go run . migrate && go run . 2>&1 | tee /tmp/deb-api.log   # terminal 1
 API_LOG=/tmp/deb-api.log backend/scripts/exit-flow.sh         # terminal 2 (about 40 s)
 ```
 

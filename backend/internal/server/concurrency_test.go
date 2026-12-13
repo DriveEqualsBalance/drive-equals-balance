@@ -11,7 +11,7 @@ import (
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/mail"
 )
 
-// SQLite ran every transaction as BEGIN IMMEDIATE, which serialised the read-modify-write paths.
+// The old embedded database ran every transaction as BEGIN IMMEDIATE, which serialised the read-modify-write paths.
 // Postgres runs READ COMMITTED, so these tests fire the same request from many goroutines at once
 // and check that exactly the allowed number succeed. Run them with -race -count=5.
 

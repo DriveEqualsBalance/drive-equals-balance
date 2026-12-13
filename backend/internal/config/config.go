@@ -18,7 +18,6 @@ type Config struct {
 	Env                string // development | staging | production
 	Port               string
 	PublicOrigin       string
-	DBPath             string
 	DatabaseURL        string // Postgres connection URL
 	SessionCookie      string
 	CookieSecure       bool
@@ -80,7 +79,6 @@ func Load(getenv func(string) string) (Config, error) {
 	dev := c.Dev()
 	c.Port = get("PORT", "8080")
 	c.PublicOrigin = strings.TrimRight(get("PUBLIC_ORIGIN", "http://localhost:3000"), "/")
-	c.DBPath = get("DB_PATH", "data/dev.db")
 	defDB := ""
 	if dev {
 		defDB = DevDatabaseURL

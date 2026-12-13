@@ -14,7 +14,7 @@ func TestDevelopmentDefaults(t *testing.T) {
 	}
 	if c.Env != "development" || c.Port != "8080" || c.PublicOrigin != "http://localhost:3000" || c.SessionCookie != "deb_session" ||
 		c.CookieSecure || c.MailMode != "console" || c.PasswordMin != 15 || c.PasswordMax != 128 || c.SignupMode != "open" ||
-		c.Argon2.Memory != 19456 || c.Argon2.Time != 2 || c.Argon2.Threads != 1 || c.DBPath != "data/dev.db" ||
+		c.Argon2.Memory != 19456 || c.Argon2.Time != 2 || c.Argon2.Threads != 1 ||
 		c.DatabaseURL != "postgres://localhost:5432/deb_dev?sslmode=disable" || len(c.ServerSecret) == 0 {
 		t.Fatalf("defaults %+v", c)
 	}
