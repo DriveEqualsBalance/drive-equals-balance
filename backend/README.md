@@ -54,7 +54,7 @@ To start again with an empty database: `dropdb deb_dev && createdb deb_dev && go
 
 ## Configuration
 
-Everything comes from the environment, and the development defaults need no setup. To change values, copy `.env.example` to `.env.local` (gitignored) and run `set -a; . ./.env.local; set +a` before `go run .`.
+Everything comes from the environment, and the development defaults need no setup. To change values, copy `.env.example` to `.env.local` (gitignored). The server reads it at startup and logs how many settings it loaded. A variable already set in the environment wins over the file, and hosts such as Vercel set real environment variables, so the file is for local development only.
 
 | Variable | Default (development) | Notes |
 |---|---|---|

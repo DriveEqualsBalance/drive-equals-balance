@@ -26,6 +26,12 @@ import (
 )
 
 func main() {
+	// Local settings (git-ignored). Real environment variables win over the file.
+	if n, err := config.LoadEnvFile(config.EnvFile, os.LookupEnv, os.Setenv); err != nil {
+		log.Fatalf("%s: %v", config.EnvFile, err)
+	} else if n > 0 {
+		log.Printf("loaded %d setting(s) from %s", n, config.EnvFile)
+	}
 	stubMode := flag.Bool("stub", false, "serve fixtures only (no database), default port 8090")
 	port := flag.String("port", "", "port to listen on (overrides PORT)")
 	flag.Parse()
