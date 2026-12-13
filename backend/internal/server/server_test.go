@@ -279,7 +279,7 @@ func TestVerifyCodeRules(t *testing.T) {
 	h.expect(h.do("POST", "/api/auth/verify-email", "", map[string]any{"email": email, "code": code3}), 400, "invalid_token")
 
 	// Codes are stored hashed.
-	if n := h.count(`SELECT COUNT(*) FROM email_tokens WHERE CAST(token_hash AS TEXT) LIKE ?`, "%"+code3+"%"); n != 0 {
+	if n := h.count(`SELECT COUNT(*) FROM email_tokens WHERE position(convert_to($1, 'UTF8') in token_hash) > 0`, code3); n != 0 {
 		t.Fatal("a verify code is stored in plain text")
 	}
 	if n := h.count(`SELECT COUNT(*) FROM entitlements WHERE tier = 'member' AND source = 'signup'`); n != 1 {
@@ -414,7 +414,7 @@ func TestResetClearsLockAndRevokesSessions(t *testing.T) {
 	h.expect(h.do("GET", "/api/content", first, nil), 401, "unauthenticated")
 	h.expect(h.do("GET", "/api/content", second, nil), 401, "unauthenticated")
 	h.expect(h.do("GET", "/api/content", fresh, nil), 200, "")
-	if n := h.count(`SELECT COUNT(*) FROM sessions WHERE user_id = ?`, h.userID(email)); n != 1 {
+	if n := h.count(`SELECT COUNT(*) FROM sessions WHERE user_id = $1`, h.userID(email)); n != 1 {
 		t.Fatalf("%d sessions after reset, want 1", n)
 	}
 	// Token is single use; the lock is cleared; the old password is dead.
@@ -438,7 +438,7 @@ func TestResetTokenRules(t *testing.T) {
 	h.expect(h.do("POST", "/api/auth/password/reset", "", map[string]any{"token": "made-up", "password": otherPW}), 400, "invalid_token")
 	h.clock.Advance(resetTTL + time.Second)
 	h.expect(h.do("POST", "/api/auth/password/reset", "", map[string]any{"token": cur, "password": otherPW}), 400, "invalid_token")
-	if n := h.count(`SELECT COUNT(*) FROM email_tokens WHERE CAST(token_hash AS TEXT) = ?`, cur); n != 0 {
+	if n := h.count(`SELECT COUNT(*) FROM email_tokens WHERE token_hash = convert_to($1, 'UTF8')`, cur); n != 0 {
 		t.Fatal("reset token stored in plain text")
 	}
 	// Unverified accounts get a verify code instead of a reset link; unknown get nothing.
@@ -526,7 +526,7 @@ func TestStepUpDeleteAndCascade(t *testing.T) {
 	if n := h.count(`SELECT COUNT(*) FROM audit_log WHERE event = 'signup.created' AND user_id IS NULL AND user_agent IS NULL`); n != 1 {
 		t.Errorf("audit rows not anonymised (%d)", n)
 	}
-	if n := h.count(`SELECT COUNT(*) FROM users WHERE email_norm = ?`, email); n != 0 {
+	if n := h.count(`SELECT COUNT(*) FROM users WHERE email_norm = $1`, email); n != 0 {
 		t.Error("user row survived")
 	}
 }

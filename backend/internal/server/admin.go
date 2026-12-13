@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 
 	entcontent "github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/content"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/invite"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/content"
 )
 
@@ -70,8 +71,9 @@ func (s *Server) Invite(ctx context.Context, email string) error {
 	if !ok {
 		return fmt.Errorf("not a valid email address: %q", email)
 	}
-	_, err := s.db.ExecContext(ctx, `INSERT INTO invites (email_norm, created_at) VALUES (?, ?) ON CONFLICT DO NOTHING`, norm, ms(s.now()))
-	return err
+	// ON CONFLICT DO UPDATE with no change (Ignore), not DO NOTHING: ent reads back the row, and DO
+	// NOTHING returns none for an address already on the list.
+	return s.ent.Invite.Create().SetID(norm).SetCreatedAt(s.now()).OnConflictColumns(invite.FieldID).Ignore().Exec(ctx)
 }
 
 // Cleanup deletes expired sessions and tokens, stale throttle and quota rows, and audit rows past
