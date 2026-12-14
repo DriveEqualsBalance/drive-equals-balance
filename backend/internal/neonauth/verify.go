@@ -18,7 +18,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
-var b64 = base64.RawURLEncoding
+var b64 = base64.RawURLEncoding.Strict()
 
 // Claims is the identity Go takes from a verified Neon JWT.
 type Claims struct {
@@ -37,7 +37,8 @@ type Verifier struct {
 
 // NewVerifier pins iss and aud to the origin (scheme://host[:port]) of baseURL
 // and reads keys from baseURL/.well-known/jwks.json. A nil client or now use
-// defaults.
+// defaults. It panics if baseURL is not an http(s) URL with a host, because an
+// empty issuer would silently disable iss/aud pinning.
 func NewVerifier(baseURL string, client *http.Client, now func() time.Time) *Verifier {
 	if client == nil {
 		client = &http.Client{Timeout: fetchTimeout}
@@ -45,10 +46,11 @@ func NewVerifier(baseURL string, client *http.Client, now func() time.Time) *Ver
 	if now == nil {
 		now = time.Now
 	}
-	origin := baseURL
-	if u, err := url.Parse(baseURL); err == nil && u.Scheme != "" && u.Host != "" {
-		origin = u.Scheme + "://" + u.Host
+	u, err := url.Parse(baseURL)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		panic(fmt.Sprintf("neonauth: invalid base URL %q", baseURL))
 	}
+	origin := u.Scheme + "://" + u.Host
 	return &Verifier{
 		origin: origin,
 		now:    now,
@@ -70,6 +72,7 @@ func (v *Verifier) Verify(ctx context.Context, token string) (Claims, error) {
 		jwt.WithAudience(v.origin),
 		jwt.WithExpirationRequired(),
 		jwt.WithTimeFunc(v.now),
+		jwt.WithLeeway(5*time.Second),
 	).ParseWithClaims(token, &mc, func(t *jwt.Token) (any, error) {
 		kid, _ := t.Header["kid"].(string)
 		if kid == "" {
@@ -122,10 +125,19 @@ func (v *Verifier) VerifyDetachedJWS(ctx context.Context, sigHeader, kid string,
 		return errors.New("bad JWS header")
 	}
 	var hdr struct {
-		Alg string `json:"alg"`
+		Alg  string          `json:"alg"`
+		Kid  *string         `json:"kid"`
+		Crit json.RawMessage `json:"crit"`
+		B64  *bool           `json:"b64"`
 	}
 	if err := json.NewDecoder(bytes.NewReader(rawHdr)).Decode(&hdr); err != nil || hdr.Alg != "EdDSA" {
 		return errors.New("JWS alg must be EdDSA")
+	}
+	if hdr.Kid != nil && *hdr.Kid != kid {
+		return errors.New("JWS header kid does not match signature kid")
+	}
+	if hdr.Crit != nil || hdr.B64 != nil {
+		return errors.New("JWS crit and b64 headers are not supported")
 	}
 	sig, err := b64.DecodeString(parts[2])
 	if err != nil {

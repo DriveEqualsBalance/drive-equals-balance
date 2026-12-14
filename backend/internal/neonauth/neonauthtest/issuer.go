@@ -32,11 +32,32 @@ type TestIssuer struct {
 	pub ed25519.PublicKey
 	prv ed25519.PrivateKey
 	n   int
+
+	override *jwksOverride
+}
+
+type jwksOverride struct {
+	status int
+	body   string
+}
+
+// ServeRaw makes the JWKS endpoint return status and body instead of the real
+// key set. Pass status 0 to restore normal behaviour.
+func (i *TestIssuer) ServeRaw(status int, body string) {
+	i.mu.Lock()
+	defer i.mu.Unlock()
+	if status == 0 {
+		i.override = nil
+		return
+	}
+	i.override = &jwksOverride{status, body}
 }
 
 type signOpts struct {
 	iss, aud, alg, kid string
 	noSub, jtiOnly     bool
+	noKid              bool
+	nbf                time.Time
 }
 
 // Opt tweaks a signed token.
@@ -49,6 +70,12 @@ func WithKid(s string) Opt      { return func(o *signOpts) { o.kid = s } }
 // WithAlg sets the alg header: "HS256" (HMAC keyed with the public key bytes)
 // or "none". Anything else is signed with EdDSA.
 func WithAlg(s string) Opt { return func(o *signOpts) { o.alg = s } }
+
+// WithoutKid omits the kid header.
+func WithoutKid() Opt { return func(o *signOpts) { o.noKid = true } }
+
+// WithNotBefore sets the nbf claim.
+func WithNotBefore(t time.Time) Opt { return func(o *signOpts) { o.nbf = t } }
 
 // WithoutSub drops the sub claim.
 func WithoutSub() Opt { return func(o *signOpts) { o.noSub = true } }
@@ -68,6 +95,12 @@ func NewTestIssuer(t *testing.T) *TestIssuer {
 		}
 		i.requests.Add(1)
 		i.mu.Lock()
+		if ov := i.override; ov != nil {
+			i.mu.Unlock()
+			w.WriteHeader(ov.status)
+			_, _ = w.Write([]byte(ov.body))
+			return
+		}
 		jwk := map[string]string{"kty": "OKP", "crv": "Ed25519", "alg": "EdDSA", "use": "sig", "kid": i.kid, "x": b64.EncodeToString(i.pub)}
 		i.mu.Unlock()
 		w.Header().Set("Content-Type", "application/json")
@@ -112,6 +145,9 @@ func (i *TestIssuer) Sign(c neonauth.Claims, opts ...Opt) string {
 		c.Expires = time.Now().Add(time.Hour)
 	}
 	m := jwt.MapClaims{"iss": o.iss, "aud": o.aud, "iat": c.IssuedAt.Unix(), "exp": c.Expires.Unix()}
+	if !o.nbf.IsZero() {
+		m["nbf"] = o.nbf.Unix()
+	}
 	if !o.noSub {
 		m["sub"] = c.UserID
 	}
@@ -132,7 +168,11 @@ func (i *TestIssuer) Sign(c neonauth.Claims, opts ...Opt) string {
 	default:
 		tok, key = jwt.NewWithClaims(jwt.SigningMethodEdDSA, m), prv
 	}
-	tok.Header["kid"] = o.kid
+	if o.noKid {
+		delete(tok.Header, "kid")
+	} else {
+		tok.Header["kid"] = o.kid
+	}
 	s, err := tok.SignedString(key)
 	if err != nil {
 		panic(err)
