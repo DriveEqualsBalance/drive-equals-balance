@@ -46,17 +46,29 @@ func (s *Server) neonUser(ctx context.Context, id string) (*neonUser, error) {
 	return &u, nil
 }
 
+// errNoNeonUser is ensureMember's answer for a user id that isn't in neon_auth."user": a token
+// still valid after the Neon user was deleted, or one for a user who never existed there.
+var errNoNeonUser = errors.New("no such Neon Auth user")
+
 // ensureMember makes sure the Neon user userID has a member row here. The first call for an id
-// inserts it (INSERT … ON CONFLICT DO NOTHING, so concurrent first requests race safely on the
-// primary key) and, in the same transaction, grants the free member entitlement (source=signup)
-// and audits signed_up; only the call whose insert took effect does that. Later calls find the
-// row with one read and change nothing.
+// checks the user exists in neon_auth."user" (errNoNeonUser if not, so a deleted user's
+// still-valid token can't bring their data back), then inserts the row (INSERT … ON CONFLICT DO
+// NOTHING, so concurrent first requests race safely on the primary key) and, in the same
+// transaction, grants the free member entitlement (source=signup) and audits signed_up; only the
+// call whose insert took effect does that. Later calls find the row with one read and change
+// nothing.
 func (s *Server) ensureMember(ctx context.Context, userID string) error {
 	if userID == "" {
 		return errors.New("ensureMember: empty user id")
 	}
 	if ok, err := s.ent.Member.Query().Where(member.ID(userID)).Exist(ctx); err != nil || ok {
 		return err
+	}
+	switch u, err := s.neonUser(ctx, userID); {
+	case err != nil:
+		return err
+	case u == nil:
+		return errNoNeonUser
 	}
 	ctx = context.WithoutCancel(ctx) // a client hanging up mustn't half-create a member
 	return s.withTx(ctx, func(tx *ent.Tx) error {
@@ -78,14 +90,18 @@ func (s *Server) ensureMember(ctx context.Context, userID string) error {
 }
 
 // withMember runs ensureMember for the signed-in user before next. Handler wraps every Session
-// route except DELETE /api/account in it.
+// route except DELETE /api/account in it. A user who isn't in neon_auth."user" gets the same 401
+// as no identity.
 func (s *Server) withMember(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		p, ok := api.MustUser(w, r)
 		if !ok {
 			return
 		}
-		if err := s.ensureMember(r.Context(), p.UserID); err != nil {
+		if err := s.ensureMember(r.Context(), p.UserID); errors.Is(err, errNoNeonUser) {
+			api.Unauthenticated(w)
+			return
+		} else if err != nil {
 			s.fail(w, r, err)
 			return
 		}

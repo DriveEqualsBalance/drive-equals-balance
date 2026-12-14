@@ -109,3 +109,31 @@ func TestNeonUserLookup(t *testing.T) {
 		t.Fatalf("no name = %+v, %v", u, err)
 	}
 }
+
+// A token that is still valid after the Neon user is gone (deleted from Neon after DELETE
+// /api/account), or for a user who was never in neon_auth, gets 401 on session routes and
+// re-creates nothing: no member, entitlement, audit or progress row.
+func TestSessionRoutesNeedANeonUser(t *testing.T) {
+	h := newHarness(t)
+	email := "rider@example.com"
+	s := h.member(email)
+	uid := h.userID(email)
+	h.expect(h.do("PUT", "/api/progress/roundabouts-101", s, map[string]any{"completed": true}), 200, "")
+	h.expect(h.do("DELETE", "/api/account", s, nil), 204, "")
+	h.exec(`DELETE FROM neon_auth."user" WHERE id = $1`, uid)
+
+	ghost := h.token("neon-never-existed")
+	for name, c := range map[string]struct{ id, tok string }{"deleted": {uid, s}, "never existed": {"neon-never-existed", ghost}} {
+		h.expect(h.do("GET", "/api/content", c.tok, nil), 401, "unauthenticated")
+		h.expect(h.do("PUT", "/api/progress/roundabouts-101", c.tok, map[string]any{"completed": true}), 401, "unauthenticated")
+		if m, e, a := h.memberCounts(c.id); m+e+a != 0 {
+			t.Errorf("%s: member %d, entitlement %d, signed_up %d; want none", name, m, e, a)
+		}
+		if n := h.count(`SELECT COUNT(*) FROM progress WHERE user_id = $1`, c.id); n != 0 {
+			t.Errorf("%s: %d progress rows", name, n)
+		}
+		if n := h.count(`SELECT COUNT(*) FROM audit_log WHERE user_id = $1`, c.id); n != 0 {
+			t.Errorf("%s: %d audit rows", name, n)
+		}
+	}
+}

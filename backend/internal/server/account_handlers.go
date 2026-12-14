@@ -1,6 +1,7 @@
 package server
 
 import (
+	"errors"
 	"net/http"
 	"strings"
 
@@ -40,11 +41,19 @@ func (s *Server) Me(w http.ResponseWriter, r *http.Request) {
 		api.WriteJSON(w, http.StatusOK, map[string]any{"user": nil})
 		return
 	}
-	if err := s.ensureMember(ctx, u.ID); err != nil {
+	// Either may find the user gone if they were deleted just now (here or in Neon): signed out.
+	if err := s.ensureMember(ctx, u.ID); errors.Is(err, errNoNeonUser) {
+		api.WriteJSON(w, http.StatusOK, map[string]any{"user": nil})
+		return
+	} else if err != nil {
 		s.fail(w, r, err)
 		return
 	}
 	m, err := s.ent.Member.Get(ctx, u.ID)
+	if ent.IsNotFound(err) {
+		api.WriteJSON(w, http.StatusOK, map[string]any{"user": nil})
+		return
+	}
 	if err != nil {
 		s.fail(w, r, err)
 		return

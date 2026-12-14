@@ -121,7 +121,9 @@ func run(ctx context.Context, name string) (err error) {
 	}
 	switch err := m.NamedDiff(ctx, name, entmigrate.Tables...); {
 	case errors.Is(err, migrate.ErrNoPlan) && len(drops) > 0:
-		// Nothing to add or alter, only tables to drop.
+		// Nothing to add or alter, only tables to drop. (Exercised by hand on 2026-12-14 against a
+		// scratch copy of migrations/ with one extra table; the neon_auth migration itself went
+		// through the branch above.)
 		if err := migrate.NewPlanner(nil, dir, migrate.PlanFormat(format)).WritePlan(&migrate.Plan{Name: name}); err != nil {
 			return fmt.Errorf("write plan: %w", err)
 		}
@@ -188,6 +190,8 @@ func dropRemovedTables(ctx context.Context, db *sql.DB, dir migrate.Dir) ([]*mig
 	for _, n := range sortedKeys(removed) {
 		visit(n)
 	}
+	log.Printf("!!! WILL DROP %d TABLE(S) that ent/schema no longer has: %s. Their data is lost when this migration runs; review before committing.",
+		len(order), strings.Join(order, ", "))
 	changes := make([]atlas.Change, 0, len(order))
 	for _, n := range order {
 		changes = append(changes, &atlas.DropTable{T: removed[n]})

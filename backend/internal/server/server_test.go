@@ -274,9 +274,10 @@ func TestDeleteAccountAndCascade(t *testing.T) {
 	}
 
 	// A retry (Neon's delete failed, say) is a no-op: no second email.
+	before := len(h.mail.All())
 	h.expect(h.do("DELETE", "/api/account", s, nil), 204, "")
-	if h.mail.Count(email, mail.KindAccountDeleted) != 2 {
-		t.Error("a retried delete sent the email again")
+	if after := len(h.mail.All()); after != before {
+		t.Errorf("a retried delete sent %d more emails", after-before)
 	}
 
 	// Then Neon deletes the user (auth.deleteUser): /api/me is {user: null} and makes nothing.
