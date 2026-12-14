@@ -132,8 +132,9 @@ func TestPathTricksOnRealServer(t *testing.T) {
 	}
 }
 
-// GET /api/me: {user: null} signed out; the member, tiers and reauthUntil (sign-in time + 10
-// minutes, while that is in the future) signed in. No cookie is ever set.
+// GET /api/me: {user: null} signed out; the member and tiers signed in. reauthUntil stays null:
+// a Neon JWT's iat is when it was minted (refreshes re-mint it), not when the member signed in,
+// so it can't vouch for a recent sign-in. No cookie is ever set.
 func TestMe(t *testing.T) {
 	h := newHarness(t)
 	r := h.do("GET", "/api/me", "", nil)
@@ -142,20 +143,18 @@ func TestMe(t *testing.T) {
 		t.Fatalf("signed out: %q", r.Body)
 	}
 	s := h.member("Rider@Example.com")
-	signedIn := h.clock.Now()
 	me := h.do("GET", "/api/me", s, nil)
 	h.expect(me, 200, "")
 	u := me.body["user"].(map[string]any)
 	if u["email"] != "Rider@Example.com" || u["emailVerified"] != true || !strings.HasPrefix(u["id"].(string), "neon-") ||
-		fmt.Sprint(me.body["tiers"]) != "[member]" || me.str("reauthUntil") != api.Time(signedIn.Add(10*time.Minute)) {
+		fmt.Sprint(me.body["tiers"]) != "[member]" {
 		t.Fatalf("me %s", me.Body)
 	}
 	if c := me.Header().Values("Set-Cookie"); len(c) != 0 {
 		t.Errorf("/api/me set cookies %v", c)
 	}
-	h.clock.Advance(10*time.Minute + time.Second)
-	if me := h.do("GET", "/api/me", s, nil); me.body["reauthUntil"] != nil {
-		t.Fatalf("reauthUntil after the window: %s", me.Body)
+	if v, present := me.body["reauthUntil"]; !present || v != nil {
+		t.Fatalf("reauthUntil = %v (present %v), want null", v, present)
 	}
 }
 

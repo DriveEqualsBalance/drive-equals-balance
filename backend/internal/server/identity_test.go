@@ -85,6 +85,15 @@ func TestIdentityRejects(t *testing.T) {
 		"our key, other branch's iss and aud": func(r *http.Request) {
 			r.Header.Set("Authorization", "Bearer "+iss.Sign(claims, neonauthtest.WithIssuer(other.URL()), neonauthtest.WithAudience(other.URL())))
 		},
+		"empty sub": func(r *http.Request) {
+			r.Header.Set("Authorization", "Bearer "+iss.Sign(neonauth.Claims{UserID: "", SessionID: "neon-sess-1", IssuedAt: now, Expires: now.Add(time.Hour)}))
+		},
+		"no sub": func(r *http.Request) {
+			r.Header.Set("Authorization", "Bearer "+iss.Sign(claims, neonauthtest.WithoutSub()))
+		},
+		"neither sid nor jti": func(r *http.Request) {
+			r.Header.Set("Authorization", "Bearer "+iss.Sign(neonauth.Claims{UserID: "neon-user-1", SessionID: "", IssuedAt: now, Expires: now.Add(time.Hour)}))
+		},
 		"deb_session cookie alone": func(r *http.Request) {
 			r.AddCookie(&http.Cookie{Name: "deb_session", Value: "a-live-looking-session-token"})
 		},
@@ -100,5 +109,22 @@ func TestIdentityRejects(t *testing.T) {
 		if len(rec.Header().Values("Set-Cookie")) != 0 {
 			t.Errorf("%s: Resolve wrote cookies %v", name, rec.Header().Values("Set-Cookie"))
 		}
+	}
+}
+
+// migrate, seed and invite build a Server without NEON_AUTH_BASE_URL. That must not panic, and
+// such a server trusts no token at all (fail closed).
+func TestIdentityWithoutBaseURLFailsClosed(t *testing.T) {
+	iss := neonauthtest.NewTestIssuer(t)
+	cfg, err := config.Load(func(string) string { return "" })
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
+	s := New(Options{Config: cfg, Now: func() time.Time { return now }})
+	tok := iss.Sign(neonauth.Claims{UserID: "u", SessionID: "s", IssuedAt: now, Expires: now.Add(time.Hour)})
+	r := resolveWith(s, func(r *http.Request) { r.Header.Set("Authorization", "Bearer "+tok) })
+	if p := s.Resolve(httptest.NewRecorder(), r); p != nil {
+		t.Fatalf("principal %+v without a verifier", p)
 	}
 }

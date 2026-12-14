@@ -205,20 +205,35 @@ func TestVercelPreviewOrigins(t *testing.T) {
 	}
 }
 
-// NEON_AUTH_BASE_URL is required in every environment (only -stub skips this config): without it
-// no member token can be verified. The error names the variable and never echoes the value.
+// NEON_AUTH_BASE_URL is needed only to serve: migrate, seed and invite (and the Vercel build,
+// which runs migrate) load without it, and ValidateServe refuses to serve without it. A value that
+// is present is checked whenever the config loads. Errors name the variable, never the value.
 func TestNeonAuthBaseURL(t *testing.T) {
 	ok := prodEnv(map[string]string{"MAIL_MODE": "resend", "RESEND_API_KEY": "re_x", "MAIL_FROM": "no-reply@example.com"})
-	if c, err := Load(env(ok)); err != nil || c.NeonAuthBaseURL != testNeonAuth {
+	c, err := Load(env(ok))
+	if err != nil || c.NeonAuthBaseURL != testNeonAuth {
 		t.Fatalf("production with NEON_AUTH_BASE_URL: %q %v", c.NeonAuthBaseURL, err)
+	}
+	if err := c.ValidateServe(); err != nil {
+		t.Errorf("serve check with NEON_AUTH_BASE_URL set: %v", err)
 	}
 	if c, _ := Load(env(map[string]string{"NEON_AUTH_BASE_URL": testNeonAuth + "/"})); c.NeonAuthBaseURL != testNeonAuth {
 		t.Errorf("trailing slash kept: %q", c.NeonAuthBaseURL)
 	}
 	for _, appEnv := range []string{"development", "staging", "production"} {
+		for _, v := range []string{"", "   "} {
+			over := maps.Clone(ok)
+			over["APP_ENV"] = appEnv
+			over["NEON_AUTH_BASE_URL"] = v
+			c, err := Load(env(over))
+			if err != nil {
+				t.Errorf("%s, NEON_AUTH_BASE_URL unset: Load refused (migrate must work without it): %v", appEnv, err)
+			}
+			if err := c.ValidateServe(); err == nil || !strings.Contains(err.Error(), "NEON_AUTH_BASE_URL") {
+				t.Errorf("%s, NEON_AUTH_BASE_URL unset: serve check = %v", appEnv, err)
+			}
+		}
 		for name, v := range map[string]string{
-			"unset":       "",
-			"blank":       "   ",
 			"no scheme":   "ep-test.neonauth.example.com/neondb/auth",
 			"not http":    "ftp://ep-test.neonauth.example.com/auth",
 			"no host":     "https:///neondb/auth",
@@ -232,7 +247,7 @@ func TestNeonAuthBaseURL(t *testing.T) {
 				t.Errorf("%s, NEON_AUTH_BASE_URL %s: %v", appEnv, name, err)
 				continue
 			}
-			if strings.TrimSpace(v) != "" && strings.Contains(err.Error(), strings.TrimSpace(v)) || strings.Contains(err.Error(), "s3cret") {
+			if strings.Contains(err.Error(), v) || strings.Contains(err.Error(), "s3cret") {
 				t.Errorf("%s, NEON_AUTH_BASE_URL %s: error echoes the value: %v", appEnv, name, err)
 			}
 		}

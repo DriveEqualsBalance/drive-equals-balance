@@ -128,8 +128,10 @@ func (c Config) Validate() error {
 	default:
 		errs = append(errs, fmt.Errorf("MAIL_MODE must be console or resend, not %q", c.MailMode))
 	}
-	if err := checkNeonAuthBaseURL(c.NeonAuthBaseURL, c.Dev()); err != nil {
-		errs = append(errs, err)
+	if c.NeonAuthBaseURL != "" {
+		if err := checkNeonAuthBaseURL(c.NeonAuthBaseURL, c.Dev()); err != nil {
+			errs = append(errs, err)
+		}
 	}
 	if !c.Dev() {
 		if !strings.HasPrefix(c.PublicOrigin, "https://") {
@@ -154,13 +156,19 @@ func (c Config) Validate() error {
 	return errors.Join(errs...)
 }
 
-// checkNeonAuthBaseURL requires NEON_AUTH_BASE_URL (every mode except -stub, which never loads
-// this config): without it no token could be verified. It must be an http(s) URL with a host,
-// and https outside development. The value is never echoed in the error.
-func checkNeonAuthBaseURL(raw string, dev bool) error {
-	if raw == "" {
-		return errors.New("NEON_AUTH_BASE_URL must be set (the Neon Auth URL of this branch, from the Neon console)")
+// ValidateServe is the extra check for serving the API (not for migrate, seed or invite, so the
+// Vercel build's migrate step runs without it): NEON_AUTH_BASE_URL must be set, or no member
+// token could be verified. Its format is already checked by Validate whenever it is present.
+func (c Config) ValidateServe() error {
+	if c.NeonAuthBaseURL == "" {
+		return errors.New("NEON_AUTH_BASE_URL must be set to serve the API (the Neon Auth URL of this branch, from the Neon console)")
 	}
+	return nil
+}
+
+// checkNeonAuthBaseURL checks a NEON_AUTH_BASE_URL that is present: an http(s) URL with a host,
+// no credentials, and https outside development. The value is never echoed in the error.
+func checkNeonAuthBaseURL(raw string, dev bool) error {
 	u, err := url.Parse(raw)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.User != nil {
 		return errors.New("NEON_AUTH_BASE_URL must be an http(s) URL: the branch's Auth URL from the Neon console")

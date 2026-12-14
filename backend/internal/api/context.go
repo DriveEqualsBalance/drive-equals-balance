@@ -12,7 +12,7 @@ import (
 type Principal struct {
 	UserID     string    // the Neon Auth user id (the token's sub)
 	SessionID  string    // the Neon Auth session id (sid, or jti)
-	SignedInAt time.Time // when the token was issued (iat)
+	SignedInAt time.Time // the token's iat: when it was minted, which a refresh moves forward (not proof of a recent sign-in)
 }
 
 // ErrUnauthenticated is returned by CurrentUser when there is no signed-in user.

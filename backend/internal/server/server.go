@@ -26,7 +26,6 @@ import (
 
 // Policy constants.
 const (
-	recentSignIn   = 10 * time.Minute // a sign-in this recent counts as recent (GET /api/me reauthUntil)
 	mailPerHour    = 5
 	throttleDecay  = 24 * time.Hour // login_throttle rows older than this are purged (the table goes in Task 4)
 	auditRetention = 365 * 24 * time.Hour
@@ -53,8 +52,10 @@ type Options struct {
 }
 
 // New builds a server. The database must already be migrated (go run . migrate). The Neon Auth
-// verifier is built here, once, from NEON_AUTH_BASE_URL (config.Load has validated it) with the
-// verifier's own HTTP client and timeouts.
+// verifier is built here, once, from NEON_AUTH_BASE_URL (its format checked by config.Load) with
+// the verifier's own HTTP client and timeouts. Without the URL (migrate, seed and invite don't
+// need it; serving requires it via Config.ValidateServe) there is no verifier and Resolve trusts
+// no token.
 func New(o Options) *Server {
 	if o.Now == nil {
 		o.Now = time.Now
@@ -63,15 +64,18 @@ func New(o Options) *Server {
 		o.Mailer = &mail.Console{W: log.Writer()}
 	}
 	c := o.Config
-	return &Server{
+	s := &Server{
 		cfg:      c,
 		ent:      o.Client,
 		mailer:   o.Mailer,
 		now:      o.Now,
-		verifier: neonauth.NewVerifier(c.NeonAuthBaseURL, nil, o.Now),
 		keyIP:    c.SubKey("ip"),
 		keyEmail: c.SubKey("email"),
 	}
+	if c.NeonAuthBaseURL != "" {
+		s.verifier = neonauth.NewVerifier(c.NeonAuthBaseURL, nil, o.Now)
+	}
+	return s
 }
 
 // Handler returns the /api handler: the route table behind the deny-by-default middleware.

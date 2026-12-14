@@ -17,8 +17,10 @@ func (s *Server) Health(w http.ResponseWriter, r *http.Request) {
 	api.WriteJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 }
 
-// Me returns the signed-in member, their tiers and, while their sign-in is recent, until when it
-// counts as recent. Signed out, or signed in to Neon with no data here yet, it is {user: null}.
+// Me returns the signed-in member and their tiers. Signed out, or signed in to Neon with no data
+// here yet, it is {user: null}. reauthUntil is always null for now: Principal.SignedInAt is the
+// JWT's iat, which every token refresh moves forward, so it can't show a recent sign-in. A later
+// task sets it from Neon's real sign-in time; the field stays so the shape is stable.
 func (s *Server) Me(w http.ResponseWriter, r *http.Request) {
 	p, err := api.CurrentUser(r.Context())
 	if err != nil {
@@ -39,11 +41,7 @@ func (s *Server) Me(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	var reauthUntil *string
-	if until := p.SignedInAt.Add(recentSignIn); !p.SignedInAt.IsZero() && until.After(s.now()) {
-		reauthUntil = api.TimePtr(until)
-	}
-	api.WriteJSON(w, http.StatusOK, map[string]any{"user": u.JSON(), "tiers": tiers, "reauthUntil": reauthUntil})
+	api.WriteJSON(w, http.StatusOK, map[string]any{"user": u.JSON(), "tiers": tiers, "reauthUntil": nil})
 }
 
 // currentRow loads the signed-in member's row. A verified token whose user has no row here yet

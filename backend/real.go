@@ -77,6 +77,9 @@ func runReal(cfg config.Config, args []string) error {
 			return err
 		}
 	}
+	if err := cfg.ValidateServe(); err != nil {
+		return fmt.Errorf("config: %w", err)
+	}
 	log.Printf("env=%s origin=%s db=%s signup=%s mail=%s", cfg.Env, cfg.PublicOrigin, db.Redact(cfg.DatabaseURL), cfg.SignupMode, cfg.MailMode)
 	return serve(cfg.Port, srv.Handler(), func(ctx context.Context) { srv.RunCleanup(ctx, time.Hour) })
 }

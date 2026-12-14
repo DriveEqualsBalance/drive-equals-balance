@@ -10,8 +10,12 @@ import (
 // Resolve implements api.SessionResolver. The only credential is a Neon Auth JWT in
 // "Authorization: Bearer <token>", verified against this branch's JWKS (iss and aud pinned to
 // NEON_AUTH_BASE_URL, so a token from another branch fails). Cookies are ignored entirely and
-// nothing is written to the response. Anything malformed or unverifiable is simply no identity.
+// nothing is written to the response. Anything malformed or unverifiable is simply no identity,
+// and so is everything when there is no verifier (NEON_AUTH_BASE_URL unset: fail closed).
 func (s *Server) Resolve(_ http.ResponseWriter, r *http.Request) *api.Principal {
+	if s.verifier == nil {
+		return nil
+	}
 	token, ok := bearerToken(r.Header)
 	if !ok {
 		return nil
