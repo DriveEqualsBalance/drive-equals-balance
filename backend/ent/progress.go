@@ -11,12 +11,13 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/content"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/progress"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/user"
 )
 
 // Progress is the model entity for the Progress schema.
 type Progress struct {
 	config `json:"-"`
+	// ID of the ent.
+	ID int64 `json:"id,omitempty"`
 	// UserID holds the value of the "user_id" field.
 	UserID string `json:"user_id,omitempty"`
 	// ContentID holds the value of the "content_id" field.
@@ -33,24 +34,11 @@ type Progress struct {
 
 // ProgressEdges holds the relations/edges for other nodes in the graph.
 type ProgressEdges struct {
-	// User holds the value of the user edge.
-	User *User `json:"user,omitempty"`
 	// Content holds the value of the content edge.
 	Content *Content `json:"content,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
-}
-
-// UserOrErr returns the User value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e ProgressEdges) UserOrErr() (*User, error) {
-	if e.User != nil {
-		return e.User, nil
-	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: user.Label}
-	}
-	return nil, &NotLoadedError{edge: "user"}
+	loadedTypes [1]bool
 }
 
 // ContentOrErr returns the Content value or an error if the edge
@@ -58,7 +46,7 @@ func (e ProgressEdges) UserOrErr() (*User, error) {
 func (e ProgressEdges) ContentOrErr() (*Content, error) {
 	if e.Content != nil {
 		return e.Content, nil
-	} else if e.loadedTypes[1] {
+	} else if e.loadedTypes[0] {
 		return nil, &NotFoundError{label: content.Label}
 	}
 	return nil, &NotLoadedError{edge: "content"}
@@ -71,6 +59,8 @@ func (*Progress) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case progress.FieldCompleted:
 			values[i] = new(sql.NullBool)
+		case progress.FieldID:
+			values[i] = new(sql.NullInt64)
 		case progress.FieldUserID, progress.FieldContentID:
 			values[i] = new(sql.NullString)
 		case progress.FieldUpdatedAt:
@@ -90,6 +80,12 @@ func (_m *Progress) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
+		case progress.FieldID:
+			value, ok := values[i].(*sql.NullInt64)
+			if !ok {
+				return fmt.Errorf("unexpected type %T for field id", value)
+			}
+			_m.ID = int64(value.Int64)
 		case progress.FieldUserID:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field user_id", values[i])
@@ -127,11 +123,6 @@ func (_m *Progress) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
 }
 
-// QueryUser queries the "user" edge of the Progress entity.
-func (_m *Progress) QueryUser() *UserQuery {
-	return NewProgressClient(_m.config).QueryUser(_m)
-}
-
 // QueryContent queries the "content" edge of the Progress entity.
 func (_m *Progress) QueryContent() *ContentQuery {
 	return NewProgressClient(_m.config).QueryContent(_m)
@@ -159,6 +150,7 @@ func (_m *Progress) Unwrap() *Progress {
 func (_m *Progress) String() string {
 	var builder strings.Builder
 	builder.WriteString("Progress(")
+	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
 	builder.WriteString("user_id=")
 	builder.WriteString(_m.UserID)
 	builder.WriteString(", ")

@@ -16,7 +16,6 @@ import (
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/content"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/predicate"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/progress"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/user"
 )
 
 // ContentQuery is the builder for querying Content entities.
@@ -26,7 +25,6 @@ type ContentQuery struct {
 	order        []content.OrderOption
 	inters       []Interceptor
 	predicates   []predicate.Content
-	withUsers    *UserQuery
 	withProgress *ProgressQuery
 	modifiers    []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
@@ -65,28 +63,6 @@ func (_q *ContentQuery) Order(o ...content.OrderOption) *ContentQuery {
 	return _q
 }
 
-// QueryUsers chains the current query on the "users" edge.
-func (_q *ContentQuery) QueryUsers() *UserQuery {
-	query := (&UserClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(content.Table, content.FieldID, selector),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2M, true, content.UsersTable, content.UsersPrimaryKey...),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
 // QueryProgress chains the current query on the "progress" edge.
 func (_q *ContentQuery) QueryProgress() *ProgressQuery {
 	query := (&ProgressClient{config: _q.config}).Query()
@@ -100,8 +76,8 @@ func (_q *ContentQuery) QueryProgress() *ProgressQuery {
 		}
 		step := sqlgraph.NewStep(
 			sqlgraph.From(content.Table, content.FieldID, selector),
-			sqlgraph.To(progress.Table, progress.ContentColumn),
-			sqlgraph.Edge(sqlgraph.O2M, true, content.ProgressTable, content.ProgressColumn),
+			sqlgraph.To(progress.Table, progress.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, content.ProgressTable, content.ProgressColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -301,23 +277,11 @@ func (_q *ContentQuery) Clone() *ContentQuery {
 		order:        append([]content.OrderOption{}, _q.order...),
 		inters:       append([]Interceptor{}, _q.inters...),
 		predicates:   append([]predicate.Content{}, _q.predicates...),
-		withUsers:    _q.withUsers.Clone(),
 		withProgress: _q.withProgress.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
 	}
-}
-
-// WithUsers tells the query-builder to eager-load the nodes that are connected to
-// the "users" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *ContentQuery) WithUsers(opts ...func(*UserQuery)) *ContentQuery {
-	query := (&UserClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withUsers = query
-	return _q
 }
 
 // WithProgress tells the query-builder to eager-load the nodes that are connected to
@@ -409,8 +373,7 @@ func (_q *ContentQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Cont
 	var (
 		nodes       = []*Content{}
 		_spec       = _q.querySpec()
-		loadedTypes = [2]bool{
-			_q.withUsers != nil,
+		loadedTypes = [1]bool{
 			_q.withProgress != nil,
 		}
 	)
@@ -435,13 +398,6 @@ func (_q *ContentQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Cont
 	if len(nodes) == 0 {
 		return nodes, nil
 	}
-	if query := _q.withUsers; query != nil {
-		if err := _q.loadUsers(ctx, query, nodes,
-			func(n *Content) { n.Edges.Users = []*User{} },
-			func(n *Content, e *User) { n.Edges.Users = append(n.Edges.Users, e) }); err != nil {
-			return nil, err
-		}
-	}
 	if query := _q.withProgress; query != nil {
 		if err := _q.loadProgress(ctx, query, nodes,
 			func(n *Content) { n.Edges.Progress = []*Progress{} },
@@ -452,67 +408,6 @@ func (_q *ContentQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Cont
 	return nodes, nil
 }
 
-func (_q *ContentQuery) loadUsers(ctx context.Context, query *UserQuery, nodes []*Content, init func(*Content), assign func(*Content, *User)) error {
-	edgeIDs := make([]driver.Value, len(nodes))
-	byID := make(map[string]*Content)
-	nids := make(map[string]map[*Content]struct{})
-	for i, node := range nodes {
-		edgeIDs[i] = node.ID
-		byID[node.ID] = node
-		if init != nil {
-			init(node)
-		}
-	}
-	query.Where(func(s *sql.Selector) {
-		joinT := sql.Table(content.UsersTable)
-		s.Join(joinT).On(s.C(user.FieldID), joinT.C(content.UsersPrimaryKey[0]))
-		s.Where(sql.InValues(joinT.C(content.UsersPrimaryKey[1]), edgeIDs...))
-		columns := s.SelectedColumns()
-		s.Select(joinT.C(content.UsersPrimaryKey[1]))
-		s.AppendSelect(columns...)
-		s.SetDistinct(false)
-	})
-	if err := query.prepareQuery(ctx); err != nil {
-		return err
-	}
-	qr := QuerierFunc(func(ctx context.Context, q Query) (Value, error) {
-		return query.sqlAll(ctx, func(_ context.Context, spec *sqlgraph.QuerySpec) {
-			assign := spec.Assign
-			values := spec.ScanValues
-			spec.ScanValues = func(columns []string) ([]any, error) {
-				values, err := values(columns[1:])
-				if err != nil {
-					return nil, err
-				}
-				return append([]any{new(sql.NullString)}, values...), nil
-			}
-			spec.Assign = func(columns []string, values []any) error {
-				outValue := values[0].(*sql.NullString).String
-				inValue := values[1].(*sql.NullString).String
-				if nids[inValue] == nil {
-					nids[inValue] = map[*Content]struct{}{byID[outValue]: {}}
-					return assign(columns[1:], values[1:])
-				}
-				nids[inValue][byID[outValue]] = struct{}{}
-				return nil
-			}
-		})
-	})
-	neighbors, err := withInterceptors[[]*User](ctx, query, qr, query.inters)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		nodes, ok := nids[n.ID]
-		if !ok {
-			return fmt.Errorf(`unexpected "users" node returned %v`, n.ID)
-		}
-		for kn := range nodes {
-			assign(kn, n)
-		}
-	}
-	return nil
-}
 func (_q *ContentQuery) loadProgress(ctx context.Context, query *ProgressQuery, nodes []*Content, init func(*Content), assign func(*Content, *Progress)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[string]*Content)
@@ -537,7 +432,7 @@ func (_q *ContentQuery) loadProgress(ctx context.Context, query *ProgressQuery, 
 		fk := n.ContentID
 		node, ok := nodeids[fk]
 		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "content_id" returned %v for node %v`, fk, n)
+			return fmt.Errorf(`unexpected referenced foreign-key "content_id" returned %v for node %v`, fk, n.ID)
 		}
 		assign(node, n)
 	}

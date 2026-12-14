@@ -110,33 +110,6 @@ func (s *Server) Me(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func (s *Server) UpdateAccount(w http.ResponseWriter, r *http.Request) {
-	if scenario(w, r) {
-		return
-	}
-	var in struct {
-		Name *string `json:"name"`
-	}
-	if !api.DecodeJSON(w, r, &in) {
-		return
-	}
-	if in.Name != nil && len([]rune(*in.Name)) > 80 {
-		api.InvalidRequest(w)
-		return
-	}
-	s.mu.Lock()
-	s.name = in.Name
-	s.mu.Unlock()
-	api.WriteJSON(w, http.StatusOK, map[string]any{"user": s.user()})
-}
-
-func (s *Server) RevokeAllSessions(w http.ResponseWriter, r *http.Request) {
-	if scenario(w, r) {
-		return
-	}
-	api.NoContent(w)
-}
-
 func (s *Server) DeleteAccount(w http.ResponseWriter, r *http.Request) {
 	if scenario(w, r) {
 		return

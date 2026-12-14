@@ -36,6 +36,6 @@ func (Content) Fields() []ent.Field {
 
 func (Content) Edges() []ent.Edge {
 	return []ent.Edge{
-		edge.From("users", User.Type).Ref("contents").Through("progress", Progress.Type),
+		edge.To("progress", Progress.Type).Annotations(entsql.OnDelete(entsql.Cascade)),
 	}
 }

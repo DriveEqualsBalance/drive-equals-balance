@@ -13,7 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/content"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/user"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/progress"
 )
 
 // ContentCreate is the builder for creating a Content entity.
@@ -138,19 +138,19 @@ func (_c *ContentCreate) SetID(v string) *ContentCreate {
 	return _c
 }
 
-// AddUserIDs adds the "users" edge to the User entity by IDs.
-func (_c *ContentCreate) AddUserIDs(ids ...string) *ContentCreate {
-	_c.mutation.AddUserIDs(ids...)
+// AddProgresIDs adds the "progress" edge to the Progress entity by IDs.
+func (_c *ContentCreate) AddProgresIDs(ids ...int64) *ContentCreate {
+	_c.mutation.AddProgresIDs(ids...)
 	return _c
 }
 
-// AddUsers adds the "users" edges to the User entity.
-func (_c *ContentCreate) AddUsers(v ...*User) *ContentCreate {
-	ids := make([]string, len(v))
+// AddProgress adds the "progress" edges to the Progress entity.
+func (_c *ContentCreate) AddProgress(v ...*Progress) *ContentCreate {
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _c.AddUserIDs(ids...)
+	return _c.AddProgresIDs(ids...)
 }
 
 // Mutation returns the ContentMutation object of the builder.
@@ -309,24 +309,20 @@ func (_c *ContentCreate) createSpec() (*Content, *sqlgraph.CreateSpec) {
 		_spec.SetField(content.FieldSortOrder, field.TypeInt, value)
 		_node.SortOrder = value
 	}
-	if nodes := _c.mutation.UsersIDs(); len(nodes) > 0 {
+	if nodes := _c.mutation.ProgressIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
-			Inverse: true,
-			Table:   content.UsersTable,
-			Columns: content.UsersPrimaryKey,
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   content.ProgressTable,
+			Columns: []string{content.ProgressColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(progress.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		createE := &ProgressCreate{config: _c.config, mutation: newProgressMutation(_c.config, OpCreate)}
-		createE.defaults()
-		_, specE := createE.createSpec()
-		edge.Target.Fields = specE.Fields
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

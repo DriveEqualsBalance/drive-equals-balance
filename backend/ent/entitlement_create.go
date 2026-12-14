@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/entitlement"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/user"
 )
 
 // EntitlementCreate is the builder for creating a Entitlement entity.
@@ -88,11 +87,6 @@ func (_c *EntitlementCreate) SetID(v string) *EntitlementCreate {
 	return _c
 }
 
-// SetUser sets the "user" edge to the User entity.
-func (_c *EntitlementCreate) SetUser(v *User) *EntitlementCreate {
-	return _c.SetUserID(v.ID)
-}
-
 // Mutation returns the EntitlementMutation object of the builder.
 func (_c *EntitlementCreate) Mutation() *EntitlementMutation {
 	return _c.mutation
@@ -130,6 +124,11 @@ func (_c *EntitlementCreate) check() error {
 	if _, ok := _c.mutation.UserID(); !ok {
 		return &ValidationError{Name: "user_id", err: errors.New(`ent: missing required field "Entitlement.user_id"`)}
 	}
+	if v, ok := _c.mutation.UserID(); ok {
+		if err := entitlement.UserIDValidator(v); err != nil {
+			return &ValidationError{Name: "user_id", err: fmt.Errorf(`ent: validator failed for field "Entitlement.user_id": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.Tier(); !ok {
 		return &ValidationError{Name: "tier", err: errors.New(`ent: missing required field "Entitlement.tier"`)}
 	}
@@ -146,9 +145,6 @@ func (_c *EntitlementCreate) check() error {
 		if err := entitlement.IDValidator(v); err != nil {
 			return &ValidationError{Name: "id", err: fmt.Errorf(`ent: validator failed for field "Entitlement.id": %w`, err)}
 		}
-	}
-	if len(_c.mutation.UserIDs()) == 0 {
-		return &ValidationError{Name: "user", err: errors.New(`ent: missing required edge "Entitlement.user"`)}
 	}
 	return nil
 }
@@ -186,6 +182,10 @@ func (_c *EntitlementCreate) createSpec() (*Entitlement, *sqlgraph.CreateSpec) {
 		_node.ID = id
 		_spec.ID.Value = id
 	}
+	if value, ok := _c.mutation.UserID(); ok {
+		_spec.SetField(entitlement.FieldUserID, field.TypeString, value)
+		_node.UserID = value
+	}
 	if value, ok := _c.mutation.Tier(); ok {
 		_spec.SetField(entitlement.FieldTier, field.TypeString, value)
 		_node.Tier = value
@@ -209,23 +209,6 @@ func (_c *EntitlementCreate) createSpec() (*Entitlement, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(entitlement.FieldCreatedAt, field.TypeTime, value)
 		_node.CreatedAt = value
-	}
-	if nodes := _c.mutation.UserIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   entitlement.UserTable,
-			Columns: []string{entitlement.UserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_node.UserID = nodes[0]
-		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
 }

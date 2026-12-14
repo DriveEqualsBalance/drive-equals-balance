@@ -10,6 +10,51 @@ import (
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/predicate"
 )
 
+// ID filters vertices based on their ID field.
+func ID(id int64) predicate.Progress {
+	return predicate.Progress(sql.FieldEQ(FieldID, id))
+}
+
+// IDEQ applies the EQ predicate on the ID field.
+func IDEQ(id int64) predicate.Progress {
+	return predicate.Progress(sql.FieldEQ(FieldID, id))
+}
+
+// IDNEQ applies the NEQ predicate on the ID field.
+func IDNEQ(id int64) predicate.Progress {
+	return predicate.Progress(sql.FieldNEQ(FieldID, id))
+}
+
+// IDIn applies the In predicate on the ID field.
+func IDIn(ids ...int64) predicate.Progress {
+	return predicate.Progress(sql.FieldIn(FieldID, ids...))
+}
+
+// IDNotIn applies the NotIn predicate on the ID field.
+func IDNotIn(ids ...int64) predicate.Progress {
+	return predicate.Progress(sql.FieldNotIn(FieldID, ids...))
+}
+
+// IDGT applies the GT predicate on the ID field.
+func IDGT(id int64) predicate.Progress {
+	return predicate.Progress(sql.FieldGT(FieldID, id))
+}
+
+// IDGTE applies the GTE predicate on the ID field.
+func IDGTE(id int64) predicate.Progress {
+	return predicate.Progress(sql.FieldGTE(FieldID, id))
+}
+
+// IDLT applies the LT predicate on the ID field.
+func IDLT(id int64) predicate.Progress {
+	return predicate.Progress(sql.FieldLT(FieldID, id))
+}
+
+// IDLTE applies the LTE predicate on the ID field.
+func IDLTE(id int64) predicate.Progress {
+	return predicate.Progress(sql.FieldLTE(FieldID, id))
+}
+
 // UserID applies equality check predicate on the "user_id" field. It's identical to UserIDEQ.
 func UserID(v string) predicate.Progress {
 	return predicate.Progress(sql.FieldEQ(FieldUserID, v))
@@ -210,35 +255,12 @@ func UpdatedAtLTE(v time.Time) predicate.Progress {
 	return predicate.Progress(sql.FieldLTE(FieldUpdatedAt, v))
 }
 
-// HasUser applies the HasEdge predicate on the "user" edge.
-func HasUser() predicate.Progress {
-	return predicate.Progress(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, UserColumn),
-			sqlgraph.Edge(sqlgraph.M2O, false, UserTable, UserColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasUserWith applies the HasEdge predicate on the "user" edge with a given conditions (other predicates).
-func HasUserWith(preds ...predicate.User) predicate.Progress {
-	return predicate.Progress(func(s *sql.Selector) {
-		step := newUserStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
 // HasContent applies the HasEdge predicate on the "content" edge.
 func HasContent() predicate.Progress {
 	return predicate.Progress(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, ContentColumn),
-			sqlgraph.Edge(sqlgraph.M2O, false, ContentTable, ContentColumn),
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, ContentTable, ContentColumn),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})

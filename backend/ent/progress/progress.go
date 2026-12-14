@@ -10,6 +10,8 @@ import (
 const (
 	// Label holds the string label denoting the progress type in the database.
 	Label = "progress"
+	// FieldID holds the string denoting the id field in the database.
+	FieldID = "id"
 	// FieldUserID holds the string denoting the user_id field in the database.
 	FieldUserID = "user_id"
 	// FieldContentID holds the string denoting the content_id field in the database.
@@ -18,23 +20,10 @@ const (
 	FieldCompleted = "completed"
 	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
 	FieldUpdatedAt = "updated_at"
-	// EdgeUser holds the string denoting the user edge name in mutations.
-	EdgeUser = "user"
 	// EdgeContent holds the string denoting the content edge name in mutations.
 	EdgeContent = "content"
-	// UserFieldID holds the string denoting the ID field of the User.
-	UserFieldID = "id"
-	// ContentFieldID holds the string denoting the ID field of the Content.
-	ContentFieldID = "id"
 	// Table holds the table name of the progress in the database.
 	Table = "progress"
-	// UserTable is the table that holds the user relation/edge.
-	UserTable = "progress"
-	// UserInverseTable is the table name for the User entity.
-	// It exists in this package in order to avoid circular dependency with the "user" package.
-	UserInverseTable = "users"
-	// UserColumn is the table column denoting the user relation/edge.
-	UserColumn = "user_id"
 	// ContentTable is the table that holds the content relation/edge.
 	ContentTable = "progress"
 	// ContentInverseTable is the table name for the Content entity.
@@ -46,6 +35,7 @@ const (
 
 // Columns holds all SQL columns for progress fields.
 var Columns = []string{
+	FieldID,
 	FieldUserID,
 	FieldContentID,
 	FieldCompleted,
@@ -63,12 +53,19 @@ func ValidColumn(column string) bool {
 }
 
 var (
+	// UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	UserIDValidator func(string) error
 	// DefaultCompleted holds the default value on creation for the "completed" field.
 	DefaultCompleted bool
 )
 
 // OrderOption defines the ordering options for the Progress queries.
 type OrderOption func(*sql.Selector)
+
+// ByID orders the results by the id field.
+func ByID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldID, opts...).ToFunc()
+}
 
 // ByUserID orders the results by the user_id field.
 func ByUserID(opts ...sql.OrderTermOption) OrderOption {
@@ -90,30 +87,16 @@ func ByUpdatedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldUpdatedAt, opts...).ToFunc()
 }
 
-// ByUserField orders the results by user field.
-func ByUserField(field string, opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newUserStep(), sql.OrderByField(field, opts...))
-	}
-}
-
 // ByContentField orders the results by content field.
 func ByContentField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newContentStep(), sql.OrderByField(field, opts...))
 	}
 }
-func newUserStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, UserColumn),
-		sqlgraph.To(UserInverseTable, UserFieldID),
-		sqlgraph.Edge(sqlgraph.M2O, false, UserTable, UserColumn),
-	)
-}
 func newContentStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
-		sqlgraph.From(Table, ContentColumn),
-		sqlgraph.To(ContentInverseTable, ContentFieldID),
-		sqlgraph.Edge(sqlgraph.M2O, false, ContentTable, ContentColumn),
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ContentInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, ContentTable, ContentColumn),
 	)
 }

@@ -49,8 +49,6 @@ func (r Route) Key() string { return r.Method + " " + r.Path }
 type Endpoints interface {
 	Health(http.ResponseWriter, *http.Request)
 	Me(http.ResponseWriter, *http.Request)
-	UpdateAccount(http.ResponseWriter, *http.Request)
-	RevokeAllSessions(http.ResponseWriter, *http.Request)
 	DeleteAccount(http.ResponseWriter, *http.Request)
 	ListContent(http.ResponseWriter, *http.Request)
 	GetContent(http.ResponseWriter, *http.Request)
@@ -64,8 +62,6 @@ func Routes(e Endpoints) []Route {
 		{Method: "GET", Path: "/api/health", Access: Public, Handler: e.Health},
 		{Method: "GET", Path: "/api/me", Access: Public, Handler: e.Me},
 
-		{Method: "PATCH", Path: "/api/account", Access: Session, Handler: e.UpdateAccount},
-		{Method: "DELETE", Path: "/api/account/sessions", Access: Session, Handler: e.RevokeAllSessions},
 		{Method: "DELETE", Path: "/api/account", Access: Session, Handler: e.DeleteAccount},
 
 		{Method: "GET", Path: "/api/content", Access: Session, Handler: e.ListContent},

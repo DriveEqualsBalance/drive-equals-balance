@@ -6,14 +6,12 @@ import (
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/auditlog"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/content"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/emailsend"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/emailtoken"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/entitlement"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/invite"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/loginthrottle"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/member"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/progress"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/schema"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/session"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/user"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/webhookevent"
 )
 
 // The init function reads all schema descriptors with runtime code
@@ -50,22 +48,12 @@ func init() {
 	emailsendDescKey := emailsendFields[1].Descriptor()
 	// emailsend.KeyValidator is a validator for the "key" field. It is called by the builders before save.
 	emailsend.KeyValidator = emailsendDescKey.Validators[0].(func([]byte) error)
-	emailtokenFields := schema.EmailToken{}.Fields()
-	_ = emailtokenFields
-	// emailtokenDescTokenHash is the schema descriptor for token_hash field.
-	emailtokenDescTokenHash := emailtokenFields[3].Descriptor()
-	// emailtoken.TokenHashValidator is a validator for the "token_hash" field. It is called by the builders before save.
-	emailtoken.TokenHashValidator = emailtokenDescTokenHash.Validators[0].(func([]byte) error)
-	// emailtokenDescAttempts is the schema descriptor for attempts field.
-	emailtokenDescAttempts := emailtokenFields[4].Descriptor()
-	// emailtoken.DefaultAttempts holds the default value on creation for the attempts field.
-	emailtoken.DefaultAttempts = emailtokenDescAttempts.Default.(int)
-	// emailtokenDescID is the schema descriptor for id field.
-	emailtokenDescID := emailtokenFields[0].Descriptor()
-	// emailtoken.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	emailtoken.IDValidator = emailtokenDescID.Validators[0].(func(string) error)
 	entitlementFields := schema.Entitlement{}.Fields()
 	_ = entitlementFields
+	// entitlementDescUserID is the schema descriptor for user_id field.
+	entitlementDescUserID := entitlementFields[1].Descriptor()
+	// entitlement.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	entitlement.UserIDValidator = entitlementDescUserID.Validators[0].(func(string) error)
 	// entitlementDescID is the schema descriptor for id field.
 	entitlementDescID := entitlementFields[0].Descriptor()
 	// entitlement.IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -76,32 +64,26 @@ func init() {
 	inviteDescID := inviteFields[0].Descriptor()
 	// invite.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	invite.IDValidator = inviteDescID.Validators[0].(func(string) error)
-	loginthrottleFields := schema.LoginThrottle{}.Fields()
-	_ = loginthrottleFields
-	// loginthrottleDescID is the schema descriptor for id field.
-	loginthrottleDescID := loginthrottleFields[0].Descriptor()
-	// loginthrottle.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	loginthrottle.IDValidator = loginthrottleDescID.Validators[0].(func([]byte) error)
+	memberFields := schema.Member{}.Fields()
+	_ = memberFields
+	// memberDescID is the schema descriptor for id field.
+	memberDescID := memberFields[0].Descriptor()
+	// member.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	member.IDValidator = memberDescID.Validators[0].(func(string) error)
 	progressFields := schema.Progress{}.Fields()
 	_ = progressFields
+	// progressDescUserID is the schema descriptor for user_id field.
+	progressDescUserID := progressFields[1].Descriptor()
+	// progress.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	progress.UserIDValidator = progressDescUserID.Validators[0].(func(string) error)
 	// progressDescCompleted is the schema descriptor for completed field.
-	progressDescCompleted := progressFields[2].Descriptor()
+	progressDescCompleted := progressFields[3].Descriptor()
 	// progress.DefaultCompleted holds the default value on creation for the completed field.
 	progress.DefaultCompleted = progressDescCompleted.Default.(bool)
-	sessionFields := schema.Session{}.Fields()
-	_ = sessionFields
-	// sessionDescTokenHash is the schema descriptor for token_hash field.
-	sessionDescTokenHash := sessionFields[1].Descriptor()
-	// session.TokenHashValidator is a validator for the "token_hash" field. It is called by the builders before save.
-	session.TokenHashValidator = sessionDescTokenHash.Validators[0].(func([]byte) error)
-	// sessionDescID is the schema descriptor for id field.
-	sessionDescID := sessionFields[0].Descriptor()
-	// session.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	session.IDValidator = sessionDescID.Validators[0].(func(string) error)
-	userFields := schema.User{}.Fields()
-	_ = userFields
-	// userDescID is the schema descriptor for id field.
-	userDescID := userFields[0].Descriptor()
-	// user.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	user.IDValidator = userDescID.Validators[0].(func(string) error)
+	webhookeventFields := schema.WebhookEvent{}.Fields()
+	_ = webhookeventFields
+	// webhookeventDescID is the schema descriptor for id field.
+	webhookeventDescID := webhookeventFields[0].Descriptor()
+	// webhookevent.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	webhookevent.IDValidator = webhookeventDescID.Validators[0].(func(string) error)
 }

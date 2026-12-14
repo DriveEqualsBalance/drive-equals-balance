@@ -15,14 +15,11 @@ import (
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/auditlog"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/content"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/emailsend"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/emailtoken"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/entitlement"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/invite"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/loginthrottle"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/passwordcredential"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/member"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/progress"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/session"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/user"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/webhookevent"
 )
 
 // ent aliases to avoid import conflicts in user's code.
@@ -83,17 +80,14 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			auditlog.Table:           auditlog.ValidColumn,
-			content.Table:            content.ValidColumn,
-			emailsend.Table:          emailsend.ValidColumn,
-			emailtoken.Table:         emailtoken.ValidColumn,
-			entitlement.Table:        entitlement.ValidColumn,
-			invite.Table:             invite.ValidColumn,
-			loginthrottle.Table:      loginthrottle.ValidColumn,
-			passwordcredential.Table: passwordcredential.ValidColumn,
-			progress.Table:           progress.ValidColumn,
-			session.Table:            session.ValidColumn,
-			user.Table:               user.ValidColumn,
+			auditlog.Table:     auditlog.ValidColumn,
+			content.Table:      content.ValidColumn,
+			emailsend.Table:    emailsend.ValidColumn,
+			entitlement.Table:  entitlement.ValidColumn,
+			invite.Table:       invite.ValidColumn,
+			member.Table:       member.ValidColumn,
+			progress.Table:     progress.ValidColumn,
+			webhookevent.Table: webhookevent.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

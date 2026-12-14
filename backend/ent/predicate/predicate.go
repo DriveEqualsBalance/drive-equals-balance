@@ -15,26 +15,17 @@ type Content func(*sql.Selector)
 // EmailSend is the predicate function for emailsend builders.
 type EmailSend func(*sql.Selector)
 
-// EmailToken is the predicate function for emailtoken builders.
-type EmailToken func(*sql.Selector)
-
 // Entitlement is the predicate function for entitlement builders.
 type Entitlement func(*sql.Selector)
 
 // Invite is the predicate function for invite builders.
 type Invite func(*sql.Selector)
 
-// LoginThrottle is the predicate function for loginthrottle builders.
-type LoginThrottle func(*sql.Selector)
-
-// PasswordCredential is the predicate function for passwordcredential builders.
-type PasswordCredential func(*sql.Selector)
+// Member is the predicate function for member builders.
+type Member func(*sql.Selector)
 
 // Progress is the predicate function for progress builders.
 type Progress func(*sql.Selector)
 
-// Session is the predicate function for session builders.
-type Session func(*sql.Selector)
-
-// User is the predicate function for user builders.
-type User func(*sql.Selector)
+// WebhookEvent is the predicate function for webhookevent builders.
+type WebhookEvent func(*sql.Selector)

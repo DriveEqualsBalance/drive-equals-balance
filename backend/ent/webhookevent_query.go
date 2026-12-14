@@ -12,93 +12,69 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/emailtoken"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/predicate"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/user"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/webhookevent"
 )
 
-// EmailTokenQuery is the builder for querying EmailToken entities.
-type EmailTokenQuery struct {
+// WebhookEventQuery is the builder for querying WebhookEvent entities.
+type WebhookEventQuery struct {
 	config
 	ctx        *QueryContext
-	order      []emailtoken.OrderOption
+	order      []webhookevent.OrderOption
 	inters     []Interceptor
-	predicates []predicate.EmailToken
-	withUser   *UserQuery
+	predicates []predicate.WebhookEvent
 	modifiers  []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
 }
 
-// Where adds a new predicate for the EmailTokenQuery builder.
-func (_q *EmailTokenQuery) Where(ps ...predicate.EmailToken) *EmailTokenQuery {
+// Where adds a new predicate for the WebhookEventQuery builder.
+func (_q *WebhookEventQuery) Where(ps ...predicate.WebhookEvent) *WebhookEventQuery {
 	_q.predicates = append(_q.predicates, ps...)
 	return _q
 }
 
 // Limit the number of records to be returned by this query.
-func (_q *EmailTokenQuery) Limit(limit int) *EmailTokenQuery {
+func (_q *WebhookEventQuery) Limit(limit int) *WebhookEventQuery {
 	_q.ctx.Limit = &limit
 	return _q
 }
 
 // Offset to start from.
-func (_q *EmailTokenQuery) Offset(offset int) *EmailTokenQuery {
+func (_q *WebhookEventQuery) Offset(offset int) *WebhookEventQuery {
 	_q.ctx.Offset = &offset
 	return _q
 }
 
 // Unique configures the query builder to filter duplicate records on query.
 // By default, unique is set to true, and can be disabled using this method.
-func (_q *EmailTokenQuery) Unique(unique bool) *EmailTokenQuery {
+func (_q *WebhookEventQuery) Unique(unique bool) *WebhookEventQuery {
 	_q.ctx.Unique = &unique
 	return _q
 }
 
 // Order specifies how the records should be ordered.
-func (_q *EmailTokenQuery) Order(o ...emailtoken.OrderOption) *EmailTokenQuery {
+func (_q *WebhookEventQuery) Order(o ...webhookevent.OrderOption) *WebhookEventQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
 
-// QueryUser chains the current query on the "user" edge.
-func (_q *EmailTokenQuery) QueryUser() *UserQuery {
-	query := (&UserClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(emailtoken.Table, emailtoken.FieldID, selector),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, emailtoken.UserTable, emailtoken.UserColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
-// First returns the first EmailToken entity from the query.
-// Returns a *NotFoundError when no EmailToken was found.
-func (_q *EmailTokenQuery) First(ctx context.Context) (*EmailToken, error) {
+// First returns the first WebhookEvent entity from the query.
+// Returns a *NotFoundError when no WebhookEvent was found.
+func (_q *WebhookEventQuery) First(ctx context.Context) (*WebhookEvent, error) {
 	nodes, err := _q.Limit(1).All(setContextOp(ctx, _q.ctx, ent.OpQueryFirst))
 	if err != nil {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{emailtoken.Label}
+		return nil, &NotFoundError{webhookevent.Label}
 	}
 	return nodes[0], nil
 }
 
 // FirstX is like First, but panics if an error occurs.
-func (_q *EmailTokenQuery) FirstX(ctx context.Context) *EmailToken {
+func (_q *WebhookEventQuery) FirstX(ctx context.Context) *WebhookEvent {
 	node, err := _q.First(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -106,22 +82,22 @@ func (_q *EmailTokenQuery) FirstX(ctx context.Context) *EmailToken {
 	return node
 }
 
-// FirstID returns the first EmailToken ID from the query.
-// Returns a *NotFoundError when no EmailToken ID was found.
-func (_q *EmailTokenQuery) FirstID(ctx context.Context) (id string, err error) {
+// FirstID returns the first WebhookEvent ID from the query.
+// Returns a *NotFoundError when no WebhookEvent ID was found.
+func (_q *WebhookEventQuery) FirstID(ctx context.Context) (id string, err error) {
 	var ids []string
 	if ids, err = _q.Limit(1).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryFirstID)); err != nil {
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{emailtoken.Label}
+		err = &NotFoundError{webhookevent.Label}
 		return
 	}
 	return ids[0], nil
 }
 
 // FirstIDX is like FirstID, but panics if an error occurs.
-func (_q *EmailTokenQuery) FirstIDX(ctx context.Context) string {
+func (_q *WebhookEventQuery) FirstIDX(ctx context.Context) string {
 	id, err := _q.FirstID(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -129,10 +105,10 @@ func (_q *EmailTokenQuery) FirstIDX(ctx context.Context) string {
 	return id
 }
 
-// Only returns a single EmailToken entity found by the query, ensuring it only returns one.
-// Returns a *NotSingularError when more than one EmailToken entity is found.
-// Returns a *NotFoundError when no EmailToken entities are found.
-func (_q *EmailTokenQuery) Only(ctx context.Context) (*EmailToken, error) {
+// Only returns a single WebhookEvent entity found by the query, ensuring it only returns one.
+// Returns a *NotSingularError when more than one WebhookEvent entity is found.
+// Returns a *NotFoundError when no WebhookEvent entities are found.
+func (_q *WebhookEventQuery) Only(ctx context.Context) (*WebhookEvent, error) {
 	nodes, err := _q.Limit(2).All(setContextOp(ctx, _q.ctx, ent.OpQueryOnly))
 	if err != nil {
 		return nil, err
@@ -141,14 +117,14 @@ func (_q *EmailTokenQuery) Only(ctx context.Context) (*EmailToken, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{emailtoken.Label}
+		return nil, &NotFoundError{webhookevent.Label}
 	default:
-		return nil, &NotSingularError{emailtoken.Label}
+		return nil, &NotSingularError{webhookevent.Label}
 	}
 }
 
 // OnlyX is like Only, but panics if an error occurs.
-func (_q *EmailTokenQuery) OnlyX(ctx context.Context) *EmailToken {
+func (_q *WebhookEventQuery) OnlyX(ctx context.Context) *WebhookEvent {
 	node, err := _q.Only(ctx)
 	if err != nil {
 		panic(err)
@@ -156,10 +132,10 @@ func (_q *EmailTokenQuery) OnlyX(ctx context.Context) *EmailToken {
 	return node
 }
 
-// OnlyID is like Only, but returns the only EmailToken ID in the query.
-// Returns a *NotSingularError when more than one EmailToken ID is found.
+// OnlyID is like Only, but returns the only WebhookEvent ID in the query.
+// Returns a *NotSingularError when more than one WebhookEvent ID is found.
 // Returns a *NotFoundError when no entities are found.
-func (_q *EmailTokenQuery) OnlyID(ctx context.Context) (id string, err error) {
+func (_q *WebhookEventQuery) OnlyID(ctx context.Context) (id string, err error) {
 	var ids []string
 	if ids, err = _q.Limit(2).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryOnlyID)); err != nil {
 		return
@@ -168,15 +144,15 @@ func (_q *EmailTokenQuery) OnlyID(ctx context.Context) (id string, err error) {
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{emailtoken.Label}
+		err = &NotFoundError{webhookevent.Label}
 	default:
-		err = &NotSingularError{emailtoken.Label}
+		err = &NotSingularError{webhookevent.Label}
 	}
 	return
 }
 
 // OnlyIDX is like OnlyID, but panics if an error occurs.
-func (_q *EmailTokenQuery) OnlyIDX(ctx context.Context) string {
+func (_q *WebhookEventQuery) OnlyIDX(ctx context.Context) string {
 	id, err := _q.OnlyID(ctx)
 	if err != nil {
 		panic(err)
@@ -184,18 +160,18 @@ func (_q *EmailTokenQuery) OnlyIDX(ctx context.Context) string {
 	return id
 }
 
-// All executes the query and returns a list of EmailTokens.
-func (_q *EmailTokenQuery) All(ctx context.Context) ([]*EmailToken, error) {
+// All executes the query and returns a list of WebhookEvents.
+func (_q *WebhookEventQuery) All(ctx context.Context) ([]*WebhookEvent, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryAll)
 	if err := _q.prepareQuery(ctx); err != nil {
 		return nil, err
 	}
-	qr := querierAll[[]*EmailToken, *EmailTokenQuery]()
-	return withInterceptors[[]*EmailToken](ctx, _q, qr, _q.inters)
+	qr := querierAll[[]*WebhookEvent, *WebhookEventQuery]()
+	return withInterceptors[[]*WebhookEvent](ctx, _q, qr, _q.inters)
 }
 
 // AllX is like All, but panics if an error occurs.
-func (_q *EmailTokenQuery) AllX(ctx context.Context) []*EmailToken {
+func (_q *WebhookEventQuery) AllX(ctx context.Context) []*WebhookEvent {
 	nodes, err := _q.All(ctx)
 	if err != nil {
 		panic(err)
@@ -203,20 +179,20 @@ func (_q *EmailTokenQuery) AllX(ctx context.Context) []*EmailToken {
 	return nodes
 }
 
-// IDs executes the query and returns a list of EmailToken IDs.
-func (_q *EmailTokenQuery) IDs(ctx context.Context) (ids []string, err error) {
+// IDs executes the query and returns a list of WebhookEvent IDs.
+func (_q *WebhookEventQuery) IDs(ctx context.Context) (ids []string, err error) {
 	if _q.ctx.Unique == nil && _q.path != nil {
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIDs)
-	if err = _q.Select(emailtoken.FieldID).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(webhookevent.FieldID).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
 }
 
 // IDsX is like IDs, but panics if an error occurs.
-func (_q *EmailTokenQuery) IDsX(ctx context.Context) []string {
+func (_q *WebhookEventQuery) IDsX(ctx context.Context) []string {
 	ids, err := _q.IDs(ctx)
 	if err != nil {
 		panic(err)
@@ -225,16 +201,16 @@ func (_q *EmailTokenQuery) IDsX(ctx context.Context) []string {
 }
 
 // Count returns the count of the given query.
-func (_q *EmailTokenQuery) Count(ctx context.Context) (int, error) {
+func (_q *WebhookEventQuery) Count(ctx context.Context) (int, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryCount)
 	if err := _q.prepareQuery(ctx); err != nil {
 		return 0, err
 	}
-	return withInterceptors[int](ctx, _q, querierCount[*EmailTokenQuery](), _q.inters)
+	return withInterceptors[int](ctx, _q, querierCount[*WebhookEventQuery](), _q.inters)
 }
 
 // CountX is like Count, but panics if an error occurs.
-func (_q *EmailTokenQuery) CountX(ctx context.Context) int {
+func (_q *WebhookEventQuery) CountX(ctx context.Context) int {
 	count, err := _q.Count(ctx)
 	if err != nil {
 		panic(err)
@@ -243,7 +219,7 @@ func (_q *EmailTokenQuery) CountX(ctx context.Context) int {
 }
 
 // Exist returns true if the query has elements in the graph.
-func (_q *EmailTokenQuery) Exist(ctx context.Context) (bool, error) {
+func (_q *WebhookEventQuery) Exist(ctx context.Context) (bool, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryExist)
 	switch _, err := _q.FirstID(ctx); {
 	case IsNotFound(err):
@@ -256,7 +232,7 @@ func (_q *EmailTokenQuery) Exist(ctx context.Context) (bool, error) {
 }
 
 // ExistX is like Exist, but panics if an error occurs.
-func (_q *EmailTokenQuery) ExistX(ctx context.Context) bool {
+func (_q *WebhookEventQuery) ExistX(ctx context.Context) bool {
 	exist, err := _q.Exist(ctx)
 	if err != nil {
 		panic(err)
@@ -264,34 +240,22 @@ func (_q *EmailTokenQuery) ExistX(ctx context.Context) bool {
 	return exist
 }
 
-// Clone returns a duplicate of the EmailTokenQuery builder, including all associated steps. It can be
+// Clone returns a duplicate of the WebhookEventQuery builder, including all associated steps. It can be
 // used to prepare common query builders and use them differently after the clone is made.
-func (_q *EmailTokenQuery) Clone() *EmailTokenQuery {
+func (_q *WebhookEventQuery) Clone() *WebhookEventQuery {
 	if _q == nil {
 		return nil
 	}
-	return &EmailTokenQuery{
+	return &WebhookEventQuery{
 		config:     _q.config,
 		ctx:        _q.ctx.Clone(),
-		order:      append([]emailtoken.OrderOption{}, _q.order...),
+		order:      append([]webhookevent.OrderOption{}, _q.order...),
 		inters:     append([]Interceptor{}, _q.inters...),
-		predicates: append([]predicate.EmailToken{}, _q.predicates...),
-		withUser:   _q.withUser.Clone(),
+		predicates: append([]predicate.WebhookEvent{}, _q.predicates...),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
 	}
-}
-
-// WithUser tells the query-builder to eager-load the nodes that are connected to
-// the "user" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *EmailTokenQuery) WithUser(opts ...func(*UserQuery)) *EmailTokenQuery {
-	query := (&UserClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withUser = query
-	return _q
 }
 
 // GroupBy is used to group vertices by one or more fields/columns.
@@ -300,19 +264,19 @@ func (_q *EmailTokenQuery) WithUser(opts ...func(*UserQuery)) *EmailTokenQuery {
 // Example:
 //
 //	var v []struct {
-//		UserID string `json:"user_id,omitempty"`
+//		ReceivedAt time.Time `json:"received_at,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
-//	client.EmailToken.Query().
-//		GroupBy(emailtoken.FieldUserID).
+//	client.WebhookEvent.Query().
+//		GroupBy(webhookevent.FieldReceivedAt).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
-func (_q *EmailTokenQuery) GroupBy(field string, fields ...string) *EmailTokenGroupBy {
+func (_q *WebhookEventQuery) GroupBy(field string, fields ...string) *WebhookEventGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
-	grbuild := &EmailTokenGroupBy{build: _q}
+	grbuild := &WebhookEventGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = emailtoken.Label
+	grbuild.label = webhookevent.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -323,26 +287,26 @@ func (_q *EmailTokenQuery) GroupBy(field string, fields ...string) *EmailTokenGr
 // Example:
 //
 //	var v []struct {
-//		UserID string `json:"user_id,omitempty"`
+//		ReceivedAt time.Time `json:"received_at,omitempty"`
 //	}
 //
-//	client.EmailToken.Query().
-//		Select(emailtoken.FieldUserID).
+//	client.WebhookEvent.Query().
+//		Select(webhookevent.FieldReceivedAt).
 //		Scan(ctx, &v)
-func (_q *EmailTokenQuery) Select(fields ...string) *EmailTokenSelect {
+func (_q *WebhookEventQuery) Select(fields ...string) *WebhookEventSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
-	sbuild := &EmailTokenSelect{EmailTokenQuery: _q}
-	sbuild.label = emailtoken.Label
+	sbuild := &WebhookEventSelect{WebhookEventQuery: _q}
+	sbuild.label = webhookevent.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
 
-// Aggregate returns a EmailTokenSelect configured with the given aggregations.
-func (_q *EmailTokenQuery) Aggregate(fns ...AggregateFunc) *EmailTokenSelect {
+// Aggregate returns a WebhookEventSelect configured with the given aggregations.
+func (_q *WebhookEventQuery) Aggregate(fns ...AggregateFunc) *WebhookEventSelect {
 	return _q.Select().Aggregate(fns...)
 }
 
-func (_q *EmailTokenQuery) prepareQuery(ctx context.Context) error {
+func (_q *WebhookEventQuery) prepareQuery(ctx context.Context) error {
 	for _, inter := range _q.inters {
 		if inter == nil {
 			return fmt.Errorf("ent: uninitialized interceptor (forgotten import ent/runtime?)")
@@ -354,7 +318,7 @@ func (_q *EmailTokenQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !emailtoken.ValidColumn(f) {
+		if !webhookevent.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -368,21 +332,17 @@ func (_q *EmailTokenQuery) prepareQuery(ctx context.Context) error {
 	return nil
 }
 
-func (_q *EmailTokenQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*EmailToken, error) {
+func (_q *WebhookEventQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*WebhookEvent, error) {
 	var (
-		nodes       = []*EmailToken{}
-		_spec       = _q.querySpec()
-		loadedTypes = [1]bool{
-			_q.withUser != nil,
-		}
+		nodes = []*WebhookEvent{}
+		_spec = _q.querySpec()
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
-		return (*EmailToken).scanValues(nil, columns)
+		return (*WebhookEvent).scanValues(nil, columns)
 	}
 	_spec.Assign = func(columns []string, values []any) error {
-		node := &EmailToken{config: _q.config}
+		node := &WebhookEvent{config: _q.config}
 		nodes = append(nodes, node)
-		node.Edges.loadedTypes = loadedTypes
 		return node.assignValues(columns, values)
 	}
 	if len(_q.modifiers) > 0 {
@@ -397,46 +357,10 @@ func (_q *EmailTokenQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*E
 	if len(nodes) == 0 {
 		return nodes, nil
 	}
-	if query := _q.withUser; query != nil {
-		if err := _q.loadUser(ctx, query, nodes, nil,
-			func(n *EmailToken, e *User) { n.Edges.User = e }); err != nil {
-			return nil, err
-		}
-	}
 	return nodes, nil
 }
 
-func (_q *EmailTokenQuery) loadUser(ctx context.Context, query *UserQuery, nodes []*EmailToken, init func(*EmailToken), assign func(*EmailToken, *User)) error {
-	ids := make([]string, 0, len(nodes))
-	nodeids := make(map[string][]*EmailToken)
-	for i := range nodes {
-		fk := nodes[i].UserID
-		if _, ok := nodeids[fk]; !ok {
-			ids = append(ids, fk)
-		}
-		nodeids[fk] = append(nodeids[fk], nodes[i])
-	}
-	if len(ids) == 0 {
-		return nil
-	}
-	query.Where(user.IDIn(ids...))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		nodes, ok := nodeids[n.ID]
-		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "user_id" returned %v`, n.ID)
-		}
-		for i := range nodes {
-			assign(nodes[i], n)
-		}
-	}
-	return nil
-}
-
-func (_q *EmailTokenQuery) sqlCount(ctx context.Context) (int, error) {
+func (_q *WebhookEventQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
 	if len(_q.modifiers) > 0 {
 		_spec.Modifiers = _q.modifiers
@@ -448,8 +372,8 @@ func (_q *EmailTokenQuery) sqlCount(ctx context.Context) (int, error) {
 	return sqlgraph.CountNodes(ctx, _q.driver, _spec)
 }
 
-func (_q *EmailTokenQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(emailtoken.Table, emailtoken.Columns, sqlgraph.NewFieldSpec(emailtoken.FieldID, field.TypeString))
+func (_q *WebhookEventQuery) querySpec() *sqlgraph.QuerySpec {
+	_spec := sqlgraph.NewQuerySpec(webhookevent.Table, webhookevent.Columns, sqlgraph.NewFieldSpec(webhookevent.FieldID, field.TypeString))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -458,14 +382,11 @@ func (_q *EmailTokenQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, emailtoken.FieldID)
+		_spec.Node.Columns = append(_spec.Node.Columns, webhookevent.FieldID)
 		for i := range fields {
-			if fields[i] != emailtoken.FieldID {
+			if fields[i] != webhookevent.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
-		}
-		if _q.withUser != nil {
-			_spec.Node.AddColumnOnce(emailtoken.FieldUserID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -491,12 +412,12 @@ func (_q *EmailTokenQuery) querySpec() *sqlgraph.QuerySpec {
 	return _spec
 }
 
-func (_q *EmailTokenQuery) sqlQuery(ctx context.Context) *sql.Selector {
+func (_q *WebhookEventQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(emailtoken.Table)
+	t1 := builder.Table(webhookevent.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = emailtoken.Columns
+		columns = webhookevent.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {
@@ -529,7 +450,7 @@ func (_q *EmailTokenQuery) sqlQuery(ctx context.Context) *sql.Selector {
 // ForUpdate locks the selected rows against concurrent updates, and prevent them from being
 // updated, deleted or "selected ... for update" by other sessions, until the transaction is
 // either committed or rolled-back.
-func (_q *EmailTokenQuery) ForUpdate(opts ...sql.LockOption) *EmailTokenQuery {
+func (_q *WebhookEventQuery) ForUpdate(opts ...sql.LockOption) *WebhookEventQuery {
 	if _q.driver.Dialect() == dialect.Postgres {
 		_q.Unique(false)
 	}
@@ -542,7 +463,7 @@ func (_q *EmailTokenQuery) ForUpdate(opts ...sql.LockOption) *EmailTokenQuery {
 // ForShare behaves similarly to ForUpdate, except that it acquires a shared mode lock
 // on any rows that are read. Other sessions can read the rows, but cannot modify them
 // until your transaction commits.
-func (_q *EmailTokenQuery) ForShare(opts ...sql.LockOption) *EmailTokenQuery {
+func (_q *WebhookEventQuery) ForShare(opts ...sql.LockOption) *WebhookEventQuery {
 	if _q.driver.Dialect() == dialect.Postgres {
 		_q.Unique(false)
 	}
@@ -552,28 +473,28 @@ func (_q *EmailTokenQuery) ForShare(opts ...sql.LockOption) *EmailTokenQuery {
 	return _q
 }
 
-// EmailTokenGroupBy is the group-by builder for EmailToken entities.
-type EmailTokenGroupBy struct {
+// WebhookEventGroupBy is the group-by builder for WebhookEvent entities.
+type WebhookEventGroupBy struct {
 	selector
-	build *EmailTokenQuery
+	build *WebhookEventQuery
 }
 
 // Aggregate adds the given aggregation functions to the group-by query.
-func (_g *EmailTokenGroupBy) Aggregate(fns ...AggregateFunc) *EmailTokenGroupBy {
+func (_g *WebhookEventGroupBy) Aggregate(fns ...AggregateFunc) *WebhookEventGroupBy {
 	_g.fns = append(_g.fns, fns...)
 	return _g
 }
 
 // Scan applies the selector query and scans the result into the given value.
-func (_g *EmailTokenGroupBy) Scan(ctx context.Context, v any) error {
+func (_g *WebhookEventGroupBy) Scan(ctx context.Context, v any) error {
 	ctx = setContextOp(ctx, _g.build.ctx, ent.OpQueryGroupBy)
 	if err := _g.build.prepareQuery(ctx); err != nil {
 		return err
 	}
-	return scanWithInterceptors[*EmailTokenQuery, *EmailTokenGroupBy](ctx, _g.build, _g, _g.build.inters, v)
+	return scanWithInterceptors[*WebhookEventQuery, *WebhookEventGroupBy](ctx, _g.build, _g, _g.build.inters, v)
 }
 
-func (_g *EmailTokenGroupBy) sqlScan(ctx context.Context, root *EmailTokenQuery, v any) error {
+func (_g *WebhookEventGroupBy) sqlScan(ctx context.Context, root *WebhookEventQuery, v any) error {
 	selector := root.sqlQuery(ctx).Select()
 	aggregation := make([]string, 0, len(_g.fns))
 	for _, fn := range _g.fns {
@@ -600,28 +521,28 @@ func (_g *EmailTokenGroupBy) sqlScan(ctx context.Context, root *EmailTokenQuery,
 	return sql.ScanSlice(rows, v)
 }
 
-// EmailTokenSelect is the builder for selecting fields of EmailToken entities.
-type EmailTokenSelect struct {
-	*EmailTokenQuery
+// WebhookEventSelect is the builder for selecting fields of WebhookEvent entities.
+type WebhookEventSelect struct {
+	*WebhookEventQuery
 	selector
 }
 
 // Aggregate adds the given aggregation functions to the selector query.
-func (_s *EmailTokenSelect) Aggregate(fns ...AggregateFunc) *EmailTokenSelect {
+func (_s *WebhookEventSelect) Aggregate(fns ...AggregateFunc) *WebhookEventSelect {
 	_s.fns = append(_s.fns, fns...)
 	return _s
 }
 
 // Scan applies the selector query and scans the result into the given value.
-func (_s *EmailTokenSelect) Scan(ctx context.Context, v any) error {
+func (_s *WebhookEventSelect) Scan(ctx context.Context, v any) error {
 	ctx = setContextOp(ctx, _s.ctx, ent.OpQuerySelect)
 	if err := _s.prepareQuery(ctx); err != nil {
 		return err
 	}
-	return scanWithInterceptors[*EmailTokenQuery, *EmailTokenSelect](ctx, _s.EmailTokenQuery, _s, _s.inters, v)
+	return scanWithInterceptors[*WebhookEventQuery, *WebhookEventSelect](ctx, _s.WebhookEventQuery, _s, _s.inters, v)
 }
 
-func (_s *EmailTokenSelect) sqlScan(ctx context.Context, root *EmailTokenQuery, v any) error {
+func (_s *WebhookEventSelect) sqlScan(ctx context.Context, root *WebhookEventQuery, v any) error {
 	selector := root.sqlQuery(ctx)
 	aggregation := make([]string, 0, len(_s.fns))
 	for _, fn := range _s.fns {

@@ -1,0 +1,111 @@
+package server
+
+import (
+	"context"
+	"sync"
+	"testing"
+)
+
+// memberCounts returns the member rows, signup entitlements and signed_up audit rows for id.
+func (h *harness) memberCounts(id string) (members, ents, audits int) {
+	h.t.Helper()
+	return h.count(`SELECT COUNT(*) FROM member WHERE id = $1`, id),
+		h.count(`SELECT COUNT(*) FROM entitlements WHERE user_id = $1 AND tier = 'member' AND source = 'signup'`, id),
+		h.count(`SELECT COUNT(*) FROM audit_log WHERE user_id = $1 AND event = 'signed_up'`, id)
+}
+
+// ensureMember is idempotent: the second call for the same Neon user id changes nothing.
+func TestEnsureMemberOnce(t *testing.T) {
+	h := newHarness(t)
+	id := h.neonUser(t, "rider@example.com")
+	for i := 0; i < 2; i++ {
+		if err := h.s.ensureMember(context.Background(), id); err != nil {
+			t.Fatalf("ensureMember #%d: %v", i+1, err)
+		}
+	}
+	if m, e, a := h.memberCounts(id); m != 1 || e != 1 || a != 1 {
+		t.Fatalf("member %d, entitlement %d, signed_up %d; want 1, 1, 1", m, e, a)
+	}
+}
+
+// A new member's first requests arriving at once (page render and progress PUT) create one
+// member row, one entitlement and one signed_up audit row (Review Focus 3). Run with -race.
+func TestEnsureMemberConcurrent(t *testing.T) {
+	h := newHarness(t)
+	id := h.neonUser(t, "rider@example.com")
+	const parallel = 20
+	var ready, done sync.WaitGroup
+	start := make(chan struct{})
+	errs := make(chan error, parallel)
+	ready.Add(parallel)
+	done.Add(parallel)
+	for i := 0; i < parallel; i++ {
+		go func() {
+			defer done.Done()
+			ready.Done()
+			<-start
+			errs <- h.s.ensureMember(context.Background(), id)
+		}()
+	}
+	ready.Wait()
+	close(start)
+	done.Wait()
+	close(errs)
+	for err := range errs {
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	if m, e, a := h.memberCounts(id); m != 1 || e != 1 || a != 1 {
+		t.Fatalf("member %d, entitlement %d, signed_up %d; want 1, 1, 1", m, e, a)
+	}
+
+	// The same through the API: twenty first requests at once for another new member.
+	id2 := h.neonUser(t, "second@example.com")
+	tok := h.token(id2)
+	var wg sync.WaitGroup
+	codes := make(chan int, parallel)
+	for i := 0; i < parallel; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			if i%2 == 0 {
+				codes <- h.doFrom(h.ip, "GET", "/api/content", tok, nil).Code
+			} else {
+				codes <- h.doFrom(h.ip, "PUT", "/api/progress/roundabouts-101", tok, map[string]any{"completed": true}).Code
+			}
+		}(i)
+	}
+	wg.Wait()
+	close(codes)
+	for c := range codes {
+		if c != 200 {
+			t.Errorf("concurrent first request = %d, want 200", c)
+		}
+	}
+	if m, e, a := h.memberCounts(id2); m != 1 || e != 1 || a != 1 {
+		t.Fatalf("via API: member %d, entitlement %d, signed_up %d; want 1, 1, 1", m, e, a)
+	}
+}
+
+// neonUser reads Neon Auth's user table; an unknown id is (nil, nil).
+func TestNeonUserLookup(t *testing.T) {
+	h := newHarness(t)
+	id := h.neonUser(t, "Rider@Example.com")
+	h.exec(`UPDATE neon_auth."user" SET name = 'Sam Rider' WHERE id = $1`, id)
+	u, err := h.s.neonUser(context.Background(), id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if u == nil || u.ID != id || u.Email != "Rider@Example.com" || u.Name == nil || *u.Name != "Sam Rider" || !u.EmailVerified {
+		t.Fatalf("neonUser = %+v", u)
+	}
+	if u, err := h.s.neonUser(context.Background(), "neon-unknown"); u != nil || err != nil {
+		t.Fatalf("unknown id = %+v, %v; want nil, nil", u, err)
+	}
+	// No name is a nil Name, not "".
+	id2 := h.neonUser(t, "noname@example.com")
+	if u, err := h.s.neonUser(context.Background(), id2); err != nil || u == nil || u.Name != nil {
+		t.Fatalf("no name = %+v, %v", u, err)
+	}
+}

@@ -75,9 +75,11 @@ func TestMigrateAppliesOnceAndReportsPending(t *testing.T) {
 	if err := CheckUpToDate(ctx, conn); err != nil {
 		t.Fatal(err)
 	}
-	var tables int
-	if err := conn.QueryRow(`SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name <> 'schema_migrations'`).Scan(&tables); err != nil || tables != 11 {
-		t.Fatalf("%d tables, %v; want 11", tables, err)
+	var tables string
+	const want = "audit_log content email_sends entitlements invites member progress webhook_event"
+	if err := conn.QueryRow(`SELECT string_agg(table_name, ' ' ORDER BY table_name) FROM information_schema.tables
+		WHERE table_schema = 'public' AND table_name <> 'schema_migrations'`).Scan(&tables); err != nil || tables != want {
+		t.Fatalf("tables %q, %v; want %q", tables, err, want)
 	}
 }
 

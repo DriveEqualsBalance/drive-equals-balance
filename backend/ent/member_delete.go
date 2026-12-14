@@ -8,30 +8,30 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/loginthrottle"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/member"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/predicate"
 )
 
-// LoginThrottleDelete is the builder for deleting a LoginThrottle entity.
-type LoginThrottleDelete struct {
+// MemberDelete is the builder for deleting a Member entity.
+type MemberDelete struct {
 	config
 	hooks    []Hook
-	mutation *LoginThrottleMutation
+	mutation *MemberMutation
 }
 
-// Where appends a list predicates to the LoginThrottleDelete builder.
-func (_d *LoginThrottleDelete) Where(ps ...predicate.LoginThrottle) *LoginThrottleDelete {
+// Where appends a list predicates to the MemberDelete builder.
+func (_d *MemberDelete) Where(ps ...predicate.Member) *MemberDelete {
 	_d.mutation.Where(ps...)
 	return _d
 }
 
 // Exec executes the deletion query and returns how many vertices were deleted.
-func (_d *LoginThrottleDelete) Exec(ctx context.Context) (int, error) {
+func (_d *MemberDelete) Exec(ctx context.Context) (int, error) {
 	return withHooks(ctx, _d.sqlExec, _d.mutation, _d.hooks)
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_d *LoginThrottleDelete) ExecX(ctx context.Context) int {
+func (_d *MemberDelete) ExecX(ctx context.Context) int {
 	n, err := _d.Exec(ctx)
 	if err != nil {
 		panic(err)
@@ -39,8 +39,8 @@ func (_d *LoginThrottleDelete) ExecX(ctx context.Context) int {
 	return n
 }
 
-func (_d *LoginThrottleDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(loginthrottle.Table, sqlgraph.NewFieldSpec(loginthrottle.FieldID, field.TypeBytes))
+func (_d *MemberDelete) sqlExec(ctx context.Context) (int, error) {
+	_spec := sqlgraph.NewDeleteSpec(member.Table, sqlgraph.NewFieldSpec(member.FieldID, field.TypeString))
 	if ps := _d.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -56,32 +56,32 @@ func (_d *LoginThrottleDelete) sqlExec(ctx context.Context) (int, error) {
 	return affected, err
 }
 
-// LoginThrottleDeleteOne is the builder for deleting a single LoginThrottle entity.
-type LoginThrottleDeleteOne struct {
-	_d *LoginThrottleDelete
+// MemberDeleteOne is the builder for deleting a single Member entity.
+type MemberDeleteOne struct {
+	_d *MemberDelete
 }
 
-// Where appends a list predicates to the LoginThrottleDelete builder.
-func (_d *LoginThrottleDeleteOne) Where(ps ...predicate.LoginThrottle) *LoginThrottleDeleteOne {
+// Where appends a list predicates to the MemberDelete builder.
+func (_d *MemberDeleteOne) Where(ps ...predicate.Member) *MemberDeleteOne {
 	_d._d.mutation.Where(ps...)
 	return _d
 }
 
 // Exec executes the deletion query.
-func (_d *LoginThrottleDeleteOne) Exec(ctx context.Context) error {
+func (_d *MemberDeleteOne) Exec(ctx context.Context) error {
 	n, err := _d._d.Exec(ctx)
 	switch {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{loginthrottle.Label}
+		return &NotFoundError{member.Label}
 	default:
 		return nil
 	}
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_d *LoginThrottleDeleteOne) ExecX(ctx context.Context) {
+func (_d *MemberDeleteOne) ExecX(ctx context.Context) {
 	if err := _d.Exec(ctx); err != nil {
 		panic(err)
 	}

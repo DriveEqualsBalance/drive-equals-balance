@@ -18,14 +18,11 @@ import (
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/auditlog"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/content"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/emailsend"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/emailtoken"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/entitlement"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/invite"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/loginthrottle"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/passwordcredential"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/member"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/progress"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/session"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/user"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/webhookevent"
 
 	stdsql "database/sql"
 )
@@ -41,22 +38,16 @@ type Client struct {
 	Content *ContentClient
 	// EmailSend is the client for interacting with the EmailSend builders.
 	EmailSend *EmailSendClient
-	// EmailToken is the client for interacting with the EmailToken builders.
-	EmailToken *EmailTokenClient
 	// Entitlement is the client for interacting with the Entitlement builders.
 	Entitlement *EntitlementClient
 	// Invite is the client for interacting with the Invite builders.
 	Invite *InviteClient
-	// LoginThrottle is the client for interacting with the LoginThrottle builders.
-	LoginThrottle *LoginThrottleClient
-	// PasswordCredential is the client for interacting with the PasswordCredential builders.
-	PasswordCredential *PasswordCredentialClient
+	// Member is the client for interacting with the Member builders.
+	Member *MemberClient
 	// Progress is the client for interacting with the Progress builders.
 	Progress *ProgressClient
-	// Session is the client for interacting with the Session builders.
-	Session *SessionClient
-	// User is the client for interacting with the User builders.
-	User *UserClient
+	// WebhookEvent is the client for interacting with the WebhookEvent builders.
+	WebhookEvent *WebhookEventClient
 }
 
 // NewClient creates a new client configured with the given options.
@@ -71,14 +62,11 @@ func (c *Client) init() {
 	c.AuditLog = NewAuditLogClient(c.config)
 	c.Content = NewContentClient(c.config)
 	c.EmailSend = NewEmailSendClient(c.config)
-	c.EmailToken = NewEmailTokenClient(c.config)
 	c.Entitlement = NewEntitlementClient(c.config)
 	c.Invite = NewInviteClient(c.config)
-	c.LoginThrottle = NewLoginThrottleClient(c.config)
-	c.PasswordCredential = NewPasswordCredentialClient(c.config)
+	c.Member = NewMemberClient(c.config)
 	c.Progress = NewProgressClient(c.config)
-	c.Session = NewSessionClient(c.config)
-	c.User = NewUserClient(c.config)
+	c.WebhookEvent = NewWebhookEventClient(c.config)
 }
 
 type (
@@ -169,19 +157,16 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	cfg := c.config
 	cfg.driver = tx
 	return &Tx{
-		ctx:                ctx,
-		config:             cfg,
-		AuditLog:           NewAuditLogClient(cfg),
-		Content:            NewContentClient(cfg),
-		EmailSend:          NewEmailSendClient(cfg),
-		EmailToken:         NewEmailTokenClient(cfg),
-		Entitlement:        NewEntitlementClient(cfg),
-		Invite:             NewInviteClient(cfg),
-		LoginThrottle:      NewLoginThrottleClient(cfg),
-		PasswordCredential: NewPasswordCredentialClient(cfg),
-		Progress:           NewProgressClient(cfg),
-		Session:            NewSessionClient(cfg),
-		User:               NewUserClient(cfg),
+		ctx:          ctx,
+		config:       cfg,
+		AuditLog:     NewAuditLogClient(cfg),
+		Content:      NewContentClient(cfg),
+		EmailSend:    NewEmailSendClient(cfg),
+		Entitlement:  NewEntitlementClient(cfg),
+		Invite:       NewInviteClient(cfg),
+		Member:       NewMemberClient(cfg),
+		Progress:     NewProgressClient(cfg),
+		WebhookEvent: NewWebhookEventClient(cfg),
 	}, nil
 }
 
@@ -199,19 +184,16 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	cfg := c.config
 	cfg.driver = &txDriver{tx: tx, drv: c.driver}
 	return &Tx{
-		ctx:                ctx,
-		config:             cfg,
-		AuditLog:           NewAuditLogClient(cfg),
-		Content:            NewContentClient(cfg),
-		EmailSend:          NewEmailSendClient(cfg),
-		EmailToken:         NewEmailTokenClient(cfg),
-		Entitlement:        NewEntitlementClient(cfg),
-		Invite:             NewInviteClient(cfg),
-		LoginThrottle:      NewLoginThrottleClient(cfg),
-		PasswordCredential: NewPasswordCredentialClient(cfg),
-		Progress:           NewProgressClient(cfg),
-		Session:            NewSessionClient(cfg),
-		User:               NewUserClient(cfg),
+		ctx:          ctx,
+		config:       cfg,
+		AuditLog:     NewAuditLogClient(cfg),
+		Content:      NewContentClient(cfg),
+		EmailSend:    NewEmailSendClient(cfg),
+		Entitlement:  NewEntitlementClient(cfg),
+		Invite:       NewInviteClient(cfg),
+		Member:       NewMemberClient(cfg),
+		Progress:     NewProgressClient(cfg),
+		WebhookEvent: NewWebhookEventClient(cfg),
 	}, nil
 }
 
@@ -241,8 +223,8 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.AuditLog, c.Content, c.EmailSend, c.EmailToken, c.Entitlement, c.Invite,
-		c.LoginThrottle, c.PasswordCredential, c.Progress, c.Session, c.User,
+		c.AuditLog, c.Content, c.EmailSend, c.Entitlement, c.Invite, c.Member,
+		c.Progress, c.WebhookEvent,
 	} {
 		n.Use(hooks...)
 	}
@@ -252,8 +234,8 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.AuditLog, c.Content, c.EmailSend, c.EmailToken, c.Entitlement, c.Invite,
-		c.LoginThrottle, c.PasswordCredential, c.Progress, c.Session, c.User,
+		c.AuditLog, c.Content, c.EmailSend, c.Entitlement, c.Invite, c.Member,
+		c.Progress, c.WebhookEvent,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -268,22 +250,16 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Content.mutate(ctx, m)
 	case *EmailSendMutation:
 		return c.EmailSend.mutate(ctx, m)
-	case *EmailTokenMutation:
-		return c.EmailToken.mutate(ctx, m)
 	case *EntitlementMutation:
 		return c.Entitlement.mutate(ctx, m)
 	case *InviteMutation:
 		return c.Invite.mutate(ctx, m)
-	case *LoginThrottleMutation:
-		return c.LoginThrottle.mutate(ctx, m)
-	case *PasswordCredentialMutation:
-		return c.PasswordCredential.mutate(ctx, m)
+	case *MemberMutation:
+		return c.Member.mutate(ctx, m)
 	case *ProgressMutation:
 		return c.Progress.mutate(ctx, m)
-	case *SessionMutation:
-		return c.Session.mutate(ctx, m)
-	case *UserMutation:
-		return c.User.mutate(ctx, m)
+	case *WebhookEventMutation:
+		return c.WebhookEvent.mutate(ctx, m)
 	default:
 		return nil, fmt.Errorf("ent: unknown mutation type %T", m)
 	}
@@ -530,22 +506,6 @@ func (c *ContentClient) GetX(ctx context.Context, id string) *Content {
 	return obj
 }
 
-// QueryUsers queries the users edge of a Content.
-func (c *ContentClient) QueryUsers(_m *Content) *UserQuery {
-	query := (&UserClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(content.Table, content.FieldID, id),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2M, true, content.UsersTable, content.UsersPrimaryKey...),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryProgress queries the progress edge of a Content.
 func (c *ContentClient) QueryProgress(_m *Content) *ProgressQuery {
 	query := (&ProgressClient{config: c.config}).Query()
@@ -553,8 +513,8 @@ func (c *ContentClient) QueryProgress(_m *Content) *ProgressQuery {
 		id := _m.ID
 		step := sqlgraph.NewStep(
 			sqlgraph.From(content.Table, content.FieldID, id),
-			sqlgraph.To(progress.Table, progress.ContentColumn),
-			sqlgraph.Edge(sqlgraph.O2M, true, content.ProgressTable, content.ProgressColumn),
+			sqlgraph.To(progress.Table, progress.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, content.ProgressTable, content.ProgressColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -720,155 +680,6 @@ func (c *EmailSendClient) mutate(ctx context.Context, m *EmailSendMutation) (Val
 	}
 }
 
-// EmailTokenClient is a client for the EmailToken schema.
-type EmailTokenClient struct {
-	config
-}
-
-// NewEmailTokenClient returns a client for the EmailToken from the given config.
-func NewEmailTokenClient(c config) *EmailTokenClient {
-	return &EmailTokenClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `emailtoken.Hooks(f(g(h())))`.
-func (c *EmailTokenClient) Use(hooks ...Hook) {
-	c.hooks.EmailToken = append(c.hooks.EmailToken, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `emailtoken.Intercept(f(g(h())))`.
-func (c *EmailTokenClient) Intercept(interceptors ...Interceptor) {
-	c.inters.EmailToken = append(c.inters.EmailToken, interceptors...)
-}
-
-// Create returns a builder for creating a EmailToken entity.
-func (c *EmailTokenClient) Create() *EmailTokenCreate {
-	mutation := newEmailTokenMutation(c.config, OpCreate)
-	return &EmailTokenCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of EmailToken entities.
-func (c *EmailTokenClient) CreateBulk(builders ...*EmailTokenCreate) *EmailTokenCreateBulk {
-	return &EmailTokenCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *EmailTokenClient) MapCreateBulk(slice any, setFunc func(*EmailTokenCreate, int)) *EmailTokenCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &EmailTokenCreateBulk{err: fmt.Errorf("calling to EmailTokenClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*EmailTokenCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &EmailTokenCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for EmailToken.
-func (c *EmailTokenClient) Update() *EmailTokenUpdate {
-	mutation := newEmailTokenMutation(c.config, OpUpdate)
-	return &EmailTokenUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *EmailTokenClient) UpdateOne(_m *EmailToken) *EmailTokenUpdateOne {
-	mutation := newEmailTokenMutation(c.config, OpUpdateOne, withEmailToken(_m))
-	return &EmailTokenUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *EmailTokenClient) UpdateOneID(id string) *EmailTokenUpdateOne {
-	mutation := newEmailTokenMutation(c.config, OpUpdateOne, withEmailTokenID(id))
-	return &EmailTokenUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for EmailToken.
-func (c *EmailTokenClient) Delete() *EmailTokenDelete {
-	mutation := newEmailTokenMutation(c.config, OpDelete)
-	return &EmailTokenDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *EmailTokenClient) DeleteOne(_m *EmailToken) *EmailTokenDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *EmailTokenClient) DeleteOneID(id string) *EmailTokenDeleteOne {
-	builder := c.Delete().Where(emailtoken.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &EmailTokenDeleteOne{builder}
-}
-
-// Query returns a query builder for EmailToken.
-func (c *EmailTokenClient) Query() *EmailTokenQuery {
-	return &EmailTokenQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeEmailToken},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a EmailToken entity by its id.
-func (c *EmailTokenClient) Get(ctx context.Context, id string) (*EmailToken, error) {
-	return c.Query().Where(emailtoken.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *EmailTokenClient) GetX(ctx context.Context, id string) *EmailToken {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// QueryUser queries the user edge of a EmailToken.
-func (c *EmailTokenClient) QueryUser(_m *EmailToken) *UserQuery {
-	query := (&UserClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(emailtoken.Table, emailtoken.FieldID, id),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, emailtoken.UserTable, emailtoken.UserColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// Hooks returns the client hooks.
-func (c *EmailTokenClient) Hooks() []Hook {
-	return c.hooks.EmailToken
-}
-
-// Interceptors returns the client interceptors.
-func (c *EmailTokenClient) Interceptors() []Interceptor {
-	return c.inters.EmailToken
-}
-
-func (c *EmailTokenClient) mutate(ctx context.Context, m *EmailTokenMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&EmailTokenCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&EmailTokenUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&EmailTokenUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&EmailTokenDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown EmailToken mutation op: %q", m.Op())
-	}
-}
-
 // EntitlementClient is a client for the Entitlement schema.
 type EntitlementClient struct {
 	config
@@ -975,22 +786,6 @@ func (c *EntitlementClient) GetX(ctx context.Context, id string) *Entitlement {
 		panic(err)
 	}
 	return obj
-}
-
-// QueryUser queries the user edge of a Entitlement.
-func (c *EntitlementClient) QueryUser(_m *Entitlement) *UserQuery {
-	query := (&UserClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(entitlement.Table, entitlement.FieldID, id),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, entitlement.UserTable, entitlement.UserColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
 }
 
 // Hooks returns the client hooks.
@@ -1151,107 +946,107 @@ func (c *InviteClient) mutate(ctx context.Context, m *InviteMutation) (Value, er
 	}
 }
 
-// LoginThrottleClient is a client for the LoginThrottle schema.
-type LoginThrottleClient struct {
+// MemberClient is a client for the Member schema.
+type MemberClient struct {
 	config
 }
 
-// NewLoginThrottleClient returns a client for the LoginThrottle from the given config.
-func NewLoginThrottleClient(c config) *LoginThrottleClient {
-	return &LoginThrottleClient{config: c}
+// NewMemberClient returns a client for the Member from the given config.
+func NewMemberClient(c config) *MemberClient {
+	return &MemberClient{config: c}
 }
 
 // Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `loginthrottle.Hooks(f(g(h())))`.
-func (c *LoginThrottleClient) Use(hooks ...Hook) {
-	c.hooks.LoginThrottle = append(c.hooks.LoginThrottle, hooks...)
+// A call to `Use(f, g, h)` equals to `member.Hooks(f(g(h())))`.
+func (c *MemberClient) Use(hooks ...Hook) {
+	c.hooks.Member = append(c.hooks.Member, hooks...)
 }
 
 // Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `loginthrottle.Intercept(f(g(h())))`.
-func (c *LoginThrottleClient) Intercept(interceptors ...Interceptor) {
-	c.inters.LoginThrottle = append(c.inters.LoginThrottle, interceptors...)
+// A call to `Intercept(f, g, h)` equals to `member.Intercept(f(g(h())))`.
+func (c *MemberClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Member = append(c.inters.Member, interceptors...)
 }
 
-// Create returns a builder for creating a LoginThrottle entity.
-func (c *LoginThrottleClient) Create() *LoginThrottleCreate {
-	mutation := newLoginThrottleMutation(c.config, OpCreate)
-	return &LoginThrottleCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Create returns a builder for creating a Member entity.
+func (c *MemberClient) Create() *MemberCreate {
+	mutation := newMemberMutation(c.config, OpCreate)
+	return &MemberCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// CreateBulk returns a builder for creating a bulk of LoginThrottle entities.
-func (c *LoginThrottleClient) CreateBulk(builders ...*LoginThrottleCreate) *LoginThrottleCreateBulk {
-	return &LoginThrottleCreateBulk{config: c.config, builders: builders}
+// CreateBulk returns a builder for creating a bulk of Member entities.
+func (c *MemberClient) CreateBulk(builders ...*MemberCreate) *MemberCreateBulk {
+	return &MemberCreateBulk{config: c.config, builders: builders}
 }
 
 // MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
 // a builder and applies setFunc on it.
-func (c *LoginThrottleClient) MapCreateBulk(slice any, setFunc func(*LoginThrottleCreate, int)) *LoginThrottleCreateBulk {
+func (c *MemberClient) MapCreateBulk(slice any, setFunc func(*MemberCreate, int)) *MemberCreateBulk {
 	rv := reflect.ValueOf(slice)
 	if rv.Kind() != reflect.Slice {
-		return &LoginThrottleCreateBulk{err: fmt.Errorf("calling to LoginThrottleClient.MapCreateBulk with wrong type %T, need slice", slice)}
+		return &MemberCreateBulk{err: fmt.Errorf("calling to MemberClient.MapCreateBulk with wrong type %T, need slice", slice)}
 	}
-	builders := make([]*LoginThrottleCreate, rv.Len())
+	builders := make([]*MemberCreate, rv.Len())
 	for i := 0; i < rv.Len(); i++ {
 		builders[i] = c.Create()
 		setFunc(builders[i], i)
 	}
-	return &LoginThrottleCreateBulk{config: c.config, builders: builders}
+	return &MemberCreateBulk{config: c.config, builders: builders}
 }
 
-// Update returns an update builder for LoginThrottle.
-func (c *LoginThrottleClient) Update() *LoginThrottleUpdate {
-	mutation := newLoginThrottleMutation(c.config, OpUpdate)
-	return &LoginThrottleUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Update returns an update builder for Member.
+func (c *MemberClient) Update() *MemberUpdate {
+	mutation := newMemberMutation(c.config, OpUpdate)
+	return &MemberUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOne returns an update builder for the given entity.
-func (c *LoginThrottleClient) UpdateOne(_m *LoginThrottle) *LoginThrottleUpdateOne {
-	mutation := newLoginThrottleMutation(c.config, OpUpdateOne, withLoginThrottle(_m))
-	return &LoginThrottleUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *MemberClient) UpdateOne(_m *Member) *MemberUpdateOne {
+	mutation := newMemberMutation(c.config, OpUpdateOne, withMember(_m))
+	return &MemberUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *LoginThrottleClient) UpdateOneID(id []byte) *LoginThrottleUpdateOne {
-	mutation := newLoginThrottleMutation(c.config, OpUpdateOne, withLoginThrottleID(id))
-	return &LoginThrottleUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *MemberClient) UpdateOneID(id string) *MemberUpdateOne {
+	mutation := newMemberMutation(c.config, OpUpdateOne, withMemberID(id))
+	return &MemberUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// Delete returns a delete builder for LoginThrottle.
-func (c *LoginThrottleClient) Delete() *LoginThrottleDelete {
-	mutation := newLoginThrottleMutation(c.config, OpDelete)
-	return &LoginThrottleDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Delete returns a delete builder for Member.
+func (c *MemberClient) Delete() *MemberDelete {
+	mutation := newMemberMutation(c.config, OpDelete)
+	return &MemberDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // DeleteOne returns a builder for deleting the given entity.
-func (c *LoginThrottleClient) DeleteOne(_m *LoginThrottle) *LoginThrottleDeleteOne {
+func (c *MemberClient) DeleteOne(_m *Member) *MemberDeleteOne {
 	return c.DeleteOneID(_m.ID)
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *LoginThrottleClient) DeleteOneID(id []byte) *LoginThrottleDeleteOne {
-	builder := c.Delete().Where(loginthrottle.ID(id))
+func (c *MemberClient) DeleteOneID(id string) *MemberDeleteOne {
+	builder := c.Delete().Where(member.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
-	return &LoginThrottleDeleteOne{builder}
+	return &MemberDeleteOne{builder}
 }
 
-// Query returns a query builder for LoginThrottle.
-func (c *LoginThrottleClient) Query() *LoginThrottleQuery {
-	return &LoginThrottleQuery{
+// Query returns a query builder for Member.
+func (c *MemberClient) Query() *MemberQuery {
+	return &MemberQuery{
 		config: c.config,
-		ctx:    &QueryContext{Type: TypeLoginThrottle},
+		ctx:    &QueryContext{Type: TypeMember},
 		inters: c.Interceptors(),
 	}
 }
 
-// Get returns a LoginThrottle entity by its id.
-func (c *LoginThrottleClient) Get(ctx context.Context, id []byte) (*LoginThrottle, error) {
-	return c.Query().Where(loginthrottle.ID(id)).Only(ctx)
+// Get returns a Member entity by its id.
+func (c *MemberClient) Get(ctx context.Context, id string) (*Member, error) {
+	return c.Query().Where(member.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *LoginThrottleClient) GetX(ctx context.Context, id []byte) *LoginThrottle {
+func (c *MemberClient) GetX(ctx context.Context, id string) *Member {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -1260,176 +1055,27 @@ func (c *LoginThrottleClient) GetX(ctx context.Context, id []byte) *LoginThrottl
 }
 
 // Hooks returns the client hooks.
-func (c *LoginThrottleClient) Hooks() []Hook {
-	return c.hooks.LoginThrottle
+func (c *MemberClient) Hooks() []Hook {
+	return c.hooks.Member
 }
 
 // Interceptors returns the client interceptors.
-func (c *LoginThrottleClient) Interceptors() []Interceptor {
-	return c.inters.LoginThrottle
+func (c *MemberClient) Interceptors() []Interceptor {
+	return c.inters.Member
 }
 
-func (c *LoginThrottleClient) mutate(ctx context.Context, m *LoginThrottleMutation) (Value, error) {
+func (c *MemberClient) mutate(ctx context.Context, m *MemberMutation) (Value, error) {
 	switch m.Op() {
 	case OpCreate:
-		return (&LoginThrottleCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&MemberCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdate:
-		return (&LoginThrottleUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&MemberUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdateOne:
-		return (&LoginThrottleUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&MemberUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpDelete, OpDeleteOne:
-		return (&LoginThrottleDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+		return (&MemberDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
-		return nil, fmt.Errorf("ent: unknown LoginThrottle mutation op: %q", m.Op())
-	}
-}
-
-// PasswordCredentialClient is a client for the PasswordCredential schema.
-type PasswordCredentialClient struct {
-	config
-}
-
-// NewPasswordCredentialClient returns a client for the PasswordCredential from the given config.
-func NewPasswordCredentialClient(c config) *PasswordCredentialClient {
-	return &PasswordCredentialClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `passwordcredential.Hooks(f(g(h())))`.
-func (c *PasswordCredentialClient) Use(hooks ...Hook) {
-	c.hooks.PasswordCredential = append(c.hooks.PasswordCredential, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `passwordcredential.Intercept(f(g(h())))`.
-func (c *PasswordCredentialClient) Intercept(interceptors ...Interceptor) {
-	c.inters.PasswordCredential = append(c.inters.PasswordCredential, interceptors...)
-}
-
-// Create returns a builder for creating a PasswordCredential entity.
-func (c *PasswordCredentialClient) Create() *PasswordCredentialCreate {
-	mutation := newPasswordCredentialMutation(c.config, OpCreate)
-	return &PasswordCredentialCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of PasswordCredential entities.
-func (c *PasswordCredentialClient) CreateBulk(builders ...*PasswordCredentialCreate) *PasswordCredentialCreateBulk {
-	return &PasswordCredentialCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *PasswordCredentialClient) MapCreateBulk(slice any, setFunc func(*PasswordCredentialCreate, int)) *PasswordCredentialCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &PasswordCredentialCreateBulk{err: fmt.Errorf("calling to PasswordCredentialClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*PasswordCredentialCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &PasswordCredentialCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for PasswordCredential.
-func (c *PasswordCredentialClient) Update() *PasswordCredentialUpdate {
-	mutation := newPasswordCredentialMutation(c.config, OpUpdate)
-	return &PasswordCredentialUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *PasswordCredentialClient) UpdateOne(_m *PasswordCredential) *PasswordCredentialUpdateOne {
-	mutation := newPasswordCredentialMutation(c.config, OpUpdateOne, withPasswordCredential(_m))
-	return &PasswordCredentialUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *PasswordCredentialClient) UpdateOneID(id int64) *PasswordCredentialUpdateOne {
-	mutation := newPasswordCredentialMutation(c.config, OpUpdateOne, withPasswordCredentialID(id))
-	return &PasswordCredentialUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for PasswordCredential.
-func (c *PasswordCredentialClient) Delete() *PasswordCredentialDelete {
-	mutation := newPasswordCredentialMutation(c.config, OpDelete)
-	return &PasswordCredentialDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *PasswordCredentialClient) DeleteOne(_m *PasswordCredential) *PasswordCredentialDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *PasswordCredentialClient) DeleteOneID(id int64) *PasswordCredentialDeleteOne {
-	builder := c.Delete().Where(passwordcredential.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &PasswordCredentialDeleteOne{builder}
-}
-
-// Query returns a query builder for PasswordCredential.
-func (c *PasswordCredentialClient) Query() *PasswordCredentialQuery {
-	return &PasswordCredentialQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypePasswordCredential},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a PasswordCredential entity by its id.
-func (c *PasswordCredentialClient) Get(ctx context.Context, id int64) (*PasswordCredential, error) {
-	return c.Query().Where(passwordcredential.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *PasswordCredentialClient) GetX(ctx context.Context, id int64) *PasswordCredential {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// QueryUser queries the user edge of a PasswordCredential.
-func (c *PasswordCredentialClient) QueryUser(_m *PasswordCredential) *UserQuery {
-	query := (&UserClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(passwordcredential.Table, passwordcredential.FieldID, id),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.O2O, true, passwordcredential.UserTable, passwordcredential.UserColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// Hooks returns the client hooks.
-func (c *PasswordCredentialClient) Hooks() []Hook {
-	return c.hooks.PasswordCredential
-}
-
-// Interceptors returns the client interceptors.
-func (c *PasswordCredentialClient) Interceptors() []Interceptor {
-	return c.inters.PasswordCredential
-}
-
-func (c *PasswordCredentialClient) mutate(ctx context.Context, m *PasswordCredentialMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&PasswordCredentialCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&PasswordCredentialUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&PasswordCredentialUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&PasswordCredentialDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown PasswordCredential mutation op: %q", m.Op())
+		return nil, fmt.Errorf("ent: unknown Member mutation op: %q", m.Op())
 	}
 }
 
@@ -1489,9 +1135,13 @@ func (c *ProgressClient) Update() *ProgressUpdate {
 
 // UpdateOne returns an update builder for the given entity.
 func (c *ProgressClient) UpdateOne(_m *Progress) *ProgressUpdateOne {
-	mutation := newProgressMutation(c.config, OpUpdateOne)
-	mutation.user = &_m.UserID
-	mutation.content = &_m.ContentID
+	mutation := newProgressMutation(c.config, OpUpdateOne, withProgress(_m))
+	return &ProgressUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ProgressClient) UpdateOneID(id int64) *ProgressUpdateOne {
+	mutation := newProgressMutation(c.config, OpUpdateOne, withProgressID(id))
 	return &ProgressUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
@@ -1499,6 +1149,19 @@ func (c *ProgressClient) UpdateOne(_m *Progress) *ProgressUpdateOne {
 func (c *ProgressClient) Delete() *ProgressDelete {
 	mutation := newProgressMutation(c.config, OpDelete)
 	return &ProgressDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ProgressClient) DeleteOne(_m *Progress) *ProgressDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ProgressClient) DeleteOneID(id int64) *ProgressDeleteOne {
+	builder := c.Delete().Where(progress.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ProgressDeleteOne{builder}
 }
 
 // Query returns a query builder for Progress.
@@ -1510,18 +1173,34 @@ func (c *ProgressClient) Query() *ProgressQuery {
 	}
 }
 
-// QueryUser queries the user edge of a Progress.
-func (c *ProgressClient) QueryUser(_m *Progress) *UserQuery {
-	return c.Query().
-		Where(progress.UserID(_m.UserID), progress.ContentID(_m.ContentID)).
-		QueryUser()
+// Get returns a Progress entity by its id.
+func (c *ProgressClient) Get(ctx context.Context, id int64) (*Progress, error) {
+	return c.Query().Where(progress.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ProgressClient) GetX(ctx context.Context, id int64) *Progress {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
 }
 
 // QueryContent queries the content edge of a Progress.
 func (c *ProgressClient) QueryContent(_m *Progress) *ContentQuery {
-	return c.Query().
-		Where(progress.UserID(_m.UserID), progress.ContentID(_m.ContentID)).
-		QueryContent()
+	query := (&ContentClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(progress.Table, progress.FieldID, id),
+			sqlgraph.To(content.Table, content.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, progress.ContentTable, progress.ContentColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
 }
 
 // Hooks returns the client hooks.
@@ -1549,107 +1228,107 @@ func (c *ProgressClient) mutate(ctx context.Context, m *ProgressMutation) (Value
 	}
 }
 
-// SessionClient is a client for the Session schema.
-type SessionClient struct {
+// WebhookEventClient is a client for the WebhookEvent schema.
+type WebhookEventClient struct {
 	config
 }
 
-// NewSessionClient returns a client for the Session from the given config.
-func NewSessionClient(c config) *SessionClient {
-	return &SessionClient{config: c}
+// NewWebhookEventClient returns a client for the WebhookEvent from the given config.
+func NewWebhookEventClient(c config) *WebhookEventClient {
+	return &WebhookEventClient{config: c}
 }
 
 // Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `session.Hooks(f(g(h())))`.
-func (c *SessionClient) Use(hooks ...Hook) {
-	c.hooks.Session = append(c.hooks.Session, hooks...)
+// A call to `Use(f, g, h)` equals to `webhookevent.Hooks(f(g(h())))`.
+func (c *WebhookEventClient) Use(hooks ...Hook) {
+	c.hooks.WebhookEvent = append(c.hooks.WebhookEvent, hooks...)
 }
 
 // Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `session.Intercept(f(g(h())))`.
-func (c *SessionClient) Intercept(interceptors ...Interceptor) {
-	c.inters.Session = append(c.inters.Session, interceptors...)
+// A call to `Intercept(f, g, h)` equals to `webhookevent.Intercept(f(g(h())))`.
+func (c *WebhookEventClient) Intercept(interceptors ...Interceptor) {
+	c.inters.WebhookEvent = append(c.inters.WebhookEvent, interceptors...)
 }
 
-// Create returns a builder for creating a Session entity.
-func (c *SessionClient) Create() *SessionCreate {
-	mutation := newSessionMutation(c.config, OpCreate)
-	return &SessionCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Create returns a builder for creating a WebhookEvent entity.
+func (c *WebhookEventClient) Create() *WebhookEventCreate {
+	mutation := newWebhookEventMutation(c.config, OpCreate)
+	return &WebhookEventCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// CreateBulk returns a builder for creating a bulk of Session entities.
-func (c *SessionClient) CreateBulk(builders ...*SessionCreate) *SessionCreateBulk {
-	return &SessionCreateBulk{config: c.config, builders: builders}
+// CreateBulk returns a builder for creating a bulk of WebhookEvent entities.
+func (c *WebhookEventClient) CreateBulk(builders ...*WebhookEventCreate) *WebhookEventCreateBulk {
+	return &WebhookEventCreateBulk{config: c.config, builders: builders}
 }
 
 // MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
 // a builder and applies setFunc on it.
-func (c *SessionClient) MapCreateBulk(slice any, setFunc func(*SessionCreate, int)) *SessionCreateBulk {
+func (c *WebhookEventClient) MapCreateBulk(slice any, setFunc func(*WebhookEventCreate, int)) *WebhookEventCreateBulk {
 	rv := reflect.ValueOf(slice)
 	if rv.Kind() != reflect.Slice {
-		return &SessionCreateBulk{err: fmt.Errorf("calling to SessionClient.MapCreateBulk with wrong type %T, need slice", slice)}
+		return &WebhookEventCreateBulk{err: fmt.Errorf("calling to WebhookEventClient.MapCreateBulk with wrong type %T, need slice", slice)}
 	}
-	builders := make([]*SessionCreate, rv.Len())
+	builders := make([]*WebhookEventCreate, rv.Len())
 	for i := 0; i < rv.Len(); i++ {
 		builders[i] = c.Create()
 		setFunc(builders[i], i)
 	}
-	return &SessionCreateBulk{config: c.config, builders: builders}
+	return &WebhookEventCreateBulk{config: c.config, builders: builders}
 }
 
-// Update returns an update builder for Session.
-func (c *SessionClient) Update() *SessionUpdate {
-	mutation := newSessionMutation(c.config, OpUpdate)
-	return &SessionUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Update returns an update builder for WebhookEvent.
+func (c *WebhookEventClient) Update() *WebhookEventUpdate {
+	mutation := newWebhookEventMutation(c.config, OpUpdate)
+	return &WebhookEventUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOne returns an update builder for the given entity.
-func (c *SessionClient) UpdateOne(_m *Session) *SessionUpdateOne {
-	mutation := newSessionMutation(c.config, OpUpdateOne, withSession(_m))
-	return &SessionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *WebhookEventClient) UpdateOne(_m *WebhookEvent) *WebhookEventUpdateOne {
+	mutation := newWebhookEventMutation(c.config, OpUpdateOne, withWebhookEvent(_m))
+	return &WebhookEventUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *SessionClient) UpdateOneID(id string) *SessionUpdateOne {
-	mutation := newSessionMutation(c.config, OpUpdateOne, withSessionID(id))
-	return &SessionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *WebhookEventClient) UpdateOneID(id string) *WebhookEventUpdateOne {
+	mutation := newWebhookEventMutation(c.config, OpUpdateOne, withWebhookEventID(id))
+	return &WebhookEventUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// Delete returns a delete builder for Session.
-func (c *SessionClient) Delete() *SessionDelete {
-	mutation := newSessionMutation(c.config, OpDelete)
-	return &SessionDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Delete returns a delete builder for WebhookEvent.
+func (c *WebhookEventClient) Delete() *WebhookEventDelete {
+	mutation := newWebhookEventMutation(c.config, OpDelete)
+	return &WebhookEventDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // DeleteOne returns a builder for deleting the given entity.
-func (c *SessionClient) DeleteOne(_m *Session) *SessionDeleteOne {
+func (c *WebhookEventClient) DeleteOne(_m *WebhookEvent) *WebhookEventDeleteOne {
 	return c.DeleteOneID(_m.ID)
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *SessionClient) DeleteOneID(id string) *SessionDeleteOne {
-	builder := c.Delete().Where(session.ID(id))
+func (c *WebhookEventClient) DeleteOneID(id string) *WebhookEventDeleteOne {
+	builder := c.Delete().Where(webhookevent.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
-	return &SessionDeleteOne{builder}
+	return &WebhookEventDeleteOne{builder}
 }
 
-// Query returns a query builder for Session.
-func (c *SessionClient) Query() *SessionQuery {
-	return &SessionQuery{
+// Query returns a query builder for WebhookEvent.
+func (c *WebhookEventClient) Query() *WebhookEventQuery {
+	return &WebhookEventQuery{
 		config: c.config,
-		ctx:    &QueryContext{Type: TypeSession},
+		ctx:    &QueryContext{Type: TypeWebhookEvent},
 		inters: c.Interceptors(),
 	}
 }
 
-// Get returns a Session entity by its id.
-func (c *SessionClient) Get(ctx context.Context, id string) (*Session, error) {
-	return c.Query().Where(session.ID(id)).Only(ctx)
+// Get returns a WebhookEvent entity by its id.
+func (c *WebhookEventClient) Get(ctx context.Context, id string) (*WebhookEvent, error) {
+	return c.Query().Where(webhookevent.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *SessionClient) GetX(ctx context.Context, id string) *Session {
+func (c *WebhookEventClient) GetX(ctx context.Context, id string) *WebhookEvent {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -1657,285 +1336,40 @@ func (c *SessionClient) GetX(ctx context.Context, id string) *Session {
 	return obj
 }
 
-// QueryUser queries the user edge of a Session.
-func (c *SessionClient) QueryUser(_m *Session) *UserQuery {
-	query := (&UserClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(session.Table, session.FieldID, id),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, session.UserTable, session.UserColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // Hooks returns the client hooks.
-func (c *SessionClient) Hooks() []Hook {
-	return c.hooks.Session
+func (c *WebhookEventClient) Hooks() []Hook {
+	return c.hooks.WebhookEvent
 }
 
 // Interceptors returns the client interceptors.
-func (c *SessionClient) Interceptors() []Interceptor {
-	return c.inters.Session
+func (c *WebhookEventClient) Interceptors() []Interceptor {
+	return c.inters.WebhookEvent
 }
 
-func (c *SessionClient) mutate(ctx context.Context, m *SessionMutation) (Value, error) {
+func (c *WebhookEventClient) mutate(ctx context.Context, m *WebhookEventMutation) (Value, error) {
 	switch m.Op() {
 	case OpCreate:
-		return (&SessionCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&WebhookEventCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdate:
-		return (&SessionUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&WebhookEventUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdateOne:
-		return (&SessionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&WebhookEventUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpDelete, OpDeleteOne:
-		return (&SessionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+		return (&WebhookEventDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
-		return nil, fmt.Errorf("ent: unknown Session mutation op: %q", m.Op())
-	}
-}
-
-// UserClient is a client for the User schema.
-type UserClient struct {
-	config
-}
-
-// NewUserClient returns a client for the User from the given config.
-func NewUserClient(c config) *UserClient {
-	return &UserClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `user.Hooks(f(g(h())))`.
-func (c *UserClient) Use(hooks ...Hook) {
-	c.hooks.User = append(c.hooks.User, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `user.Intercept(f(g(h())))`.
-func (c *UserClient) Intercept(interceptors ...Interceptor) {
-	c.inters.User = append(c.inters.User, interceptors...)
-}
-
-// Create returns a builder for creating a User entity.
-func (c *UserClient) Create() *UserCreate {
-	mutation := newUserMutation(c.config, OpCreate)
-	return &UserCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of User entities.
-func (c *UserClient) CreateBulk(builders ...*UserCreate) *UserCreateBulk {
-	return &UserCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *UserClient) MapCreateBulk(slice any, setFunc func(*UserCreate, int)) *UserCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &UserCreateBulk{err: fmt.Errorf("calling to UserClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*UserCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &UserCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for User.
-func (c *UserClient) Update() *UserUpdate {
-	mutation := newUserMutation(c.config, OpUpdate)
-	return &UserUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *UserClient) UpdateOne(_m *User) *UserUpdateOne {
-	mutation := newUserMutation(c.config, OpUpdateOne, withUser(_m))
-	return &UserUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *UserClient) UpdateOneID(id string) *UserUpdateOne {
-	mutation := newUserMutation(c.config, OpUpdateOne, withUserID(id))
-	return &UserUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for User.
-func (c *UserClient) Delete() *UserDelete {
-	mutation := newUserMutation(c.config, OpDelete)
-	return &UserDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *UserClient) DeleteOne(_m *User) *UserDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *UserClient) DeleteOneID(id string) *UserDeleteOne {
-	builder := c.Delete().Where(user.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &UserDeleteOne{builder}
-}
-
-// Query returns a query builder for User.
-func (c *UserClient) Query() *UserQuery {
-	return &UserQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeUser},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a User entity by its id.
-func (c *UserClient) Get(ctx context.Context, id string) (*User, error) {
-	return c.Query().Where(user.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *UserClient) GetX(ctx context.Context, id string) *User {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// QueryPassword queries the password edge of a User.
-func (c *UserClient) QueryPassword(_m *User) *PasswordCredentialQuery {
-	query := (&PasswordCredentialClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(user.Table, user.FieldID, id),
-			sqlgraph.To(passwordcredential.Table, passwordcredential.FieldID),
-			sqlgraph.Edge(sqlgraph.O2O, false, user.PasswordTable, user.PasswordColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryEmailTokens queries the email_tokens edge of a User.
-func (c *UserClient) QueryEmailTokens(_m *User) *EmailTokenQuery {
-	query := (&EmailTokenClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(user.Table, user.FieldID, id),
-			sqlgraph.To(emailtoken.Table, emailtoken.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, user.EmailTokensTable, user.EmailTokensColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QuerySessions queries the sessions edge of a User.
-func (c *UserClient) QuerySessions(_m *User) *SessionQuery {
-	query := (&SessionClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(user.Table, user.FieldID, id),
-			sqlgraph.To(session.Table, session.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, user.SessionsTable, user.SessionsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryEntitlements queries the entitlements edge of a User.
-func (c *UserClient) QueryEntitlements(_m *User) *EntitlementQuery {
-	query := (&EntitlementClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(user.Table, user.FieldID, id),
-			sqlgraph.To(entitlement.Table, entitlement.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, user.EntitlementsTable, user.EntitlementsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryContents queries the contents edge of a User.
-func (c *UserClient) QueryContents(_m *User) *ContentQuery {
-	query := (&ContentClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(user.Table, user.FieldID, id),
-			sqlgraph.To(content.Table, content.FieldID),
-			sqlgraph.Edge(sqlgraph.M2M, false, user.ContentsTable, user.ContentsPrimaryKey...),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryProgress queries the progress edge of a User.
-func (c *UserClient) QueryProgress(_m *User) *ProgressQuery {
-	query := (&ProgressClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(user.Table, user.FieldID, id),
-			sqlgraph.To(progress.Table, progress.UserColumn),
-			sqlgraph.Edge(sqlgraph.O2M, true, user.ProgressTable, user.ProgressColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// Hooks returns the client hooks.
-func (c *UserClient) Hooks() []Hook {
-	return c.hooks.User
-}
-
-// Interceptors returns the client interceptors.
-func (c *UserClient) Interceptors() []Interceptor {
-	return c.inters.User
-}
-
-func (c *UserClient) mutate(ctx context.Context, m *UserMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&UserCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&UserUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&UserUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&UserDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown User mutation op: %q", m.Op())
+		return nil, fmt.Errorf("ent: unknown WebhookEvent mutation op: %q", m.Op())
 	}
 }
 
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		AuditLog, Content, EmailSend, EmailToken, Entitlement, Invite, LoginThrottle,
-		PasswordCredential, Progress, Session, User []ent.Hook
+		AuditLog, Content, EmailSend, Entitlement, Invite, Member, Progress,
+		WebhookEvent []ent.Hook
 	}
 	inters struct {
-		AuditLog, Content, EmailSend, EmailToken, Entitlement, Invite, LoginThrottle,
-		PasswordCredential, Progress, Session, User []ent.Interceptor
+		AuditLog, Content, EmailSend, Entitlement, Invite, Member, Progress,
+		WebhookEvent []ent.Interceptor
 	}
 )
 

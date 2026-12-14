@@ -45,28 +45,17 @@ type Content struct {
 
 // ContentEdges holds the relations/edges for other nodes in the graph.
 type ContentEdges struct {
-	// Users holds the value of the users edge.
-	Users []*User `json:"users,omitempty"`
 	// Progress holds the value of the progress edge.
 	Progress []*Progress `json:"progress,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
-}
-
-// UsersOrErr returns the Users value or an error if the edge
-// was not loaded in eager-loading.
-func (e ContentEdges) UsersOrErr() ([]*User, error) {
-	if e.loadedTypes[0] {
-		return e.Users, nil
-	}
-	return nil, &NotLoadedError{edge: "users"}
+	loadedTypes [1]bool
 }
 
 // ProgressOrErr returns the Progress value or an error if the edge
 // was not loaded in eager-loading.
 func (e ContentEdges) ProgressOrErr() ([]*Progress, error) {
-	if e.loadedTypes[1] {
+	if e.loadedTypes[0] {
 		return e.Progress, nil
 	}
 	return nil, &NotLoadedError{edge: "progress"}
@@ -179,11 +168,6 @@ func (_m *Content) assignValues(columns []string, values []any) error {
 // This includes values selected through modifiers, order, etc.
 func (_m *Content) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
-}
-
-// QueryUsers queries the "users" edge of the Content entity.
-func (_m *Content) QueryUsers() *UserQuery {
-	return NewContentClient(_m.config).QueryUsers(_m)
 }
 
 // QueryProgress queries the "progress" edge of the Content entity.

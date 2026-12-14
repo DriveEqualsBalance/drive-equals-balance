@@ -21,15 +21,13 @@ type okEndpoints struct{}
 
 func ok(w http.ResponseWriter, _ *http.Request) { WriteJSON(w, 200, map[string]bool{"ok": true}) }
 
-func (okEndpoints) Health(w http.ResponseWriter, r *http.Request)            { ok(w, r) }
-func (okEndpoints) ScheduledCleanup(w http.ResponseWriter, r *http.Request)  { ok(w, r) }
-func (okEndpoints) Me(w http.ResponseWriter, r *http.Request)                { ok(w, r) }
-func (okEndpoints) UpdateAccount(w http.ResponseWriter, r *http.Request)     { ok(w, r) }
-func (okEndpoints) RevokeAllSessions(w http.ResponseWriter, r *http.Request) { ok(w, r) }
-func (okEndpoints) DeleteAccount(w http.ResponseWriter, r *http.Request)     { ok(w, r) }
-func (okEndpoints) ListContent(w http.ResponseWriter, r *http.Request)       { ok(w, r) }
-func (okEndpoints) GetContent(w http.ResponseWriter, r *http.Request)        { ok(w, r) }
-func (okEndpoints) PutProgress(w http.ResponseWriter, r *http.Request)       { ok(w, r) }
+func (okEndpoints) Health(w http.ResponseWriter, r *http.Request)           { ok(w, r) }
+func (okEndpoints) ScheduledCleanup(w http.ResponseWriter, r *http.Request) { ok(w, r) }
+func (okEndpoints) Me(w http.ResponseWriter, r *http.Request)               { ok(w, r) }
+func (okEndpoints) DeleteAccount(w http.ResponseWriter, r *http.Request)    { ok(w, r) }
+func (okEndpoints) ListContent(w http.ResponseWriter, r *http.Request)      { ok(w, r) }
+func (okEndpoints) GetContent(w http.ResponseWriter, r *http.Request)       { ok(w, r) }
+func (okEndpoints) PutProgress(w http.ResponseWriter, r *http.Request)      { ok(w, r) }
 
 // cookieResolver signs in when the test cookie "s" is present. (The real resolver reads a Bearer
 // token; the router only cares whether a Principal comes back.)
@@ -190,9 +188,9 @@ func TestPathTricks(t *testing.T) {
 func TestOriginAndContentType(t *testing.T) {
 	h := testRouter()
 	for _, o := range []string{"", "null", "http://evil.example", "http://localhost:3000/", "https://localhost:3000", "http://localhost:8080"} {
-		rec := send(h, "PATCH", "/api/account", "x", map[string]string{"Origin": o}, `{}`)
+		rec := send(h, "PUT", "/api/progress/roundabouts-101", "x", map[string]string{"Origin": o}, `{}`)
 		if o == "" {
-			rec = send(h, "PATCH", "/api/account", "x", map[string]string{"Origin": ""}, `{}`)
+			rec = send(h, "PUT", "/api/progress/roundabouts-101", "x", map[string]string{"Origin": ""}, `{}`)
 		}
 		if rec.Code != 403 || !strings.Contains(rec.Body.String(), `"bad_origin"`) {
 			t.Errorf("Origin %q: %d %s, want 403 bad_origin", o, rec.Code, rec.Body)
@@ -206,18 +204,18 @@ func TestOriginAndContentType(t *testing.T) {
 	if rec := send(h, "GET", "/api/me", "", nil, ""); rec.Code != 200 {
 		t.Errorf("GET without Origin = %d, want 200", rec.Code)
 	}
-	rec := send(h, "PATCH", "/api/account", "x", map[string]string{"Content-Type": "text/plain"}, `{}`)
+	rec := send(h, "PUT", "/api/progress/roundabouts-101", "x", map[string]string{"Content-Type": "text/plain"}, `{}`)
 	if rec.Code != 415 || !strings.Contains(rec.Body.String(), "unsupported_media_type") {
 		t.Errorf("text/plain body = %d %s, want 415", rec.Code, rec.Body)
 	}
-	rec = send(h, "PATCH", "/api/account", "x", map[string]string{"Content-Type": "application/x-www-form-urlencoded"}, `a=b`)
+	rec = send(h, "PUT", "/api/progress/roundabouts-101", "x", map[string]string{"Content-Type": "application/x-www-form-urlencoded"}, `a=b`)
 	if rec.Code != 415 {
 		t.Errorf("form body = %d, want 415", rec.Code)
 	}
-	if rec := send(h, "PATCH", "/api/account", "x", map[string]string{"Content-Type": "application/json; charset=utf-8"}, `{}`); rec.Code != 200 {
+	if rec := send(h, "PUT", "/api/progress/roundabouts-101", "x", map[string]string{"Content-Type": "application/json; charset=utf-8"}, `{}`); rec.Code != 200 {
 		t.Errorf("json with charset = %d, want 200", rec.Code)
 	}
-	if rec := send(h, "DELETE", "/api/account/sessions", "x", nil, ""); rec.Code != 200 {
+	if rec := send(h, "DELETE", "/api/account", "x", nil, ""); rec.Code != 200 {
 		t.Errorf("DELETE with no body and no Content-Type = %d, want 200", rec.Code)
 	}
 }
@@ -373,7 +371,7 @@ func TestExtraOrigins(t *testing.T) {
 		"http://deb-abc123.vercel.app":       403,
 		"":                                   403,
 	} {
-		if rec := send(h, "PATCH", "/api/account", "x", map[string]string{"Origin": o}, `{}`); rec.Code != want {
+		if rec := send(h, "PUT", "/api/progress/roundabouts-101", "x", map[string]string{"Origin": o}, `{}`); rec.Code != want {
 			t.Errorf("Origin %q = %d, want %d", o, rec.Code, want)
 		}
 	}

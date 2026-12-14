@@ -66,9 +66,23 @@ func migrateTemplate(ctx context.Context) error {
 		return err
 	}
 	defer client.Close() // no connection may stay open: CREATE DATABASE … TEMPLATE needs it idle
+	// The stand-in for Neon Auth's schema, created before our migrations as on a real Neon branch
+	// (Neon owns it; our migrations never touch it). Columns as Better Auth names them.
+	if _, err := conn.ExecContext(ctx, neonAuthStandIn); err != nil {
+		return fmt.Errorf("neon_auth stand-in: %w", err)
+	}
 	_, err = db.Migrate(ctx, conn)
 	return err
 }
+
+const neonAuthStandIn = `CREATE SCHEMA neon_auth;
+CREATE TABLE neon_auth."user" (
+	id text PRIMARY KEY,
+	email text NOT NULL,
+	name text,
+	"emailVerified" boolean NOT NULL DEFAULT false,
+	"createdAt" timestamptz NOT NULL DEFAULT now()
+);`
 
 // dbURL is TEST_DATABASE_URL pointed at another database on the same server.
 func dbURL(name string) string {

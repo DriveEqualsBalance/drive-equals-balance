@@ -26,9 +26,9 @@ import (
 
 // Policy constants.
 const (
-	mailPerHour    = 5
-	throttleDecay  = 24 * time.Hour // login_throttle rows older than this are purged (the table goes in Task 4)
-	auditRetention = 365 * 24 * time.Hour
+	mailPerHour      = 5
+	auditRetention   = 365 * 24 * time.Hour
+	webhookRetention = 24 * time.Hour // webhook_event rows (seen Neon event ids) older than this are pruned
 )
 
 // Server implements api.Endpoints and api.SessionResolver.
@@ -78,9 +78,21 @@ func New(o Options) *Server {
 	return s
 }
 
-// Handler returns the /api handler: the route table behind the deny-by-default middleware.
+// skipEnsureMember lists the Session routes that must not create a member first: deleting the
+// member's data has nothing to do for a Neon user with no member row yet.
+var skipEnsureMember = map[string]bool{"DELETE /api/account": true}
+
+// Handler returns the /api handler: the route table behind the deny-by-default middleware. Every
+// Session route (but those in skipEnsureMember) runs ensureMember before its handler, so a new
+// Neon user's first request makes their member row, entitlement and signed_up audit.
 func (s *Server) Handler() http.Handler {
-	return api.NewRouter(api.Routes(s), api.Options{
+	routes := api.Routes(s)
+	for i, rt := range routes {
+		if rt.Access == api.Session && !skipEnsureMember[rt.Key()] {
+			routes[i].Handler = s.withMember(rt.Handler)
+		}
+	}
+	return api.NewRouter(routes, api.Options{
 		PublicOrigin: s.cfg.PublicOrigin,
 		ExtraOrigins: s.cfg.ExtraOrigins,
 		CronSecret:   s.cfg.CronSecret,

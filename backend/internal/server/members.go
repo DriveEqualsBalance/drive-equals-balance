@@ -1,0 +1,136 @@
+package server
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"net/http"
+	"net/mail"
+	"strings"
+	"unicode"
+
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/entitlement"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/member"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/api"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/content"
+)
+
+// neonUser is a row of Neon Auth's user table, which Neon owns: Go only reads it.
+type neonUser struct {
+	ID, Email     string
+	Name          *string
+	EmailVerified bool
+}
+
+// neonUser loads a Neon Auth user by id; nil if there is none (never signed up, or deleted). This
+// is the only place that reads the neon_auth schema. (Hand-written SQL: the table is not ours, so
+// it is not in the ent schema.)
+func (s *Server) neonUser(ctx context.Context, id string) (*neonUser, error) {
+	rows, err := s.ent.QueryContext(ctx, `SELECT id, email, name, "emailVerified" FROM neon_auth."user" WHERE id = $1`, id)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	if !rows.Next() {
+		return nil, rows.Err()
+	}
+	var u neonUser
+	var name sql.NullString
+	if err := rows.Scan(&u.ID, &u.Email, &name, &u.EmailVerified); err != nil {
+		return nil, err
+	}
+	if name.Valid && name.String != "" {
+		u.Name = &name.String
+	}
+	return &u, nil
+}
+
+// ensureMember makes sure the Neon user userID has a member row here. The first call for an id
+// inserts it (INSERT … ON CONFLICT DO NOTHING, so concurrent first requests race safely on the
+// primary key) and, in the same transaction, grants the free member entitlement (source=signup)
+// and audits signed_up; only the call whose insert took effect does that. Later calls find the
+// row with one read and change nothing.
+func (s *Server) ensureMember(ctx context.Context, userID string) error {
+	if userID == "" {
+		return errors.New("ensureMember: empty user id")
+	}
+	if ok, err := s.ent.Member.Query().Where(member.ID(userID)).Exist(ctx); err != nil || ok {
+		return err
+	}
+	ctx = context.WithoutCancel(ctx) // a client hanging up mustn't half-create a member
+	return s.withTx(ctx, func(tx *ent.Tx) error {
+		now := s.now()
+		// (Hand-written SQL: ent's DO NOTHING can't report whether this call inserted the row.)
+		res, err := tx.ExecContext(ctx, `INSERT INTO "member" ("id", "created_at") VALUES ($1, $2) ON CONFLICT ("id") DO NOTHING`, userID, now)
+		if err != nil {
+			return err
+		}
+		if n, err := res.RowsAffected(); err != nil || n == 0 {
+			return err // another request created the member first
+		}
+		if err := tx.Entitlement.Create().SetID(newID("ent")).SetUserID(userID).SetTier("member").SetSource("signup").
+			SetStartsAt(now).SetCreatedAt(now).Exec(ctx); err != nil {
+			return err
+		}
+		return tx.AuditLog.Create().SetID(newID("aud")).SetUserID(userID).SetEvent("signed_up").SetCreatedAt(now).Exec(ctx)
+	})
+}
+
+// withMember runs ensureMember for the signed-in user before next. Handler wraps every Session
+// route except DELETE /api/account in it.
+func (s *Server) withMember(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		p, ok := api.MustUser(w, r)
+		if !ok {
+			return
+		}
+		if err := s.ensureMember(r.Context(), p.UserID); err != nil {
+			s.fail(w, r, err)
+			return
+		}
+		next(w, r)
+	}
+}
+
+// activeTiers lists the user's tiers whose entitlement is active now.
+func (s *Server) activeTiers(ctx context.Context, userID string) ([]string, error) {
+	now := s.now()
+	all, err := s.ent.Entitlement.Query().
+		Where(
+			entitlement.UserID(userID),
+			entitlement.StartsAtLTE(now),
+			entitlement.Or(entitlement.EndsAtIsNil(), entitlement.EndsAtGT(now)),
+		).
+		Unique(true).
+		Order(ent.Asc(entitlement.FieldTier)).
+		Select(entitlement.FieldTier).
+		Strings(ctx)
+	if err != nil {
+		return nil, err
+	}
+	tiers := []string{}
+	for _, t := range all {
+		if content.Rank(t) > 0 {
+			tiers = append(tiers, t)
+		}
+	}
+	return tiers, nil
+}
+
+// normEmail validates an address and returns it trimmed (for display) and lower-cased (for lookup).
+func normEmail(in string) (display, norm string, ok bool) {
+	display = strings.TrimSpace(in)
+	if display == "" || len(display) > 254 || strings.ContainsFunc(display, unicode.IsSpace) {
+		return "", "", false
+	}
+	addr, err := mail.ParseAddress(display)
+	if err != nil || addr.Name != "" || addr.Address != display {
+		return "", "", false
+	}
+	at := strings.LastIndex(display, "@")
+	if at < 1 || !strings.Contains(display[at+1:], ".") || strings.HasSuffix(display, ".") {
+		return "", "", false
+	}
+	return display, strings.ToLower(display), true
+}

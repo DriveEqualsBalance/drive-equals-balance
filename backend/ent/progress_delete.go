@@ -7,6 +7,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"entgo.io/ent/schema/field"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/predicate"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/progress"
 )
@@ -39,7 +40,7 @@ func (_d *ProgressDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *ProgressDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(progress.Table, nil)
+	_spec := sqlgraph.NewDeleteSpec(progress.Table, sqlgraph.NewFieldSpec(progress.FieldID, field.TypeInt64))
 	if ps := _d.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {

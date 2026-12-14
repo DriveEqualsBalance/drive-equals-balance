@@ -11,10 +11,10 @@ import (
 	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"entgo.io/ent/schema/field"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/content"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/predicate"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/progress"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/user"
 )
 
 // ProgressQuery is the builder for querying Progress entities.
@@ -24,7 +24,6 @@ type ProgressQuery struct {
 	order       []progress.OrderOption
 	inters      []Interceptor
 	predicates  []predicate.Progress
-	withUser    *UserQuery
 	withContent *ContentQuery
 	modifiers   []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
@@ -63,28 +62,6 @@ func (_q *ProgressQuery) Order(o ...progress.OrderOption) *ProgressQuery {
 	return _q
 }
 
-// QueryUser chains the current query on the "user" edge.
-func (_q *ProgressQuery) QueryUser() *UserQuery {
-	query := (&UserClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(progress.Table, progress.UserColumn, selector),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, progress.UserTable, progress.UserColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
 // QueryContent chains the current query on the "content" edge.
 func (_q *ProgressQuery) QueryContent() *ContentQuery {
 	query := (&ContentClient{config: _q.config}).Query()
@@ -97,9 +74,9 @@ func (_q *ProgressQuery) QueryContent() *ContentQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(progress.Table, progress.ContentColumn, selector),
+			sqlgraph.From(progress.Table, progress.FieldID, selector),
 			sqlgraph.To(content.Table, content.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, progress.ContentTable, progress.ContentColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, progress.ContentTable, progress.ContentColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -129,6 +106,29 @@ func (_q *ProgressQuery) FirstX(ctx context.Context) *Progress {
 	return node
 }
 
+// FirstID returns the first Progress ID from the query.
+// Returns a *NotFoundError when no Progress ID was found.
+func (_q *ProgressQuery) FirstID(ctx context.Context) (id int64, err error) {
+	var ids []int64
+	if ids, err = _q.Limit(1).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryFirstID)); err != nil {
+		return
+	}
+	if len(ids) == 0 {
+		err = &NotFoundError{progress.Label}
+		return
+	}
+	return ids[0], nil
+}
+
+// FirstIDX is like FirstID, but panics if an error occurs.
+func (_q *ProgressQuery) FirstIDX(ctx context.Context) int64 {
+	id, err := _q.FirstID(ctx)
+	if err != nil && !IsNotFound(err) {
+		panic(err)
+	}
+	return id
+}
+
 // Only returns a single Progress entity found by the query, ensuring it only returns one.
 // Returns a *NotSingularError when more than one Progress entity is found.
 // Returns a *NotFoundError when no Progress entities are found.
@@ -156,6 +156,34 @@ func (_q *ProgressQuery) OnlyX(ctx context.Context) *Progress {
 	return node
 }
 
+// OnlyID is like Only, but returns the only Progress ID in the query.
+// Returns a *NotSingularError when more than one Progress ID is found.
+// Returns a *NotFoundError when no entities are found.
+func (_q *ProgressQuery) OnlyID(ctx context.Context) (id int64, err error) {
+	var ids []int64
+	if ids, err = _q.Limit(2).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryOnlyID)); err != nil {
+		return
+	}
+	switch len(ids) {
+	case 1:
+		id = ids[0]
+	case 0:
+		err = &NotFoundError{progress.Label}
+	default:
+		err = &NotSingularError{progress.Label}
+	}
+	return
+}
+
+// OnlyIDX is like OnlyID, but panics if an error occurs.
+func (_q *ProgressQuery) OnlyIDX(ctx context.Context) int64 {
+	id, err := _q.OnlyID(ctx)
+	if err != nil {
+		panic(err)
+	}
+	return id
+}
+
 // All executes the query and returns a list of Progresses.
 func (_q *ProgressQuery) All(ctx context.Context) ([]*Progress, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryAll)
@@ -173,6 +201,27 @@ func (_q *ProgressQuery) AllX(ctx context.Context) []*Progress {
 		panic(err)
 	}
 	return nodes
+}
+
+// IDs executes the query and returns a list of Progress IDs.
+func (_q *ProgressQuery) IDs(ctx context.Context) (ids []int64, err error) {
+	if _q.ctx.Unique == nil && _q.path != nil {
+		_q.Unique(true)
+	}
+	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIDs)
+	if err = _q.Select(progress.FieldID).Scan(ctx, &ids); err != nil {
+		return nil, err
+	}
+	return ids, nil
+}
+
+// IDsX is like IDs, but panics if an error occurs.
+func (_q *ProgressQuery) IDsX(ctx context.Context) []int64 {
+	ids, err := _q.IDs(ctx)
+	if err != nil {
+		panic(err)
+	}
+	return ids
 }
 
 // Count returns the count of the given query.
@@ -196,7 +245,7 @@ func (_q *ProgressQuery) CountX(ctx context.Context) int {
 // Exist returns true if the query has elements in the graph.
 func (_q *ProgressQuery) Exist(ctx context.Context) (bool, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryExist)
-	switch _, err := _q.First(ctx); {
+	switch _, err := _q.FirstID(ctx); {
 	case IsNotFound(err):
 		return false, nil
 	case err != nil:
@@ -227,23 +276,11 @@ func (_q *ProgressQuery) Clone() *ProgressQuery {
 		order:       append([]progress.OrderOption{}, _q.order...),
 		inters:      append([]Interceptor{}, _q.inters...),
 		predicates:  append([]predicate.Progress{}, _q.predicates...),
-		withUser:    _q.withUser.Clone(),
 		withContent: _q.withContent.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
 	}
-}
-
-// WithUser tells the query-builder to eager-load the nodes that are connected to
-// the "user" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *ProgressQuery) WithUser(opts ...func(*UserQuery)) *ProgressQuery {
-	query := (&UserClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withUser = query
-	return _q
 }
 
 // WithContent tells the query-builder to eager-load the nodes that are connected to
@@ -335,8 +372,7 @@ func (_q *ProgressQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Pro
 	var (
 		nodes       = []*Progress{}
 		_spec       = _q.querySpec()
-		loadedTypes = [2]bool{
-			_q.withUser != nil,
+		loadedTypes = [1]bool{
 			_q.withContent != nil,
 		}
 	)
@@ -361,12 +397,6 @@ func (_q *ProgressQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Pro
 	if len(nodes) == 0 {
 		return nodes, nil
 	}
-	if query := _q.withUser; query != nil {
-		if err := _q.loadUser(ctx, query, nodes, nil,
-			func(n *Progress, e *User) { n.Edges.User = e }); err != nil {
-			return nil, err
-		}
-	}
 	if query := _q.withContent; query != nil {
 		if err := _q.loadContent(ctx, query, nodes, nil,
 			func(n *Progress, e *Content) { n.Edges.Content = e }); err != nil {
@@ -376,35 +406,6 @@ func (_q *ProgressQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Pro
 	return nodes, nil
 }
 
-func (_q *ProgressQuery) loadUser(ctx context.Context, query *UserQuery, nodes []*Progress, init func(*Progress), assign func(*Progress, *User)) error {
-	ids := make([]string, 0, len(nodes))
-	nodeids := make(map[string][]*Progress)
-	for i := range nodes {
-		fk := nodes[i].UserID
-		if _, ok := nodeids[fk]; !ok {
-			ids = append(ids, fk)
-		}
-		nodeids[fk] = append(nodeids[fk], nodes[i])
-	}
-	if len(ids) == 0 {
-		return nil
-	}
-	query.Where(user.IDIn(ids...))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		nodes, ok := nodeids[n.ID]
-		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "user_id" returned %v`, n.ID)
-		}
-		for i := range nodes {
-			assign(nodes[i], n)
-		}
-	}
-	return nil
-}
 func (_q *ProgressQuery) loadContent(ctx context.Context, query *ContentQuery, nodes []*Progress, init func(*Progress), assign func(*Progress, *Content)) error {
 	ids := make([]string, 0, len(nodes))
 	nodeids := make(map[string][]*Progress)
@@ -440,13 +441,15 @@ func (_q *ProgressQuery) sqlCount(ctx context.Context) (int, error) {
 	if len(_q.modifiers) > 0 {
 		_spec.Modifiers = _q.modifiers
 	}
-	_spec.Unique = false
-	_spec.Node.Columns = nil
+	_spec.Node.Columns = _q.ctx.Fields
+	if len(_q.ctx.Fields) > 0 {
+		_spec.Unique = _q.ctx.Unique != nil && *_q.ctx.Unique
+	}
 	return sqlgraph.CountNodes(ctx, _q.driver, _spec)
 }
 
 func (_q *ProgressQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(progress.Table, progress.Columns, nil)
+	_spec := sqlgraph.NewQuerySpec(progress.Table, progress.Columns, sqlgraph.NewFieldSpec(progress.FieldID, field.TypeInt64))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -455,11 +458,11 @@ func (_q *ProgressQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
+		_spec.Node.Columns = append(_spec.Node.Columns, progress.FieldID)
 		for i := range fields {
-			_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
-		}
-		if _q.withUser != nil {
-			_spec.Node.AddColumnOnce(progress.FieldUserID)
+			if fields[i] != progress.FieldID {
+				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
+			}
 		}
 		if _q.withContent != nil {
 			_spec.Node.AddColumnOnce(progress.FieldContentID)

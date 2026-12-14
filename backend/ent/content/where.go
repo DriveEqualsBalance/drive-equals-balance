@@ -705,35 +705,12 @@ func SortOrderLTE(v int) predicate.Content {
 	return predicate.Content(sql.FieldLTE(FieldSortOrder, v))
 }
 
-// HasUsers applies the HasEdge predicate on the "users" edge.
-func HasUsers() predicate.Content {
-	return predicate.Content(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2M, true, UsersTable, UsersPrimaryKey...),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasUsersWith applies the HasEdge predicate on the "users" edge with a given conditions (other predicates).
-func HasUsersWith(preds ...predicate.User) predicate.Content {
-	return predicate.Content(func(s *sql.Selector) {
-		step := newUsersStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
 // HasProgress applies the HasEdge predicate on the "progress" edge.
 func HasProgress() predicate.Content {
 	return predicate.Content(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, true, ProgressTable, ProgressColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, ProgressTable, ProgressColumn),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})

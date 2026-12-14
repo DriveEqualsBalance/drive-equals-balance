@@ -94,7 +94,7 @@ func TestUnknownRoutes(t *testing.T) {
 	h.expect(h.do("GET", "/api/content/", s, nil), 404, "not_found")
 }
 
-// The password routes are gone: anonymous callers get the unknown-route 401, members 404.
+// The password routes, and the name and sign-out-everywhere routes (Neon owns both now), are gone: anonymous callers get the unknown-route 401, members 404.
 func TestPasswordRoutesAreGone(t *testing.T) {
 	h := newHarness(t)
 	s := h.member("rider@example.com")
@@ -103,6 +103,7 @@ func TestPasswordRoutesAreGone(t *testing.T) {
 		{"POST", "/api/auth/verify-email/resend"}, {"POST", "/api/auth/sign-in"}, {"POST", "/api/auth/sign-out"},
 		{"POST", "/api/auth/password/forgot"}, {"POST", "/api/auth/password/reset"},
 		{"POST", "/api/account/reauth"}, {"POST", "/api/account/password"},
+		{"PATCH", "/api/account"}, {"DELETE", "/api/account/sessions"},
 	} {
 		h.expect(h.do(rt.method, rt.path, "", map[string]any{}), 401, "unauthenticated")
 		h.expect(h.do(rt.method, rt.path, s, map[string]any{}), 404, "not_found")
@@ -142,12 +143,14 @@ func TestMe(t *testing.T) {
 	if r.Body.String() != "{\"user\":null}\n" {
 		t.Fatalf("signed out: %q", r.Body)
 	}
-	s := h.member("Rider@Example.com")
+	uid := h.neonUser(t, "Rider@Example.com")
+	h.exec(`UPDATE neon_auth."user" SET name = 'Sam Rider' WHERE id = $1`, uid)
+	s := h.token(uid)
 	me := h.do("GET", "/api/me", s, nil)
 	h.expect(me, 200, "")
 	u := me.body["user"].(map[string]any)
 	if u["email"] != "Rider@Example.com" || u["emailVerified"] != true || !strings.HasPrefix(u["id"].(string), "neon-") ||
-		fmt.Sprint(me.body["tiers"]) != "[member]" {
+		u["name"] != "Sam Rider" || u["createdAt"] != api.Time(h.clock.Now()) || fmt.Sprint(me.body["tiers"]) != "[member]" {
 		t.Fatalf("me %s", me.Body)
 	}
 	if c := me.Header().Values("Set-Cookie"); len(c) != 0 {
@@ -158,27 +161,57 @@ func TestMe(t *testing.T) {
 	}
 }
 
-// A valid Neon token whose user has no row here yet is signed in with no data: /api/me is
-// {user: null}, the catalogue is all locked with nothing completed, and deleting is a no-op.
-func TestNeonUserWithNoDataYet(t *testing.T) {
+// A valid Neon token whose user has no data here yet: the first Session request makes the member
+// (entitlement and signed_up audit included), so the member tier opens at once. /api/me does the
+// same, but only for a user that exists in neon_auth."user"; otherwise it is {user: null}.
+func TestFirstRequestMakesTheMember(t *testing.T) {
 	h := newHarness(t)
-	s := h.token("neon-brand-new")
-	me := h.do("GET", "/api/me", s, nil)
+
+	// Not in neon_auth (deleted there, say): /api/me is null and creates nothing.
+	ghost := h.token("neon-ghost")
+	me := h.do("GET", "/api/me", ghost, nil)
 	h.expect(me, 200, "")
 	if me.body["user"] != nil {
 		t.Fatalf("me %s", me.Body)
 	}
+	if n := h.count(`SELECT COUNT(*) FROM member`); n != 0 {
+		t.Fatalf("/api/me made %d member rows for a user not in neon_auth", n)
+	}
+
+	// A new Neon user: the first catalogue request makes the member.
+	id := h.neonUser(t, "new@example.com")
+	s := h.token(id)
 	list := h.do("GET", "/api/content", s, nil)
 	h.expect(list, 200, "")
 	for _, it := range list.body["items"].([]any) {
-		if m := it.(map[string]any); m["locked"] != true || m["completed"] != false {
+		if m := it.(map[string]any); m["locked"] != (m["requiredTier"] == "premium") || m["completed"] != false {
 			t.Errorf("item %v", m)
 		}
 	}
-	h.expect(h.do("PUT", "/api/progress/roundabouts-101", s, map[string]any{"completed": true}), 403, "forbidden")
-	h.expect(h.do("DELETE", "/api/account", s, nil), 204, "")
-	if n := h.count(`SELECT COUNT(*) FROM users`); n != 0 {
-		t.Errorf("%d user rows created", n)
+	h.expect(h.do("PUT", "/api/progress/roundabouts-101", s, map[string]any{"completed": true}), 200, "")
+	if m, e, a := h.memberCounts(id); m != 1 || e != 1 || a != 1 {
+		t.Fatalf("member %d, entitlement %d, signed_up %d; want 1, 1, 1", m, e, a)
+	}
+
+	// /api/me for another new user makes the member too, with the member tier.
+	id2 := h.neonUser(t, "other@example.com")
+	me = h.do("GET", "/api/me", h.token(id2), nil)
+	h.expect(me, 200, "")
+	if fmt.Sprint(me.body["tiers"]) != "[member]" {
+		t.Fatalf("me %s", me.Body)
+	}
+	if m, e, a := h.memberCounts(id2); m != 1 || e != 1 || a != 1 {
+		t.Fatalf("via /api/me: member %d, entitlement %d, signed_up %d; want 1, 1, 1", m, e, a)
+	}
+
+	// Deleting with no data here is a no-op that makes no member on the way.
+	id3 := h.neonUser(t, "never@example.com")
+	h.expect(h.do("DELETE", "/api/account", h.token(id3), nil), 204, "")
+	if m, e, a := h.memberCounts(id3); m+e+a != 0 {
+		t.Fatalf("delete made member %d, entitlement %d, signed_up %d", m, e, a)
+	}
+	if h.mail.Count("never@example.com", mail.KindAccountDeleted) != 0 {
+		t.Error("deleting nothing sent the account-deleted email")
 	}
 }
 
@@ -191,6 +224,7 @@ func TestDeleteAccountAndCascade(t *testing.T) {
 	uid := h.userID(email)
 	h.expect(h.do("PUT", "/api/progress/roundabouts-101", s, map[string]any{"completed": true}), 200, "")
 	h.expect(h.do("GET", "/api/content/advanced-cornering", s, nil), 403, "forbidden") // audits authz.denied
+	h.quotaSend(email)                                                                 // a mail-quota row for the address
 
 	h.clock.Advance(30 * time.Minute) // well past any recent-sign-in window: no step-up any more
 	s = h.token(uid)
@@ -199,12 +233,8 @@ func TestDeleteAccountAndCascade(t *testing.T) {
 	if c := r.Header().Values("Set-Cookie"); len(c) != 0 {
 		t.Errorf("delete set cookies %v", c)
 	}
-	if h.mail.Count(email, mail.KindAccountDeleted) != 1 {
+	if h.mail.Count(email, mail.KindAccountDeleted) != 2 { // the quotaSend one and this
 		t.Errorf("account-deleted mail %+v", h.mail.All())
-	}
-	me := h.do("GET", "/api/me", s, nil)
-	if h.expect(me, 200, ""); me.body["user"] != nil {
-		t.Errorf("me after delete %s", me.Body)
 	}
 
 	// No row anywhere still references the user; audit rows are kept but anonymised.
@@ -225,7 +255,7 @@ func TestDeleteAccountAndCascade(t *testing.T) {
 		for cols.Next() {
 			var c string
 			cols.Scan(&c)
-			if c == "user_id" || (tbl == "users" && c == "id") {
+			if c == "user_id" || (tbl == "member" && c == "id") {
 				if n := h.count(fmt.Sprintf(`SELECT COUNT(*) FROM %q WHERE %q = $1`, tbl, c), uid); n != 0 {
 					t.Errorf("%s.%s still has %d rows for the deleted user", tbl, c, n)
 				}
@@ -233,51 +263,31 @@ func TestDeleteAccountAndCascade(t *testing.T) {
 		}
 		cols.Close()
 	}
-	if n := h.count(`SELECT COUNT(*) FROM audit_log WHERE event = 'authz.denied' AND user_id IS NULL AND user_agent IS NULL`); n != 1 {
-		t.Errorf("audit rows not anonymised (%d)", n)
+	if n := h.count(`SELECT COUNT(*) FROM audit_log WHERE event IN ('authz.denied', 'signed_up') AND user_id IS NULL AND user_agent IS NULL`); n != 2 {
+		t.Errorf("audit rows not anonymised (%d of 2)", n)
+	}
+	if n := h.count(`SELECT COUNT(*) FROM email_sends`); n != 0 {
+		t.Errorf("%d mail-quota rows left for the deleted address", n)
+	}
+	if n := h.count(`SELECT COUNT(*) FROM neon_auth."user" WHERE id = $1`, uid); n != 1 {
+		t.Error("deleting our data touched neon_auth")
 	}
 
+	// A retry (Neon's delete failed, say) is a no-op: no second email.
 	h.expect(h.do("DELETE", "/api/account", s, nil), 204, "")
-	if h.mail.Count(email, mail.KindAccountDeleted) != 1 {
+	if h.mail.Count(email, mail.KindAccountDeleted) != 2 {
 		t.Error("a retried delete sent the email again")
 	}
-}
 
-// DELETE /api/account/sessions only clears the old sessions table now (Neon owns sign-in
-// sessions); it answers 204 and sets no cookie.
-func TestRevokeAllSessions(t *testing.T) {
-	h := newHarness(t)
-	s := h.member("rider@example.com")
-	uid := h.userID("rider@example.com")
-	h.insertSession(uid, h.clock.Now().Add(time.Hour))
-	r := h.do("DELETE", "/api/account/sessions", s, nil)
-	h.expect(r, 204, "")
-	if c := r.Header().Values("Set-Cookie"); len(c) != 0 {
-		t.Errorf("set cookies %v", c)
+	// Then Neon deletes the user (auth.deleteUser): /api/me is {user: null} and makes nothing.
+	h.exec(`DELETE FROM neon_auth."user" WHERE id = $1`, uid)
+	me := h.do("GET", "/api/me", s, nil)
+	if h.expect(me, 200, ""); me.body["user"] != nil {
+		t.Errorf("me after delete %s", me.Body)
 	}
-	if n := h.count(`SELECT COUNT(*) FROM sessions WHERE user_id = $1`, uid); n != 0 {
-		t.Errorf("%d sessions left", n)
+	if n := h.count(`SELECT COUNT(*) FROM member WHERE id = $1`, uid); n != 0 {
+		t.Errorf("/api/me after the Neon delete made a member row")
 	}
-}
-
-func TestUpdateAccount(t *testing.T) {
-	h := newHarness(t)
-	s := h.member("rider@example.com")
-	r := h.do("PATCH", "/api/account", s, map[string]any{"name": "  Sam Rider "})
-	h.expect(r, 200, "")
-	if r.body["user"].(map[string]any)["name"] != "Sam Rider" {
-		t.Fatalf("%s", r.Body)
-	}
-	r = h.do("PATCH", "/api/account", s, map[string]any{"name": nil})
-	h.expect(r, 200, "")
-	if r.body["user"].(map[string]any)["name"] != nil {
-		t.Fatalf("%s", r.Body)
-	}
-	h.expect(h.do("PATCH", "/api/account", s, map[string]any{"name": strings.Repeat("é", 81)}), 400, "invalid_request")
-	h.expect(h.do("PATCH", "/api/account", s, map[string]any{"name": "bad\u0007name"}), 400, "invalid_request")
-	h.expect(h.do("PATCH", "/api/account", s, map[string]any{}), 400, "invalid_request")
-	// A Neon member with no data here yet has nothing to rename.
-	h.expect(h.do("PATCH", "/api/account", h.token("neon-no-row"), map[string]any{"name": "Sam"}), 404, "not_found")
 }
 
 func TestTiersAndContent(t *testing.T) {
@@ -343,17 +353,6 @@ func TestTiersAndContent(t *testing.T) {
 	h.expect(h.do("GET", "/api/content/slow-control", s, nil), 404, "not_found")
 }
 
-// insertSession adds a row to the old sessions table (gone in Task 4), for the cleanup tests.
-func (h *harness) insertSession(userID string, expires time.Time) {
-	h.t.Helper()
-	now := h.clock.Now()
-	err := h.ent.Session.Create().SetID(newID("ses")).SetTokenHash([]byte(newID("tok"))).SetUserID(userID).
-		SetCreatedAt(now).SetLastSeenAt(now).SetExpiresAt(expires).SetAbsoluteExpiresAt(expires).Exec(context.Background())
-	if err != nil {
-		h.t.Fatal(err)
-	}
-}
-
 // quotaSend sends one account-deleted email to email through the per-address quota.
 func (h *harness) quotaSend(email string) {
 	h.s.sendLimited(context.Background(), email, func(*ent.Tx) (mail.Message, error) {
@@ -411,36 +410,47 @@ func TestConcurrentMailQuotaAllowsExactlyTheRest(t *testing.T) {
 	}
 }
 
+// insertWebhookEvent records a seen Neon webhook event id, received at.
+func (h *harness) insertWebhookEvent(id string, at time.Time) {
+	h.t.Helper()
+	if err := h.ent.WebhookEvent.Create().SetID(id).SetReceivedAt(at).Exec(context.Background()); err != nil {
+		h.t.Fatal(err)
+	}
+}
+
 func TestCleanup(t *testing.T) {
 	h := newHarness(t)
 	s := h.member("rider@example.com")
-	h.insertSession(h.userID("rider@example.com"), h.clock.Now().Add(time.Hour))
 	h.quotaSend("rider@example.com")
-	h.expect(h.do("GET", "/api/content/advanced-cornering", s, nil), 403, "forbidden") // an audit row
+	h.insertWebhookEvent("evt-old", h.clock.Now())
+	h.expect(h.do("GET", "/api/content/advanced-cornering", s, nil), 403, "forbidden") // audit rows
 	h.clock.Advance(400 * 24 * time.Hour)
 	if err := h.s.Cleanup(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	for _, tbl := range []string{"sessions", "email_tokens", "email_sends", "audit_log"} {
+	for _, tbl := range []string{"email_sends", "audit_log", "webhook_event"} {
 		if n := h.count(`SELECT COUNT(*) FROM ` + tbl); n != 0 {
 			t.Errorf("%s: %d rows left after cleanup", tbl, n)
 		}
 	}
+	// Members, entitlements and progress are not Cleanup's to delete.
+	if n := h.count(`SELECT COUNT(*) FROM member`); n != 1 {
+		t.Errorf("%d member rows after cleanup, want 1", n)
+	}
 }
 
 // The scheduled cleanup (Vercel calls GET /api/internal/cleanup hourly with the CRON_SECRET bearer)
-// runs Cleanup: an expired session row is gone afterwards, a live one stays.
+// runs Cleanup: a webhook event id seen over 24 hours ago is gone afterwards, a recent one stays.
 func TestScheduledCleanup(t *testing.T) {
 	h := newHarness(t)
 	s := h.member("rider@example.com")
-	uid := h.userID("rider@example.com")
-	h.insertSession(uid, h.clock.Now().Add(-time.Minute))
-	h.insertSession(uid, h.clock.Now().Add(time.Hour))
+	h.insertWebhookEvent("evt-old", h.clock.Now().Add(-25*time.Hour))
+	h.insertWebhookEvent("evt-new", h.clock.Now().Add(-time.Hour))
 	h.expect(h.do("GET", "/api/internal/cleanup", "", nil), 401, "unauthenticated")
 	h.expect(h.do("GET", "/api/internal/cleanup", s, nil), 401, "unauthenticated")
 	h.expect(h.do("GET", "/api/internal/cleanup", "", nil, "Authorization", "Bearer "+testCronSecret), 204, "")
-	if n := h.count(`SELECT count(*) FROM sessions`); n != 1 {
-		t.Errorf("sessions after = %d, want 1", n)
+	if n := h.count(`SELECT count(*) FROM webhook_event WHERE id = 'evt-new'`); n != 1 || h.count(`SELECT count(*) FROM webhook_event`) != 1 {
+		t.Errorf("webhook_event after cleanup: want only evt-new")
 	}
 	h.expect(h.do("GET", "/api/me", s, nil), 200, "")
 }

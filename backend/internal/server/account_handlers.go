@@ -1,14 +1,15 @@
 package server
 
 import (
-	"encoding/json"
-	"errors"
 	"net/http"
+	"strings"
 
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/auditlog"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/emailsend"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/session"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/entitlement"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/member"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/progress"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/api"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/mail"
 )
@@ -17,17 +18,20 @@ func (s *Server) Health(w http.ResponseWriter, r *http.Request) {
 	api.WriteJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 }
 
-// Me returns the signed-in member and their tiers. Signed out, or signed in to Neon with no data
-// here yet, it is {user: null}. reauthUntil is always null for now: Principal.SignedInAt is the
-// JWT's iat, which every token refresh moves forward, so it can't show a recent sign-in. A later
-// task sets it from Neon's real sign-in time; the field stays so the shape is stable.
+// Me returns the signed-in member (from Neon Auth's user table) and their tiers. Signed out, or
+// with a token whose user isn't in neon_auth."user" (deleted, or another branch's data), it is
+// {user: null}. Otherwise it counts as the member's first request if it is one (ensureMember), so
+// a new member's tiers are right on the first page. createdAt is when they became a member here.
+// reauthUntil is always null for now: Principal.SignedInAt is the JWT's iat, which every token
+// refresh moves forward, so it can't show a recent sign-in. The field stays so the shape is stable.
 func (s *Server) Me(w http.ResponseWriter, r *http.Request) {
 	p, err := api.CurrentUser(r.Context())
 	if err != nil {
 		api.WriteJSON(w, http.StatusOK, map[string]any{"user": nil})
 		return
 	}
-	u, err := s.userByID(r.Context(), s.ent, p.UserID)
+	ctx := r.Context()
+	u, err := s.neonUser(ctx, p.UserID)
 	if err != nil {
 		s.fail(w, r, err)
 		return
@@ -36,129 +40,78 @@ func (s *Server) Me(w http.ResponseWriter, r *http.Request) {
 		api.WriteJSON(w, http.StatusOK, map[string]any{"user": nil})
 		return
 	}
-	tiers, err := s.activeTiers(r.Context(), u.ID)
+	if err := s.ensureMember(ctx, u.ID); err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	m, err := s.ent.Member.Get(ctx, u.ID)
 	if err != nil {
 		s.fail(w, r, err)
 		return
 	}
-	api.WriteJSON(w, http.StatusOK, map[string]any{"user": u.JSON(), "tiers": tiers, "reauthUntil": nil})
-}
-
-// currentRow loads the signed-in member's row. A verified token whose user has no row here yet
-// gets 404 not_found (no account data yet), not 401: the token itself is fine.
-func (s *Server) currentRow(w http.ResponseWriter, r *http.Request) (*api.Principal, *userRow, bool) {
-	p, ok := api.MustUser(w, r)
-	if !ok {
-		return nil, nil, false
-	}
-	u, err := s.userByID(r.Context(), s.ent, p.UserID)
+	tiers, err := s.activeTiers(ctx, u.ID)
 	if err != nil {
 		s.fail(w, r, err)
-		return nil, nil, false
+		return
 	}
-	if u == nil {
-		api.NotFound(w)
-		return nil, nil, false
-	}
-	return p, u, true
+	api.WriteJSON(w, http.StatusOK, map[string]any{
+		"user":        api.User{ID: u.ID, Email: u.Email, Name: u.Name, EmailVerified: u.EmailVerified, CreatedAt: api.Time(m.CreatedAt)},
+		"tiers":       tiers,
+		"reauthUntil": nil,
+	})
 }
 
-// UpdateAccount sets the display name ({"name": "…"} or {"name": null}).
-func (s *Server) UpdateAccount(w http.ResponseWriter, r *http.Request) {
-	_, u, ok := s.currentRow(w, r)
-	if !ok {
-		return
-	}
-	var in map[string]json.RawMessage
-	if !api.DecodeJSON(w, r, &in) {
-		return
-	}
-	raw, present := in["name"]
-	if !present {
-		api.InvalidRequest(w)
-		return
-	}
-	var namePtr *string
-	if string(raw) != "null" {
-		var n string
-		if err := json.Unmarshal(raw, &n); err != nil {
-			api.InvalidRequest(w)
-			return
-		}
-		namePtr = &n
-	}
-	name, ok := cleanName(namePtr)
-	if !ok {
-		api.InvalidRequest(w)
-		return
-	}
-	ctx := r.Context()
-	upd := s.ent.User.UpdateOneID(u.ID).SetUpdatedAt(s.now())
-	if name != nil {
-		upd.SetName(*name)
-	} else {
-		upd.ClearName()
-	}
-	if err := upd.Exec(ctx); err != nil {
-		s.fail(w, r, err)
-		return
-	}
-	u, err := s.userByID(ctx, s.ent, u.ID)
-	if err != nil || u == nil {
-		s.fail(w, r, errors.Join(err, errors.New("user vanished")))
-		return
-	}
-	api.WriteJSON(w, http.StatusOK, map[string]any{"user": u.JSON()})
-}
-
-// RevokeAllSessions deletes the member's rows in the old sessions table. Sign-in sessions now
-// live in Neon Auth, so this no longer signs anyone out; the route goes in Task 5.
-func (s *Server) RevokeAllSessions(w http.ResponseWriter, r *http.Request) {
-	p, ok := api.MustUser(w, r)
-	if !ok {
-		return
-	}
-	if _, err := s.ent.Session.Delete().Where(session.UserID(p.UserID)).Exec(r.Context()); err != nil {
-		s.fail(w, r, err)
-		return
-	}
-	s.audit(r, p.UserID, "session.revoked_all")
-	api.NoContent(w)
-}
-
-// DeleteAccount deletes the member's data here; foreign keys cascade to sessions, credentials,
-// tokens, entitlements and progress. Audit rows are anonymised. With no data here it is a no-op
-// (204), so a retry after success is harmless. It does not delete the Neon Auth user.
+// DeleteAccount deletes the member's data here, keyed by the Neon user id: progress, entitlements
+// and the member row, plus the mail-quota rows for their address. Audit rows are kept but
+// anonymised (user_id and user_agent cleared). With no data here it is a no-op (204), so a retry
+// after success is harmless and sends no second email. It does not delete the Neon Auth user, and
+// it doesn't create a member first (Handler leaves it out of withMember).
 func (s *Server) DeleteAccount(w http.ResponseWriter, r *http.Request) {
 	p, ok := api.MustUser(w, r)
 	if !ok {
 		return
 	}
-	u, err := s.userByID(r.Context(), s.ent, p.UserID)
+	ctx := r.Context()
+	u, err := s.neonUser(ctx, p.UserID) // for the address: the quota rows and the email
 	if err != nil {
 		s.fail(w, r, err)
 		return
 	}
-	if u == nil {
-		api.NoContent(w)
-		return
-	}
-	ctx := r.Context()
+	deleted := false
 	err = s.withTx(ctx, func(tx *ent.Tx) error {
-		if err := tx.AuditLog.Update().Where(auditlog.UserID(u.ID)).ClearUserID().ClearUserAgent().Exec(ctx); err != nil {
+		if err := tx.AuditLog.Update().Where(auditlog.UserID(p.UserID)).ClearUserID().ClearUserAgent().Exec(ctx); err != nil {
 			return err
 		}
-		if err := tx.User.DeleteOneID(u.ID).Exec(ctx); err != nil { // cascades to every user_id row
+		if _, err := tx.Progress.Delete().Where(progress.UserID(p.UserID)).Exec(ctx); err != nil {
 			return err
 		}
-		_, err := tx.EmailSend.Delete().Where(emailsend.Key(mac(s.keyEmail, u.EmailNorm))).Exec(ctx)
-		return err
+		if _, err := tx.Entitlement.Delete().Where(entitlement.UserID(p.UserID)).Exec(ctx); err != nil {
+			return err
+		}
+		n, err := tx.Member.Delete().Where(member.ID(p.UserID)).Exec(ctx)
+		if err != nil {
+			return err
+		}
+		deleted = n > 0
+		if u != nil {
+			if _, err := tx.EmailSend.Delete().Where(emailsend.Key(mac(s.keyEmail, emailNorm(u.Email)))).Exec(ctx); err != nil {
+				return err
+			}
+		}
+		return nil
 	})
 	if err != nil {
 		s.fail(w, r, err)
 		return
 	}
-	s.audit(r, "", "account.deleted")
-	s.send(ctx, mail.AccountDeleted(u.Email))
+	if deleted {
+		s.audit(r, "", "account.deleted")
+		if u != nil {
+			s.send(ctx, mail.AccountDeleted(u.Email))
+		}
+	}
 	api.NoContent(w)
 }
+
+// emailNorm is the lower-cased, trimmed address that keys the per-address mail quota.
+func emailNorm(email string) string { return strings.ToLower(strings.TrimSpace(email)) }

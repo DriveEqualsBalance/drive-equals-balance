@@ -20,22 +20,16 @@ type Tx struct {
 	Content *ContentClient
 	// EmailSend is the client for interacting with the EmailSend builders.
 	EmailSend *EmailSendClient
-	// EmailToken is the client for interacting with the EmailToken builders.
-	EmailToken *EmailTokenClient
 	// Entitlement is the client for interacting with the Entitlement builders.
 	Entitlement *EntitlementClient
 	// Invite is the client for interacting with the Invite builders.
 	Invite *InviteClient
-	// LoginThrottle is the client for interacting with the LoginThrottle builders.
-	LoginThrottle *LoginThrottleClient
-	// PasswordCredential is the client for interacting with the PasswordCredential builders.
-	PasswordCredential *PasswordCredentialClient
+	// Member is the client for interacting with the Member builders.
+	Member *MemberClient
 	// Progress is the client for interacting with the Progress builders.
 	Progress *ProgressClient
-	// Session is the client for interacting with the Session builders.
-	Session *SessionClient
-	// User is the client for interacting with the User builders.
-	User *UserClient
+	// WebhookEvent is the client for interacting with the WebhookEvent builders.
+	WebhookEvent *WebhookEventClient
 
 	// lazily loaded.
 	client     *Client
@@ -170,14 +164,11 @@ func (tx *Tx) init() {
 	tx.AuditLog = NewAuditLogClient(tx.config)
 	tx.Content = NewContentClient(tx.config)
 	tx.EmailSend = NewEmailSendClient(tx.config)
-	tx.EmailToken = NewEmailTokenClient(tx.config)
 	tx.Entitlement = NewEntitlementClient(tx.config)
 	tx.Invite = NewInviteClient(tx.config)
-	tx.LoginThrottle = NewLoginThrottleClient(tx.config)
-	tx.PasswordCredential = NewPasswordCredentialClient(tx.config)
+	tx.Member = NewMemberClient(tx.config)
 	tx.Progress = NewProgressClient(tx.config)
-	tx.Session = NewSessionClient(tx.config)
-	tx.User = NewUserClient(tx.config)
+	tx.WebhookEvent = NewWebhookEventClient(tx.config)
 }
 
 // txDriver wraps the given dialect.Tx with a nop dialect.Driver implementation.

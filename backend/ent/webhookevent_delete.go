@@ -8,30 +8,30 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/emailtoken"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/predicate"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/webhookevent"
 )
 
-// EmailTokenDelete is the builder for deleting a EmailToken entity.
-type EmailTokenDelete struct {
+// WebhookEventDelete is the builder for deleting a WebhookEvent entity.
+type WebhookEventDelete struct {
 	config
 	hooks    []Hook
-	mutation *EmailTokenMutation
+	mutation *WebhookEventMutation
 }
 
-// Where appends a list predicates to the EmailTokenDelete builder.
-func (_d *EmailTokenDelete) Where(ps ...predicate.EmailToken) *EmailTokenDelete {
+// Where appends a list predicates to the WebhookEventDelete builder.
+func (_d *WebhookEventDelete) Where(ps ...predicate.WebhookEvent) *WebhookEventDelete {
 	_d.mutation.Where(ps...)
 	return _d
 }
 
 // Exec executes the deletion query and returns how many vertices were deleted.
-func (_d *EmailTokenDelete) Exec(ctx context.Context) (int, error) {
+func (_d *WebhookEventDelete) Exec(ctx context.Context) (int, error) {
 	return withHooks(ctx, _d.sqlExec, _d.mutation, _d.hooks)
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_d *EmailTokenDelete) ExecX(ctx context.Context) int {
+func (_d *WebhookEventDelete) ExecX(ctx context.Context) int {
 	n, err := _d.Exec(ctx)
 	if err != nil {
 		panic(err)
@@ -39,8 +39,8 @@ func (_d *EmailTokenDelete) ExecX(ctx context.Context) int {
 	return n
 }
 
-func (_d *EmailTokenDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(emailtoken.Table, sqlgraph.NewFieldSpec(emailtoken.FieldID, field.TypeString))
+func (_d *WebhookEventDelete) sqlExec(ctx context.Context) (int, error) {
+	_spec := sqlgraph.NewDeleteSpec(webhookevent.Table, sqlgraph.NewFieldSpec(webhookevent.FieldID, field.TypeString))
 	if ps := _d.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -56,32 +56,32 @@ func (_d *EmailTokenDelete) sqlExec(ctx context.Context) (int, error) {
 	return affected, err
 }
 
-// EmailTokenDeleteOne is the builder for deleting a single EmailToken entity.
-type EmailTokenDeleteOne struct {
-	_d *EmailTokenDelete
+// WebhookEventDeleteOne is the builder for deleting a single WebhookEvent entity.
+type WebhookEventDeleteOne struct {
+	_d *WebhookEventDelete
 }
 
-// Where appends a list predicates to the EmailTokenDelete builder.
-func (_d *EmailTokenDeleteOne) Where(ps ...predicate.EmailToken) *EmailTokenDeleteOne {
+// Where appends a list predicates to the WebhookEventDelete builder.
+func (_d *WebhookEventDeleteOne) Where(ps ...predicate.WebhookEvent) *WebhookEventDeleteOne {
 	_d._d.mutation.Where(ps...)
 	return _d
 }
 
 // Exec executes the deletion query.
-func (_d *EmailTokenDeleteOne) Exec(ctx context.Context) error {
+func (_d *WebhookEventDeleteOne) Exec(ctx context.Context) error {
 	n, err := _d._d.Exec(ctx)
 	switch {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{emailtoken.Label}
+		return &NotFoundError{webhookevent.Label}
 	default:
 		return nil
 	}
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_d *EmailTokenDeleteOne) ExecX(ctx context.Context) {
+func (_d *WebhookEventDeleteOne) ExecX(ctx context.Context) {
 	if err := _d.Exec(ctx); err != nil {
 		panic(err)
 	}

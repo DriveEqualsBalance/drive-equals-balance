@@ -12,10 +12,8 @@ import (
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/auditlog"
 	entcontent "github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/content"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/emailsend"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/emailtoken"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/invite"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/loginthrottle"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/session"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/webhookevent"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/api"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/content"
 )
@@ -83,32 +81,19 @@ func (s *Server) Invite(ctx context.Context, email string) error {
 	return s.ent.Invite.Create().SetID(norm).SetCreatedAt(s.now()).OnConflictColumns(invite.FieldID).Ignore().Exec(ctx)
 }
 
-// Cleanup deletes expired sessions and tokens, stale throttle and quota rows, and audit rows past
-// retention.
+// Cleanup deletes stale mail-quota rows, audit rows past retention and seen webhook event ids
+// past their replay window.
 func (s *Server) Cleanup(ctx context.Context) error {
 	now := s.now()
 	steps := []func() (int, error){
-		func() (int, error) {
-			return s.ent.Session.Delete().
-				Where(session.Or(session.ExpiresAtLTE(now), session.AbsoluteExpiresAtLTE(now))).
-				Exec(ctx)
-		},
-		func() (int, error) {
-			return s.ent.EmailToken.Delete().Where(emailtoken.ExpiresAtLTE(now.Add(-24 * time.Hour))).Exec(ctx)
-		},
-		func() (int, error) {
-			return s.ent.LoginThrottle.Delete().
-				Where(
-					loginthrottle.LastFailedAtLTE(now.Add(-throttleDecay)),
-					loginthrottle.Or(loginthrottle.LockedUntilIsNil(), loginthrottle.LockedUntilLTE(now)),
-				).
-				Exec(ctx)
-		},
 		func() (int, error) {
 			return s.ent.EmailSend.Delete().Where(emailsend.SentAtLTE(now.Add(-time.Hour))).Exec(ctx)
 		},
 		func() (int, error) {
 			return s.ent.AuditLog.Delete().Where(auditlog.CreatedAtLTE(now.Add(-auditRetention))).Exec(ctx)
+		},
+		func() (int, error) {
+			return s.ent.WebhookEvent.Delete().Where(webhookevent.ReceivedAtLTE(now.Add(-webhookRetention))).Exec(ctx)
 		},
 	}
 	for _, step := range steps {

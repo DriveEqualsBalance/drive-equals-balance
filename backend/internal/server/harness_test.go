@@ -13,7 +13,6 @@ import (
 	"time"
 
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/user"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/config"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/db"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/mail"
@@ -154,22 +153,22 @@ func (h *harness) token(userID string) string {
 	return h.iss.Sign(neonauth.Claims{UserID: userID, SessionID: "neon-sess-" + strings.ToLower(rand.Text()[:8]), IssuedAt: now, Expires: now.Add(time.Hour)})
 }
 
-// member creates a verified user row keyed by a new Neon user id, with the free member tier, and
-// returns a token for it. (Task 4 replaces the user table with member rows made by ensureMember.)
+// neonUser inserts a verified user into the neon_auth stand-in (as Neon Auth would on sign-up)
+// and returns its id. No member row: ensureMember makes that on the first verified request.
+func (h *harness) neonUser(t *testing.T, email string) string {
+	t.Helper()
+	id := "neon-" + strings.ToLower(rand.Text()[:12])
+	if _, err := h.pool.Exec(`INSERT INTO neon_auth."user" (id, email, "emailVerified", "createdAt") VALUES ($1, $2, true, $3)`,
+		id, email, h.clock.Now()); err != nil {
+		t.Fatal(err)
+	}
+	return id
+}
+
+// member signs up a new Neon user with email and returns a token for it.
 func (h *harness) member(email string) string {
 	h.t.Helper()
-	ctx := context.Background()
-	id := "neon-" + strings.ToLower(rand.Text()[:12])
-	now := h.clock.Now()
-	if err := h.ent.User.Create().SetID(id).SetEmail(email).SetEmailNorm(strings.ToLower(email)).
-		SetEmailVerifiedAt(now).SetCreatedAt(now).SetUpdatedAt(now).Exec(ctx); err != nil {
-		h.t.Fatal(err)
-	}
-	if err := h.ent.Entitlement.Create().SetID(newID("ent")).SetUserID(id).SetTier("member").SetSource("signup").
-		SetStartsAt(now).SetCreatedAt(now).Exec(ctx); err != nil {
-		h.t.Fatal(err)
-	}
-	return h.token(id)
+	return h.token(h.neonUser(h.t, email))
 }
 
 // count runs a COUNT query (Postgres SQL, $n placeholders) and returns the number.
@@ -190,10 +189,11 @@ func (h *harness) exec(query string, args ...any) {
 	}
 }
 
+// userID is the Neon user id for email (from the neon_auth stand-in).
 func (h *harness) userID(email string) string {
 	h.t.Helper()
-	id, err := h.ent.User.Query().Where(user.EmailNorm(strings.ToLower(email))).OnlyID(context.Background())
-	if err != nil {
+	var id string
+	if err := h.pool.QueryRow(`SELECT id FROM neon_auth."user" WHERE email = $1`, email).Scan(&id); err != nil {
 		h.t.Fatal(err)
 	}
 	return id

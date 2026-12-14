@@ -14,15 +14,12 @@ import (
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/auditlog"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/content"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/emailsend"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/emailtoken"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/entitlement"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/invite"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/loginthrottle"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/passwordcredential"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/member"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/predicate"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/progress"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/session"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/user"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/webhookevent"
 )
 
 const (
@@ -34,17 +31,14 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
-	TypeAuditLog           = "AuditLog"
-	TypeContent            = "Content"
-	TypeEmailSend          = "EmailSend"
-	TypeEmailToken         = "EmailToken"
-	TypeEntitlement        = "Entitlement"
-	TypeInvite             = "Invite"
-	TypeLoginThrottle      = "LoginThrottle"
-	TypePasswordCredential = "PasswordCredential"
-	TypeProgress           = "Progress"
-	TypeSession            = "Session"
-	TypeUser               = "User"
+	TypeAuditLog     = "AuditLog"
+	TypeContent      = "Content"
+	TypeEmailSend    = "EmailSend"
+	TypeEntitlement  = "Entitlement"
+	TypeInvite       = "Invite"
+	TypeMember       = "Member"
+	TypeProgress     = "Progress"
+	TypeWebhookEvent = "WebhookEvent"
 )
 
 // AuditLogMutation represents an operation that mutates the AuditLog nodes in the graph.
@@ -658,27 +652,27 @@ func (m *AuditLogMutation) ResetEdge(name string) error {
 // ContentMutation represents an operation that mutates the Content nodes in the graph.
 type ContentMutation struct {
 	config
-	op            Op
-	typ           string
-	id            *string
-	slug          *string
-	title         *string
-	summary       *string
-	kind          *content.Kind
-	required_tier *string
-	body_md       *string
-	body_html     *string
-	media_key     *string
-	published_at  *time.Time
-	sort_order    *int
-	addsort_order *int
-	clearedFields map[string]struct{}
-	users         map[string]struct{}
-	removedusers  map[string]struct{}
-	clearedusers  bool
-	done          bool
-	oldValue      func(context.Context) (*Content, error)
-	predicates    []predicate.Content
+	op              Op
+	typ             string
+	id              *string
+	slug            *string
+	title           *string
+	summary         *string
+	kind            *content.Kind
+	required_tier   *string
+	body_md         *string
+	body_html       *string
+	media_key       *string
+	published_at    *time.Time
+	sort_order      *int
+	addsort_order   *int
+	clearedFields   map[string]struct{}
+	progress        map[int64]struct{}
+	removedprogress map[int64]struct{}
+	clearedprogress bool
+	done            bool
+	oldValue        func(context.Context) (*Content, error)
+	predicates      []predicate.Content
 }
 
 var _ ent.Mutation = (*ContentMutation)(nil)
@@ -1217,58 +1211,58 @@ func (m *ContentMutation) ResetSortOrder() {
 	m.addsort_order = nil
 }
 
-// AddUserIDs adds the "users" edge to the User entity by ids.
-func (m *ContentMutation) AddUserIDs(ids ...string) {
-	if m.users == nil {
-		m.users = make(map[string]struct{})
+// AddProgresIDs adds the "progress" edge to the Progress entity by ids.
+func (m *ContentMutation) AddProgresIDs(ids ...int64) {
+	if m.progress == nil {
+		m.progress = make(map[int64]struct{})
 	}
 	for i := range ids {
-		m.users[ids[i]] = struct{}{}
+		m.progress[ids[i]] = struct{}{}
 	}
 }
 
-// ClearUsers clears the "users" edge to the User entity.
-func (m *ContentMutation) ClearUsers() {
-	m.clearedusers = true
+// ClearProgress clears the "progress" edge to the Progress entity.
+func (m *ContentMutation) ClearProgress() {
+	m.clearedprogress = true
 }
 
-// UsersCleared reports if the "users" edge to the User entity was cleared.
-func (m *ContentMutation) UsersCleared() bool {
-	return m.clearedusers
+// ProgressCleared reports if the "progress" edge to the Progress entity was cleared.
+func (m *ContentMutation) ProgressCleared() bool {
+	return m.clearedprogress
 }
 
-// RemoveUserIDs removes the "users" edge to the User entity by IDs.
-func (m *ContentMutation) RemoveUserIDs(ids ...string) {
-	if m.removedusers == nil {
-		m.removedusers = make(map[string]struct{})
+// RemoveProgresIDs removes the "progress" edge to the Progress entity by IDs.
+func (m *ContentMutation) RemoveProgresIDs(ids ...int64) {
+	if m.removedprogress == nil {
+		m.removedprogress = make(map[int64]struct{})
 	}
 	for i := range ids {
-		delete(m.users, ids[i])
-		m.removedusers[ids[i]] = struct{}{}
+		delete(m.progress, ids[i])
+		m.removedprogress[ids[i]] = struct{}{}
 	}
 }
 
-// RemovedUsers returns the removed IDs of the "users" edge to the User entity.
-func (m *ContentMutation) RemovedUsersIDs() (ids []string) {
-	for id := range m.removedusers {
+// RemovedProgress returns the removed IDs of the "progress" edge to the Progress entity.
+func (m *ContentMutation) RemovedProgressIDs() (ids []int64) {
+	for id := range m.removedprogress {
 		ids = append(ids, id)
 	}
 	return
 }
 
-// UsersIDs returns the "users" edge IDs in the mutation.
-func (m *ContentMutation) UsersIDs() (ids []string) {
-	for id := range m.users {
+// ProgressIDs returns the "progress" edge IDs in the mutation.
+func (m *ContentMutation) ProgressIDs() (ids []int64) {
+	for id := range m.progress {
 		ids = append(ids, id)
 	}
 	return
 }
 
-// ResetUsers resets all changes to the "users" edge.
-func (m *ContentMutation) ResetUsers() {
-	m.users = nil
-	m.clearedusers = false
-	m.removedusers = nil
+// ResetProgress resets all changes to the "progress" edge.
+func (m *ContentMutation) ResetProgress() {
+	m.progress = nil
+	m.clearedprogress = false
+	m.removedprogress = nil
 }
 
 // Where appends a list predicates to the ContentMutation builder.
@@ -1600,8 +1594,8 @@ func (m *ContentMutation) ResetField(name string) error {
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *ContentMutation) AddedEdges() []string {
 	edges := make([]string, 0, 1)
-	if m.users != nil {
-		edges = append(edges, content.EdgeUsers)
+	if m.progress != nil {
+		edges = append(edges, content.EdgeProgress)
 	}
 	return edges
 }
@@ -1610,9 +1604,9 @@ func (m *ContentMutation) AddedEdges() []string {
 // name in this mutation.
 func (m *ContentMutation) AddedIDs(name string) []ent.Value {
 	switch name {
-	case content.EdgeUsers:
-		ids := make([]ent.Value, 0, len(m.users))
-		for id := range m.users {
+	case content.EdgeProgress:
+		ids := make([]ent.Value, 0, len(m.progress))
+		for id := range m.progress {
 			ids = append(ids, id)
 		}
 		return ids
@@ -1623,8 +1617,8 @@ func (m *ContentMutation) AddedIDs(name string) []ent.Value {
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *ContentMutation) RemovedEdges() []string {
 	edges := make([]string, 0, 1)
-	if m.removedusers != nil {
-		edges = append(edges, content.EdgeUsers)
+	if m.removedprogress != nil {
+		edges = append(edges, content.EdgeProgress)
 	}
 	return edges
 }
@@ -1633,9 +1627,9 @@ func (m *ContentMutation) RemovedEdges() []string {
 // the given name in this mutation.
 func (m *ContentMutation) RemovedIDs(name string) []ent.Value {
 	switch name {
-	case content.EdgeUsers:
-		ids := make([]ent.Value, 0, len(m.removedusers))
-		for id := range m.removedusers {
+	case content.EdgeProgress:
+		ids := make([]ent.Value, 0, len(m.removedprogress))
+		for id := range m.removedprogress {
 			ids = append(ids, id)
 		}
 		return ids
@@ -1646,8 +1640,8 @@ func (m *ContentMutation) RemovedIDs(name string) []ent.Value {
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *ContentMutation) ClearedEdges() []string {
 	edges := make([]string, 0, 1)
-	if m.clearedusers {
-		edges = append(edges, content.EdgeUsers)
+	if m.clearedprogress {
+		edges = append(edges, content.EdgeProgress)
 	}
 	return edges
 }
@@ -1656,8 +1650,8 @@ func (m *ContentMutation) ClearedEdges() []string {
 // was cleared in this mutation.
 func (m *ContentMutation) EdgeCleared(name string) bool {
 	switch name {
-	case content.EdgeUsers:
-		return m.clearedusers
+	case content.EdgeProgress:
+		return m.clearedprogress
 	}
 	return false
 }
@@ -1674,8 +1668,8 @@ func (m *ContentMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *ContentMutation) ResetEdge(name string) error {
 	switch name {
-	case content.EdgeUsers:
-		m.ResetUsers()
+	case content.EdgeProgress:
+		m.ResetProgress()
 		return nil
 	}
 	return fmt.Errorf("unknown Content edge %s", name)
@@ -2067,780 +2061,13 @@ func (m *EmailSendMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown EmailSend edge %s", name)
 }
 
-// EmailTokenMutation represents an operation that mutates the EmailToken nodes in the graph.
-type EmailTokenMutation struct {
-	config
-	op            Op
-	typ           string
-	id            *string
-	purpose       *emailtoken.Purpose
-	token_hash    *[]byte
-	attempts      *int
-	addattempts   *int
-	expires_at    *time.Time
-	used_at       *time.Time
-	created_at    *time.Time
-	clearedFields map[string]struct{}
-	user          *string
-	cleareduser   bool
-	done          bool
-	oldValue      func(context.Context) (*EmailToken, error)
-	predicates    []predicate.EmailToken
-}
-
-var _ ent.Mutation = (*EmailTokenMutation)(nil)
-
-// emailtokenOption allows management of the mutation configuration using functional options.
-type emailtokenOption func(*EmailTokenMutation)
-
-// newEmailTokenMutation creates new mutation for the EmailToken entity.
-func newEmailTokenMutation(c config, op Op, opts ...emailtokenOption) *EmailTokenMutation {
-	m := &EmailTokenMutation{
-		config:        c,
-		op:            op,
-		typ:           TypeEmailToken,
-		clearedFields: make(map[string]struct{}),
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// withEmailTokenID sets the ID field of the mutation.
-func withEmailTokenID(id string) emailtokenOption {
-	return func(m *EmailTokenMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *EmailToken
-		)
-		m.oldValue = func(ctx context.Context) (*EmailToken, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().EmailToken.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withEmailToken sets the old EmailToken of the mutation.
-func withEmailToken(node *EmailToken) emailtokenOption {
-	return func(m *EmailTokenMutation) {
-		m.oldValue = func(context.Context) (*EmailToken, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m EmailTokenMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m EmailTokenMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("ent: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of EmailToken entities.
-func (m *EmailTokenMutation) SetID(id string) {
-	m.id = &id
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *EmailTokenMutation) ID() (id string, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *EmailTokenMutation) IDs(ctx context.Context) ([]string, error) {
-	switch {
-	case m.op.Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []string{id}, nil
-		}
-		fallthrough
-	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().EmailToken.Query().Where(m.predicates...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
-	}
-}
-
-// SetUserID sets the "user_id" field.
-func (m *EmailTokenMutation) SetUserID(s string) {
-	m.user = &s
-}
-
-// UserID returns the value of the "user_id" field in the mutation.
-func (m *EmailTokenMutation) UserID() (r string, exists bool) {
-	v := m.user
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUserID returns the old "user_id" field's value of the EmailToken entity.
-// If the EmailToken object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EmailTokenMutation) OldUserID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUserID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
-	}
-	return oldValue.UserID, nil
-}
-
-// ResetUserID resets all changes to the "user_id" field.
-func (m *EmailTokenMutation) ResetUserID() {
-	m.user = nil
-}
-
-// SetPurpose sets the "purpose" field.
-func (m *EmailTokenMutation) SetPurpose(e emailtoken.Purpose) {
-	m.purpose = &e
-}
-
-// Purpose returns the value of the "purpose" field in the mutation.
-func (m *EmailTokenMutation) Purpose() (r emailtoken.Purpose, exists bool) {
-	v := m.purpose
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPurpose returns the old "purpose" field's value of the EmailToken entity.
-// If the EmailToken object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EmailTokenMutation) OldPurpose(ctx context.Context) (v emailtoken.Purpose, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPurpose is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPurpose requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPurpose: %w", err)
-	}
-	return oldValue.Purpose, nil
-}
-
-// ResetPurpose resets all changes to the "purpose" field.
-func (m *EmailTokenMutation) ResetPurpose() {
-	m.purpose = nil
-}
-
-// SetTokenHash sets the "token_hash" field.
-func (m *EmailTokenMutation) SetTokenHash(b []byte) {
-	m.token_hash = &b
-}
-
-// TokenHash returns the value of the "token_hash" field in the mutation.
-func (m *EmailTokenMutation) TokenHash() (r []byte, exists bool) {
-	v := m.token_hash
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldTokenHash returns the old "token_hash" field's value of the EmailToken entity.
-// If the EmailToken object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EmailTokenMutation) OldTokenHash(ctx context.Context) (v []byte, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldTokenHash is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldTokenHash requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldTokenHash: %w", err)
-	}
-	return oldValue.TokenHash, nil
-}
-
-// ResetTokenHash resets all changes to the "token_hash" field.
-func (m *EmailTokenMutation) ResetTokenHash() {
-	m.token_hash = nil
-}
-
-// SetAttempts sets the "attempts" field.
-func (m *EmailTokenMutation) SetAttempts(i int) {
-	m.attempts = &i
-	m.addattempts = nil
-}
-
-// Attempts returns the value of the "attempts" field in the mutation.
-func (m *EmailTokenMutation) Attempts() (r int, exists bool) {
-	v := m.attempts
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAttempts returns the old "attempts" field's value of the EmailToken entity.
-// If the EmailToken object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EmailTokenMutation) OldAttempts(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAttempts is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAttempts requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAttempts: %w", err)
-	}
-	return oldValue.Attempts, nil
-}
-
-// AddAttempts adds i to the "attempts" field.
-func (m *EmailTokenMutation) AddAttempts(i int) {
-	if m.addattempts != nil {
-		*m.addattempts += i
-	} else {
-		m.addattempts = &i
-	}
-}
-
-// AddedAttempts returns the value that was added to the "attempts" field in this mutation.
-func (m *EmailTokenMutation) AddedAttempts() (r int, exists bool) {
-	v := m.addattempts
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetAttempts resets all changes to the "attempts" field.
-func (m *EmailTokenMutation) ResetAttempts() {
-	m.attempts = nil
-	m.addattempts = nil
-}
-
-// SetExpiresAt sets the "expires_at" field.
-func (m *EmailTokenMutation) SetExpiresAt(t time.Time) {
-	m.expires_at = &t
-}
-
-// ExpiresAt returns the value of the "expires_at" field in the mutation.
-func (m *EmailTokenMutation) ExpiresAt() (r time.Time, exists bool) {
-	v := m.expires_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldExpiresAt returns the old "expires_at" field's value of the EmailToken entity.
-// If the EmailToken object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EmailTokenMutation) OldExpiresAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldExpiresAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldExpiresAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldExpiresAt: %w", err)
-	}
-	return oldValue.ExpiresAt, nil
-}
-
-// ResetExpiresAt resets all changes to the "expires_at" field.
-func (m *EmailTokenMutation) ResetExpiresAt() {
-	m.expires_at = nil
-}
-
-// SetUsedAt sets the "used_at" field.
-func (m *EmailTokenMutation) SetUsedAt(t time.Time) {
-	m.used_at = &t
-}
-
-// UsedAt returns the value of the "used_at" field in the mutation.
-func (m *EmailTokenMutation) UsedAt() (r time.Time, exists bool) {
-	v := m.used_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUsedAt returns the old "used_at" field's value of the EmailToken entity.
-// If the EmailToken object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EmailTokenMutation) OldUsedAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUsedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUsedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUsedAt: %w", err)
-	}
-	return oldValue.UsedAt, nil
-}
-
-// ClearUsedAt clears the value of the "used_at" field.
-func (m *EmailTokenMutation) ClearUsedAt() {
-	m.used_at = nil
-	m.clearedFields[emailtoken.FieldUsedAt] = struct{}{}
-}
-
-// UsedAtCleared returns if the "used_at" field was cleared in this mutation.
-func (m *EmailTokenMutation) UsedAtCleared() bool {
-	_, ok := m.clearedFields[emailtoken.FieldUsedAt]
-	return ok
-}
-
-// ResetUsedAt resets all changes to the "used_at" field.
-func (m *EmailTokenMutation) ResetUsedAt() {
-	m.used_at = nil
-	delete(m.clearedFields, emailtoken.FieldUsedAt)
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (m *EmailTokenMutation) SetCreatedAt(t time.Time) {
-	m.created_at = &t
-}
-
-// CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *EmailTokenMutation) CreatedAt() (r time.Time, exists bool) {
-	v := m.created_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreatedAt returns the old "created_at" field's value of the EmailToken entity.
-// If the EmailToken object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EmailTokenMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
-	}
-	return oldValue.CreatedAt, nil
-}
-
-// ResetCreatedAt resets all changes to the "created_at" field.
-func (m *EmailTokenMutation) ResetCreatedAt() {
-	m.created_at = nil
-}
-
-// ClearUser clears the "user" edge to the User entity.
-func (m *EmailTokenMutation) ClearUser() {
-	m.cleareduser = true
-	m.clearedFields[emailtoken.FieldUserID] = struct{}{}
-}
-
-// UserCleared reports if the "user" edge to the User entity was cleared.
-func (m *EmailTokenMutation) UserCleared() bool {
-	return m.cleareduser
-}
-
-// UserIDs returns the "user" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// UserID instead. It exists only for internal usage by the builders.
-func (m *EmailTokenMutation) UserIDs() (ids []string) {
-	if id := m.user; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetUser resets all changes to the "user" edge.
-func (m *EmailTokenMutation) ResetUser() {
-	m.user = nil
-	m.cleareduser = false
-}
-
-// Where appends a list predicates to the EmailTokenMutation builder.
-func (m *EmailTokenMutation) Where(ps ...predicate.EmailToken) {
-	m.predicates = append(m.predicates, ps...)
-}
-
-// WhereP appends storage-level predicates to the EmailTokenMutation builder. Using this method,
-// users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *EmailTokenMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.EmailToken, len(ps))
-	for i := range ps {
-		p[i] = ps[i]
-	}
-	m.Where(p...)
-}
-
-// Op returns the operation name.
-func (m *EmailTokenMutation) Op() Op {
-	return m.op
-}
-
-// SetOp allows setting the mutation operation.
-func (m *EmailTokenMutation) SetOp(op Op) {
-	m.op = op
-}
-
-// Type returns the node type of this mutation (EmailToken).
-func (m *EmailTokenMutation) Type() string {
-	return m.typ
-}
-
-// Fields returns all fields that were changed during this mutation. Note that in
-// order to get all numeric fields that were incremented/decremented, call
-// AddedFields().
-func (m *EmailTokenMutation) Fields() []string {
-	fields := make([]string, 0, 7)
-	if m.user != nil {
-		fields = append(fields, emailtoken.FieldUserID)
-	}
-	if m.purpose != nil {
-		fields = append(fields, emailtoken.FieldPurpose)
-	}
-	if m.token_hash != nil {
-		fields = append(fields, emailtoken.FieldTokenHash)
-	}
-	if m.attempts != nil {
-		fields = append(fields, emailtoken.FieldAttempts)
-	}
-	if m.expires_at != nil {
-		fields = append(fields, emailtoken.FieldExpiresAt)
-	}
-	if m.used_at != nil {
-		fields = append(fields, emailtoken.FieldUsedAt)
-	}
-	if m.created_at != nil {
-		fields = append(fields, emailtoken.FieldCreatedAt)
-	}
-	return fields
-}
-
-// Field returns the value of a field with the given name. The second boolean
-// return value indicates that this field was not set, or was not defined in the
-// schema.
-func (m *EmailTokenMutation) Field(name string) (ent.Value, bool) {
-	switch name {
-	case emailtoken.FieldUserID:
-		return m.UserID()
-	case emailtoken.FieldPurpose:
-		return m.Purpose()
-	case emailtoken.FieldTokenHash:
-		return m.TokenHash()
-	case emailtoken.FieldAttempts:
-		return m.Attempts()
-	case emailtoken.FieldExpiresAt:
-		return m.ExpiresAt()
-	case emailtoken.FieldUsedAt:
-		return m.UsedAt()
-	case emailtoken.FieldCreatedAt:
-		return m.CreatedAt()
-	}
-	return nil, false
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *EmailTokenMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case emailtoken.FieldUserID:
-		return m.OldUserID(ctx)
-	case emailtoken.FieldPurpose:
-		return m.OldPurpose(ctx)
-	case emailtoken.FieldTokenHash:
-		return m.OldTokenHash(ctx)
-	case emailtoken.FieldAttempts:
-		return m.OldAttempts(ctx)
-	case emailtoken.FieldExpiresAt:
-		return m.OldExpiresAt(ctx)
-	case emailtoken.FieldUsedAt:
-		return m.OldUsedAt(ctx)
-	case emailtoken.FieldCreatedAt:
-		return m.OldCreatedAt(ctx)
-	}
-	return nil, fmt.Errorf("unknown EmailToken field %s", name)
-}
-
-// SetField sets the value of a field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *EmailTokenMutation) SetField(name string, value ent.Value) error {
-	switch name {
-	case emailtoken.FieldUserID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUserID(v)
-		return nil
-	case emailtoken.FieldPurpose:
-		v, ok := value.(emailtoken.Purpose)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPurpose(v)
-		return nil
-	case emailtoken.FieldTokenHash:
-		v, ok := value.([]byte)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetTokenHash(v)
-		return nil
-	case emailtoken.FieldAttempts:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAttempts(v)
-		return nil
-	case emailtoken.FieldExpiresAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetExpiresAt(v)
-		return nil
-	case emailtoken.FieldUsedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUsedAt(v)
-		return nil
-	case emailtoken.FieldCreatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreatedAt(v)
-		return nil
-	}
-	return fmt.Errorf("unknown EmailToken field %s", name)
-}
-
-// AddedFields returns all numeric fields that were incremented/decremented during
-// this mutation.
-func (m *EmailTokenMutation) AddedFields() []string {
-	var fields []string
-	if m.addattempts != nil {
-		fields = append(fields, emailtoken.FieldAttempts)
-	}
-	return fields
-}
-
-// AddedField returns the numeric value that was incremented/decremented on a field
-// with the given name. The second boolean return value indicates that this field
-// was not set, or was not defined in the schema.
-func (m *EmailTokenMutation) AddedField(name string) (ent.Value, bool) {
-	switch name {
-	case emailtoken.FieldAttempts:
-		return m.AddedAttempts()
-	}
-	return nil, false
-}
-
-// AddField adds the value to the field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *EmailTokenMutation) AddField(name string, value ent.Value) error {
-	switch name {
-	case emailtoken.FieldAttempts:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddAttempts(v)
-		return nil
-	}
-	return fmt.Errorf("unknown EmailToken numeric field %s", name)
-}
-
-// ClearedFields returns all nullable fields that were cleared during this
-// mutation.
-func (m *EmailTokenMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(emailtoken.FieldUsedAt) {
-		fields = append(fields, emailtoken.FieldUsedAt)
-	}
-	return fields
-}
-
-// FieldCleared returns a boolean indicating if a field with the given name was
-// cleared in this mutation.
-func (m *EmailTokenMutation) FieldCleared(name string) bool {
-	_, ok := m.clearedFields[name]
-	return ok
-}
-
-// ClearField clears the value of the field with the given name. It returns an
-// error if the field is not defined in the schema.
-func (m *EmailTokenMutation) ClearField(name string) error {
-	switch name {
-	case emailtoken.FieldUsedAt:
-		m.ClearUsedAt()
-		return nil
-	}
-	return fmt.Errorf("unknown EmailToken nullable field %s", name)
-}
-
-// ResetField resets all changes in the mutation for the field with the given name.
-// It returns an error if the field is not defined in the schema.
-func (m *EmailTokenMutation) ResetField(name string) error {
-	switch name {
-	case emailtoken.FieldUserID:
-		m.ResetUserID()
-		return nil
-	case emailtoken.FieldPurpose:
-		m.ResetPurpose()
-		return nil
-	case emailtoken.FieldTokenHash:
-		m.ResetTokenHash()
-		return nil
-	case emailtoken.FieldAttempts:
-		m.ResetAttempts()
-		return nil
-	case emailtoken.FieldExpiresAt:
-		m.ResetExpiresAt()
-		return nil
-	case emailtoken.FieldUsedAt:
-		m.ResetUsedAt()
-		return nil
-	case emailtoken.FieldCreatedAt:
-		m.ResetCreatedAt()
-		return nil
-	}
-	return fmt.Errorf("unknown EmailToken field %s", name)
-}
-
-// AddedEdges returns all edge names that were set/added in this mutation.
-func (m *EmailTokenMutation) AddedEdges() []string {
-	edges := make([]string, 0, 1)
-	if m.user != nil {
-		edges = append(edges, emailtoken.EdgeUser)
-	}
-	return edges
-}
-
-// AddedIDs returns all IDs (to other nodes) that were added for the given edge
-// name in this mutation.
-func (m *EmailTokenMutation) AddedIDs(name string) []ent.Value {
-	switch name {
-	case emailtoken.EdgeUser:
-		if id := m.user; id != nil {
-			return []ent.Value{*id}
-		}
-	}
-	return nil
-}
-
-// RemovedEdges returns all edge names that were removed in this mutation.
-func (m *EmailTokenMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 1)
-	return edges
-}
-
-// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
-// the given name in this mutation.
-func (m *EmailTokenMutation) RemovedIDs(name string) []ent.Value {
-	return nil
-}
-
-// ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *EmailTokenMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 1)
-	if m.cleareduser {
-		edges = append(edges, emailtoken.EdgeUser)
-	}
-	return edges
-}
-
-// EdgeCleared returns a boolean which indicates if the edge with the given name
-// was cleared in this mutation.
-func (m *EmailTokenMutation) EdgeCleared(name string) bool {
-	switch name {
-	case emailtoken.EdgeUser:
-		return m.cleareduser
-	}
-	return false
-}
-
-// ClearEdge clears the value of the edge with the given name. It returns an error
-// if that edge is not defined in the schema.
-func (m *EmailTokenMutation) ClearEdge(name string) error {
-	switch name {
-	case emailtoken.EdgeUser:
-		m.ClearUser()
-		return nil
-	}
-	return fmt.Errorf("unknown EmailToken unique edge %s", name)
-}
-
-// ResetEdge resets all changes to the edge with the given name in this mutation.
-// It returns an error if the edge is not defined in the schema.
-func (m *EmailTokenMutation) ResetEdge(name string) error {
-	switch name {
-	case emailtoken.EdgeUser:
-		m.ResetUser()
-		return nil
-	}
-	return fmt.Errorf("unknown EmailToken edge %s", name)
-}
-
 // EntitlementMutation represents an operation that mutates the Entitlement nodes in the graph.
 type EntitlementMutation struct {
 	config
 	op            Op
 	typ           string
 	id            *string
+	user_id       *string
 	tier          *string
 	source        *string
 	source_ref    *string
@@ -2848,8 +2075,6 @@ type EntitlementMutation struct {
 	ends_at       *time.Time
 	created_at    *time.Time
 	clearedFields map[string]struct{}
-	user          *string
-	cleareduser   bool
 	done          bool
 	oldValue      func(context.Context) (*Entitlement, error)
 	predicates    []predicate.Entitlement
@@ -2961,12 +2186,12 @@ func (m *EntitlementMutation) IDs(ctx context.Context) ([]string, error) {
 
 // SetUserID sets the "user_id" field.
 func (m *EntitlementMutation) SetUserID(s string) {
-	m.user = &s
+	m.user_id = &s
 }
 
 // UserID returns the value of the "user_id" field in the mutation.
 func (m *EntitlementMutation) UserID() (r string, exists bool) {
-	v := m.user
+	v := m.user_id
 	if v == nil {
 		return
 	}
@@ -2992,7 +2217,7 @@ func (m *EntitlementMutation) OldUserID(ctx context.Context) (v string, err erro
 
 // ResetUserID resets all changes to the "user_id" field.
 func (m *EntitlementMutation) ResetUserID() {
-	m.user = nil
+	m.user_id = nil
 }
 
 // SetTier sets the "tier" field.
@@ -3237,33 +2462,6 @@ func (m *EntitlementMutation) ResetCreatedAt() {
 	m.created_at = nil
 }
 
-// ClearUser clears the "user" edge to the User entity.
-func (m *EntitlementMutation) ClearUser() {
-	m.cleareduser = true
-	m.clearedFields[entitlement.FieldUserID] = struct{}{}
-}
-
-// UserCleared reports if the "user" edge to the User entity was cleared.
-func (m *EntitlementMutation) UserCleared() bool {
-	return m.cleareduser
-}
-
-// UserIDs returns the "user" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// UserID instead. It exists only for internal usage by the builders.
-func (m *EntitlementMutation) UserIDs() (ids []string) {
-	if id := m.user; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetUser resets all changes to the "user" edge.
-func (m *EntitlementMutation) ResetUser() {
-	m.user = nil
-	m.cleareduser = false
-}
-
 // Where appends a list predicates to the EntitlementMutation builder.
 func (m *EntitlementMutation) Where(ps ...predicate.Entitlement) {
 	m.predicates = append(m.predicates, ps...)
@@ -3299,7 +2497,7 @@ func (m *EntitlementMutation) Type() string {
 // AddedFields().
 func (m *EntitlementMutation) Fields() []string {
 	fields := make([]string, 0, 7)
-	if m.user != nil {
+	if m.user_id != nil {
 		fields = append(fields, entitlement.FieldUserID)
 	}
 	if m.tier != nil {
@@ -3514,28 +2712,19 @@ func (m *EntitlementMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *EntitlementMutation) AddedEdges() []string {
-	edges := make([]string, 0, 1)
-	if m.user != nil {
-		edges = append(edges, entitlement.EdgeUser)
-	}
+	edges := make([]string, 0, 0)
 	return edges
 }
 
 // AddedIDs returns all IDs (to other nodes) that were added for the given edge
 // name in this mutation.
 func (m *EntitlementMutation) AddedIDs(name string) []ent.Value {
-	switch name {
-	case entitlement.EdgeUser:
-		if id := m.user; id != nil {
-			return []ent.Value{*id}
-		}
-	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *EntitlementMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 0)
 	return edges
 }
 
@@ -3547,42 +2736,25 @@ func (m *EntitlementMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *EntitlementMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 1)
-	if m.cleareduser {
-		edges = append(edges, entitlement.EdgeUser)
-	}
+	edges := make([]string, 0, 0)
 	return edges
 }
 
 // EdgeCleared returns a boolean which indicates if the edge with the given name
 // was cleared in this mutation.
 func (m *EntitlementMutation) EdgeCleared(name string) bool {
-	switch name {
-	case entitlement.EdgeUser:
-		return m.cleareduser
-	}
 	return false
 }
 
 // ClearEdge clears the value of the edge with the given name. It returns an error
 // if that edge is not defined in the schema.
 func (m *EntitlementMutation) ClearEdge(name string) error {
-	switch name {
-	case entitlement.EdgeUser:
-		m.ClearUser()
-		return nil
-	}
 	return fmt.Errorf("unknown Entitlement unique edge %s", name)
 }
 
 // ResetEdge resets all changes to the edge with the given name in this mutation.
 // It returns an error if the edge is not defined in the schema.
 func (m *EntitlementMutation) ResetEdge(name string) error {
-	switch name {
-	case entitlement.EdgeUser:
-		m.ResetUser()
-		return nil
-	}
 	return fmt.Errorf("unknown Entitlement edge %s", name)
 }
 
@@ -3918,531 +3090,30 @@ func (m *InviteMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown Invite edge %s", name)
 }
 
-// LoginThrottleMutation represents an operation that mutates the LoginThrottle nodes in the graph.
-type LoginThrottleMutation struct {
-	config
-	op             Op
-	typ            string
-	id             *[]byte
-	failures       *int
-	addfailures    *int
-	last_failed_at *time.Time
-	locked_until   *time.Time
-	clearedFields  map[string]struct{}
-	done           bool
-	oldValue       func(context.Context) (*LoginThrottle, error)
-	predicates     []predicate.LoginThrottle
-}
-
-var _ ent.Mutation = (*LoginThrottleMutation)(nil)
-
-// loginthrottleOption allows management of the mutation configuration using functional options.
-type loginthrottleOption func(*LoginThrottleMutation)
-
-// newLoginThrottleMutation creates new mutation for the LoginThrottle entity.
-func newLoginThrottleMutation(c config, op Op, opts ...loginthrottleOption) *LoginThrottleMutation {
-	m := &LoginThrottleMutation{
-		config:        c,
-		op:            op,
-		typ:           TypeLoginThrottle,
-		clearedFields: make(map[string]struct{}),
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// withLoginThrottleID sets the ID field of the mutation.
-func withLoginThrottleID(id []byte) loginthrottleOption {
-	return func(m *LoginThrottleMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *LoginThrottle
-		)
-		m.oldValue = func(ctx context.Context) (*LoginThrottle, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().LoginThrottle.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withLoginThrottle sets the old LoginThrottle of the mutation.
-func withLoginThrottle(node *LoginThrottle) loginthrottleOption {
-	return func(m *LoginThrottleMutation) {
-		m.oldValue = func(context.Context) (*LoginThrottle, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m LoginThrottleMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m LoginThrottleMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("ent: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of LoginThrottle entities.
-func (m *LoginThrottleMutation) SetID(id []byte) {
-	m.id = &id
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *LoginThrottleMutation) ID() (id []byte, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *LoginThrottleMutation) IDs(ctx context.Context) ([][]byte, error) {
-	switch {
-	case m.op.Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return [][]byte{id}, nil
-		}
-		fallthrough
-	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().LoginThrottle.Query().Where(m.predicates...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
-	}
-}
-
-// SetFailures sets the "failures" field.
-func (m *LoginThrottleMutation) SetFailures(i int) {
-	m.failures = &i
-	m.addfailures = nil
-}
-
-// Failures returns the value of the "failures" field in the mutation.
-func (m *LoginThrottleMutation) Failures() (r int, exists bool) {
-	v := m.failures
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldFailures returns the old "failures" field's value of the LoginThrottle entity.
-// If the LoginThrottle object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *LoginThrottleMutation) OldFailures(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldFailures is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldFailures requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldFailures: %w", err)
-	}
-	return oldValue.Failures, nil
-}
-
-// AddFailures adds i to the "failures" field.
-func (m *LoginThrottleMutation) AddFailures(i int) {
-	if m.addfailures != nil {
-		*m.addfailures += i
-	} else {
-		m.addfailures = &i
-	}
-}
-
-// AddedFailures returns the value that was added to the "failures" field in this mutation.
-func (m *LoginThrottleMutation) AddedFailures() (r int, exists bool) {
-	v := m.addfailures
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetFailures resets all changes to the "failures" field.
-func (m *LoginThrottleMutation) ResetFailures() {
-	m.failures = nil
-	m.addfailures = nil
-}
-
-// SetLastFailedAt sets the "last_failed_at" field.
-func (m *LoginThrottleMutation) SetLastFailedAt(t time.Time) {
-	m.last_failed_at = &t
-}
-
-// LastFailedAt returns the value of the "last_failed_at" field in the mutation.
-func (m *LoginThrottleMutation) LastFailedAt() (r time.Time, exists bool) {
-	v := m.last_failed_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldLastFailedAt returns the old "last_failed_at" field's value of the LoginThrottle entity.
-// If the LoginThrottle object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *LoginThrottleMutation) OldLastFailedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastFailedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastFailedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastFailedAt: %w", err)
-	}
-	return oldValue.LastFailedAt, nil
-}
-
-// ResetLastFailedAt resets all changes to the "last_failed_at" field.
-func (m *LoginThrottleMutation) ResetLastFailedAt() {
-	m.last_failed_at = nil
-}
-
-// SetLockedUntil sets the "locked_until" field.
-func (m *LoginThrottleMutation) SetLockedUntil(t time.Time) {
-	m.locked_until = &t
-}
-
-// LockedUntil returns the value of the "locked_until" field in the mutation.
-func (m *LoginThrottleMutation) LockedUntil() (r time.Time, exists bool) {
-	v := m.locked_until
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldLockedUntil returns the old "locked_until" field's value of the LoginThrottle entity.
-// If the LoginThrottle object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *LoginThrottleMutation) OldLockedUntil(ctx context.Context) (v *time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLockedUntil is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLockedUntil requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLockedUntil: %w", err)
-	}
-	return oldValue.LockedUntil, nil
-}
-
-// ClearLockedUntil clears the value of the "locked_until" field.
-func (m *LoginThrottleMutation) ClearLockedUntil() {
-	m.locked_until = nil
-	m.clearedFields[loginthrottle.FieldLockedUntil] = struct{}{}
-}
-
-// LockedUntilCleared returns if the "locked_until" field was cleared in this mutation.
-func (m *LoginThrottleMutation) LockedUntilCleared() bool {
-	_, ok := m.clearedFields[loginthrottle.FieldLockedUntil]
-	return ok
-}
-
-// ResetLockedUntil resets all changes to the "locked_until" field.
-func (m *LoginThrottleMutation) ResetLockedUntil() {
-	m.locked_until = nil
-	delete(m.clearedFields, loginthrottle.FieldLockedUntil)
-}
-
-// Where appends a list predicates to the LoginThrottleMutation builder.
-func (m *LoginThrottleMutation) Where(ps ...predicate.LoginThrottle) {
-	m.predicates = append(m.predicates, ps...)
-}
-
-// WhereP appends storage-level predicates to the LoginThrottleMutation builder. Using this method,
-// users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *LoginThrottleMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.LoginThrottle, len(ps))
-	for i := range ps {
-		p[i] = ps[i]
-	}
-	m.Where(p...)
-}
-
-// Op returns the operation name.
-func (m *LoginThrottleMutation) Op() Op {
-	return m.op
-}
-
-// SetOp allows setting the mutation operation.
-func (m *LoginThrottleMutation) SetOp(op Op) {
-	m.op = op
-}
-
-// Type returns the node type of this mutation (LoginThrottle).
-func (m *LoginThrottleMutation) Type() string {
-	return m.typ
-}
-
-// Fields returns all fields that were changed during this mutation. Note that in
-// order to get all numeric fields that were incremented/decremented, call
-// AddedFields().
-func (m *LoginThrottleMutation) Fields() []string {
-	fields := make([]string, 0, 3)
-	if m.failures != nil {
-		fields = append(fields, loginthrottle.FieldFailures)
-	}
-	if m.last_failed_at != nil {
-		fields = append(fields, loginthrottle.FieldLastFailedAt)
-	}
-	if m.locked_until != nil {
-		fields = append(fields, loginthrottle.FieldLockedUntil)
-	}
-	return fields
-}
-
-// Field returns the value of a field with the given name. The second boolean
-// return value indicates that this field was not set, or was not defined in the
-// schema.
-func (m *LoginThrottleMutation) Field(name string) (ent.Value, bool) {
-	switch name {
-	case loginthrottle.FieldFailures:
-		return m.Failures()
-	case loginthrottle.FieldLastFailedAt:
-		return m.LastFailedAt()
-	case loginthrottle.FieldLockedUntil:
-		return m.LockedUntil()
-	}
-	return nil, false
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *LoginThrottleMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case loginthrottle.FieldFailures:
-		return m.OldFailures(ctx)
-	case loginthrottle.FieldLastFailedAt:
-		return m.OldLastFailedAt(ctx)
-	case loginthrottle.FieldLockedUntil:
-		return m.OldLockedUntil(ctx)
-	}
-	return nil, fmt.Errorf("unknown LoginThrottle field %s", name)
-}
-
-// SetField sets the value of a field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *LoginThrottleMutation) SetField(name string, value ent.Value) error {
-	switch name {
-	case loginthrottle.FieldFailures:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetFailures(v)
-		return nil
-	case loginthrottle.FieldLastFailedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLastFailedAt(v)
-		return nil
-	case loginthrottle.FieldLockedUntil:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLockedUntil(v)
-		return nil
-	}
-	return fmt.Errorf("unknown LoginThrottle field %s", name)
-}
-
-// AddedFields returns all numeric fields that were incremented/decremented during
-// this mutation.
-func (m *LoginThrottleMutation) AddedFields() []string {
-	var fields []string
-	if m.addfailures != nil {
-		fields = append(fields, loginthrottle.FieldFailures)
-	}
-	return fields
-}
-
-// AddedField returns the numeric value that was incremented/decremented on a field
-// with the given name. The second boolean return value indicates that this field
-// was not set, or was not defined in the schema.
-func (m *LoginThrottleMutation) AddedField(name string) (ent.Value, bool) {
-	switch name {
-	case loginthrottle.FieldFailures:
-		return m.AddedFailures()
-	}
-	return nil, false
-}
-
-// AddField adds the value to the field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *LoginThrottleMutation) AddField(name string, value ent.Value) error {
-	switch name {
-	case loginthrottle.FieldFailures:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddFailures(v)
-		return nil
-	}
-	return fmt.Errorf("unknown LoginThrottle numeric field %s", name)
-}
-
-// ClearedFields returns all nullable fields that were cleared during this
-// mutation.
-func (m *LoginThrottleMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(loginthrottle.FieldLockedUntil) {
-		fields = append(fields, loginthrottle.FieldLockedUntil)
-	}
-	return fields
-}
-
-// FieldCleared returns a boolean indicating if a field with the given name was
-// cleared in this mutation.
-func (m *LoginThrottleMutation) FieldCleared(name string) bool {
-	_, ok := m.clearedFields[name]
-	return ok
-}
-
-// ClearField clears the value of the field with the given name. It returns an
-// error if the field is not defined in the schema.
-func (m *LoginThrottleMutation) ClearField(name string) error {
-	switch name {
-	case loginthrottle.FieldLockedUntil:
-		m.ClearLockedUntil()
-		return nil
-	}
-	return fmt.Errorf("unknown LoginThrottle nullable field %s", name)
-}
-
-// ResetField resets all changes in the mutation for the field with the given name.
-// It returns an error if the field is not defined in the schema.
-func (m *LoginThrottleMutation) ResetField(name string) error {
-	switch name {
-	case loginthrottle.FieldFailures:
-		m.ResetFailures()
-		return nil
-	case loginthrottle.FieldLastFailedAt:
-		m.ResetLastFailedAt()
-		return nil
-	case loginthrottle.FieldLockedUntil:
-		m.ResetLockedUntil()
-		return nil
-	}
-	return fmt.Errorf("unknown LoginThrottle field %s", name)
-}
-
-// AddedEdges returns all edge names that were set/added in this mutation.
-func (m *LoginThrottleMutation) AddedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// AddedIDs returns all IDs (to other nodes) that were added for the given edge
-// name in this mutation.
-func (m *LoginThrottleMutation) AddedIDs(name string) []ent.Value {
-	return nil
-}
-
-// RemovedEdges returns all edge names that were removed in this mutation.
-func (m *LoginThrottleMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
-// the given name in this mutation.
-func (m *LoginThrottleMutation) RemovedIDs(name string) []ent.Value {
-	return nil
-}
-
-// ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *LoginThrottleMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// EdgeCleared returns a boolean which indicates if the edge with the given name
-// was cleared in this mutation.
-func (m *LoginThrottleMutation) EdgeCleared(name string) bool {
-	return false
-}
-
-// ClearEdge clears the value of the edge with the given name. It returns an error
-// if that edge is not defined in the schema.
-func (m *LoginThrottleMutation) ClearEdge(name string) error {
-	return fmt.Errorf("unknown LoginThrottle unique edge %s", name)
-}
-
-// ResetEdge resets all changes to the edge with the given name in this mutation.
-// It returns an error if the edge is not defined in the schema.
-func (m *LoginThrottleMutation) ResetEdge(name string) error {
-	return fmt.Errorf("unknown LoginThrottle edge %s", name)
-}
-
-// PasswordCredentialMutation represents an operation that mutates the PasswordCredential nodes in the graph.
-type PasswordCredentialMutation struct {
+// MemberMutation represents an operation that mutates the Member nodes in the graph.
+type MemberMutation struct {
 	config
 	op            Op
 	typ           string
-	id            *int64
-	hash          *string
-	updated_at    *time.Time
+	id            *string
+	created_at    *time.Time
 	clearedFields map[string]struct{}
-	user          *string
-	cleareduser   bool
 	done          bool
-	oldValue      func(context.Context) (*PasswordCredential, error)
-	predicates    []predicate.PasswordCredential
+	oldValue      func(context.Context) (*Member, error)
+	predicates    []predicate.Member
 }
 
-var _ ent.Mutation = (*PasswordCredentialMutation)(nil)
+var _ ent.Mutation = (*MemberMutation)(nil)
 
-// passwordcredentialOption allows management of the mutation configuration using functional options.
-type passwordcredentialOption func(*PasswordCredentialMutation)
+// memberOption allows management of the mutation configuration using functional options.
+type memberOption func(*MemberMutation)
 
-// newPasswordCredentialMutation creates new mutation for the PasswordCredential entity.
-func newPasswordCredentialMutation(c config, op Op, opts ...passwordcredentialOption) *PasswordCredentialMutation {
-	m := &PasswordCredentialMutation{
+// newMemberMutation creates new mutation for the Member entity.
+func newMemberMutation(c config, op Op, opts ...memberOption) *MemberMutation {
+	m := &MemberMutation{
 		config:        c,
 		op:            op,
-		typ:           TypePasswordCredential,
+		typ:           TypeMember,
 		clearedFields: make(map[string]struct{}),
 	}
 	for _, opt := range opts {
@@ -4451,20 +3122,20 @@ func newPasswordCredentialMutation(c config, op Op, opts ...passwordcredentialOp
 	return m
 }
 
-// withPasswordCredentialID sets the ID field of the mutation.
-func withPasswordCredentialID(id int64) passwordcredentialOption {
-	return func(m *PasswordCredentialMutation) {
+// withMemberID sets the ID field of the mutation.
+func withMemberID(id string) memberOption {
+	return func(m *MemberMutation) {
 		var (
 			err   error
 			once  sync.Once
-			value *PasswordCredential
+			value *Member
 		)
-		m.oldValue = func(ctx context.Context) (*PasswordCredential, error) {
+		m.oldValue = func(ctx context.Context) (*Member, error) {
 			once.Do(func() {
 				if m.done {
 					err = errors.New("querying old values post mutation is not allowed")
 				} else {
-					value, err = m.Client().PasswordCredential.Get(ctx, id)
+					value, err = m.Client().Member.Get(ctx, id)
 				}
 			})
 			return value, err
@@ -4473,10 +3144,10 @@ func withPasswordCredentialID(id int64) passwordcredentialOption {
 	}
 }
 
-// withPasswordCredential sets the old PasswordCredential of the mutation.
-func withPasswordCredential(node *PasswordCredential) passwordcredentialOption {
-	return func(m *PasswordCredentialMutation) {
-		m.oldValue = func(context.Context) (*PasswordCredential, error) {
+// withMember sets the old Member of the mutation.
+func withMember(node *Member) memberOption {
+	return func(m *MemberMutation) {
+		m.oldValue = func(context.Context) (*Member, error) {
 			return node, nil
 		}
 		m.id = &node.ID
@@ -4485,7 +3156,7 @@ func withPasswordCredential(node *PasswordCredential) passwordcredentialOption {
 
 // Client returns a new `ent.Client` from the mutation. If the mutation was
 // executed in a transaction (ent.Tx), a transactional client is returned.
-func (m PasswordCredentialMutation) Client() *Client {
+func (m MemberMutation) Client() *Client {
 	client := &Client{config: m.config}
 	client.init()
 	return client
@@ -4493,7 +3164,7 @@ func (m PasswordCredentialMutation) Client() *Client {
 
 // Tx returns an `ent.Tx` for mutations that were executed in transactions;
 // it returns an error otherwise.
-func (m PasswordCredentialMutation) Tx() (*Tx, error) {
+func (m MemberMutation) Tx() (*Tx, error) {
 	if _, ok := m.driver.(*txDriver); !ok {
 		return nil, errors.New("ent: mutation is not running in a transaction")
 	}
@@ -4503,14 +3174,14 @@ func (m PasswordCredentialMutation) Tx() (*Tx, error) {
 }
 
 // SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of PasswordCredential entities.
-func (m *PasswordCredentialMutation) SetID(id int64) {
+// operation is only accepted on creation of Member entities.
+func (m *MemberMutation) SetID(id string) {
 	m.id = &id
 }
 
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *PasswordCredentialMutation) ID() (id int64, exists bool) {
+func (m *MemberMutation) ID() (id string, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -4521,165 +3192,66 @@ func (m *PasswordCredentialMutation) ID() (id int64, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *PasswordCredentialMutation) IDs(ctx context.Context) ([]int64, error) {
+func (m *MemberMutation) IDs(ctx context.Context) ([]string, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
 		if exists {
-			return []int64{id}, nil
+			return []string{id}, nil
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().PasswordCredential.Query().Where(m.predicates...).IDs(ctx)
+		return m.Client().Member.Query().Where(m.predicates...).IDs(ctx)
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
 }
 
-// SetUserID sets the "user_id" field.
-func (m *PasswordCredentialMutation) SetUserID(s string) {
-	m.user = &s
+// SetCreatedAt sets the "created_at" field.
+func (m *MemberMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
 }
 
-// UserID returns the value of the "user_id" field in the mutation.
-func (m *PasswordCredentialMutation) UserID() (r string, exists bool) {
-	v := m.user
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *MemberMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldUserID returns the old "user_id" field's value of the PasswordCredential entity.
-// If the PasswordCredential object wasn't provided to the builder, the object is fetched from the database.
+// OldCreatedAt returns the old "created_at" field's value of the Member entity.
+// If the Member object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *PasswordCredentialMutation) OldUserID(ctx context.Context) (v string, err error) {
+func (m *MemberMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUserID requires an ID field in the mutation")
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
 	}
-	return oldValue.UserID, nil
+	return oldValue.CreatedAt, nil
 }
 
-// ResetUserID resets all changes to the "user_id" field.
-func (m *PasswordCredentialMutation) ResetUserID() {
-	m.user = nil
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *MemberMutation) ResetCreatedAt() {
+	m.created_at = nil
 }
 
-// SetHash sets the "hash" field.
-func (m *PasswordCredentialMutation) SetHash(s string) {
-	m.hash = &s
-}
-
-// Hash returns the value of the "hash" field in the mutation.
-func (m *PasswordCredentialMutation) Hash() (r string, exists bool) {
-	v := m.hash
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldHash returns the old "hash" field's value of the PasswordCredential entity.
-// If the PasswordCredential object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *PasswordCredentialMutation) OldHash(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldHash is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldHash requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldHash: %w", err)
-	}
-	return oldValue.Hash, nil
-}
-
-// ResetHash resets all changes to the "hash" field.
-func (m *PasswordCredentialMutation) ResetHash() {
-	m.hash = nil
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (m *PasswordCredentialMutation) SetUpdatedAt(t time.Time) {
-	m.updated_at = &t
-}
-
-// UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *PasswordCredentialMutation) UpdatedAt() (r time.Time, exists bool) {
-	v := m.updated_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdatedAt returns the old "updated_at" field's value of the PasswordCredential entity.
-// If the PasswordCredential object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *PasswordCredentialMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
-	}
-	return oldValue.UpdatedAt, nil
-}
-
-// ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *PasswordCredentialMutation) ResetUpdatedAt() {
-	m.updated_at = nil
-}
-
-// ClearUser clears the "user" edge to the User entity.
-func (m *PasswordCredentialMutation) ClearUser() {
-	m.cleareduser = true
-	m.clearedFields[passwordcredential.FieldUserID] = struct{}{}
-}
-
-// UserCleared reports if the "user" edge to the User entity was cleared.
-func (m *PasswordCredentialMutation) UserCleared() bool {
-	return m.cleareduser
-}
-
-// UserIDs returns the "user" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// UserID instead. It exists only for internal usage by the builders.
-func (m *PasswordCredentialMutation) UserIDs() (ids []string) {
-	if id := m.user; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetUser resets all changes to the "user" edge.
-func (m *PasswordCredentialMutation) ResetUser() {
-	m.user = nil
-	m.cleareduser = false
-}
-
-// Where appends a list predicates to the PasswordCredentialMutation builder.
-func (m *PasswordCredentialMutation) Where(ps ...predicate.PasswordCredential) {
+// Where appends a list predicates to the MemberMutation builder.
+func (m *MemberMutation) Where(ps ...predicate.Member) {
 	m.predicates = append(m.predicates, ps...)
 }
 
-// WhereP appends storage-level predicates to the PasswordCredentialMutation builder. Using this method,
+// WhereP appends storage-level predicates to the MemberMutation builder. Using this method,
 // users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *PasswordCredentialMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.PasswordCredential, len(ps))
+func (m *MemberMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.Member, len(ps))
 	for i := range ps {
 		p[i] = ps[i]
 	}
@@ -4687,33 +3259,27 @@ func (m *PasswordCredentialMutation) WhereP(ps ...func(*sql.Selector)) {
 }
 
 // Op returns the operation name.
-func (m *PasswordCredentialMutation) Op() Op {
+func (m *MemberMutation) Op() Op {
 	return m.op
 }
 
 // SetOp allows setting the mutation operation.
-func (m *PasswordCredentialMutation) SetOp(op Op) {
+func (m *MemberMutation) SetOp(op Op) {
 	m.op = op
 }
 
-// Type returns the node type of this mutation (PasswordCredential).
-func (m *PasswordCredentialMutation) Type() string {
+// Type returns the node type of this mutation (Member).
+func (m *MemberMutation) Type() string {
 	return m.typ
 }
 
 // Fields returns all fields that were changed during this mutation. Note that in
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
-func (m *PasswordCredentialMutation) Fields() []string {
-	fields := make([]string, 0, 3)
-	if m.user != nil {
-		fields = append(fields, passwordcredential.FieldUserID)
-	}
-	if m.hash != nil {
-		fields = append(fields, passwordcredential.FieldHash)
-	}
-	if m.updated_at != nil {
-		fields = append(fields, passwordcredential.FieldUpdatedAt)
+func (m *MemberMutation) Fields() []string {
+	fields := make([]string, 0, 1)
+	if m.created_at != nil {
+		fields = append(fields, member.FieldCreatedAt)
 	}
 	return fields
 }
@@ -4721,14 +3287,10 @@ func (m *PasswordCredentialMutation) Fields() []string {
 // Field returns the value of a field with the given name. The second boolean
 // return value indicates that this field was not set, or was not defined in the
 // schema.
-func (m *PasswordCredentialMutation) Field(name string) (ent.Value, bool) {
+func (m *MemberMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case passwordcredential.FieldUserID:
-		return m.UserID()
-	case passwordcredential.FieldHash:
-		return m.Hash()
-	case passwordcredential.FieldUpdatedAt:
-		return m.UpdatedAt()
+	case member.FieldCreatedAt:
+		return m.CreatedAt()
 	}
 	return nil, false
 }
@@ -4736,178 +3298,128 @@ func (m *PasswordCredentialMutation) Field(name string) (ent.Value, bool) {
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
-func (m *PasswordCredentialMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+func (m *MemberMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case passwordcredential.FieldUserID:
-		return m.OldUserID(ctx)
-	case passwordcredential.FieldHash:
-		return m.OldHash(ctx)
-	case passwordcredential.FieldUpdatedAt:
-		return m.OldUpdatedAt(ctx)
+	case member.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
 	}
-	return nil, fmt.Errorf("unknown PasswordCredential field %s", name)
+	return nil, fmt.Errorf("unknown Member field %s", name)
 }
 
 // SetField sets the value of a field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *PasswordCredentialMutation) SetField(name string, value ent.Value) error {
+func (m *MemberMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case passwordcredential.FieldUserID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUserID(v)
-		return nil
-	case passwordcredential.FieldHash:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetHash(v)
-		return nil
-	case passwordcredential.FieldUpdatedAt:
+	case member.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetUpdatedAt(v)
+		m.SetCreatedAt(v)
 		return nil
 	}
-	return fmt.Errorf("unknown PasswordCredential field %s", name)
+	return fmt.Errorf("unknown Member field %s", name)
 }
 
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
-func (m *PasswordCredentialMutation) AddedFields() []string {
+func (m *MemberMutation) AddedFields() []string {
 	return nil
 }
 
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
-func (m *PasswordCredentialMutation) AddedField(name string) (ent.Value, bool) {
+func (m *MemberMutation) AddedField(name string) (ent.Value, bool) {
 	return nil, false
 }
 
 // AddField adds the value to the field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *PasswordCredentialMutation) AddField(name string, value ent.Value) error {
+func (m *MemberMutation) AddField(name string, value ent.Value) error {
 	switch name {
 	}
-	return fmt.Errorf("unknown PasswordCredential numeric field %s", name)
+	return fmt.Errorf("unknown Member numeric field %s", name)
 }
 
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
-func (m *PasswordCredentialMutation) ClearedFields() []string {
+func (m *MemberMutation) ClearedFields() []string {
 	return nil
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
 // cleared in this mutation.
-func (m *PasswordCredentialMutation) FieldCleared(name string) bool {
+func (m *MemberMutation) FieldCleared(name string) bool {
 	_, ok := m.clearedFields[name]
 	return ok
 }
 
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
-func (m *PasswordCredentialMutation) ClearField(name string) error {
-	return fmt.Errorf("unknown PasswordCredential nullable field %s", name)
+func (m *MemberMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown Member nullable field %s", name)
 }
 
 // ResetField resets all changes in the mutation for the field with the given name.
 // It returns an error if the field is not defined in the schema.
-func (m *PasswordCredentialMutation) ResetField(name string) error {
+func (m *MemberMutation) ResetField(name string) error {
 	switch name {
-	case passwordcredential.FieldUserID:
-		m.ResetUserID()
-		return nil
-	case passwordcredential.FieldHash:
-		m.ResetHash()
-		return nil
-	case passwordcredential.FieldUpdatedAt:
-		m.ResetUpdatedAt()
+	case member.FieldCreatedAt:
+		m.ResetCreatedAt()
 		return nil
 	}
-	return fmt.Errorf("unknown PasswordCredential field %s", name)
+	return fmt.Errorf("unknown Member field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
-func (m *PasswordCredentialMutation) AddedEdges() []string {
-	edges := make([]string, 0, 1)
-	if m.user != nil {
-		edges = append(edges, passwordcredential.EdgeUser)
-	}
+func (m *MemberMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
 	return edges
 }
 
 // AddedIDs returns all IDs (to other nodes) that were added for the given edge
 // name in this mutation.
-func (m *PasswordCredentialMutation) AddedIDs(name string) []ent.Value {
-	switch name {
-	case passwordcredential.EdgeUser:
-		if id := m.user; id != nil {
-			return []ent.Value{*id}
-		}
-	}
+func (m *MemberMutation) AddedIDs(name string) []ent.Value {
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
-func (m *PasswordCredentialMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 1)
+func (m *MemberMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
-func (m *PasswordCredentialMutation) RemovedIDs(name string) []ent.Value {
+func (m *MemberMutation) RemovedIDs(name string) []ent.Value {
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *PasswordCredentialMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 1)
-	if m.cleareduser {
-		edges = append(edges, passwordcredential.EdgeUser)
-	}
+func (m *MemberMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
 	return edges
 }
 
 // EdgeCleared returns a boolean which indicates if the edge with the given name
 // was cleared in this mutation.
-func (m *PasswordCredentialMutation) EdgeCleared(name string) bool {
-	switch name {
-	case passwordcredential.EdgeUser:
-		return m.cleareduser
-	}
+func (m *MemberMutation) EdgeCleared(name string) bool {
 	return false
 }
 
 // ClearEdge clears the value of the edge with the given name. It returns an error
 // if that edge is not defined in the schema.
-func (m *PasswordCredentialMutation) ClearEdge(name string) error {
-	switch name {
-	case passwordcredential.EdgeUser:
-		m.ClearUser()
-		return nil
-	}
-	return fmt.Errorf("unknown PasswordCredential unique edge %s", name)
+func (m *MemberMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown Member unique edge %s", name)
 }
 
 // ResetEdge resets all changes to the edge with the given name in this mutation.
 // It returns an error if the edge is not defined in the schema.
-func (m *PasswordCredentialMutation) ResetEdge(name string) error {
-	switch name {
-	case passwordcredential.EdgeUser:
-		m.ResetUser()
-		return nil
-	}
-	return fmt.Errorf("unknown PasswordCredential edge %s", name)
+func (m *MemberMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown Member edge %s", name)
 }
 
 // ProgressMutation represents an operation that mutates the Progress nodes in the graph.
@@ -4915,11 +3427,11 @@ type ProgressMutation struct {
 	config
 	op             Op
 	typ            string
+	id             *int64
+	user_id        *string
 	completed      *bool
 	updated_at     *time.Time
 	clearedFields  map[string]struct{}
-	user           *string
-	cleareduser    bool
 	content        *string
 	clearedcontent bool
 	done           bool
@@ -4946,6 +3458,38 @@ func newProgressMutation(c config, op Op, opts ...progressOption) *ProgressMutat
 	return m
 }
 
+// withProgressID sets the ID field of the mutation.
+func withProgressID(id int64) progressOption {
+	return func(m *ProgressMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *Progress
+		)
+		m.oldValue = func(ctx context.Context) (*Progress, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().Progress.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withProgress sets the old Progress of the mutation.
+func withProgress(node *Progress) progressOption {
+	return func(m *ProgressMutation) {
+		m.oldValue = func(context.Context) (*Progress, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
 // Client returns a new `ent.Client` from the mutation. If the mutation was
 // executed in a transaction (ent.Tx), a transactional client is returned.
 func (m ProgressMutation) Client() *Client {
@@ -4965,23 +3509,74 @@ func (m ProgressMutation) Tx() (*Tx, error) {
 	return tx, nil
 }
 
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of Progress entities.
+func (m *ProgressMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ProgressMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ProgressMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().Progress.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
 // SetUserID sets the "user_id" field.
 func (m *ProgressMutation) SetUserID(s string) {
-	m.user = &s
+	m.user_id = &s
 }
 
 // UserID returns the value of the "user_id" field in the mutation.
 func (m *ProgressMutation) UserID() (r string, exists bool) {
-	v := m.user
+	v := m.user_id
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
+// OldUserID returns the old "user_id" field's value of the Progress entity.
+// If the Progress object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ProgressMutation) OldUserID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
 // ResetUserID resets all changes to the "user_id" field.
 func (m *ProgressMutation) ResetUserID() {
-	m.user = nil
+	m.user_id = nil
 }
 
 // SetContentID sets the "content_id" field.
@@ -4996,6 +3591,23 @@ func (m *ProgressMutation) ContentID() (r string, exists bool) {
 		return
 	}
 	return *v, true
+}
+
+// OldContentID returns the old "content_id" field's value of the Progress entity.
+// If the Progress object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ProgressMutation) OldContentID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldContentID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldContentID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldContentID: %w", err)
+	}
+	return oldValue.ContentID, nil
 }
 
 // ResetContentID resets all changes to the "content_id" field.
@@ -5017,6 +3629,23 @@ func (m *ProgressMutation) Completed() (r bool, exists bool) {
 	return *v, true
 }
 
+// OldCompleted returns the old "completed" field's value of the Progress entity.
+// If the Progress object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ProgressMutation) OldCompleted(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCompleted is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCompleted requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCompleted: %w", err)
+	}
+	return oldValue.Completed, nil
+}
+
 // ResetCompleted resets all changes to the "completed" field.
 func (m *ProgressMutation) ResetCompleted() {
 	m.completed = nil
@@ -5036,36 +3665,26 @@ func (m *ProgressMutation) UpdatedAt() (r time.Time, exists bool) {
 	return *v, true
 }
 
+// OldUpdatedAt returns the old "updated_at" field's value of the Progress entity.
+// If the Progress object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ProgressMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
 // ResetUpdatedAt resets all changes to the "updated_at" field.
 func (m *ProgressMutation) ResetUpdatedAt() {
 	m.updated_at = nil
-}
-
-// ClearUser clears the "user" edge to the User entity.
-func (m *ProgressMutation) ClearUser() {
-	m.cleareduser = true
-	m.clearedFields[progress.FieldUserID] = struct{}{}
-}
-
-// UserCleared reports if the "user" edge to the User entity was cleared.
-func (m *ProgressMutation) UserCleared() bool {
-	return m.cleareduser
-}
-
-// UserIDs returns the "user" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// UserID instead. It exists only for internal usage by the builders.
-func (m *ProgressMutation) UserIDs() (ids []string) {
-	if id := m.user; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetUser resets all changes to the "user" edge.
-func (m *ProgressMutation) ResetUser() {
-	m.user = nil
-	m.cleareduser = false
 }
 
 // ClearContent clears the "content" edge to the Content entity.
@@ -5130,7 +3749,7 @@ func (m *ProgressMutation) Type() string {
 // AddedFields().
 func (m *ProgressMutation) Fields() []string {
 	fields := make([]string, 0, 4)
-	if m.user != nil {
+	if m.user_id != nil {
 		fields = append(fields, progress.FieldUserID)
 	}
 	if m.content != nil {
@@ -5166,7 +3785,17 @@ func (m *ProgressMutation) Field(name string) (ent.Value, bool) {
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
 func (m *ProgressMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	return nil, errors.New("edge schema Progress does not support getting old values")
+	switch name {
+	case progress.FieldUserID:
+		return m.OldUserID(ctx)
+	case progress.FieldContentID:
+		return m.OldContentID(ctx)
+	case progress.FieldCompleted:
+		return m.OldCompleted(ctx)
+	case progress.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown Progress field %s", name)
 }
 
 // SetField sets the value of a field with the given name. It returns an error if
@@ -5269,10 +3898,7 @@ func (m *ProgressMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *ProgressMutation) AddedEdges() []string {
-	edges := make([]string, 0, 2)
-	if m.user != nil {
-		edges = append(edges, progress.EdgeUser)
-	}
+	edges := make([]string, 0, 1)
 	if m.content != nil {
 		edges = append(edges, progress.EdgeContent)
 	}
@@ -5283,10 +3909,6 @@ func (m *ProgressMutation) AddedEdges() []string {
 // name in this mutation.
 func (m *ProgressMutation) AddedIDs(name string) []ent.Value {
 	switch name {
-	case progress.EdgeUser:
-		if id := m.user; id != nil {
-			return []ent.Value{*id}
-		}
 	case progress.EdgeContent:
 		if id := m.content; id != nil {
 			return []ent.Value{*id}
@@ -5297,7 +3919,7 @@ func (m *ProgressMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *ProgressMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 1)
 	return edges
 }
 
@@ -5309,10 +3931,7 @@ func (m *ProgressMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *ProgressMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 2)
-	if m.cleareduser {
-		edges = append(edges, progress.EdgeUser)
-	}
+	edges := make([]string, 0, 1)
 	if m.clearedcontent {
 		edges = append(edges, progress.EdgeContent)
 	}
@@ -5323,8 +3942,6 @@ func (m *ProgressMutation) ClearedEdges() []string {
 // was cleared in this mutation.
 func (m *ProgressMutation) EdgeCleared(name string) bool {
 	switch name {
-	case progress.EdgeUser:
-		return m.cleareduser
 	case progress.EdgeContent:
 		return m.clearedcontent
 	}
@@ -5335,9 +3952,6 @@ func (m *ProgressMutation) EdgeCleared(name string) bool {
 // if that edge is not defined in the schema.
 func (m *ProgressMutation) ClearEdge(name string) error {
 	switch name {
-	case progress.EdgeUser:
-		m.ClearUser()
-		return nil
 	case progress.EdgeContent:
 		m.ClearContent()
 		return nil
@@ -5349,9 +3963,6 @@ func (m *ProgressMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *ProgressMutation) ResetEdge(name string) error {
 	switch name {
-	case progress.EdgeUser:
-		m.ResetUser()
-		return nil
 	case progress.EdgeContent:
 		m.ResetContent()
 		return nil
@@ -5359,39 +3970,30 @@ func (m *ProgressMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown Progress edge %s", name)
 }
 
-// SessionMutation represents an operation that mutates the Session nodes in the graph.
-type SessionMutation struct {
+// WebhookEventMutation represents an operation that mutates the WebhookEvent nodes in the graph.
+type WebhookEventMutation struct {
 	config
-	op                  Op
-	typ                 string
-	id                  *string
-	token_hash          *[]byte
-	created_at          *time.Time
-	last_seen_at        *time.Time
-	expires_at          *time.Time
-	absolute_expires_at *time.Time
-	last_auth_at        *time.Time
-	user_agent          *string
-	ip_hash             *string
-	clearedFields       map[string]struct{}
-	user                *string
-	cleareduser         bool
-	done                bool
-	oldValue            func(context.Context) (*Session, error)
-	predicates          []predicate.Session
+	op            Op
+	typ           string
+	id            *string
+	received_at   *time.Time
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*WebhookEvent, error)
+	predicates    []predicate.WebhookEvent
 }
 
-var _ ent.Mutation = (*SessionMutation)(nil)
+var _ ent.Mutation = (*WebhookEventMutation)(nil)
 
-// sessionOption allows management of the mutation configuration using functional options.
-type sessionOption func(*SessionMutation)
+// webhookeventOption allows management of the mutation configuration using functional options.
+type webhookeventOption func(*WebhookEventMutation)
 
-// newSessionMutation creates new mutation for the Session entity.
-func newSessionMutation(c config, op Op, opts ...sessionOption) *SessionMutation {
-	m := &SessionMutation{
+// newWebhookEventMutation creates new mutation for the WebhookEvent entity.
+func newWebhookEventMutation(c config, op Op, opts ...webhookeventOption) *WebhookEventMutation {
+	m := &WebhookEventMutation{
 		config:        c,
 		op:            op,
-		typ:           TypeSession,
+		typ:           TypeWebhookEvent,
 		clearedFields: make(map[string]struct{}),
 	}
 	for _, opt := range opts {
@@ -5400,20 +4002,20 @@ func newSessionMutation(c config, op Op, opts ...sessionOption) *SessionMutation
 	return m
 }
 
-// withSessionID sets the ID field of the mutation.
-func withSessionID(id string) sessionOption {
-	return func(m *SessionMutation) {
+// withWebhookEventID sets the ID field of the mutation.
+func withWebhookEventID(id string) webhookeventOption {
+	return func(m *WebhookEventMutation) {
 		var (
 			err   error
 			once  sync.Once
-			value *Session
+			value *WebhookEvent
 		)
-		m.oldValue = func(ctx context.Context) (*Session, error) {
+		m.oldValue = func(ctx context.Context) (*WebhookEvent, error) {
 			once.Do(func() {
 				if m.done {
 					err = errors.New("querying old values post mutation is not allowed")
 				} else {
-					value, err = m.Client().Session.Get(ctx, id)
+					value, err = m.Client().WebhookEvent.Get(ctx, id)
 				}
 			})
 			return value, err
@@ -5422,10 +4024,10 @@ func withSessionID(id string) sessionOption {
 	}
 }
 
-// withSession sets the old Session of the mutation.
-func withSession(node *Session) sessionOption {
-	return func(m *SessionMutation) {
-		m.oldValue = func(context.Context) (*Session, error) {
+// withWebhookEvent sets the old WebhookEvent of the mutation.
+func withWebhookEvent(node *WebhookEvent) webhookeventOption {
+	return func(m *WebhookEventMutation) {
+		m.oldValue = func(context.Context) (*WebhookEvent, error) {
 			return node, nil
 		}
 		m.id = &node.ID
@@ -5434,7 +4036,7 @@ func withSession(node *Session) sessionOption {
 
 // Client returns a new `ent.Client` from the mutation. If the mutation was
 // executed in a transaction (ent.Tx), a transactional client is returned.
-func (m SessionMutation) Client() *Client {
+func (m WebhookEventMutation) Client() *Client {
 	client := &Client{config: m.config}
 	client.init()
 	return client
@@ -5442,7 +4044,7 @@ func (m SessionMutation) Client() *Client {
 
 // Tx returns an `ent.Tx` for mutations that were executed in transactions;
 // it returns an error otherwise.
-func (m SessionMutation) Tx() (*Tx, error) {
+func (m WebhookEventMutation) Tx() (*Tx, error) {
 	if _, ok := m.driver.(*txDriver); !ok {
 		return nil, errors.New("ent: mutation is not running in a transaction")
 	}
@@ -5452,14 +4054,14 @@ func (m SessionMutation) Tx() (*Tx, error) {
 }
 
 // SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of Session entities.
-func (m *SessionMutation) SetID(id string) {
+// operation is only accepted on creation of WebhookEvent entities.
+func (m *WebhookEventMutation) SetID(id string) {
 	m.id = &id
 }
 
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *SessionMutation) ID() (id string, exists bool) {
+func (m *WebhookEventMutation) ID() (id string, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -5470,7 +4072,7 @@ func (m *SessionMutation) ID() (id string, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *SessionMutation) IDs(ctx context.Context) ([]string, error) {
+func (m *WebhookEventMutation) IDs(ctx context.Context) ([]string, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
@@ -5479,411 +4081,57 @@ func (m *SessionMutation) IDs(ctx context.Context) ([]string, error) {
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().Session.Query().Where(m.predicates...).IDs(ctx)
+		return m.Client().WebhookEvent.Query().Where(m.predicates...).IDs(ctx)
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
 }
 
-// SetTokenHash sets the "token_hash" field.
-func (m *SessionMutation) SetTokenHash(b []byte) {
-	m.token_hash = &b
+// SetReceivedAt sets the "received_at" field.
+func (m *WebhookEventMutation) SetReceivedAt(t time.Time) {
+	m.received_at = &t
 }
 
-// TokenHash returns the value of the "token_hash" field in the mutation.
-func (m *SessionMutation) TokenHash() (r []byte, exists bool) {
-	v := m.token_hash
+// ReceivedAt returns the value of the "received_at" field in the mutation.
+func (m *WebhookEventMutation) ReceivedAt() (r time.Time, exists bool) {
+	v := m.received_at
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldTokenHash returns the old "token_hash" field's value of the Session entity.
-// If the Session object wasn't provided to the builder, the object is fetched from the database.
+// OldReceivedAt returns the old "received_at" field's value of the WebhookEvent entity.
+// If the WebhookEvent object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SessionMutation) OldTokenHash(ctx context.Context) (v []byte, err error) {
+func (m *WebhookEventMutation) OldReceivedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldTokenHash is only allowed on UpdateOne operations")
+		return v, errors.New("OldReceivedAt is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldTokenHash requires an ID field in the mutation")
+		return v, errors.New("OldReceivedAt requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldTokenHash: %w", err)
+		return v, fmt.Errorf("querying old value for OldReceivedAt: %w", err)
 	}
-	return oldValue.TokenHash, nil
+	return oldValue.ReceivedAt, nil
 }
 
-// ResetTokenHash resets all changes to the "token_hash" field.
-func (m *SessionMutation) ResetTokenHash() {
-	m.token_hash = nil
+// ResetReceivedAt resets all changes to the "received_at" field.
+func (m *WebhookEventMutation) ResetReceivedAt() {
+	m.received_at = nil
 }
 
-// SetUserID sets the "user_id" field.
-func (m *SessionMutation) SetUserID(s string) {
-	m.user = &s
-}
-
-// UserID returns the value of the "user_id" field in the mutation.
-func (m *SessionMutation) UserID() (r string, exists bool) {
-	v := m.user
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUserID returns the old "user_id" field's value of the Session entity.
-// If the Session object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SessionMutation) OldUserID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUserID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
-	}
-	return oldValue.UserID, nil
-}
-
-// ResetUserID resets all changes to the "user_id" field.
-func (m *SessionMutation) ResetUserID() {
-	m.user = nil
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (m *SessionMutation) SetCreatedAt(t time.Time) {
-	m.created_at = &t
-}
-
-// CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *SessionMutation) CreatedAt() (r time.Time, exists bool) {
-	v := m.created_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreatedAt returns the old "created_at" field's value of the Session entity.
-// If the Session object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SessionMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
-	}
-	return oldValue.CreatedAt, nil
-}
-
-// ResetCreatedAt resets all changes to the "created_at" field.
-func (m *SessionMutation) ResetCreatedAt() {
-	m.created_at = nil
-}
-
-// SetLastSeenAt sets the "last_seen_at" field.
-func (m *SessionMutation) SetLastSeenAt(t time.Time) {
-	m.last_seen_at = &t
-}
-
-// LastSeenAt returns the value of the "last_seen_at" field in the mutation.
-func (m *SessionMutation) LastSeenAt() (r time.Time, exists bool) {
-	v := m.last_seen_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldLastSeenAt returns the old "last_seen_at" field's value of the Session entity.
-// If the Session object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SessionMutation) OldLastSeenAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastSeenAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastSeenAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastSeenAt: %w", err)
-	}
-	return oldValue.LastSeenAt, nil
-}
-
-// ResetLastSeenAt resets all changes to the "last_seen_at" field.
-func (m *SessionMutation) ResetLastSeenAt() {
-	m.last_seen_at = nil
-}
-
-// SetExpiresAt sets the "expires_at" field.
-func (m *SessionMutation) SetExpiresAt(t time.Time) {
-	m.expires_at = &t
-}
-
-// ExpiresAt returns the value of the "expires_at" field in the mutation.
-func (m *SessionMutation) ExpiresAt() (r time.Time, exists bool) {
-	v := m.expires_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldExpiresAt returns the old "expires_at" field's value of the Session entity.
-// If the Session object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SessionMutation) OldExpiresAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldExpiresAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldExpiresAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldExpiresAt: %w", err)
-	}
-	return oldValue.ExpiresAt, nil
-}
-
-// ResetExpiresAt resets all changes to the "expires_at" field.
-func (m *SessionMutation) ResetExpiresAt() {
-	m.expires_at = nil
-}
-
-// SetAbsoluteExpiresAt sets the "absolute_expires_at" field.
-func (m *SessionMutation) SetAbsoluteExpiresAt(t time.Time) {
-	m.absolute_expires_at = &t
-}
-
-// AbsoluteExpiresAt returns the value of the "absolute_expires_at" field in the mutation.
-func (m *SessionMutation) AbsoluteExpiresAt() (r time.Time, exists bool) {
-	v := m.absolute_expires_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAbsoluteExpiresAt returns the old "absolute_expires_at" field's value of the Session entity.
-// If the Session object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SessionMutation) OldAbsoluteExpiresAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAbsoluteExpiresAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAbsoluteExpiresAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAbsoluteExpiresAt: %w", err)
-	}
-	return oldValue.AbsoluteExpiresAt, nil
-}
-
-// ResetAbsoluteExpiresAt resets all changes to the "absolute_expires_at" field.
-func (m *SessionMutation) ResetAbsoluteExpiresAt() {
-	m.absolute_expires_at = nil
-}
-
-// SetLastAuthAt sets the "last_auth_at" field.
-func (m *SessionMutation) SetLastAuthAt(t time.Time) {
-	m.last_auth_at = &t
-}
-
-// LastAuthAt returns the value of the "last_auth_at" field in the mutation.
-func (m *SessionMutation) LastAuthAt() (r time.Time, exists bool) {
-	v := m.last_auth_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldLastAuthAt returns the old "last_auth_at" field's value of the Session entity.
-// If the Session object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SessionMutation) OldLastAuthAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastAuthAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastAuthAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastAuthAt: %w", err)
-	}
-	return oldValue.LastAuthAt, nil
-}
-
-// ClearLastAuthAt clears the value of the "last_auth_at" field.
-func (m *SessionMutation) ClearLastAuthAt() {
-	m.last_auth_at = nil
-	m.clearedFields[session.FieldLastAuthAt] = struct{}{}
-}
-
-// LastAuthAtCleared returns if the "last_auth_at" field was cleared in this mutation.
-func (m *SessionMutation) LastAuthAtCleared() bool {
-	_, ok := m.clearedFields[session.FieldLastAuthAt]
-	return ok
-}
-
-// ResetLastAuthAt resets all changes to the "last_auth_at" field.
-func (m *SessionMutation) ResetLastAuthAt() {
-	m.last_auth_at = nil
-	delete(m.clearedFields, session.FieldLastAuthAt)
-}
-
-// SetUserAgent sets the "user_agent" field.
-func (m *SessionMutation) SetUserAgent(s string) {
-	m.user_agent = &s
-}
-
-// UserAgent returns the value of the "user_agent" field in the mutation.
-func (m *SessionMutation) UserAgent() (r string, exists bool) {
-	v := m.user_agent
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUserAgent returns the old "user_agent" field's value of the Session entity.
-// If the Session object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SessionMutation) OldUserAgent(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUserAgent is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUserAgent requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUserAgent: %w", err)
-	}
-	return oldValue.UserAgent, nil
-}
-
-// ClearUserAgent clears the value of the "user_agent" field.
-func (m *SessionMutation) ClearUserAgent() {
-	m.user_agent = nil
-	m.clearedFields[session.FieldUserAgent] = struct{}{}
-}
-
-// UserAgentCleared returns if the "user_agent" field was cleared in this mutation.
-func (m *SessionMutation) UserAgentCleared() bool {
-	_, ok := m.clearedFields[session.FieldUserAgent]
-	return ok
-}
-
-// ResetUserAgent resets all changes to the "user_agent" field.
-func (m *SessionMutation) ResetUserAgent() {
-	m.user_agent = nil
-	delete(m.clearedFields, session.FieldUserAgent)
-}
-
-// SetIPHash sets the "ip_hash" field.
-func (m *SessionMutation) SetIPHash(s string) {
-	m.ip_hash = &s
-}
-
-// IPHash returns the value of the "ip_hash" field in the mutation.
-func (m *SessionMutation) IPHash() (r string, exists bool) {
-	v := m.ip_hash
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldIPHash returns the old "ip_hash" field's value of the Session entity.
-// If the Session object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SessionMutation) OldIPHash(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldIPHash is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldIPHash requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldIPHash: %w", err)
-	}
-	return oldValue.IPHash, nil
-}
-
-// ClearIPHash clears the value of the "ip_hash" field.
-func (m *SessionMutation) ClearIPHash() {
-	m.ip_hash = nil
-	m.clearedFields[session.FieldIPHash] = struct{}{}
-}
-
-// IPHashCleared returns if the "ip_hash" field was cleared in this mutation.
-func (m *SessionMutation) IPHashCleared() bool {
-	_, ok := m.clearedFields[session.FieldIPHash]
-	return ok
-}
-
-// ResetIPHash resets all changes to the "ip_hash" field.
-func (m *SessionMutation) ResetIPHash() {
-	m.ip_hash = nil
-	delete(m.clearedFields, session.FieldIPHash)
-}
-
-// ClearUser clears the "user" edge to the User entity.
-func (m *SessionMutation) ClearUser() {
-	m.cleareduser = true
-	m.clearedFields[session.FieldUserID] = struct{}{}
-}
-
-// UserCleared reports if the "user" edge to the User entity was cleared.
-func (m *SessionMutation) UserCleared() bool {
-	return m.cleareduser
-}
-
-// UserIDs returns the "user" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// UserID instead. It exists only for internal usage by the builders.
-func (m *SessionMutation) UserIDs() (ids []string) {
-	if id := m.user; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetUser resets all changes to the "user" edge.
-func (m *SessionMutation) ResetUser() {
-	m.user = nil
-	m.cleareduser = false
-}
-
-// Where appends a list predicates to the SessionMutation builder.
-func (m *SessionMutation) Where(ps ...predicate.Session) {
+// Where appends a list predicates to the WebhookEventMutation builder.
+func (m *WebhookEventMutation) Where(ps ...predicate.WebhookEvent) {
 	m.predicates = append(m.predicates, ps...)
 }
 
-// WhereP appends storage-level predicates to the SessionMutation builder. Using this method,
+// WhereP appends storage-level predicates to the WebhookEventMutation builder. Using this method,
 // users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *SessionMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.Session, len(ps))
+func (m *WebhookEventMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.WebhookEvent, len(ps))
 	for i := range ps {
 		p[i] = ps[i]
 	}
@@ -5891,51 +4139,27 @@ func (m *SessionMutation) WhereP(ps ...func(*sql.Selector)) {
 }
 
 // Op returns the operation name.
-func (m *SessionMutation) Op() Op {
+func (m *WebhookEventMutation) Op() Op {
 	return m.op
 }
 
 // SetOp allows setting the mutation operation.
-func (m *SessionMutation) SetOp(op Op) {
+func (m *WebhookEventMutation) SetOp(op Op) {
 	m.op = op
 }
 
-// Type returns the node type of this mutation (Session).
-func (m *SessionMutation) Type() string {
+// Type returns the node type of this mutation (WebhookEvent).
+func (m *WebhookEventMutation) Type() string {
 	return m.typ
 }
 
 // Fields returns all fields that were changed during this mutation. Note that in
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
-func (m *SessionMutation) Fields() []string {
-	fields := make([]string, 0, 9)
-	if m.token_hash != nil {
-		fields = append(fields, session.FieldTokenHash)
-	}
-	if m.user != nil {
-		fields = append(fields, session.FieldUserID)
-	}
-	if m.created_at != nil {
-		fields = append(fields, session.FieldCreatedAt)
-	}
-	if m.last_seen_at != nil {
-		fields = append(fields, session.FieldLastSeenAt)
-	}
-	if m.expires_at != nil {
-		fields = append(fields, session.FieldExpiresAt)
-	}
-	if m.absolute_expires_at != nil {
-		fields = append(fields, session.FieldAbsoluteExpiresAt)
-	}
-	if m.last_auth_at != nil {
-		fields = append(fields, session.FieldLastAuthAt)
-	}
-	if m.user_agent != nil {
-		fields = append(fields, session.FieldUserAgent)
-	}
-	if m.ip_hash != nil {
-		fields = append(fields, session.FieldIPHash)
+func (m *WebhookEventMutation) Fields() []string {
+	fields := make([]string, 0, 1)
+	if m.received_at != nil {
+		fields = append(fields, webhookevent.FieldReceivedAt)
 	}
 	return fields
 }
@@ -5943,26 +4167,10 @@ func (m *SessionMutation) Fields() []string {
 // Field returns the value of a field with the given name. The second boolean
 // return value indicates that this field was not set, or was not defined in the
 // schema.
-func (m *SessionMutation) Field(name string) (ent.Value, bool) {
+func (m *WebhookEventMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case session.FieldTokenHash:
-		return m.TokenHash()
-	case session.FieldUserID:
-		return m.UserID()
-	case session.FieldCreatedAt:
-		return m.CreatedAt()
-	case session.FieldLastSeenAt:
-		return m.LastSeenAt()
-	case session.FieldExpiresAt:
-		return m.ExpiresAt()
-	case session.FieldAbsoluteExpiresAt:
-		return m.AbsoluteExpiresAt()
-	case session.FieldLastAuthAt:
-		return m.LastAuthAt()
-	case session.FieldUserAgent:
-		return m.UserAgent()
-	case session.FieldIPHash:
-		return m.IPHash()
+	case webhookevent.FieldReceivedAt:
+		return m.ReceivedAt()
 	}
 	return nil, false
 }
@@ -5970,1313 +4178,126 @@ func (m *SessionMutation) Field(name string) (ent.Value, bool) {
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
-func (m *SessionMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+func (m *WebhookEventMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case session.FieldTokenHash:
-		return m.OldTokenHash(ctx)
-	case session.FieldUserID:
-		return m.OldUserID(ctx)
-	case session.FieldCreatedAt:
-		return m.OldCreatedAt(ctx)
-	case session.FieldLastSeenAt:
-		return m.OldLastSeenAt(ctx)
-	case session.FieldExpiresAt:
-		return m.OldExpiresAt(ctx)
-	case session.FieldAbsoluteExpiresAt:
-		return m.OldAbsoluteExpiresAt(ctx)
-	case session.FieldLastAuthAt:
-		return m.OldLastAuthAt(ctx)
-	case session.FieldUserAgent:
-		return m.OldUserAgent(ctx)
-	case session.FieldIPHash:
-		return m.OldIPHash(ctx)
+	case webhookevent.FieldReceivedAt:
+		return m.OldReceivedAt(ctx)
 	}
-	return nil, fmt.Errorf("unknown Session field %s", name)
+	return nil, fmt.Errorf("unknown WebhookEvent field %s", name)
 }
 
 // SetField sets the value of a field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *SessionMutation) SetField(name string, value ent.Value) error {
+func (m *WebhookEventMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case session.FieldTokenHash:
-		v, ok := value.([]byte)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetTokenHash(v)
-		return nil
-	case session.FieldUserID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUserID(v)
-		return nil
-	case session.FieldCreatedAt:
+	case webhookevent.FieldReceivedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetCreatedAt(v)
-		return nil
-	case session.FieldLastSeenAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLastSeenAt(v)
-		return nil
-	case session.FieldExpiresAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetExpiresAt(v)
-		return nil
-	case session.FieldAbsoluteExpiresAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAbsoluteExpiresAt(v)
-		return nil
-	case session.FieldLastAuthAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLastAuthAt(v)
-		return nil
-	case session.FieldUserAgent:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUserAgent(v)
-		return nil
-	case session.FieldIPHash:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetIPHash(v)
+		m.SetReceivedAt(v)
 		return nil
 	}
-	return fmt.Errorf("unknown Session field %s", name)
+	return fmt.Errorf("unknown WebhookEvent field %s", name)
 }
 
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
-func (m *SessionMutation) AddedFields() []string {
+func (m *WebhookEventMutation) AddedFields() []string {
 	return nil
 }
 
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
-func (m *SessionMutation) AddedField(name string) (ent.Value, bool) {
+func (m *WebhookEventMutation) AddedField(name string) (ent.Value, bool) {
 	return nil, false
 }
 
 // AddField adds the value to the field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *SessionMutation) AddField(name string, value ent.Value) error {
+func (m *WebhookEventMutation) AddField(name string, value ent.Value) error {
 	switch name {
 	}
-	return fmt.Errorf("unknown Session numeric field %s", name)
+	return fmt.Errorf("unknown WebhookEvent numeric field %s", name)
 }
 
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
-func (m *SessionMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(session.FieldLastAuthAt) {
-		fields = append(fields, session.FieldLastAuthAt)
-	}
-	if m.FieldCleared(session.FieldUserAgent) {
-		fields = append(fields, session.FieldUserAgent)
-	}
-	if m.FieldCleared(session.FieldIPHash) {
-		fields = append(fields, session.FieldIPHash)
-	}
-	return fields
+func (m *WebhookEventMutation) ClearedFields() []string {
+	return nil
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
 // cleared in this mutation.
-func (m *SessionMutation) FieldCleared(name string) bool {
+func (m *WebhookEventMutation) FieldCleared(name string) bool {
 	_, ok := m.clearedFields[name]
 	return ok
 }
 
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
-func (m *SessionMutation) ClearField(name string) error {
-	switch name {
-	case session.FieldLastAuthAt:
-		m.ClearLastAuthAt()
-		return nil
-	case session.FieldUserAgent:
-		m.ClearUserAgent()
-		return nil
-	case session.FieldIPHash:
-		m.ClearIPHash()
-		return nil
-	}
-	return fmt.Errorf("unknown Session nullable field %s", name)
+func (m *WebhookEventMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown WebhookEvent nullable field %s", name)
 }
 
 // ResetField resets all changes in the mutation for the field with the given name.
 // It returns an error if the field is not defined in the schema.
-func (m *SessionMutation) ResetField(name string) error {
+func (m *WebhookEventMutation) ResetField(name string) error {
 	switch name {
-	case session.FieldTokenHash:
-		m.ResetTokenHash()
-		return nil
-	case session.FieldUserID:
-		m.ResetUserID()
-		return nil
-	case session.FieldCreatedAt:
-		m.ResetCreatedAt()
-		return nil
-	case session.FieldLastSeenAt:
-		m.ResetLastSeenAt()
-		return nil
-	case session.FieldExpiresAt:
-		m.ResetExpiresAt()
-		return nil
-	case session.FieldAbsoluteExpiresAt:
-		m.ResetAbsoluteExpiresAt()
-		return nil
-	case session.FieldLastAuthAt:
-		m.ResetLastAuthAt()
-		return nil
-	case session.FieldUserAgent:
-		m.ResetUserAgent()
-		return nil
-	case session.FieldIPHash:
-		m.ResetIPHash()
+	case webhookevent.FieldReceivedAt:
+		m.ResetReceivedAt()
 		return nil
 	}
-	return fmt.Errorf("unknown Session field %s", name)
+	return fmt.Errorf("unknown WebhookEvent field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
-func (m *SessionMutation) AddedEdges() []string {
-	edges := make([]string, 0, 1)
-	if m.user != nil {
-		edges = append(edges, session.EdgeUser)
-	}
+func (m *WebhookEventMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
 	return edges
 }
 
 // AddedIDs returns all IDs (to other nodes) that were added for the given edge
 // name in this mutation.
-func (m *SessionMutation) AddedIDs(name string) []ent.Value {
-	switch name {
-	case session.EdgeUser:
-		if id := m.user; id != nil {
-			return []ent.Value{*id}
-		}
-	}
+func (m *WebhookEventMutation) AddedIDs(name string) []ent.Value {
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
-func (m *SessionMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 1)
+func (m *WebhookEventMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
-func (m *SessionMutation) RemovedIDs(name string) []ent.Value {
+func (m *WebhookEventMutation) RemovedIDs(name string) []ent.Value {
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *SessionMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 1)
-	if m.cleareduser {
-		edges = append(edges, session.EdgeUser)
-	}
+func (m *WebhookEventMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
 	return edges
 }
 
 // EdgeCleared returns a boolean which indicates if the edge with the given name
 // was cleared in this mutation.
-func (m *SessionMutation) EdgeCleared(name string) bool {
-	switch name {
-	case session.EdgeUser:
-		return m.cleareduser
-	}
+func (m *WebhookEventMutation) EdgeCleared(name string) bool {
 	return false
 }
 
 // ClearEdge clears the value of the edge with the given name. It returns an error
 // if that edge is not defined in the schema.
-func (m *SessionMutation) ClearEdge(name string) error {
-	switch name {
-	case session.EdgeUser:
-		m.ClearUser()
-		return nil
-	}
-	return fmt.Errorf("unknown Session unique edge %s", name)
+func (m *WebhookEventMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown WebhookEvent unique edge %s", name)
 }
 
 // ResetEdge resets all changes to the edge with the given name in this mutation.
 // It returns an error if the edge is not defined in the schema.
-func (m *SessionMutation) ResetEdge(name string) error {
-	switch name {
-	case session.EdgeUser:
-		m.ResetUser()
-		return nil
-	}
-	return fmt.Errorf("unknown Session edge %s", name)
-}
-
-// UserMutation represents an operation that mutates the User nodes in the graph.
-type UserMutation struct {
-	config
-	op                  Op
-	typ                 string
-	id                  *string
-	email               *string
-	email_norm          *string
-	email_verified_at   *time.Time
-	name                *string
-	created_at          *time.Time
-	updated_at          *time.Time
-	clearedFields       map[string]struct{}
-	password            *int64
-	clearedpassword     bool
-	email_tokens        map[string]struct{}
-	removedemail_tokens map[string]struct{}
-	clearedemail_tokens bool
-	sessions            map[string]struct{}
-	removedsessions     map[string]struct{}
-	clearedsessions     bool
-	entitlements        map[string]struct{}
-	removedentitlements map[string]struct{}
-	clearedentitlements bool
-	contents            map[string]struct{}
-	removedcontents     map[string]struct{}
-	clearedcontents     bool
-	done                bool
-	oldValue            func(context.Context) (*User, error)
-	predicates          []predicate.User
-}
-
-var _ ent.Mutation = (*UserMutation)(nil)
-
-// userOption allows management of the mutation configuration using functional options.
-type userOption func(*UserMutation)
-
-// newUserMutation creates new mutation for the User entity.
-func newUserMutation(c config, op Op, opts ...userOption) *UserMutation {
-	m := &UserMutation{
-		config:        c,
-		op:            op,
-		typ:           TypeUser,
-		clearedFields: make(map[string]struct{}),
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// withUserID sets the ID field of the mutation.
-func withUserID(id string) userOption {
-	return func(m *UserMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *User
-		)
-		m.oldValue = func(ctx context.Context) (*User, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().User.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withUser sets the old User of the mutation.
-func withUser(node *User) userOption {
-	return func(m *UserMutation) {
-		m.oldValue = func(context.Context) (*User, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m UserMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m UserMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("ent: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of User entities.
-func (m *UserMutation) SetID(id string) {
-	m.id = &id
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *UserMutation) ID() (id string, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *UserMutation) IDs(ctx context.Context) ([]string, error) {
-	switch {
-	case m.op.Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []string{id}, nil
-		}
-		fallthrough
-	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().User.Query().Where(m.predicates...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
-	}
-}
-
-// SetEmail sets the "email" field.
-func (m *UserMutation) SetEmail(s string) {
-	m.email = &s
-}
-
-// Email returns the value of the "email" field in the mutation.
-func (m *UserMutation) Email() (r string, exists bool) {
-	v := m.email
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldEmail returns the old "email" field's value of the User entity.
-// If the User object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *UserMutation) OldEmail(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldEmail is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldEmail requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldEmail: %w", err)
-	}
-	return oldValue.Email, nil
-}
-
-// ResetEmail resets all changes to the "email" field.
-func (m *UserMutation) ResetEmail() {
-	m.email = nil
-}
-
-// SetEmailNorm sets the "email_norm" field.
-func (m *UserMutation) SetEmailNorm(s string) {
-	m.email_norm = &s
-}
-
-// EmailNorm returns the value of the "email_norm" field in the mutation.
-func (m *UserMutation) EmailNorm() (r string, exists bool) {
-	v := m.email_norm
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldEmailNorm returns the old "email_norm" field's value of the User entity.
-// If the User object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *UserMutation) OldEmailNorm(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldEmailNorm is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldEmailNorm requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldEmailNorm: %w", err)
-	}
-	return oldValue.EmailNorm, nil
-}
-
-// ResetEmailNorm resets all changes to the "email_norm" field.
-func (m *UserMutation) ResetEmailNorm() {
-	m.email_norm = nil
-}
-
-// SetEmailVerifiedAt sets the "email_verified_at" field.
-func (m *UserMutation) SetEmailVerifiedAt(t time.Time) {
-	m.email_verified_at = &t
-}
-
-// EmailVerifiedAt returns the value of the "email_verified_at" field in the mutation.
-func (m *UserMutation) EmailVerifiedAt() (r time.Time, exists bool) {
-	v := m.email_verified_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldEmailVerifiedAt returns the old "email_verified_at" field's value of the User entity.
-// If the User object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *UserMutation) OldEmailVerifiedAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldEmailVerifiedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldEmailVerifiedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldEmailVerifiedAt: %w", err)
-	}
-	return oldValue.EmailVerifiedAt, nil
-}
-
-// ClearEmailVerifiedAt clears the value of the "email_verified_at" field.
-func (m *UserMutation) ClearEmailVerifiedAt() {
-	m.email_verified_at = nil
-	m.clearedFields[user.FieldEmailVerifiedAt] = struct{}{}
-}
-
-// EmailVerifiedAtCleared returns if the "email_verified_at" field was cleared in this mutation.
-func (m *UserMutation) EmailVerifiedAtCleared() bool {
-	_, ok := m.clearedFields[user.FieldEmailVerifiedAt]
-	return ok
-}
-
-// ResetEmailVerifiedAt resets all changes to the "email_verified_at" field.
-func (m *UserMutation) ResetEmailVerifiedAt() {
-	m.email_verified_at = nil
-	delete(m.clearedFields, user.FieldEmailVerifiedAt)
-}
-
-// SetName sets the "name" field.
-func (m *UserMutation) SetName(s string) {
-	m.name = &s
-}
-
-// Name returns the value of the "name" field in the mutation.
-func (m *UserMutation) Name() (r string, exists bool) {
-	v := m.name
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldName returns the old "name" field's value of the User entity.
-// If the User object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *UserMutation) OldName(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldName is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldName requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldName: %w", err)
-	}
-	return oldValue.Name, nil
-}
-
-// ClearName clears the value of the "name" field.
-func (m *UserMutation) ClearName() {
-	m.name = nil
-	m.clearedFields[user.FieldName] = struct{}{}
-}
-
-// NameCleared returns if the "name" field was cleared in this mutation.
-func (m *UserMutation) NameCleared() bool {
-	_, ok := m.clearedFields[user.FieldName]
-	return ok
-}
-
-// ResetName resets all changes to the "name" field.
-func (m *UserMutation) ResetName() {
-	m.name = nil
-	delete(m.clearedFields, user.FieldName)
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (m *UserMutation) SetCreatedAt(t time.Time) {
-	m.created_at = &t
-}
-
-// CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *UserMutation) CreatedAt() (r time.Time, exists bool) {
-	v := m.created_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreatedAt returns the old "created_at" field's value of the User entity.
-// If the User object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *UserMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
-	}
-	return oldValue.CreatedAt, nil
-}
-
-// ResetCreatedAt resets all changes to the "created_at" field.
-func (m *UserMutation) ResetCreatedAt() {
-	m.created_at = nil
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (m *UserMutation) SetUpdatedAt(t time.Time) {
-	m.updated_at = &t
-}
-
-// UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *UserMutation) UpdatedAt() (r time.Time, exists bool) {
-	v := m.updated_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdatedAt returns the old "updated_at" field's value of the User entity.
-// If the User object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *UserMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
-	}
-	return oldValue.UpdatedAt, nil
-}
-
-// ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *UserMutation) ResetUpdatedAt() {
-	m.updated_at = nil
-}
-
-// SetPasswordID sets the "password" edge to the PasswordCredential entity by id.
-func (m *UserMutation) SetPasswordID(id int64) {
-	m.password = &id
-}
-
-// ClearPassword clears the "password" edge to the PasswordCredential entity.
-func (m *UserMutation) ClearPassword() {
-	m.clearedpassword = true
-}
-
-// PasswordCleared reports if the "password" edge to the PasswordCredential entity was cleared.
-func (m *UserMutation) PasswordCleared() bool {
-	return m.clearedpassword
-}
-
-// PasswordID returns the "password" edge ID in the mutation.
-func (m *UserMutation) PasswordID() (id int64, exists bool) {
-	if m.password != nil {
-		return *m.password, true
-	}
-	return
-}
-
-// PasswordIDs returns the "password" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// PasswordID instead. It exists only for internal usage by the builders.
-func (m *UserMutation) PasswordIDs() (ids []int64) {
-	if id := m.password; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetPassword resets all changes to the "password" edge.
-func (m *UserMutation) ResetPassword() {
-	m.password = nil
-	m.clearedpassword = false
-}
-
-// AddEmailTokenIDs adds the "email_tokens" edge to the EmailToken entity by ids.
-func (m *UserMutation) AddEmailTokenIDs(ids ...string) {
-	if m.email_tokens == nil {
-		m.email_tokens = make(map[string]struct{})
-	}
-	for i := range ids {
-		m.email_tokens[ids[i]] = struct{}{}
-	}
-}
-
-// ClearEmailTokens clears the "email_tokens" edge to the EmailToken entity.
-func (m *UserMutation) ClearEmailTokens() {
-	m.clearedemail_tokens = true
-}
-
-// EmailTokensCleared reports if the "email_tokens" edge to the EmailToken entity was cleared.
-func (m *UserMutation) EmailTokensCleared() bool {
-	return m.clearedemail_tokens
-}
-
-// RemoveEmailTokenIDs removes the "email_tokens" edge to the EmailToken entity by IDs.
-func (m *UserMutation) RemoveEmailTokenIDs(ids ...string) {
-	if m.removedemail_tokens == nil {
-		m.removedemail_tokens = make(map[string]struct{})
-	}
-	for i := range ids {
-		delete(m.email_tokens, ids[i])
-		m.removedemail_tokens[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedEmailTokens returns the removed IDs of the "email_tokens" edge to the EmailToken entity.
-func (m *UserMutation) RemovedEmailTokensIDs() (ids []string) {
-	for id := range m.removedemail_tokens {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// EmailTokensIDs returns the "email_tokens" edge IDs in the mutation.
-func (m *UserMutation) EmailTokensIDs() (ids []string) {
-	for id := range m.email_tokens {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetEmailTokens resets all changes to the "email_tokens" edge.
-func (m *UserMutation) ResetEmailTokens() {
-	m.email_tokens = nil
-	m.clearedemail_tokens = false
-	m.removedemail_tokens = nil
-}
-
-// AddSessionIDs adds the "sessions" edge to the Session entity by ids.
-func (m *UserMutation) AddSessionIDs(ids ...string) {
-	if m.sessions == nil {
-		m.sessions = make(map[string]struct{})
-	}
-	for i := range ids {
-		m.sessions[ids[i]] = struct{}{}
-	}
-}
-
-// ClearSessions clears the "sessions" edge to the Session entity.
-func (m *UserMutation) ClearSessions() {
-	m.clearedsessions = true
-}
-
-// SessionsCleared reports if the "sessions" edge to the Session entity was cleared.
-func (m *UserMutation) SessionsCleared() bool {
-	return m.clearedsessions
-}
-
-// RemoveSessionIDs removes the "sessions" edge to the Session entity by IDs.
-func (m *UserMutation) RemoveSessionIDs(ids ...string) {
-	if m.removedsessions == nil {
-		m.removedsessions = make(map[string]struct{})
-	}
-	for i := range ids {
-		delete(m.sessions, ids[i])
-		m.removedsessions[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedSessions returns the removed IDs of the "sessions" edge to the Session entity.
-func (m *UserMutation) RemovedSessionsIDs() (ids []string) {
-	for id := range m.removedsessions {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// SessionsIDs returns the "sessions" edge IDs in the mutation.
-func (m *UserMutation) SessionsIDs() (ids []string) {
-	for id := range m.sessions {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetSessions resets all changes to the "sessions" edge.
-func (m *UserMutation) ResetSessions() {
-	m.sessions = nil
-	m.clearedsessions = false
-	m.removedsessions = nil
-}
-
-// AddEntitlementIDs adds the "entitlements" edge to the Entitlement entity by ids.
-func (m *UserMutation) AddEntitlementIDs(ids ...string) {
-	if m.entitlements == nil {
-		m.entitlements = make(map[string]struct{})
-	}
-	for i := range ids {
-		m.entitlements[ids[i]] = struct{}{}
-	}
-}
-
-// ClearEntitlements clears the "entitlements" edge to the Entitlement entity.
-func (m *UserMutation) ClearEntitlements() {
-	m.clearedentitlements = true
-}
-
-// EntitlementsCleared reports if the "entitlements" edge to the Entitlement entity was cleared.
-func (m *UserMutation) EntitlementsCleared() bool {
-	return m.clearedentitlements
-}
-
-// RemoveEntitlementIDs removes the "entitlements" edge to the Entitlement entity by IDs.
-func (m *UserMutation) RemoveEntitlementIDs(ids ...string) {
-	if m.removedentitlements == nil {
-		m.removedentitlements = make(map[string]struct{})
-	}
-	for i := range ids {
-		delete(m.entitlements, ids[i])
-		m.removedentitlements[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedEntitlements returns the removed IDs of the "entitlements" edge to the Entitlement entity.
-func (m *UserMutation) RemovedEntitlementsIDs() (ids []string) {
-	for id := range m.removedentitlements {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// EntitlementsIDs returns the "entitlements" edge IDs in the mutation.
-func (m *UserMutation) EntitlementsIDs() (ids []string) {
-	for id := range m.entitlements {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetEntitlements resets all changes to the "entitlements" edge.
-func (m *UserMutation) ResetEntitlements() {
-	m.entitlements = nil
-	m.clearedentitlements = false
-	m.removedentitlements = nil
-}
-
-// AddContentIDs adds the "contents" edge to the Content entity by ids.
-func (m *UserMutation) AddContentIDs(ids ...string) {
-	if m.contents == nil {
-		m.contents = make(map[string]struct{})
-	}
-	for i := range ids {
-		m.contents[ids[i]] = struct{}{}
-	}
-}
-
-// ClearContents clears the "contents" edge to the Content entity.
-func (m *UserMutation) ClearContents() {
-	m.clearedcontents = true
-}
-
-// ContentsCleared reports if the "contents" edge to the Content entity was cleared.
-func (m *UserMutation) ContentsCleared() bool {
-	return m.clearedcontents
-}
-
-// RemoveContentIDs removes the "contents" edge to the Content entity by IDs.
-func (m *UserMutation) RemoveContentIDs(ids ...string) {
-	if m.removedcontents == nil {
-		m.removedcontents = make(map[string]struct{})
-	}
-	for i := range ids {
-		delete(m.contents, ids[i])
-		m.removedcontents[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedContents returns the removed IDs of the "contents" edge to the Content entity.
-func (m *UserMutation) RemovedContentsIDs() (ids []string) {
-	for id := range m.removedcontents {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ContentsIDs returns the "contents" edge IDs in the mutation.
-func (m *UserMutation) ContentsIDs() (ids []string) {
-	for id := range m.contents {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetContents resets all changes to the "contents" edge.
-func (m *UserMutation) ResetContents() {
-	m.contents = nil
-	m.clearedcontents = false
-	m.removedcontents = nil
-}
-
-// Where appends a list predicates to the UserMutation builder.
-func (m *UserMutation) Where(ps ...predicate.User) {
-	m.predicates = append(m.predicates, ps...)
-}
-
-// WhereP appends storage-level predicates to the UserMutation builder. Using this method,
-// users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *UserMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.User, len(ps))
-	for i := range ps {
-		p[i] = ps[i]
-	}
-	m.Where(p...)
-}
-
-// Op returns the operation name.
-func (m *UserMutation) Op() Op {
-	return m.op
-}
-
-// SetOp allows setting the mutation operation.
-func (m *UserMutation) SetOp(op Op) {
-	m.op = op
-}
-
-// Type returns the node type of this mutation (User).
-func (m *UserMutation) Type() string {
-	return m.typ
-}
-
-// Fields returns all fields that were changed during this mutation. Note that in
-// order to get all numeric fields that were incremented/decremented, call
-// AddedFields().
-func (m *UserMutation) Fields() []string {
-	fields := make([]string, 0, 6)
-	if m.email != nil {
-		fields = append(fields, user.FieldEmail)
-	}
-	if m.email_norm != nil {
-		fields = append(fields, user.FieldEmailNorm)
-	}
-	if m.email_verified_at != nil {
-		fields = append(fields, user.FieldEmailVerifiedAt)
-	}
-	if m.name != nil {
-		fields = append(fields, user.FieldName)
-	}
-	if m.created_at != nil {
-		fields = append(fields, user.FieldCreatedAt)
-	}
-	if m.updated_at != nil {
-		fields = append(fields, user.FieldUpdatedAt)
-	}
-	return fields
-}
-
-// Field returns the value of a field with the given name. The second boolean
-// return value indicates that this field was not set, or was not defined in the
-// schema.
-func (m *UserMutation) Field(name string) (ent.Value, bool) {
-	switch name {
-	case user.FieldEmail:
-		return m.Email()
-	case user.FieldEmailNorm:
-		return m.EmailNorm()
-	case user.FieldEmailVerifiedAt:
-		return m.EmailVerifiedAt()
-	case user.FieldName:
-		return m.Name()
-	case user.FieldCreatedAt:
-		return m.CreatedAt()
-	case user.FieldUpdatedAt:
-		return m.UpdatedAt()
-	}
-	return nil, false
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *UserMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case user.FieldEmail:
-		return m.OldEmail(ctx)
-	case user.FieldEmailNorm:
-		return m.OldEmailNorm(ctx)
-	case user.FieldEmailVerifiedAt:
-		return m.OldEmailVerifiedAt(ctx)
-	case user.FieldName:
-		return m.OldName(ctx)
-	case user.FieldCreatedAt:
-		return m.OldCreatedAt(ctx)
-	case user.FieldUpdatedAt:
-		return m.OldUpdatedAt(ctx)
-	}
-	return nil, fmt.Errorf("unknown User field %s", name)
-}
-
-// SetField sets the value of a field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *UserMutation) SetField(name string, value ent.Value) error {
-	switch name {
-	case user.FieldEmail:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetEmail(v)
-		return nil
-	case user.FieldEmailNorm:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetEmailNorm(v)
-		return nil
-	case user.FieldEmailVerifiedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetEmailVerifiedAt(v)
-		return nil
-	case user.FieldName:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetName(v)
-		return nil
-	case user.FieldCreatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreatedAt(v)
-		return nil
-	case user.FieldUpdatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdatedAt(v)
-		return nil
-	}
-	return fmt.Errorf("unknown User field %s", name)
-}
-
-// AddedFields returns all numeric fields that were incremented/decremented during
-// this mutation.
-func (m *UserMutation) AddedFields() []string {
-	return nil
-}
-
-// AddedField returns the numeric value that was incremented/decremented on a field
-// with the given name. The second boolean return value indicates that this field
-// was not set, or was not defined in the schema.
-func (m *UserMutation) AddedField(name string) (ent.Value, bool) {
-	return nil, false
-}
-
-// AddField adds the value to the field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *UserMutation) AddField(name string, value ent.Value) error {
-	switch name {
-	}
-	return fmt.Errorf("unknown User numeric field %s", name)
-}
-
-// ClearedFields returns all nullable fields that were cleared during this
-// mutation.
-func (m *UserMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(user.FieldEmailVerifiedAt) {
-		fields = append(fields, user.FieldEmailVerifiedAt)
-	}
-	if m.FieldCleared(user.FieldName) {
-		fields = append(fields, user.FieldName)
-	}
-	return fields
-}
-
-// FieldCleared returns a boolean indicating if a field with the given name was
-// cleared in this mutation.
-func (m *UserMutation) FieldCleared(name string) bool {
-	_, ok := m.clearedFields[name]
-	return ok
-}
-
-// ClearField clears the value of the field with the given name. It returns an
-// error if the field is not defined in the schema.
-func (m *UserMutation) ClearField(name string) error {
-	switch name {
-	case user.FieldEmailVerifiedAt:
-		m.ClearEmailVerifiedAt()
-		return nil
-	case user.FieldName:
-		m.ClearName()
-		return nil
-	}
-	return fmt.Errorf("unknown User nullable field %s", name)
-}
-
-// ResetField resets all changes in the mutation for the field with the given name.
-// It returns an error if the field is not defined in the schema.
-func (m *UserMutation) ResetField(name string) error {
-	switch name {
-	case user.FieldEmail:
-		m.ResetEmail()
-		return nil
-	case user.FieldEmailNorm:
-		m.ResetEmailNorm()
-		return nil
-	case user.FieldEmailVerifiedAt:
-		m.ResetEmailVerifiedAt()
-		return nil
-	case user.FieldName:
-		m.ResetName()
-		return nil
-	case user.FieldCreatedAt:
-		m.ResetCreatedAt()
-		return nil
-	case user.FieldUpdatedAt:
-		m.ResetUpdatedAt()
-		return nil
-	}
-	return fmt.Errorf("unknown User field %s", name)
-}
-
-// AddedEdges returns all edge names that were set/added in this mutation.
-func (m *UserMutation) AddedEdges() []string {
-	edges := make([]string, 0, 5)
-	if m.password != nil {
-		edges = append(edges, user.EdgePassword)
-	}
-	if m.email_tokens != nil {
-		edges = append(edges, user.EdgeEmailTokens)
-	}
-	if m.sessions != nil {
-		edges = append(edges, user.EdgeSessions)
-	}
-	if m.entitlements != nil {
-		edges = append(edges, user.EdgeEntitlements)
-	}
-	if m.contents != nil {
-		edges = append(edges, user.EdgeContents)
-	}
-	return edges
-}
-
-// AddedIDs returns all IDs (to other nodes) that were added for the given edge
-// name in this mutation.
-func (m *UserMutation) AddedIDs(name string) []ent.Value {
-	switch name {
-	case user.EdgePassword:
-		if id := m.password; id != nil {
-			return []ent.Value{*id}
-		}
-	case user.EdgeEmailTokens:
-		ids := make([]ent.Value, 0, len(m.email_tokens))
-		for id := range m.email_tokens {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgeSessions:
-		ids := make([]ent.Value, 0, len(m.sessions))
-		for id := range m.sessions {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgeEntitlements:
-		ids := make([]ent.Value, 0, len(m.entitlements))
-		for id := range m.entitlements {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgeContents:
-		ids := make([]ent.Value, 0, len(m.contents))
-		for id := range m.contents {
-			ids = append(ids, id)
-		}
-		return ids
-	}
-	return nil
-}
-
-// RemovedEdges returns all edge names that were removed in this mutation.
-func (m *UserMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 5)
-	if m.removedemail_tokens != nil {
-		edges = append(edges, user.EdgeEmailTokens)
-	}
-	if m.removedsessions != nil {
-		edges = append(edges, user.EdgeSessions)
-	}
-	if m.removedentitlements != nil {
-		edges = append(edges, user.EdgeEntitlements)
-	}
-	if m.removedcontents != nil {
-		edges = append(edges, user.EdgeContents)
-	}
-	return edges
-}
-
-// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
-// the given name in this mutation.
-func (m *UserMutation) RemovedIDs(name string) []ent.Value {
-	switch name {
-	case user.EdgeEmailTokens:
-		ids := make([]ent.Value, 0, len(m.removedemail_tokens))
-		for id := range m.removedemail_tokens {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgeSessions:
-		ids := make([]ent.Value, 0, len(m.removedsessions))
-		for id := range m.removedsessions {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgeEntitlements:
-		ids := make([]ent.Value, 0, len(m.removedentitlements))
-		for id := range m.removedentitlements {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgeContents:
-		ids := make([]ent.Value, 0, len(m.removedcontents))
-		for id := range m.removedcontents {
-			ids = append(ids, id)
-		}
-		return ids
-	}
-	return nil
-}
-
-// ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *UserMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 5)
-	if m.clearedpassword {
-		edges = append(edges, user.EdgePassword)
-	}
-	if m.clearedemail_tokens {
-		edges = append(edges, user.EdgeEmailTokens)
-	}
-	if m.clearedsessions {
-		edges = append(edges, user.EdgeSessions)
-	}
-	if m.clearedentitlements {
-		edges = append(edges, user.EdgeEntitlements)
-	}
-	if m.clearedcontents {
-		edges = append(edges, user.EdgeContents)
-	}
-	return edges
-}
-
-// EdgeCleared returns a boolean which indicates if the edge with the given name
-// was cleared in this mutation.
-func (m *UserMutation) EdgeCleared(name string) bool {
-	switch name {
-	case user.EdgePassword:
-		return m.clearedpassword
-	case user.EdgeEmailTokens:
-		return m.clearedemail_tokens
-	case user.EdgeSessions:
-		return m.clearedsessions
-	case user.EdgeEntitlements:
-		return m.clearedentitlements
-	case user.EdgeContents:
-		return m.clearedcontents
-	}
-	return false
-}
-
-// ClearEdge clears the value of the edge with the given name. It returns an error
-// if that edge is not defined in the schema.
-func (m *UserMutation) ClearEdge(name string) error {
-	switch name {
-	case user.EdgePassword:
-		m.ClearPassword()
-		return nil
-	}
-	return fmt.Errorf("unknown User unique edge %s", name)
-}
-
-// ResetEdge resets all changes to the edge with the given name in this mutation.
-// It returns an error if the edge is not defined in the schema.
-func (m *UserMutation) ResetEdge(name string) error {
-	switch name {
-	case user.EdgePassword:
-		m.ResetPassword()
-		return nil
-	case user.EdgeEmailTokens:
-		m.ResetEmailTokens()
-		return nil
-	case user.EdgeSessions:
-		m.ResetSessions()
-		return nil
-	case user.EdgeEntitlements:
-		m.ResetEntitlements()
-		return nil
-	case user.EdgeContents:
-		m.ResetContents()
-		return nil
-	}
-	return fmt.Errorf("unknown User edge %s", name)
+func (m *WebhookEventMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown WebhookEvent edge %s", name)
 }

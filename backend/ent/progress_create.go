@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/content"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/progress"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/user"
 )
 
 // ProgressCreate is the builder for creating a Progress entity.
@@ -56,9 +55,10 @@ func (_c *ProgressCreate) SetUpdatedAt(v time.Time) *ProgressCreate {
 	return _c
 }
 
-// SetUser sets the "user" edge to the User entity.
-func (_c *ProgressCreate) SetUser(v *User) *ProgressCreate {
-	return _c.SetUserID(v.ID)
+// SetID sets the "id" field.
+func (_c *ProgressCreate) SetID(v int64) *ProgressCreate {
+	_c.mutation.SetID(v)
+	return _c
 }
 
 // SetContent sets the "content" edge to the Content entity.
@@ -112,6 +112,11 @@ func (_c *ProgressCreate) check() error {
 	if _, ok := _c.mutation.UserID(); !ok {
 		return &ValidationError{Name: "user_id", err: errors.New(`ent: missing required field "Progress.user_id"`)}
 	}
+	if v, ok := _c.mutation.UserID(); ok {
+		if err := progress.UserIDValidator(v); err != nil {
+			return &ValidationError{Name: "user_id", err: fmt.Errorf(`ent: validator failed for field "Progress.user_id": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.ContentID(); !ok {
 		return &ValidationError{Name: "content_id", err: errors.New(`ent: missing required field "Progress.content_id"`)}
 	}
@@ -120,9 +125,6 @@ func (_c *ProgressCreate) check() error {
 	}
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "Progress.updated_at"`)}
-	}
-	if len(_c.mutation.UserIDs()) == 0 {
-		return &ValidationError{Name: "user", err: errors.New(`ent: missing required edge "Progress.user"`)}
 	}
 	if len(_c.mutation.ContentIDs()) == 0 {
 		return &ValidationError{Name: "content", err: errors.New(`ent: missing required edge "Progress.content"`)}
@@ -141,15 +143,29 @@ func (_c *ProgressCreate) sqlSave(ctx context.Context) (*Progress, error) {
 		}
 		return nil, err
 	}
+	if _spec.ID.Value != _node.ID {
+		id := _spec.ID.Value.(int64)
+		_node.ID = int64(id)
+	}
+	_c.mutation.id = &_node.ID
+	_c.mutation.done = true
 	return _node, nil
 }
 
 func (_c *ProgressCreate) createSpec() (*Progress, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Progress{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(progress.Table, nil)
+		_spec = sqlgraph.NewCreateSpec(progress.Table, sqlgraph.NewFieldSpec(progress.FieldID, field.TypeInt64))
 	)
 	_spec.OnConflict = _c.conflict
+	if id, ok := _c.mutation.ID(); ok {
+		_node.ID = id
+		_spec.ID.Value = id
+	}
+	if value, ok := _c.mutation.UserID(); ok {
+		_spec.SetField(progress.FieldUserID, field.TypeString, value)
+		_node.UserID = value
+	}
 	if value, ok := _c.mutation.Completed(); ok {
 		_spec.SetField(progress.FieldCompleted, field.TypeBool, value)
 		_node.Completed = value
@@ -158,27 +174,10 @@ func (_c *ProgressCreate) createSpec() (*Progress, *sqlgraph.CreateSpec) {
 		_spec.SetField(progress.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
 	}
-	if nodes := _c.mutation.UserIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   progress.UserTable,
-			Columns: []string{progress.UserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_node.UserID = nodes[0]
-		_spec.Edges = append(_spec.Edges, edge)
-	}
 	if nodes := _c.mutation.ContentIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
-			Inverse: false,
+			Inverse: true,
 			Table:   progress.ContentTable,
 			Columns: []string{progress.ContentColumn},
 			Bidi:    false,
@@ -268,17 +267,23 @@ func (u *ProgressUpsert) UpdateUpdatedAt() *ProgressUpsert {
 	return u
 }
 
-// UpdateNewValues updates the mutable fields using the new values that were set on create.
+// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
 //	client.Progress.Create().
 //		OnConflict(
 //			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(progress.FieldID)
+//			}),
 //		).
 //		Exec(ctx)
 func (u *ProgressUpsertOne) UpdateNewValues() *ProgressUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		if _, exists := u.create.mutation.ID(); exists {
+			s.SetIgnore(progress.FieldID)
+		}
 		if _, exists := u.create.mutation.UserID(); exists {
 			s.SetIgnore(progress.FieldUserID)
 		}
@@ -359,6 +364,24 @@ func (u *ProgressUpsertOne) ExecX(ctx context.Context) {
 	}
 }
 
+// Exec executes the UPSERT query and returns the inserted/updated ID.
+func (u *ProgressUpsertOne) ID(ctx context.Context) (id int64, err error) {
+	node, err := u.create.Save(ctx)
+	if err != nil {
+		return id, err
+	}
+	return node.ID, nil
+}
+
+// IDX is like ID, but panics if an error occurs.
+func (u *ProgressUpsertOne) IDX(ctx context.Context) int64 {
+	id, err := u.ID(ctx)
+	if err != nil {
+		panic(err)
+	}
+	return id
+}
+
 // ProgressCreateBulk is the builder for creating many Progress entities in bulk.
 type ProgressCreateBulk struct {
 	config
@@ -404,6 +427,11 @@ func (_c *ProgressCreateBulk) Save(ctx context.Context) ([]*Progress, error) {
 				}
 				if err != nil {
 					return nil, err
+				}
+				mutation.id = &nodes[i].ID
+				if specs[i].ID.Value != nil && nodes[i].ID == 0 {
+					id := specs[i].ID.Value.(int64)
+					nodes[i].ID = int64(id)
 				}
 				mutation.done = true
 				return nodes[i], nil
@@ -491,12 +519,18 @@ type ProgressUpsertBulk struct {
 //	client.Progress.Create().
 //		OnConflict(
 //			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(progress.FieldID)
+//			}),
 //		).
 //		Exec(ctx)
 func (u *ProgressUpsertBulk) UpdateNewValues() *ProgressUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
 		for _, b := range u.create.builders {
+			if _, exists := b.mutation.ID(); exists {
+				s.SetIgnore(progress.FieldID)
+			}
 			if _, exists := b.mutation.UserID(); exists {
 				s.SetIgnore(progress.FieldUserID)
 			}

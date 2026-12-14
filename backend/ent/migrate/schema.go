@@ -75,67 +75,27 @@ var (
 			},
 		},
 	}
-	// EmailTokensColumns holds the columns for the "email_tokens" table.
-	EmailTokensColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeString, Size: 2147483647},
-		{Name: "purpose", Type: field.TypeEnum, Enums: []string{"verify_email", "reset_password"}},
-		{Name: "token_hash", Type: field.TypeBytes, Unique: true},
-		{Name: "attempts", Type: field.TypeInt, Default: 0},
-		{Name: "expires_at", Type: field.TypeTime},
-		{Name: "used_at", Type: field.TypeTime, Nullable: true},
-		{Name: "created_at", Type: field.TypeTime},
-		{Name: "user_id", Type: field.TypeString, Size: 2147483647},
-	}
-	// EmailTokensTable holds the schema information for the "email_tokens" table.
-	EmailTokensTable = &schema.Table{
-		Name:       "email_tokens",
-		Columns:    EmailTokensColumns,
-		PrimaryKey: []*schema.Column{EmailTokensColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "email_tokens_users_email_tokens",
-				Columns:    []*schema.Column{EmailTokensColumns[7]},
-				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.Cascade,
-			},
-		},
-		Indexes: []*schema.Index{
-			{
-				Name:    "email_tokens_user",
-				Unique:  false,
-				Columns: []*schema.Column{EmailTokensColumns[7], EmailTokensColumns[1], EmailTokensColumns[6]},
-			},
-		},
-	}
 	// EntitlementsColumns holds the columns for the "entitlements" table.
 	EntitlementsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString, Size: 2147483647},
+		{Name: "user_id", Type: field.TypeString, Size: 2147483647},
 		{Name: "tier", Type: field.TypeString, Size: 2147483647},
 		{Name: "source", Type: field.TypeString, Size: 2147483647},
 		{Name: "source_ref", Type: field.TypeString, Nullable: true, Size: 2147483647},
 		{Name: "starts_at", Type: field.TypeTime},
 		{Name: "ends_at", Type: field.TypeTime, Nullable: true},
 		{Name: "created_at", Type: field.TypeTime},
-		{Name: "user_id", Type: field.TypeString, Size: 2147483647},
 	}
 	// EntitlementsTable holds the schema information for the "entitlements" table.
 	EntitlementsTable = &schema.Table{
 		Name:       "entitlements",
 		Columns:    EntitlementsColumns,
 		PrimaryKey: []*schema.Column{EntitlementsColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "entitlements_users_entitlements",
-				Columns:    []*schema.Column{EntitlementsColumns[7]},
-				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.Cascade,
-			},
-		},
 		Indexes: []*schema.Index{
 			{
 				Name:    "entitlements_user",
 				Unique:  false,
-				Columns: []*schema.Column{EntitlementsColumns[7]},
+				Columns: []*schema.Column{EntitlementsColumns[1]},
 			},
 		},
 	}
@@ -150,135 +110,74 @@ var (
 		Columns:    InvitesColumns,
 		PrimaryKey: []*schema.Column{InvitesColumns[0]},
 	}
-	// LoginThrottleColumns holds the columns for the "login_throttle" table.
-	LoginThrottleColumns = []*schema.Column{
-		{Name: "key", Type: field.TypeBytes},
-		{Name: "failures", Type: field.TypeInt},
-		{Name: "last_failed_at", Type: field.TypeTime},
-		{Name: "locked_until", Type: field.TypeTime, Nullable: true},
+	// MemberColumns holds the columns for the "member" table.
+	MemberColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 2147483647},
+		{Name: "created_at", Type: field.TypeTime},
 	}
-	// LoginThrottleTable holds the schema information for the "login_throttle" table.
-	LoginThrottleTable = &schema.Table{
-		Name:       "login_throttle",
-		Columns:    LoginThrottleColumns,
-		PrimaryKey: []*schema.Column{LoginThrottleColumns[0]},
-	}
-	// PasswordCredentialsColumns holds the columns for the "password_credentials" table.
-	PasswordCredentialsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true},
-		{Name: "hash", Type: field.TypeString, Size: 2147483647},
-		{Name: "updated_at", Type: field.TypeTime},
-		{Name: "user_id", Type: field.TypeString, Unique: true, Size: 2147483647},
-	}
-	// PasswordCredentialsTable holds the schema information for the "password_credentials" table.
-	PasswordCredentialsTable = &schema.Table{
-		Name:       "password_credentials",
-		Columns:    PasswordCredentialsColumns,
-		PrimaryKey: []*schema.Column{PasswordCredentialsColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "password_credentials_users_password",
-				Columns:    []*schema.Column{PasswordCredentialsColumns[3]},
-				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.Cascade,
-			},
-		},
+	// MemberTable holds the schema information for the "member" table.
+	MemberTable = &schema.Table{
+		Name:       "member",
+		Columns:    MemberColumns,
+		PrimaryKey: []*schema.Column{MemberColumns[0]},
 	}
 	// ProgressColumns holds the columns for the "progress" table.
 	ProgressColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "user_id", Type: field.TypeString, Size: 2147483647},
 		{Name: "completed", Type: field.TypeBool, Default: false},
 		{Name: "updated_at", Type: field.TypeTime},
-		{Name: "user_id", Type: field.TypeString, Size: 2147483647},
 		{Name: "content_id", Type: field.TypeString, Size: 2147483647},
 	}
 	// ProgressTable holds the schema information for the "progress" table.
 	ProgressTable = &schema.Table{
 		Name:       "progress",
 		Columns:    ProgressColumns,
-		PrimaryKey: []*schema.Column{ProgressColumns[2], ProgressColumns[3]},
+		PrimaryKey: []*schema.Column{ProgressColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "progress_users_user",
-				Columns:    []*schema.Column{ProgressColumns[2]},
-				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.Cascade,
-			},
-			{
-				Symbol:     "progress_content_content",
-				Columns:    []*schema.Column{ProgressColumns[3]},
+				Symbol:     "progress_content_progress",
+				Columns:    []*schema.Column{ProgressColumns[4]},
 				RefColumns: []*schema.Column{ContentColumns[0]},
-				OnDelete:   schema.Cascade,
-			},
-		},
-	}
-	// SessionsColumns holds the columns for the "sessions" table.
-	SessionsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeString, Size: 2147483647},
-		{Name: "token_hash", Type: field.TypeBytes, Unique: true},
-		{Name: "created_at", Type: field.TypeTime},
-		{Name: "last_seen_at", Type: field.TypeTime},
-		{Name: "expires_at", Type: field.TypeTime},
-		{Name: "absolute_expires_at", Type: field.TypeTime},
-		{Name: "last_auth_at", Type: field.TypeTime, Nullable: true},
-		{Name: "user_agent", Type: field.TypeString, Nullable: true, Size: 2147483647},
-		{Name: "ip_hash", Type: field.TypeString, Nullable: true, Size: 2147483647},
-		{Name: "user_id", Type: field.TypeString, Size: 2147483647},
-	}
-	// SessionsTable holds the schema information for the "sessions" table.
-	SessionsTable = &schema.Table{
-		Name:       "sessions",
-		Columns:    SessionsColumns,
-		PrimaryKey: []*schema.Column{SessionsColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "sessions_users_sessions",
-				Columns:    []*schema.Column{SessionsColumns[9]},
-				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "sessions_user",
-				Unique:  false,
-				Columns: []*schema.Column{SessionsColumns[9]},
-			},
-			{
-				Name:    "sessions_expiry",
-				Unique:  false,
-				Columns: []*schema.Column{SessionsColumns[4]},
+				Name:    "progress_user_content",
+				Unique:  true,
+				Columns: []*schema.Column{ProgressColumns[1], ProgressColumns[4]},
 			},
 		},
 	}
-	// UsersColumns holds the columns for the "users" table.
-	UsersColumns = []*schema.Column{
+	// WebhookEventColumns holds the columns for the "webhook_event" table.
+	WebhookEventColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString, Size: 2147483647},
-		{Name: "email", Type: field.TypeString, Size: 2147483647},
-		{Name: "email_norm", Type: field.TypeString, Unique: true, Size: 2147483647},
-		{Name: "email_verified_at", Type: field.TypeTime, Nullable: true},
-		{Name: "name", Type: field.TypeString, Nullable: true, Size: 2147483647},
-		{Name: "created_at", Type: field.TypeTime},
-		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "received_at", Type: field.TypeTime},
 	}
-	// UsersTable holds the schema information for the "users" table.
-	UsersTable = &schema.Table{
-		Name:       "users",
-		Columns:    UsersColumns,
-		PrimaryKey: []*schema.Column{UsersColumns[0]},
+	// WebhookEventTable holds the schema information for the "webhook_event" table.
+	WebhookEventTable = &schema.Table{
+		Name:       "webhook_event",
+		Columns:    WebhookEventColumns,
+		PrimaryKey: []*schema.Column{WebhookEventColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "webhook_event_received",
+				Unique:  false,
+				Columns: []*schema.Column{WebhookEventColumns[1]},
+			},
+		},
 	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		AuditLogTable,
 		ContentTable,
 		EmailSendsTable,
-		EmailTokensTable,
 		EntitlementsTable,
 		InvitesTable,
-		LoginThrottleTable,
-		PasswordCredentialsTable,
+		MemberTable,
 		ProgressTable,
-		SessionsTable,
-		UsersTable,
+		WebhookEventTable,
 	}
 )
 
@@ -295,37 +194,20 @@ func init() {
 	EmailSendsTable.Annotation = &entsql.Annotation{
 		Table: "email_sends",
 	}
-	EmailTokensTable.ForeignKeys[0].RefTable = UsersTable
-	EmailTokensTable.Annotation = &entsql.Annotation{
-		Table: "email_tokens",
-	}
-	EmailTokensTable.Annotation.Checks = map[string]string{
-		"email_tokens_purpose_check": "purpose IN ('verify_email', 'reset_password')",
-	}
-	EntitlementsTable.ForeignKeys[0].RefTable = UsersTable
 	EntitlementsTable.Annotation = &entsql.Annotation{
 		Table: "entitlements",
 	}
 	InvitesTable.Annotation = &entsql.Annotation{
 		Table: "invites",
 	}
-	LoginThrottleTable.Annotation = &entsql.Annotation{
-		Table: "login_throttle",
+	MemberTable.Annotation = &entsql.Annotation{
+		Table: "member",
 	}
-	PasswordCredentialsTable.ForeignKeys[0].RefTable = UsersTable
-	PasswordCredentialsTable.Annotation = &entsql.Annotation{
-		Table: "password_credentials",
-	}
-	ProgressTable.ForeignKeys[0].RefTable = UsersTable
-	ProgressTable.ForeignKeys[1].RefTable = ContentTable
+	ProgressTable.ForeignKeys[0].RefTable = ContentTable
 	ProgressTable.Annotation = &entsql.Annotation{
 		Table: "progress",
 	}
-	SessionsTable.ForeignKeys[0].RefTable = UsersTable
-	SessionsTable.Annotation = &entsql.Annotation{
-		Table: "sessions",
-	}
-	UsersTable.Annotation = &entsql.Annotation{
-		Table: "users",
+	WebhookEventTable.Annotation = &entsql.Annotation{
+		Table: "webhook_event",
 	}
 }

@@ -13,7 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/content"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/predicate"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/user"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/progress"
 )
 
 // ContentUpdate is the builder for updating Content entities.
@@ -200,19 +200,19 @@ func (_u *ContentUpdate) AddSortOrder(v int) *ContentUpdate {
 	return _u
 }
 
-// AddUserIDs adds the "users" edge to the User entity by IDs.
-func (_u *ContentUpdate) AddUserIDs(ids ...string) *ContentUpdate {
-	_u.mutation.AddUserIDs(ids...)
+// AddProgresIDs adds the "progress" edge to the Progress entity by IDs.
+func (_u *ContentUpdate) AddProgresIDs(ids ...int64) *ContentUpdate {
+	_u.mutation.AddProgresIDs(ids...)
 	return _u
 }
 
-// AddUsers adds the "users" edges to the User entity.
-func (_u *ContentUpdate) AddUsers(v ...*User) *ContentUpdate {
-	ids := make([]string, len(v))
+// AddProgress adds the "progress" edges to the Progress entity.
+func (_u *ContentUpdate) AddProgress(v ...*Progress) *ContentUpdate {
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.AddUserIDs(ids...)
+	return _u.AddProgresIDs(ids...)
 }
 
 // Mutation returns the ContentMutation object of the builder.
@@ -220,25 +220,25 @@ func (_u *ContentUpdate) Mutation() *ContentMutation {
 	return _u.mutation
 }
 
-// ClearUsers clears all "users" edges to the User entity.
-func (_u *ContentUpdate) ClearUsers() *ContentUpdate {
-	_u.mutation.ClearUsers()
+// ClearProgress clears all "progress" edges to the Progress entity.
+func (_u *ContentUpdate) ClearProgress() *ContentUpdate {
+	_u.mutation.ClearProgress()
 	return _u
 }
 
-// RemoveUserIDs removes the "users" edge to User entities by IDs.
-func (_u *ContentUpdate) RemoveUserIDs(ids ...string) *ContentUpdate {
-	_u.mutation.RemoveUserIDs(ids...)
+// RemoveProgresIDs removes the "progress" edge to Progress entities by IDs.
+func (_u *ContentUpdate) RemoveProgresIDs(ids ...int64) *ContentUpdate {
+	_u.mutation.RemoveProgresIDs(ids...)
 	return _u
 }
 
-// RemoveUsers removes "users" edges to User entities.
-func (_u *ContentUpdate) RemoveUsers(v ...*User) *ContentUpdate {
-	ids := make([]string, len(v))
+// RemoveProgress removes "progress" edges to Progress entities.
+func (_u *ContentUpdate) RemoveProgress(v ...*Progress) *ContentUpdate {
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.RemoveUserIDs(ids...)
+	return _u.RemoveProgresIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -340,61 +340,49 @@ func (_u *ContentUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.AddedSortOrder(); ok {
 		_spec.AddField(content.FieldSortOrder, field.TypeInt, value)
 	}
-	if _u.mutation.UsersCleared() {
+	if _u.mutation.ProgressCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
-			Inverse: true,
-			Table:   content.UsersTable,
-			Columns: content.UsersPrimaryKey,
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   content.ProgressTable,
+			Columns: []string{content.ProgressColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(progress.FieldID, field.TypeInt64),
 			},
 		}
-		createE := &ProgressCreate{config: _u.config, mutation: newProgressMutation(_u.config, OpCreate)}
-		createE.defaults()
-		_, specE := createE.createSpec()
-		edge.Target.Fields = specE.Fields
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.RemovedUsersIDs(); len(nodes) > 0 && !_u.mutation.UsersCleared() {
+	if nodes := _u.mutation.RemovedProgressIDs(); len(nodes) > 0 && !_u.mutation.ProgressCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
-			Inverse: true,
-			Table:   content.UsersTable,
-			Columns: content.UsersPrimaryKey,
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   content.ProgressTable,
+			Columns: []string{content.ProgressColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(progress.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		createE := &ProgressCreate{config: _u.config, mutation: newProgressMutation(_u.config, OpCreate)}
-		createE.defaults()
-		_, specE := createE.createSpec()
-		edge.Target.Fields = specE.Fields
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.UsersIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.ProgressIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
-			Inverse: true,
-			Table:   content.UsersTable,
-			Columns: content.UsersPrimaryKey,
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   content.ProgressTable,
+			Columns: []string{content.ProgressColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(progress.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		createE := &ProgressCreate{config: _u.config, mutation: newProgressMutation(_u.config, OpCreate)}
-		createE.defaults()
-		_, specE := createE.createSpec()
-		edge.Target.Fields = specE.Fields
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -588,19 +576,19 @@ func (_u *ContentUpdateOne) AddSortOrder(v int) *ContentUpdateOne {
 	return _u
 }
 
-// AddUserIDs adds the "users" edge to the User entity by IDs.
-func (_u *ContentUpdateOne) AddUserIDs(ids ...string) *ContentUpdateOne {
-	_u.mutation.AddUserIDs(ids...)
+// AddProgresIDs adds the "progress" edge to the Progress entity by IDs.
+func (_u *ContentUpdateOne) AddProgresIDs(ids ...int64) *ContentUpdateOne {
+	_u.mutation.AddProgresIDs(ids...)
 	return _u
 }
 
-// AddUsers adds the "users" edges to the User entity.
-func (_u *ContentUpdateOne) AddUsers(v ...*User) *ContentUpdateOne {
-	ids := make([]string, len(v))
+// AddProgress adds the "progress" edges to the Progress entity.
+func (_u *ContentUpdateOne) AddProgress(v ...*Progress) *ContentUpdateOne {
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.AddUserIDs(ids...)
+	return _u.AddProgresIDs(ids...)
 }
 
 // Mutation returns the ContentMutation object of the builder.
@@ -608,25 +596,25 @@ func (_u *ContentUpdateOne) Mutation() *ContentMutation {
 	return _u.mutation
 }
 
-// ClearUsers clears all "users" edges to the User entity.
-func (_u *ContentUpdateOne) ClearUsers() *ContentUpdateOne {
-	_u.mutation.ClearUsers()
+// ClearProgress clears all "progress" edges to the Progress entity.
+func (_u *ContentUpdateOne) ClearProgress() *ContentUpdateOne {
+	_u.mutation.ClearProgress()
 	return _u
 }
 
-// RemoveUserIDs removes the "users" edge to User entities by IDs.
-func (_u *ContentUpdateOne) RemoveUserIDs(ids ...string) *ContentUpdateOne {
-	_u.mutation.RemoveUserIDs(ids...)
+// RemoveProgresIDs removes the "progress" edge to Progress entities by IDs.
+func (_u *ContentUpdateOne) RemoveProgresIDs(ids ...int64) *ContentUpdateOne {
+	_u.mutation.RemoveProgresIDs(ids...)
 	return _u
 }
 
-// RemoveUsers removes "users" edges to User entities.
-func (_u *ContentUpdateOne) RemoveUsers(v ...*User) *ContentUpdateOne {
-	ids := make([]string, len(v))
+// RemoveProgress removes "progress" edges to Progress entities.
+func (_u *ContentUpdateOne) RemoveProgress(v ...*Progress) *ContentUpdateOne {
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.RemoveUserIDs(ids...)
+	return _u.RemoveProgresIDs(ids...)
 }
 
 // Where appends a list predicates to the ContentUpdate builder.
@@ -758,61 +746,49 @@ func (_u *ContentUpdateOne) sqlSave(ctx context.Context) (_node *Content, err er
 	if value, ok := _u.mutation.AddedSortOrder(); ok {
 		_spec.AddField(content.FieldSortOrder, field.TypeInt, value)
 	}
-	if _u.mutation.UsersCleared() {
+	if _u.mutation.ProgressCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
-			Inverse: true,
-			Table:   content.UsersTable,
-			Columns: content.UsersPrimaryKey,
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   content.ProgressTable,
+			Columns: []string{content.ProgressColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(progress.FieldID, field.TypeInt64),
 			},
 		}
-		createE := &ProgressCreate{config: _u.config, mutation: newProgressMutation(_u.config, OpCreate)}
-		createE.defaults()
-		_, specE := createE.createSpec()
-		edge.Target.Fields = specE.Fields
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.RemovedUsersIDs(); len(nodes) > 0 && !_u.mutation.UsersCleared() {
+	if nodes := _u.mutation.RemovedProgressIDs(); len(nodes) > 0 && !_u.mutation.ProgressCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
-			Inverse: true,
-			Table:   content.UsersTable,
-			Columns: content.UsersPrimaryKey,
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   content.ProgressTable,
+			Columns: []string{content.ProgressColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(progress.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		createE := &ProgressCreate{config: _u.config, mutation: newProgressMutation(_u.config, OpCreate)}
-		createE.defaults()
-		_, specE := createE.createSpec()
-		edge.Target.Fields = specE.Fields
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.UsersIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.ProgressIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
-			Inverse: true,
-			Table:   content.UsersTable,
-			Columns: content.UsersPrimaryKey,
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   content.ProgressTable,
+			Columns: []string{content.ProgressColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(progress.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		createE := &ProgressCreate{config: _u.config, mutation: newProgressMutation(_u.config, OpCreate)}
-		createE.defaults()
-		_, specE := createE.createSpec()
-		edge.Target.Fields = specE.Fields
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_node = &Content{config: _u.config}

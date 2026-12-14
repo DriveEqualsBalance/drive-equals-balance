@@ -10,7 +10,6 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/entitlement"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/user"
 )
 
 // Entitlement is the model entity for the Entitlement schema.
@@ -31,31 +30,8 @@ type Entitlement struct {
 	// NULL = no expiry
 	EndsAt *time.Time `json:"ends_at,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
-	CreatedAt time.Time `json:"created_at,omitempty"`
-	// Edges holds the relations/edges for other nodes in the graph.
-	// The values are being populated by the EntitlementQuery when eager-loading is set.
-	Edges        EntitlementEdges `json:"edges"`
+	CreatedAt    time.Time `json:"created_at,omitempty"`
 	selectValues sql.SelectValues
-}
-
-// EntitlementEdges holds the relations/edges for other nodes in the graph.
-type EntitlementEdges struct {
-	// User holds the value of the user edge.
-	User *User `json:"user,omitempty"`
-	// loadedTypes holds the information for reporting if a
-	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [1]bool
-}
-
-// UserOrErr returns the User value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e EntitlementEdges) UserOrErr() (*User, error) {
-	if e.User != nil {
-		return e.User, nil
-	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: user.Label}
-	}
-	return nil, &NotLoadedError{edge: "user"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -143,11 +119,6 @@ func (_m *Entitlement) assignValues(columns []string, values []any) error {
 // This includes values selected through modifiers, order, etc.
 func (_m *Entitlement) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
-}
-
-// QueryUser queries the "user" edge of the Entitlement entity.
-func (_m *Entitlement) QueryUser() *UserQuery {
-	return NewEntitlementClient(_m.config).QueryUser(_m)
 }
 
 // Update returns a builder for updating this Entitlement.

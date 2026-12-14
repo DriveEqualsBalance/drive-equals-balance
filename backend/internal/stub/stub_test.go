@@ -30,7 +30,6 @@ func TestStubServesTheWholeContract(t *testing.T) {
 	s := New("deb_session")
 	h := s.Handler("http://localhost:3000")
 	bodies := map[string]string{
-		"PATCH /api/account":       `{"name":"Sam"}`,
 		"PUT /api/progress/{slug}": `{"completed":true}`,
 	}
 	for _, rt := range api.Routes(s) {
