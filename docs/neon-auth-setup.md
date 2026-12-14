@@ -1,0 +1,136 @@
+# Neon Auth setup guide
+
+You do this part yourself, in Vercel, Neon, Google Cloud, Resend and the Vercel Firewall. Nothing here is automated, and nobody else has your logins. The build tasks that need a real Neon branch or Google client wait for sections 1 to 4. Work through the sections in order.
+
+Console wording below follows Neon's docs as of 2026-12-14 (<https://neon.com/docs/auth/overview>, `/guides/setup-oauth`, `/guides/webhooks`, `/production-checklist`, `/branching-authentication`). Neon changes its console often. Where the docs don't name a button, this guide describes the setting instead. If a label differs from what you see, go by the description.
+
+**Secrets rule.** Secret values (the Resend key, the Google client secret, cookie secret, any Neon API key) go only in the Vercel dashboard, the Neon console, or git-ignored `.env.local` files. Never paste them into chat, a commit, or an issue. This guide lists variable names only.
+
+## Variable names used by this work
+
+| Where | Variable | What it is |
+|---|---|---|
+| web (Next.js) | `NEON_AUTH_BASE_URL` | The branch's Auth URL. |
+| web (Next.js) | `NEON_AUTH_COOKIE_SECRET` | A long random string that signs the session cookie. Required by `@neon/auth`'s Next.js guide. Generate one yourself (for example `openssl rand -base64 32`); use a different one per environment. |
+| api (Go) | `NEON_AUTH_BASE_URL` | Same value as the web service for that branch. Go uses it to find the signing keys and to check tokens. |
+| api (Go) | `DATABASE_URL` | Pooled Postgres connection string for the same Neon branch. |
+| api (Go) | `RESEND_API_KEY` | Sending-only Resend key (already used by the API). |
+| api (Go) | `SIGNUP_MODE` | `open` or `invite` (already used by the API). |
+| api (Go) | `MAIL_MODE`, `MAIL_FROM` | Already used by the API today for Resend (see `backend/README.md`). Unchanged. |
+| Vercel (set by the Neon integration) | `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Pooled and direct connection strings. |
+
+Local files, both git-ignored (the repo's `.gitignore` has `*.local`, which covers them):
+
+- `.env.local` in the repo root, read by Next.
+- `backend/.env.local`, read by Go (it can start from `backend/.env.example`).
+
+---
+
+## 1. Add Neon to the Vercel project
+
+1. Open the Vercel dashboard and choose this project.
+2. Go to the **Storage** tab (or **Integrations**, then the **Marketplace**) and add **Neon** (Postgres). Follow the prompts to create a new Neon project, or connect an existing one. Pick an AWS region (Neon Auth is AWS only).
+3. When asked which environments to connect, tick **Production** and **Preview** (Development is optional, see section 2).
+4. In the Neon integration settings, turn on creating **a database branch for each preview deployment** (the integration describes this as a branch per preview).
+5. Open the project's **Settings**, then **Environment Variables**. Check that `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` exist for **Production** and for **Preview**. Don't reveal or copy the values.
+
+**You're done when** the Vercel environment variables page shows `DATABASE_URL` and `DATABASE_URL_UNPOOLED` for both Production and Preview, and the Neon console lists your project with a `main` (production) branch.
+
+## 2. Enable Neon Auth and make a `dev` branch
+
+1. Open the Neon console (<https://console.neon.tech>) and choose the project the integration created.
+2. On the project's **Branches** page, create a branch named `dev` from your production branch.
+3. Choose the **production** branch first. Open the **Better Auth** page and click **Enable Auth**.
+4. Still on that branch, go to **Settings**, then **Better Auth**, then **Project Info**, and copy the **Auth URL**. That is that branch's `NEON_AUTH_BASE_URL`. Keep it somewhere private for now.
+5. Switch to the `dev` branch and do the same: enable Auth if it isn't on already, then copy its **Auth URL**. Each branch has its own URL, its own users and its own keys.
+6. Put `NEON_AUTH_BASE_URL` for production into the project's Vercel environment variables for **Production**, for both the web and api services (a variable on the project is visible to both). Preview branches get their own value from the Neon branch; how that is wired is settled in Task 1 (the spike), not here.
+7. Add `NEON_AUTH_COOKIE_SECRET` in Vercel for Production and Preview (a new random value for each). Add `SIGNUP_MODE` (`open` or `invite`) and `RESEND_API_KEY` for the api service if they aren't already there.
+8. On your own computer, create two files (both are git-ignored):
+   - `.env.local` in the repo root, with these names: `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`.
+   - `backend/.env.local`, with these names: `NEON_AUTH_BASE_URL`, `DATABASE_URL`, `SIGNUP_MODE`. Add `RESEND_API_KEY` only if you want to test real sending locally.
+   Fill in the `dev` branch's values: the dev Auth URL, the dev branch's pooled connection string (from the branch's **Connect** button in the Neon console), and a new random cookie secret.
+9. Check git ignores them: run `git status` in the repo. Neither file should be listed.
+
+**You're done when** you have an Auth URL for production and for `dev`, both `.env.local` files exist with every name above filled in, and `git status` doesn't show them.
+
+## 3. Auth settings on each branch
+
+Repeat on the production branch and on the `dev` branch (Neon's auth settings are per branch, and new branches copy their parent's settings when created).
+
+1. In the Neon console choose the branch, then go to **Settings**, then **Better Auth**.
+2. Sign-in methods: turn **on** magic link (sign-in link by email) and Google. Turn **off** email and password. Neon's docs don't name these switches, so look for the sign-in methods or authentication methods settings and switch off anything that isn't Magic Link or Google. Email codes (6 digits) stay off too, because the sign-in page doesn't use them.
+3. Link lifetime: if the console offers a setting for how long a sign-in link lasts, set it to **15 minutes** (the email says how many minutes). If you can't find one, leave Neon's default and note the number it shows; the sign-in page copy will be adjusted to match.
+4. Trusted domains (where Neon may send people back to after sign-in):
+   - `dev` branch: add `http://localhost:3000`.
+   - Production branch: add your production domain, for example `https://www.example.com` (use your real one, with `https://`). Don't add localhost here. On production also turn off **Allow Localhost** if you see that setting.
+   - Neon's docs say a branch's trusted domains and redirect URLs are set in that branch's Auth configuration and point to Neon's API for adding one. If you don't see a trusted-domains field in the console, say so and we'll add it through Neon's API instead.
+5. Preview branches: Vercel previews use their own `*.vercel.app` addresses, not a custom domain. Neon can't trust a wildcard like `*.vercel.app`. So each preview Neon branch must trust exactly that git branch's **branch URL** (Vercel's `VERCEL_BRANCH_URL`, stable for the life of the git branch, for example `my-branch-yourproject.vercel.app`; it is not the per-commit URL). A later task may add this automatically; until then, for each preview you want to sign in on, add that branch URL as a trusted domain on its Neon branch by hand. Sign-in on a per-commit preview URL will show Neon's untrusted-origin error; that is expected.
+
+**You're done when** each of production and `dev` shows magic link and Google as the only sign-in methods, email and password is off, and the trusted domain list on `dev` is `http://localhost:3000` and on production is your production domain only.
+
+## 4. Google Cloud OAuth client
+
+Neon starts with shared Google keys marked **Shared keys**. They are for development only, so production needs your own client.
+
+1. Open Google Cloud Console (<https://console.cloud.google.com>) and choose or create a project for this site.
+2. Go to **APIs & Services**, then **OAuth consent screen**. Fill in the app name, user support email and developer contact email. Under **Authorized domains** add your production domain. Add only the basic scopes `openid`, `email` and `profile` (Neon's docs don't list scopes, these are the usual ones; don't add anything sensitive). While the app is in **Testing** status only listed test users can sign in, so before launch move it to **In production** (publish it).
+3. Go to **Credentials**, then **Create credentials**, then **OAuth client ID**. Application type: **Web application**. Name it something like "Neon Auth".
+4. In Neon, open the branch (production first), **Settings**, **Auth**, and under **OAuth providers** start adding or configuring Google. The dialog shows the **authorization callback URL**; copy it from there. It has the form `{NEON_AUTH_BASE_URL}/callback/google` (no extra slash before `/callback`).
+5. Back in Google, under **Authorized redirect URIs**, add that URL. Add one for **every Neon branch you sign in on** (production, `dev`, and any preview you test Google on; each branch has its own URL). If Google asks for **Authorized JavaScript origins**, add your production domain, and `http://localhost:3000` for dev.
+6. Click **Create** in Google. Copy the **Client ID** and **Client secret** into the Neon dialog (Client ID and Client Secret fields). Click **Add** (or **Update**). Don't paste the secret anywhere else.
+7. If the Google row still says **Shared keys**, you can't switch it in the console. Open the provider's **⋮** menu, choose **Remove Google**, confirm, then **Add OAuth provider**, choose Google and enter your credentials. Do this before launch, because Google sign-in is off between the two steps.
+8. Do the same on the `dev` branch (new branches copy their parent's OAuth settings as of when they were created, so check it shows your client, not shared keys).
+
+**You're done when** the Google row on production and `dev` no longer shows **Shared keys**, and every branch's callback URL is listed under the client's Authorized redirect URIs in Google.
+
+## 5. Resend sending domain
+
+The API already sends mail through Resend (`backend/internal/mail/resend.go`), from the address in `MAIL_FROM` (for example `Drive Equals Balance <no-reply@your-domain>`). Sign-in emails reuse this.
+
+1. Look at the value of `MAIL_FROM` in Vercel's environment variables for the api service (it is the part after the `@`) and note the domain.
+2. Open Resend (<https://resend.com>), go to **Domains**, and find that domain.
+3. Check its status is **Verified** (SPF and DKIM rows green). If not, add the DNS records Resend shows at your DNS provider and click **Verify**.
+4. Check `RESEND_API_KEY` in Vercel is a **sending-only** key. If it's missing, create one under **API Keys** with the **Sending access** permission and add it in Vercel for Production and Preview.
+
+**You're done when** Resend shows your domain as Verified, and `MAIL_MODE=resend`, `MAIL_FROM` and `RESEND_API_KEY` are set in Vercel for Production and Preview.
+
+## 6. Webhooks (production and each preview branch, not dev)
+
+Neon calls the Go API to send the sign-in email (so it goes out branded through Resend instead of Neon's template). The `dev` branch skips this: Neon can't reach localhost, so dev uses Neon's built-in emails.
+
+For production, and again for each preview Neon branch you want branded emails on:
+
+1. In the Neon console choose the branch, then **Settings**, then **Better Auth**, then **Webhooks**.
+2. Turn on webhook delivery.
+3. **Webhook URL**: `https://<host>/api/webhooks/neon`, where `<host>` is your production domain, or for a preview that git branch's branch URL (the same one you trusted in section 3). It must be `https` with a real domain name. Neon rejects IP addresses, localhost and `neon.com` hosts, and it doesn't follow redirects, so give the final address (the path above, with no trailing slash).
+4. Events to tick:
+   - `send.magic_link` always.
+   - `user.before_create` only if `SIGNUP_MODE=invite` for that environment. With `open`, leave it off.
+5. Leave the per-attempt timeout at its default (5 seconds) unless Task 5 tells you otherwise.
+6. Click **Save**.
+
+Good to know:
+
+- Neon retries failed deliveries up to 3 times immediately, with the same event id; the API sends only one email per event.
+- If delivery fails, the member sees an error saying the email couldn't be sent, and nobody else is told. Neon has no test button, no event log and no redelivery, so you check it by really signing in.
+- On previews, Vercel Deployment Protection can block Neon's calls. Task 1 checks how to get around that; if a preview webhook returns an authentication page, that is why.
+
+**You're done when** production shows webhooks on with the URL `https://<your production domain>/api/webhooks/neon` and the right events saved, and the same is true for each preview you plan to test (the preview ones can wait until Task 1 or later).
+
+## 7. Vercel Firewall rate limit on sending links
+
+1. In the Vercel dashboard open the project, then **Firewall** (under **Security** or **Settings**), then **Configure**, then add a new **Custom Rule** (rate limiting).
+2. Name it "Limit sign-in link requests".
+3. Condition: **Request Path** equals `/auth/sign-in/magic-link` (confirmed after the spike, Task 1; if Task 1 changes the path, use the new one).
+4. Rate limit: **Fixed window**, **10 minutes**, **5 requests**, keyed by **IP address**.
+5. When the limit is exceeded: **Deny**, response status **429**.
+6. Save the rule and publish the changes (Vercel's firewall rules need an explicit publish or review step).
+
+**You're done when** the rule appears in the project's Firewall list as active, with path `/auth/sign-in/magic-link` (confirmed after the spike, Task 1), 5 requests per 10 minutes per IP, and action Deny with 429.
+
+---
+
+## Order and what each later task needs
+
+- Tasks 2 to 8 can proceed on local Postgres with test keys while you do this.
+- Tasks 1, 9 and 10 need sections 1 to 4 done. Tell the build when they are done (never include secret values).
