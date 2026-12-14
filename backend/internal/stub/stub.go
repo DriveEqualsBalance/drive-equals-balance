@@ -3,12 +3,15 @@
 // the real server (Origin check, 401 for unknown routes and so on).
 //
 // Error cases: send the header X-Stub-Scenario: <error code> on any request (see Scenarios).
-// Any value of the stub's cookie counts as signed in. (The password routes are gone; Task 6 moves
-// the stub to fake Neon tokens.)
+// Identity: send "Authorization: Bearer stub:u_demo" to be the demo member; any other token, or
+// none, is no identity (the real API reads only a Neon JWT from that header, and never a cookie).
+// The stub verifies no signatures, so it must never run in production (see Guard).
 package stub
 
 import (
+	"errors"
 	"net/http"
+	"strings"
 	"sync"
 	"time"
 
@@ -32,10 +35,22 @@ var Scenarios = map[string]func(http.ResponseWriter){
 	"unavailable":            api.Unavailable,
 }
 
+// DemoToken is the bearer token that signs in as the demo member.
+const DemoToken = "stub:" + demoID
+
+const demoID = "u_demo"
+
+// Guard refuses to run the stub in production: it accepts a made-up token as identity.
+func Guard(getenv func(string) string) error {
+	if getenv("VERCEL_ENV") == "production" || getenv("APP_ENV") == "production" {
+		return errors.New("stub mode fakes authentication and must not run in production")
+	}
+	return nil
+}
+
 // Server is the stub. Its state (name, progress) is in memory and shared by every caller.
 type Server struct {
-	cookie string // any value of this cookie means signed in
-	now    func() time.Time
+	now func() time.Time
 
 	mu       sync.Mutex
 	email    string
@@ -44,15 +59,20 @@ type Server struct {
 }
 
 // New returns a stub server.
-func New(cookieName string) *Server {
+func New() *Server {
+	s := &Server{now: time.Now}
+	s.reset()
+	return s
+}
+
+// reset puts the demo member back to a fresh state.
+func (s *Server) reset() {
 	name := "Sam Rider"
-	return &Server{
-		cookie:   cookieName,
-		now:      time.Now,
-		email:    "rider@example.com",
-		name:     &name,
-		progress: map[string]time.Time{},
-	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.email = "rider@example.com"
+	s.name = &name
+	s.progress = map[string]time.Time{}
 }
 
 // Handler returns the full /api handler.
@@ -64,12 +84,14 @@ func (s *Server) Handler(publicOrigin string) http.Handler {
 	})
 }
 
-// Resolve implements api.SessionResolver: any value of the stub's cookie means signed in, just now.
+// Resolve implements api.SessionResolver: "Authorization: Bearer stub:u_demo" is the demo member;
+// anything else is no identity.
 func (s *Server) Resolve(_ http.ResponseWriter, r *http.Request) *api.Principal {
-	if ck, err := r.Cookie(s.cookie); err != nil || ck.Value == "" {
+	scheme, token, ok := strings.Cut(r.Header.Get("Authorization"), " ")
+	if !ok || !strings.EqualFold(scheme, "Bearer") || token != DemoToken {
 		return nil
 	}
-	return &api.Principal{UserID: "usr_stub", SessionID: "ses_stub", SignedInAt: s.now()}
+	return &api.Principal{UserID: demoID, SessionID: "ses_stub", SignedInAt: s.now()}
 }
 
 // scenario writes the requested error, if any, and reports whether it did.
@@ -84,7 +106,7 @@ func scenario(w http.ResponseWriter, r *http.Request) bool {
 func (s *Server) user() api.User {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return api.User{ID: "usr_stub", Email: s.email, Name: s.name, EmailVerified: true, CreatedAt: "2026-12-01T09:00:00Z"}
+	return api.User{ID: demoID, Email: s.email, Name: s.name, EmailVerified: true, CreatedAt: "2026-12-01T09:00:00Z"}
 }
 
 // ScheduledCleanup has nothing to clean in the stub. (The stub sets no CRON_SECRET, so the
@@ -106,7 +128,7 @@ func (s *Server) Me(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	api.WriteJSON(w, http.StatusOK, map[string]any{
-		"user": s.user(), "tiers": []string{"member"}, "reauthUntil": api.Time(s.now().Add(10 * time.Minute)),
+		"user": s.user(), "tiers": []string{"member"}, "reauthUntil": nil,
 	})
 }
 
@@ -119,6 +141,7 @@ func (s *Server) DeleteAccountData(w http.ResponseWriter, r *http.Request) {
 	if scenario(w, r) {
 		return
 	}
+	s.reset()
 	api.NoContent(w)
 }
 

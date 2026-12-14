@@ -16,7 +16,7 @@ func call(h http.Handler, method, target string, signedIn bool, hdr map[string]s
 	}
 	req.Header.Set("Origin", "http://localhost:3000")
 	if signedIn {
-		req.Header.Set("Cookie", "deb_session=x")
+		req.Header.Set("Authorization", "Bearer "+DemoToken)
 	}
 	for k, v := range hdr {
 		req.Header.Set(k, v)
@@ -27,7 +27,7 @@ func call(h http.Handler, method, target string, signedIn bool, hdr map[string]s
 }
 
 func TestStubServesTheWholeContract(t *testing.T) {
-	s := New("deb_session")
+	s := New()
 	h := s.Handler("http://localhost:3000")
 	bodies := map[string]string{
 		"PUT /api/progress/{slug}": `{"completed":true}`,
@@ -64,7 +64,7 @@ func TestStubServesTheWholeContract(t *testing.T) {
 }
 
 func TestStubScenariosAndFixtures(t *testing.T) {
-	h := New("deb_session").Handler("http://localhost:3000")
+	h := New().Handler("http://localhost:3000")
 	for name := range Scenarios {
 		rec := call(h, "GET", "/api/me", false, map[string]string{ScenarioHeader: name}, "")
 		if !strings.Contains(rec.Body.String(), `"error":"`+name+`"`) {
@@ -73,5 +73,66 @@ func TestStubScenariosAndFixtures(t *testing.T) {
 	}
 	if rec := call(h, "GET", "/api/content/advanced-cornering", true, nil, ""); rec.Code != 403 || !strings.Contains(rec.Body.String(), `"requiredTier":"premium"`) {
 		t.Errorf("premium = %d %s", rec.Code, rec.Body)
+	}
+}
+
+func TestStubIdentity(t *testing.T) {
+	h := New().Handler("http://localhost:3000")
+	me := func(authz string) string {
+		hdr := map[string]string{}
+		if authz != "" {
+			hdr["Authorization"] = authz
+		}
+		rec := call(h, "GET", "/api/me", false, hdr, "")
+		if rec.Code != 200 {
+			t.Fatalf("%q: %d %s", authz, rec.Code, rec.Body)
+		}
+		return rec.Body.String()
+	}
+	got := me("Bearer stub:u_demo")
+	for _, want := range []string{`"id":"u_demo"`, `"email":"rider@example.com"`, `"name":"Sam Rider"`, `"tiers":["member"]`, `"reauthUntil":null`} {
+		if !strings.Contains(got, want) {
+			t.Errorf("demo /api/me missing %s: %s", want, got)
+		}
+	}
+	for _, authz := range []string{"", "Bearer stub:u_other", "Bearer stub:", "Bearer u_demo", "Bearer stub:u_demo extra", "Basic stub:u_demo"} {
+		if got := me(authz); !strings.Contains(got, `"user":null`) {
+			t.Errorf("%q should have no identity: %s", authz, got)
+		}
+	}
+	// A cookie no longer signs anyone in.
+	rec := call(h, "GET", "/api/content", false, map[string]string{"Cookie": "deb_session=x"}, "")
+	if rec.Code != 401 {
+		t.Errorf("cookie = %d, want 401", rec.Code)
+	}
+}
+
+func TestStubDeleteAccountDataResetsDemoState(t *testing.T) {
+	h := New().Handler("http://localhost:3000")
+	if rec := call(h, "PUT", "/api/progress/roundabouts-101", true, nil, `{"completed":true}`); rec.Code != 200 {
+		t.Fatalf("put = %d %s", rec.Code, rec.Body)
+	}
+	if rec := call(h, "DELETE", "/api/account/data", true, nil, ""); rec.Code != 204 {
+		t.Fatalf("delete = %d %s", rec.Code, rec.Body)
+	}
+	if rec := call(h, "DELETE", "/api/account/data", true, nil, ""); rec.Code != 204 {
+		t.Fatalf("second delete = %d", rec.Code)
+	}
+	if rec := call(h, "GET", "/api/content", true, nil, ""); strings.Contains(rec.Body.String(), `"completed":true`) {
+		t.Errorf("progress survived the reset: %s", rec.Body)
+	}
+}
+
+func TestStubRefusesProduction(t *testing.T) {
+	env := func(m map[string]string) func(string) string { return func(k string) string { return m[k] } }
+	for _, m := range []map[string]string{{"VERCEL_ENV": "production"}, {"APP_ENV": "production"}} {
+		if err := Guard(env(m)); err == nil {
+			t.Errorf("%v: stub must refuse to start", m)
+		}
+	}
+	for _, m := range []map[string]string{{}, {"VERCEL_ENV": "preview"}, {"APP_ENV": "development"}} {
+		if err := Guard(env(m)); err != nil {
+			t.Errorf("%v: %v", m, err)
+		}
 	}
 }

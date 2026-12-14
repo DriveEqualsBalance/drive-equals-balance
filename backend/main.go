@@ -47,6 +47,9 @@ func main() {
 
 func run(stubMode bool, port string, args []string) error {
 	if stubMode {
+		if err := stub.Guard(os.Getenv); err != nil {
+			return err
+		}
 		if port == "" {
 			port = os.Getenv("STUB_PORT")
 		}
@@ -57,9 +60,9 @@ func run(stubMode bool, port string, args []string) error {
 		if origin == "" {
 			origin = "http://localhost:3000"
 		}
-		log.Printf("STUB mode: fixtures only, no database. Origin %s. Any deb_session cookie signs in; header %s picks errors.",
-			origin, stub.ScenarioHeader)
-		return serve(port, stub.New("deb_session").Handler(origin), nil)
+		log.Printf("STUB mode: fixtures only, no database. Origin %s. Send Authorization: Bearer %s to sign in as the demo member; header %s picks errors.",
+			origin, stub.DemoToken, stub.ScenarioHeader)
+		return serve(port, stub.New().Handler(origin), nil)
 	}
 
 	if len(args) > 0 && args[0] == "preview-mail" {

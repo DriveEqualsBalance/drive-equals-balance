@@ -113,7 +113,7 @@ internal/config/            env parsing and the production guard
 
 `go run . -stub` serves the whole contract from fixtures, through the same route table and middleware. Details:
 
-- Any `deb_session` cookie counts as signed in (for now; the stub moves to fake Neon tokens next).
+- `Authorization: Bearer stub:u_demo` signs in as the demo member; any other token, or none, is no identity (`/api/me` returns `{user: null}`). Cookies are ignored. The webhook route always answers 401, `DELETE /api/account/data` resets the demo state, and `reauthUntil` is null. The stub refuses to start when `VERCEL_ENV` or `APP_ENV` is `production`.
 - `advanced-cornering` is premium (403).
 - Send `X-Stub-Scenario: <error code>` to force any contract error (`rate_limited`, `forbidden`, `invalid_token`, `unavailable`, …).
 
