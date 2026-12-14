@@ -70,6 +70,9 @@ func TestRouteWalk(t *testing.T) {
 			}
 			continue
 		}
+		if api.SignedWebhooks[rt.Key()] {
+			continue // authenticated by Neon's signature, not a token (webhook_test.go)
+		}
 		// A live token gets past the middleware on every route (whatever the handler then says).
 		live := h.member(fmt.Sprintf("live-%s-%d@example.com", strings.ToLower(rt.Method), len(rt.Path)))
 		if r := h.do(rt.Method, path(rt), live, bodyFor(rt)); r.Code == 401 {
@@ -103,7 +106,7 @@ func TestPasswordRoutesAreGone(t *testing.T) {
 		{"POST", "/api/auth/verify-email/resend"}, {"POST", "/api/auth/sign-in"}, {"POST", "/api/auth/sign-out"},
 		{"POST", "/api/auth/password/forgot"}, {"POST", "/api/auth/password/reset"},
 		{"POST", "/api/account/reauth"}, {"POST", "/api/account/password"},
-		{"PATCH", "/api/account"}, {"DELETE", "/api/account/sessions"},
+		{"PATCH", "/api/account"}, {"DELETE", "/api/account/sessions"}, {"DELETE", "/api/account"},
 	} {
 		h.expect(h.do(rt.method, rt.path, "", map[string]any{}), 401, "unauthenticated")
 		h.expect(h.do(rt.method, rt.path, s, map[string]any{}), 404, "not_found")
@@ -206,7 +209,7 @@ func TestFirstRequestMakesTheMember(t *testing.T) {
 
 	// Deleting with no data here is a no-op that makes no member on the way.
 	id3 := h.neonUser(t, "never@example.com")
-	h.expect(h.do("DELETE", "/api/account", h.token(id3), nil), 204, "")
+	h.expect(h.do("DELETE", "/api/account/data", h.token(id3), nil), 204, "")
 	if m, e, a := h.memberCounts(id3); m+e+a != 0 {
 		t.Fatalf("delete made member %d, entitlement %d, signed_up %d", m, e, a)
 	}
@@ -215,9 +218,9 @@ func TestFirstRequestMakesTheMember(t *testing.T) {
 	}
 }
 
-// DELETE /api/account needs only a valid token (no password step-up): the member's rows go,
+// DELETE /api/account/data needs only a valid token (no password step-up): the member's rows go,
 // audit rows stay anonymised, the account-deleted email goes out, and a retry is a 204 no-op.
-func TestDeleteAccountAndCascade(t *testing.T) {
+func TestDeleteAccountData(t *testing.T) {
 	h := newHarness(t)
 	email := "rider@example.com"
 	s := h.member(email)
@@ -228,7 +231,7 @@ func TestDeleteAccountAndCascade(t *testing.T) {
 
 	h.clock.Advance(30 * time.Minute) // well past any recent-sign-in window: no step-up any more
 	s = h.token(uid)
-	r := h.do("DELETE", "/api/account", s, nil)
+	r := h.do("DELETE", "/api/account/data", s, nil)
 	h.expect(r, 204, "")
 	if c := r.Header().Values("Set-Cookie"); len(c) != 0 {
 		t.Errorf("delete set cookies %v", c)
@@ -275,7 +278,7 @@ func TestDeleteAccountAndCascade(t *testing.T) {
 
 	// A retry (Neon's delete failed, say) is a no-op: no second email.
 	before := len(h.mail.All())
-	h.expect(h.do("DELETE", "/api/account", s, nil), 204, "")
+	h.expect(h.do("DELETE", "/api/account/data", s, nil), 204, "")
 	if after := len(h.mail.All()); after != before {
 		t.Errorf("a retried delete sent %d more emails", after-before)
 	}
@@ -454,4 +457,57 @@ func TestScheduledCleanup(t *testing.T) {
 		t.Errorf("webhook_event after cleanup: want only evt-new")
 	}
 	h.expect(h.do("GET", "/api/me", s, nil), 200, "")
+}
+
+// Cleanup deletes the data of members whose Neon user is gone (deleted in Neon without our
+// DELETE /api/account/data, say): progress, entitlements and the member row go, audit rows stay
+// anonymised. A member made in the last hour is left alone, so a brand-new sign-up never races it,
+// and members whose Neon user exists are untouched.
+func TestCleanupOrphans(t *testing.T) {
+	h := newHarness(t)
+	ids := map[string]string{}
+	active := func(who string) {
+		email := who + "@example.com"
+		s := h.member(email)
+		ids[who] = h.userID(email)
+		h.expect(h.do("PUT", "/api/progress/roundabouts-101", s, map[string]any{"completed": true}), 200, "")
+		h.expect(h.do("GET", "/api/content/advanced-cornering", s, nil), 403, "forbidden") // audit row
+	}
+	active("kept")
+	active("orphan")
+	h.clock.Advance(2 * time.Hour)
+	active("young") // a member made two hours after the others
+	h.clock.Advance(30 * time.Minute)
+	for _, who := range []string{"orphan", "young"} {
+		h.exec(`DELETE FROM neon_auth."user" WHERE id = $1`, ids[who])
+	}
+	if err := h.s.Cleanup(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	counts := func(id string) (m, e, p, a int) {
+		return h.count(`SELECT COUNT(*) FROM member WHERE id = $1`, id),
+			h.count(`SELECT COUNT(*) FROM entitlements WHERE user_id = $1`, id),
+			h.count(`SELECT COUNT(*) FROM progress WHERE user_id = $1`, id),
+			h.count(`SELECT COUNT(*) FROM audit_log WHERE user_id = $1`, id)
+	}
+	if m, e, p, a := counts(ids["orphan"]); m+e+p+a != 0 {
+		t.Errorf("orphan: member %d, entitlements %d, progress %d, audit %d; want none", m, e, p, a)
+	}
+	if n := h.count(`SELECT COUNT(*) FROM audit_log WHERE user_id IS NULL AND user_agent IS NULL AND event IN ('signed_up', 'authz.denied')`); n != 2 {
+		t.Errorf("orphan's audit rows: %d anonymised, want 2 (kept, not deleted)", n)
+	}
+	if m, e, p, a := counts(ids["kept"]); m != 1 || e != 1 || p != 1 || a != 2 {
+		t.Errorf("kept: member %d, entitlements %d, progress %d, audit %d; want 1, 1, 1, 2", m, e, p, a)
+	}
+	if m, e, p, a := counts(ids["young"]); m != 1 || e != 1 || p != 1 || a != 2 {
+		t.Errorf("young orphan (member 30 minutes old) was touched: member %d, entitlements %d, progress %d", m, e, p)
+	}
+	// An hour on, the young orphan goes too.
+	h.clock.Advance(time.Hour)
+	if err := h.s.Cleanup(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if m, e, p, a := counts(ids["young"]); m+e+p+a != 0 {
+		t.Errorf("young orphan after an hour: member %d, entitlements %d, progress %d, audit %d", m, e, p, a)
+	}
 }

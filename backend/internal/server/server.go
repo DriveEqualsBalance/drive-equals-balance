@@ -80,7 +80,7 @@ func New(o Options) *Server {
 
 // skipEnsureMember lists the Session routes that must not create a member first: deleting the
 // member's data has nothing to do for a Neon user with no member row yet.
-var skipEnsureMember = map[string]bool{"DELETE /api/account": true}
+var skipEnsureMember = map[string]bool{"DELETE /api/account/data": true}
 
 // Handler returns the /api handler: the route table behind the deny-by-default middleware. Every
 // Session route (but those in skipEnsureMember) runs ensureMember before its handler, so a new
@@ -160,15 +160,24 @@ func (s *Server) audit(r *http.Request, userID, event string) {
 }
 
 // sendLimited sends the message built by build, unless the address has had mailPerHour emails in
-// the last hour. build runs only when the quota allows (so a new code isn't issued, invalidating
-// the previous one, when nothing will be sent), inside the quota's transaction. Errors are
+// the last hour. build runs only when the quota allows, inside the quota's transaction. Errors are
 // logged, never returned to the caller, so responses don't differ.
 func (s *Server) sendLimited(ctx context.Context, emailNorm string, build func(tx *ent.Tx) (mail.Message, error)) {
+	if _, err := s.sendLimitedErr(ctx, emailNorm, build); err != nil {
+		log.Printf("mail: %v", err)
+	}
+}
+
+// sendLimitedErr is sendLimited for callers that must know the outcome (the Neon webhook answers
+// 503 so Neon retries): sent is false when the quota is used up, and err is a quota or send
+// error. A failed send still counts against the quota, so retries can't exceed it. Errors never
+// carry the address or the message.
+func (s *Server) sendLimitedErr(ctx context.Context, emailNorm string, build func(tx *ent.Tx) (mail.Message, error)) (sent bool, err error) {
 	ctx = context.WithoutCancel(ctx)
 	key := mac(s.keyEmail, emailNorm)
 	var m mail.Message
 	send := false
-	err := s.withTx(ctx, func(tx *ent.Tx) error {
+	err = s.withTx(ctx, func(tx *ent.Tx) error {
 		// Serialise count-then-insert per address. Under READ COMMITTED two requests at 4 of 5 would
 		// otherwise both count 4 and both send. The lock is released at commit or rollback.
 		// (Hand-written SQL: ent has no advisory-lock builder.)
@@ -194,12 +203,15 @@ func (s *Server) sendLimited(ctx context.Context, emailNorm string, build func(t
 		return nil
 	})
 	if err != nil {
-		log.Printf("mail quota: %v", err)
-		return
+		return false, fmt.Errorf("mail quota: %w", err)
 	}
-	if send {
-		s.send(ctx, m)
+	if !send {
+		return false, nil
 	}
+	if err := s.mailer.Send(ctx, m); err != nil {
+		return false, fmt.Errorf("mail send (%s): %w", m.Kind, err)
+	}
+	return true, nil
 }
 
 // quotaLockKey maps an address's quota key to a pg_advisory_xact_lock key (its first 8 bytes). A

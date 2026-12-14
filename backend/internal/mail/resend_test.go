@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestResendSendsOneEmail(t *testing.T) {
@@ -33,19 +34,19 @@ func TestResendSendsOneEmail(t *testing.T) {
 	defer srv.Close()
 
 	r := &Resend{APIKey: "re_test_key", From: "Drive Equals Balance <no-reply@example.com>", Origin: "https://www.example.com", Endpoint: srv.URL}
-	if err := r.Send(context.Background(), ResetLink("rider@example.com", "https://www.example.com/reset-password/#t=xyz")); err != nil {
+	if err := r.Send(context.Background(), SignInLinkExpiring("rider@example.com", "https://auth.example.com/magic-link/verify?token=xyz", 15*time.Minute)); err != nil {
 		t.Fatal(err)
 	}
 	if auth != "Bearer re_test_key" || !strings.HasPrefix(ctype, "application/json") {
 		t.Errorf("headers: auth=%q content-type=%q", auth, ctype)
 	}
-	if got.From != r.From || len(got.To) != 1 || got.To[0] != "rider@example.com" || got.Subject != "Reset your Drive Equals Balance password" {
+	if got.From != r.From || len(got.To) != 1 || got.To[0] != "rider@example.com" || got.Subject != "Your sign-in link for Drive Equals Balance" {
 		t.Errorf("payload %+v", got)
 	}
-	if !strings.Contains(got.Text, "https://www.example.com/reset-password/#t=xyz") || !strings.Contains(got.Text, "within 30 minutes") {
+	if !strings.Contains(got.Text, "https://auth.example.com/magic-link/verify?token=xyz") || !strings.Contains(got.Text, "expires in 15 minutes") {
 		t.Errorf("text %q", got.Text)
 	}
-	if !strings.Contains(got.HTML, `href="https://www.example.com/reset-password/#t=xyz"`) || !strings.Contains(got.HTML, "https://www.example.com/apple-touch-icon.png") {
+	if !strings.Contains(got.HTML, `href="https://auth.example.com/magic-link/verify?token=xyz"`) || !strings.Contains(got.HTML, "https://www.example.com/apple-touch-icon.png") {
 		t.Errorf("html has no button link or logo: %s", got.HTML)
 	}
 }
@@ -58,14 +59,14 @@ func TestResendReportsFailures(t *testing.T) {
 	defer srv.Close()
 
 	r := &Resend{APIKey: "re_secret_value", From: "x@example.com", Endpoint: srv.URL}
-	err := r.Send(context.Background(), VerifyCode("rider@example.com", "123456"))
+	err := r.Send(context.Background(), SignInLink("rider@example.com", "https://auth.example.com/magic-link/verify?token=123456"))
 	if err == nil {
 		t.Fatal("a 422 must be an error")
 	}
 	if !strings.Contains(err.Error(), "422") || !strings.Contains(err.Error(), "not verified") {
 		t.Errorf("error %q should carry the status and Resend's message", err)
 	}
-	// Errors are logged: they must never carry the key, the address or the code.
+	// Errors are logged: they must never carry the key, the address or the link's token.
 	for _, secret := range []string{"re_secret_value", "rider@example.com", "123456"} {
 		if strings.Contains(err.Error(), secret) {
 			t.Errorf("error %q leaks %q", err, secret)

@@ -49,20 +49,24 @@ func (r Route) Key() string { return r.Method + " " + r.Path }
 type Endpoints interface {
 	Health(http.ResponseWriter, *http.Request)
 	Me(http.ResponseWriter, *http.Request)
-	DeleteAccount(http.ResponseWriter, *http.Request)
+	NeonWebhook(http.ResponseWriter, *http.Request)
+	DeleteAccountData(http.ResponseWriter, *http.Request)
 	ListContent(http.ResponseWriter, *http.Request)
 	GetContent(http.ResponseWriter, *http.Request)
 	PutProgress(http.ResponseWriter, *http.Request)
 	ScheduledCleanup(http.ResponseWriter, *http.Request)
 }
 
-// Routes is the route table (docs/specs/members-api.md §3). Paths have no trailing slash.
+// Routes is the route table (docs/specs/members-api.md, "v2 (Neon Auth)"). Paths have no trailing slash.
 func Routes(e Endpoints) []Route {
 	return []Route{
 		{Method: "GET", Path: "/api/health", Access: Public, Handler: e.Health},
 		{Method: "GET", Path: "/api/me", Access: Public, Handler: e.Me},
+		// Neon Auth's webhooks (all event types, one URL). Public to the router: the handler checks
+		// Neon's signature. Called server to server, so it is also in SignedWebhooks.
+		{Method: "POST", Path: "/api/webhooks/neon", Access: Public, Handler: e.NeonWebhook},
 
-		{Method: "DELETE", Path: "/api/account", Access: Session, Handler: e.DeleteAccount},
+		{Method: "DELETE", Path: "/api/account/data", Access: Session, Handler: e.DeleteAccountData},
 
 		{Method: "GET", Path: "/api/content", Access: Session, Handler: e.ListContent},
 		{Method: "GET", Path: "/api/content/{slug}", Access: Session, Example: "/api/content/roundabouts-101", Handler: e.GetContent},

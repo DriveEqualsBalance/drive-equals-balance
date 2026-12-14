@@ -1,5 +1,7 @@
 # Members API contract (v1, frozen)
 
+> **Superseded by [v2 (Neon Auth)](#v2-neon-auth) at the end of this file** (2026-12-14). Sign-in moved to Neon Auth: the password, session-cookie and step-up parts of v1 below no longer exist. v1 is kept unchanged for the record.
+
 Status: frozen 2026-12-10 for the v1 local build. Source: the engineering-manager review of `members-platform.md` v0.3, adjusted for the product owner's decisions. Change it only with the lead's agreement, and update both sides together.
 
 ## Decisions this contract assumes
@@ -95,3 +97,48 @@ Status: frozen 2026-12-10 for the v1 local build. Source: the engineering-manage
 - **Deferred endpoints** (contract later): `/api/media/*`, `/api/account/export`, `/api/account/sessions` (GET list, DELETE by id), email change, passkeys, Google.
 
 ---
+
+## v2 (Neon Auth)
+
+Status: current from 2026-12-14. Design: `docs/superpowers/specs/2026-12-14-neon-auth-design.md`. Where v2 says nothing, v1's general rules (§1) and shapes (§2) still hold.
+
+### Identity
+
+- Sign-in (emailed link or Google) is Neon Auth's, mounted by Next at `/auth/`. Go has no sign-in, sign-out, password, session-cookie or step-up routes; `/api/auth/*` is gone.
+- The **only** credential Go accepts is `Authorization: Bearer <Neon Auth JWT>`: EdDSA, verified against the branch's JWKS at `NEON_AUTH_BASE_URL/.well-known/jwks.json`, with `iss` and `aud` pinned to that URL's origin (a token from another Neon branch fails) and `exp` enforced. The user id is `sub`. Cookies are ignored. Without `NEON_AUTH_BASE_URL` no token is trusted.
+- A token whose user is not in `neon_auth."user"` (deleted, or never existed) counts as no identity on Session routes (401).
+- The first Session request (or `GET /api/me`) for a new Neon user creates the member here: the `member` entitlement (`source=signup`) and a `signed_up` audit row, exactly once.
+
+### Routes
+
+Paths have no trailing slash.
+
+| Method & path | Access | Request | Success | Errors |
+|---|---|---|---|---|
+| `GET /api/health` | public | none | 200 `{"status":"ok"}` | none |
+| `GET /api/me` | public | none | 200 `{"user": User, "tiers": ["member"], "reauthUntil": null}`, or `{"user": null}` without identity | none |
+| `POST /api/webhooks/neon` | public (Neon signature) | Neon's webhook body | see below | 401 `invalid_signature`, 400 `invalid_request`, 503 `unavailable` |
+| `DELETE /api/account/data` | session | none | **204**; progress, entitlements and the member row deleted, audit rows anonymised, the account-deleted email sent. Idempotent: with nothing left it is a 204 no-op with no email. Does not delete the Neon user (Next does that). | 401 |
+| `GET /api/content` | session | none | 200 `{"items": [ContentSummary]}` | 401 |
+| `GET /api/content/{slug}` | session + tier | none | as v1 | 403 `forbidden`, 404 |
+| `PUT /api/progress/{slug}` | session + tier | `{"completed": bool}` | as v1 | 403, 404 |
+| `GET /api/internal/cleanup` | cron (`Authorization: Bearer <CRON_SECRET>`) | none | 204 | 401 |
+
+`User` is v1's shape with the Neon user id as `id` and `emailVerified` from Neon. `reauthUntil` is always `null` (a JWT's `iat` moves on refresh, so it can't prove a recent sign-in). Removed since v1: every `/api/auth/*` route, `POST /api/account/reauth`, `POST /api/account/password`, `PATCH /api/account` (the name is edited in Neon from Next), `DELETE /api/account/sessions`, `DELETE /api/account` (now `/api/account/data`).
+
+**Public allowlist** (exactly): `GET /api/health`, `GET /api/me`, `POST /api/webhooks/neon`.
+
+**CSRF:** as v1 (unsafe methods need `Origin` equal to `PUBLIC_ORIGIN`), with one exception: `POST /api/webhooks/neon` may omit `Origin` because Neon calls it server to server. A foreign `Origin` is still 403 and the body must still be JSON. Its body may be up to 64 KiB (16 KiB elsewhere).
+
+### Neon webhook
+
+One URL, `POST /api/webhooks/neon`, for every event type subscribed on the branch. Protocol per Neon's guide (https://neon.com/docs/auth/guides/webhooks); constants in `backend/internal/server/webhook.go`.
+
+- **Authentication:** `Neon-Better-Auth-Signature` (detached EdDSA JWS) and `-Signature-Kid` verified over `<Neon-Better-Auth-Timestamp>.<base64url(raw body)>` against the branch JWKS, before the body is parsed. A timestamp more than 5 minutes from now, any missing signature header, or no `NEON_AUTH_BASE_URL` → 401 `invalid_signature`. `Neon-Better-Auth-Event-Id` and `-Event-Type` must be present and match the body's `event_id` and `event_type` (400 otherwise).
+- **`send.magic_link`:** for `link_type` `sign-in` or `email-verification`, sends the branded "Your sign-in link for Drive Equals Balance" email to `user.email` with `event_data.link_url`, stating when it expires (from `expires_at`). Other link types → 200, nothing sent. The event id is recorded (`webhook_event`, kept 24 h) before sending, so retries and concurrent duplicates send one email. Mail fails → the record is removed and the answer is 503, so Neon retries. Over the per-address quota (5 an hour) → 200, nothing sent. In `SIGNUP_MODE=invite`, a `sign-in` link for an address that is neither a Neon user nor invited gets the invite-only email instead, with the same 200.
+- **`user.before_create`:** `SIGNUP_MODE=open` → 200 `{"allowed":true}`. `invite` → `{"allowed":true}` for an invited address (case-insensitive), else 200 `{"allowed":false,"error_code":"INVITE_ONLY","error_message":"Sign-up is invite-only for now."}`. Database error → 503 (Neon then rejects the sign-up).
+- Any other event type → 400. Responses never contain the link, token or address; logs carry only the event id and type.
+
+### Cleanup
+
+`GET /api/internal/cleanup` (hourly) also deletes the data of members whose Neon user no longer exists and whose member row is more than an hour old: progress, entitlements and the member row go, audit rows are anonymised.

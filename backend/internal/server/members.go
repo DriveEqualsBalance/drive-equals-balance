@@ -23,9 +23,9 @@ type neonUser struct {
 	EmailVerified bool
 }
 
-// neonUser loads a Neon Auth user by id; nil if there is none (never signed up, or deleted). This
-// is the only place that reads the neon_auth schema. (Hand-written SQL: the table is not ours, so
-// it is not in the ent schema.)
+// neonUser loads a Neon Auth user by id; nil if there is none (never signed up, or deleted). It,
+// neonUserExistsByEmail and Cleanup's orphan query are the only reads of the neon_auth schema;
+// nothing writes to it. (Hand-written SQL: the table is not ours, so it is not in the ent schema.)
 func (s *Server) neonUser(ctx context.Context, id string) (*neonUser, error) {
 	rows, err := s.ent.QueryContext(ctx, `SELECT id, email, name, "emailVerified" FROM neon_auth."user" WHERE id = $1`, id)
 	if err != nil {
@@ -44,6 +44,23 @@ func (s *Server) neonUser(ctx context.Context, id string) (*neonUser, error) {
 		u.Name = &name.String
 	}
 	return &u, nil
+}
+
+// neonUserExistsByEmail reports whether a Neon Auth user has the address norm (already
+// lower-cased), comparing case-insensitively.
+func (s *Server) neonUserExistsByEmail(ctx context.Context, norm string) (bool, error) {
+	rows, err := s.ent.QueryContext(ctx, `SELECT EXISTS (SELECT 1 FROM neon_auth."user" WHERE lower(email) = $1)`, norm)
+	if err != nil {
+		return false, err
+	}
+	defer rows.Close()
+	var ok bool
+	if rows.Next() {
+		if err := rows.Scan(&ok); err != nil {
+			return false, err
+		}
+	}
+	return ok, rows.Err()
 }
 
 // errNoNeonUser is ensureMember's answer for a user id that isn't in neon_auth."user": a token
@@ -90,7 +107,7 @@ func (s *Server) ensureMember(ctx context.Context, userID string) error {
 }
 
 // withMember runs ensureMember for the signed-in user before next. Handler wraps every Session
-// route except DELETE /api/account in it. A user who isn't in neon_auth."user" gets the same 401
+// route except DELETE /api/account/data in it. A user who isn't in neon_auth."user" gets the same 401
 // as no identity.
 func (s *Server) withMember(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {

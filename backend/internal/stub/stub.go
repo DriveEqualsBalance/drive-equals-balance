@@ -110,7 +110,12 @@ func (s *Server) Me(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func (s *Server) DeleteAccount(w http.ResponseWriter, r *http.Request) {
+// NeonWebhook refuses every delivery: the stub has no Neon branch to verify signatures against.
+func (s *Server) NeonWebhook(w http.ResponseWriter, r *http.Request) {
+	api.WriteError(w, http.StatusUnauthorized, "invalid_signature", nil)
+}
+
+func (s *Server) DeleteAccountData(w http.ResponseWriter, r *http.Request) {
 	if scenario(w, r) {
 		return
 	}

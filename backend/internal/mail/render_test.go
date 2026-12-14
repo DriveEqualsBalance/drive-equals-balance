@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 const origin = "https://www.example.com"
@@ -44,22 +45,42 @@ func TestEveryEmailRenders(t *testing.T) {
 }
 
 func TestEmailContent(t *testing.T) {
-	v := VerifyCode("a@example.com", "482913")
-	if v.Code != "482913" || !strings.Contains(v.Text(), "482913") || !strings.Contains(v.Text(), "10 minutes") {
-		t.Errorf("verify: %+v", v)
+	link := "https://auth.example.test/magic-link/verify?token=abc"
+	m := SignInLinkExpiring("a@example.com", link, 15*time.Minute)
+	if m.Kind != KindSignInLink || m.Subject != "Your sign-in link for Drive Equals Balance" || m.Link != link || m.Button == "" {
+		t.Errorf("sign-in link: %+v", m)
 	}
-	r := ResetLink("a@example.com", origin+"/reset-password/#t=abc")
-	if r.Link != origin+"/reset-password/#t=abc" || r.Button == "" || !strings.Contains(r.Text(), "30 minutes") {
-		t.Errorf("reset: %+v", r)
+	if text := m.Text(); !strings.Contains(text, link) || !strings.Contains(text, "works once") || !strings.Contains(text, "expires in 15 minutes") {
+		t.Errorf("sign-in link text %q", text)
 	}
-	for _, m := range []Message{AccountLocked("a@example.com", origin), PasswordChanged("a@example.com", origin)} {
-		if m.Link != origin+"/forgot-password/" {
-			t.Errorf("%s: button should go to the reset page, got %q", m.Kind, m.Link)
+	// Rounded to whole minutes; singular for one; "soon" when unknown or already past.
+	for d, want := range map[time.Duration]string{
+		14*time.Minute + 40*time.Second: "expires in 15 minutes",
+		70 * time.Second:                "expires in 1 minute",
+		0:                               "expires soon",
+		-time.Minute:                    "expires soon",
+		20 * time.Second:                "expires soon",
+	} {
+		if text := SignInLinkExpiring("a@example.com", link, d).Text(); !strings.Contains(text, want) {
+			t.Errorf("expiry %v: text lacks %q: %q", d, want, text)
 		}
 	}
-	a := AlreadyRegistered("a@example.com", origin)
-	if a.Link != origin+"/login/" || len(a.Links) != 1 || a.Links[0].URL != origin+"/forgot-password/" {
-		t.Errorf("already registered: %+v", a)
+	if text := SignInLink("a@example.com", link).Text(); !strings.Contains(text, "expires soon") {
+		t.Errorf("SignInLink without an expiry: %q", text)
+	}
+	if m := InviteOnly("a@example.com"); m.Link != "" || m.Kind != KindInviteOnly {
+		t.Errorf("invite only: %+v", m)
+	}
+}
+
+// Only the emails Neon Auth leaves to us remain: no password-era templates.
+func TestOnlyCurrentKinds(t *testing.T) {
+	var kinds []string
+	for _, m := range Samples(origin) {
+		kinds = append(kinds, m.Kind)
+	}
+	if got, want := strings.Join(kinds, ","), "sign_in_link,invite_only,account_deleted"; got != want {
+		t.Errorf("Samples kinds = %s, want %s", got, want)
 	}
 }
 

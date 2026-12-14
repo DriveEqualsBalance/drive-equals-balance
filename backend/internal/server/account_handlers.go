@@ -70,12 +70,13 @@ func (s *Server) Me(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// DeleteAccount deletes the member's data here, keyed by the Neon user id: progress, entitlements
+// DeleteAccountData is DELETE /api/account/data. It deletes the member's data here, keyed by the Neon user id: progress, entitlements
 // and the member row, plus the mail-quota rows for their address. Audit rows are kept but
 // anonymised (user_id and user_agent cleared). With no data here it is a no-op (204), so a retry
 // after success is harmless and sends no second email. It does not delete the Neon Auth user, and
-// it doesn't create a member first (Handler leaves it out of withMember).
-func (s *Server) DeleteAccount(w http.ResponseWriter, r *http.Request) {
+// it doesn't create a member first (Handler leaves it out of withMember). The account-deleted email
+// goes to the address read from neon_auth before deleting.
+func (s *Server) DeleteAccountData(w http.ResponseWriter, r *http.Request) {
 	p, ok := api.MustUser(w, r)
 	if !ok {
 		return

@@ -9,10 +9,14 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/auditlog"
 	entcontent "github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/content"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/emailsend"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/entitlement"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/invite"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/member"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/progress"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/webhookevent"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/api"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/content"
@@ -81,11 +85,12 @@ func (s *Server) Invite(ctx context.Context, email string) error {
 	return s.ent.Invite.Create().SetID(norm).SetCreatedAt(s.now()).OnConflictColumns(invite.FieldID).Ignore().Exec(ctx)
 }
 
-// Cleanup deletes stale mail-quota rows, audit rows past retention and seen webhook event ids
-// past their replay window.
+// Cleanup deletes stale mail-quota rows, audit rows past retention, seen webhook event ids past
+// their replay window, and orphaned members' data (deleteOrphans).
 func (s *Server) Cleanup(ctx context.Context) error {
 	now := s.now()
 	steps := []func() (int, error){
+		func() (int, error) { return s.deleteOrphans(ctx, now) },
 		func() (int, error) {
 			return s.ent.EmailSend.Delete().Where(emailsend.SentAtLTE(now.Add(-time.Hour))).Exec(ctx)
 		},
@@ -102,6 +107,56 @@ func (s *Server) Cleanup(ctx context.Context) error {
 		}
 	}
 	return nil
+}
+
+// orphanGrace is how old a member row must be before Cleanup may treat it as an orphan, so a
+// brand-new sign-up is never raced.
+const orphanGrace = time.Hour
+
+// deleteOrphans deletes the data of members whose Neon Auth user no longer exists (deleted in
+// Neon without DELETE /api/account/data finishing, say), as DeleteAccountData would: progress,
+// entitlements and the member row go; audit rows stay, anonymised. Only members created more than
+// orphanGrace ago count. It runs in one transaction: the orphans are read once (and their member
+// rows locked) so every table sees the same set. It returns how many members it removed.
+func (s *Server) deleteOrphans(ctx context.Context, now time.Time) (int, error) {
+	var removed int
+	err := s.withTx(ctx, func(tx *ent.Tx) error {
+		// (Hand-written SQL: neon_auth is not in the ent schema.)
+		rows, err := tx.QueryContext(ctx, `SELECT m.id FROM "member" m
+			WHERE m.created_at <= $1 AND NOT EXISTS (SELECT 1 FROM neon_auth."user" u WHERE u.id = m.id)
+			FOR UPDATE OF m SKIP LOCKED`, now.Add(-orphanGrace))
+		if err != nil {
+			return err
+		}
+		var ids []string
+		for rows.Next() {
+			var id string
+			if err := rows.Scan(&id); err != nil {
+				rows.Close()
+				return err
+			}
+			ids = append(ids, id)
+		}
+		rows.Close()
+		if err := rows.Err(); err != nil || len(ids) == 0 {
+			return err
+		}
+		if err := tx.AuditLog.Update().Where(auditlog.UserIDIn(ids...)).ClearUserID().ClearUserAgent().Exec(ctx); err != nil {
+			return err
+		}
+		if _, err := tx.Progress.Delete().Where(progress.UserIDIn(ids...)).Exec(ctx); err != nil {
+			return err
+		}
+		if _, err := tx.Entitlement.Delete().Where(entitlement.UserIDIn(ids...)).Exec(ctx); err != nil {
+			return err
+		}
+		removed, err = tx.Member.Delete().Where(member.IDIn(ids...)).Exec(ctx)
+		return err
+	})
+	if err == nil && removed > 0 {
+		log.Printf("cleanup: removed %d orphaned members' data", removed)
+	}
+	return removed, err
 }
 
 // ScheduledCleanup is GET /api/internal/cleanup (Access Cron): Vercel's scheduler calls it hourly,

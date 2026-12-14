@@ -12,13 +12,9 @@ import (
 
 // Kinds of email the server sends.
 const (
-	KindVerifyCode        = "verify_code"
-	KindAlreadyRegistered = "already_registered"
-	KindInviteOnly        = "invite_only"
-	KindResetLink         = "reset_link"
-	KindPasswordChanged   = "password_changed"
-	KindAccountLocked     = "account_locked"
-	KindAccountDeleted    = "account_deleted"
+	KindSignInLink     = "sign_in_link"
+	KindInviteOnly     = "invite_only"
+	KindAccountDeleted = "account_deleted"
 )
 
 // Message is one email, as parts: the HTML (see HTML) and the plain text (Text) are both built

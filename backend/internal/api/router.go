@@ -33,8 +33,8 @@ type Options struct {
 // routes on a mux (a test enforces that). It panics if the table and PublicRoutes disagree.
 //
 // Middleware, outermost first: recover → security headers and no-store → client IP → path guard →
-// Origin check (unsafe methods) → JSON content type → body limit → identity resolve → mux →
-// per-route access check → handler. Anything that matches no route gets 401 when anonymous and
+// Origin check (unsafe methods; SignedWebhooks may omit Origin) → JSON content type → body limit →
+// identity resolve → mux → per-route access check → handler. Anything that matches no route gets 401 when anonymous and
 // 404 when signed in.
 func NewRouter(routes []Route, opt Options) http.Handler {
 	if opt.Now == nil {
@@ -56,7 +56,7 @@ func NewRouter(routes []Route, opt Options) http.Handler {
 
 	var h http.Handler = mux
 	h = resolveSession(h, opt.Resolver)
-	h = requestChecks(h, append([]string{opt.PublicOrigin}, opt.ExtraOrigins...))
+	h = requestChecks(h, append([]string{opt.PublicOrigin}, opt.ExtraOrigins...), SignedWebhooks)
 	h = clientIP(h, opt.TrustProxy)
 	h = securityHeaders(h, opt.HSTS)
 	h = recoverPanics(h)
@@ -81,6 +81,11 @@ func checkPublic(routes []Route) {
 	for k := range PublicRoutes {
 		if !seen[k] {
 			panic("api: PublicRoutes names a route that does not exist: " + k)
+		}
+	}
+	for k := range SignedWebhooks {
+		if _, public := PublicRoutes[k]; !public || !seen[k] {
+			panic("api: SignedWebhooks names a route that is not a public route: " + k)
 		}
 	}
 }
@@ -134,15 +139,19 @@ func isUnsafe(method string) bool {
 	return true
 }
 
-func requestChecks(next http.Handler, origins []string) http.Handler {
+// requestChecks rejects bad paths, then, for unsafe methods, a missing or foreign Origin and a
+// non-JSON body, and caps the body. webhooks (exact "METHOD /path" keys) may omit Origin and send
+// up to WebhookMaxBodyBytes; nothing else about them is relaxed.
+func requestChecks(next http.Handler, origins []string, webhooks map[string]bool) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !PathOK(r) {
 			InvalidRequest(w)
 			return
 		}
+		webhook := webhooks[r.Method+" "+r.URL.Path]
 		if isUnsafe(r.Method) {
 			o := r.Header.Get("Origin")
-			if o == "" || !slices.Contains(origins, o) {
+			if (o == "" && !webhook) || (o != "" && !slices.Contains(origins, o)) {
 				BadOrigin(w)
 				return
 			}
@@ -151,7 +160,11 @@ func requestChecks(next http.Handler, origins []string) http.Handler {
 				return
 			}
 		}
-		r.Body = http.MaxBytesReader(w, r.Body, MaxBodyBytes)
+		limit := int64(MaxBodyBytes)
+		if webhook {
+			limit = WebhookMaxBodyBytes
+		}
+		r.Body = http.MaxBytesReader(w, r.Body, limit)
 		next.ServeHTTP(w, r)
 	})
 }

@@ -111,7 +111,7 @@ func TestNeonUserLookup(t *testing.T) {
 }
 
 // A token that is still valid after the Neon user is gone (deleted from Neon after DELETE
-// /api/account), or for a user who was never in neon_auth, gets 401 on session routes and
+// /api/account/data), or for a user who was never in neon_auth, gets 401 on session routes and
 // re-creates nothing: no member, entitlement, audit or progress row.
 func TestSessionRoutesNeedANeonUser(t *testing.T) {
 	h := newHarness(t)
@@ -119,7 +119,7 @@ func TestSessionRoutesNeedANeonUser(t *testing.T) {
 	s := h.member(email)
 	uid := h.userID(email)
 	h.expect(h.do("PUT", "/api/progress/roundabouts-101", s, map[string]any{"completed": true}), 200, "")
-	h.expect(h.do("DELETE", "/api/account", s, nil), 204, "")
+	h.expect(h.do("DELETE", "/api/account/data", s, nil), 204, "")
 	h.exec(`DELETE FROM neon_auth."user" WHERE id = $1`, uid)
 
 	ghost := h.token("neon-never-existed")

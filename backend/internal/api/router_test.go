@@ -4,6 +4,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"io"
 	"io/fs"
 	"maps"
 	"net/http"
@@ -21,13 +22,14 @@ type okEndpoints struct{}
 
 func ok(w http.ResponseWriter, _ *http.Request) { WriteJSON(w, 200, map[string]bool{"ok": true}) }
 
-func (okEndpoints) Health(w http.ResponseWriter, r *http.Request)           { ok(w, r) }
-func (okEndpoints) ScheduledCleanup(w http.ResponseWriter, r *http.Request) { ok(w, r) }
-func (okEndpoints) Me(w http.ResponseWriter, r *http.Request)               { ok(w, r) }
-func (okEndpoints) DeleteAccount(w http.ResponseWriter, r *http.Request)    { ok(w, r) }
-func (okEndpoints) ListContent(w http.ResponseWriter, r *http.Request)      { ok(w, r) }
-func (okEndpoints) GetContent(w http.ResponseWriter, r *http.Request)       { ok(w, r) }
-func (okEndpoints) PutProgress(w http.ResponseWriter, r *http.Request)      { ok(w, r) }
+func (okEndpoints) Health(w http.ResponseWriter, r *http.Request)            { ok(w, r) }
+func (okEndpoints) ScheduledCleanup(w http.ResponseWriter, r *http.Request)  { ok(w, r) }
+func (okEndpoints) Me(w http.ResponseWriter, r *http.Request)                { ok(w, r) }
+func (okEndpoints) DeleteAccountData(w http.ResponseWriter, r *http.Request) { ok(w, r) }
+func (okEndpoints) NeonWebhook(w http.ResponseWriter, r *http.Request)       { ok(w, r) }
+func (okEndpoints) ListContent(w http.ResponseWriter, r *http.Request)       { ok(w, r) }
+func (okEndpoints) GetContent(w http.ResponseWriter, r *http.Request)        { ok(w, r) }
+func (okEndpoints) PutProgress(w http.ResponseWriter, r *http.Request)       { ok(w, r) }
 
 // cookieResolver signs in when the test cookie "s" is present. (The real resolver reads a Bearer
 // token; the router only cares whether a Principal comes back.)
@@ -83,7 +85,7 @@ func examplePath(rt Route) string {
 
 // The allowlist must be exactly the contract's (members-api.md §1).
 func TestPublicAllowlistMatchesContract(t *testing.T) {
-	want := []string{"GET /api/health", "GET /api/me"}
+	want := []string{"GET /api/health", "GET /api/me", "POST /api/webhooks/neon"}
 	got := slices.Sorted(maps.Keys(PublicRoutes))
 	slices.Sort(want)
 	if !slices.Equal(got, want) {
@@ -124,11 +126,11 @@ func TestRouteWalkAnonymous(t *testing.T) {
 	}
 }
 
-// There is no password step-up any more: a signed-in member reaches DELETE /api/account however
+// There is no password step-up any more: a signed-in member reaches DELETE /api/account/data however
 // long ago they signed in, and every route is Session, Public or Cron.
 func TestNoStepUp(t *testing.T) {
 	h := testRouter()
-	if rec := send(h, "DELETE", "/api/account", "old-sign-in", nil, ""); rec.Code != 200 {
+	if rec := send(h, "DELETE", "/api/account/data", "old-sign-in", nil, ""); rec.Code != 200 {
 		t.Fatalf("signed in an hour ago: %d %s", rec.Code, rec.Body)
 	}
 	for _, rt := range Routes(okEndpoints{}) {
@@ -138,7 +140,7 @@ func TestNoStepUp(t *testing.T) {
 			t.Errorf("%s has access %v", rt.Key(), rt.Access)
 		}
 	}
-	for _, gone := range []string{"/api/account/reauth", "/api/account/password", "/api/auth/sign-in", "/api/auth/config"} {
+	for _, gone := range []string{"/api/account/reauth", "/api/account/password", "/api/auth/sign-in", "/api/auth/config", "/api/account"} {
 		for _, rt := range Routes(okEndpoints{}) {
 			if rt.Path == gone {
 				t.Errorf("%s is still in the route table", rt.Key())
@@ -197,7 +199,7 @@ func TestOriginAndContentType(t *testing.T) {
 		}
 	}
 	for _, m := range []string{"PUT", "PATCH", "DELETE"} {
-		if rec := send(h, m, "/api/account", "fresh", map[string]string{"Origin": "http://evil.example"}, ""); rec.Code != 403 {
+		if rec := send(h, m, "/api/account/data", "fresh", map[string]string{"Origin": "http://evil.example"}, ""); rec.Code != 403 {
 			t.Errorf("%s with a foreign Origin = %d, want 403", m, rec.Code)
 		}
 	}
@@ -215,10 +217,66 @@ func TestOriginAndContentType(t *testing.T) {
 	if rec := send(h, "PUT", "/api/progress/roundabouts-101", "x", map[string]string{"Content-Type": "application/json; charset=utf-8"}, `{}`); rec.Code != 200 {
 		t.Errorf("json with charset = %d, want 200", rec.Code)
 	}
-	if rec := send(h, "DELETE", "/api/account", "x", nil, ""); rec.Code != 200 {
+	if rec := send(h, "DELETE", "/api/account/data", "x", nil, ""); rec.Code != 200 {
 		t.Errorf("DELETE with no body and no Content-Type = %d, want 200", rec.Code)
 	}
 }
+
+// Neon calls POST /api/webhooks/neon server to server, with no Origin header. That one route (exact
+// method and path) may omit Origin; a foreign Origin, a non-JSON body or any other route without
+// Origin is still refused. Its body may be up to WebhookMaxBodyBytes, not MaxBodyBytes.
+func TestWebhookOriginExemption(t *testing.T) {
+	var gotBody int
+	h := NewRouter(Routes(bodyLenEndpoints{&gotBody}), Options{PublicOrigin: origin, Resolver: cookieResolver{}})
+	noOrigin := map[string]string{"Origin": ""}
+	if rec := send(h, "POST", "/api/webhooks/neon", "", noOrigin, `{}`); rec.Code != 200 {
+		t.Errorf("webhook without Origin = %d %s, want 200", rec.Code, rec.Body)
+	}
+	big := `{"x":"` + strings.Repeat("a", 40<<10) + `"}`
+	if rec := send(h, "POST", "/api/webhooks/neon", "", noOrigin, big); rec.Code != 200 || gotBody != len(big) {
+		t.Errorf("40 KiB webhook body = %d (read %d of %d), want 200 and all of it", rec.Code, gotBody, len(big))
+	}
+	if rec := send(h, "POST", "/api/webhooks/neon", "", map[string]string{"Origin": "http://evil.example"}, `{}`); rec.Code != 403 {
+		t.Errorf("webhook with a foreign Origin = %d, want 403", rec.Code)
+	}
+	if rec := send(h, "POST", "/api/webhooks/neon", "", map[string]string{"Origin": "", "Content-Type": "text/plain"}, `{}`); rec.Code != 415 {
+		t.Errorf("webhook with text/plain = %d, want 415", rec.Code)
+	}
+	for _, c := range []struct{ method, path string }{
+		{"PUT", "/api/webhooks/neon"}, {"DELETE", "/api/webhooks/neon"}, {"POST", "/api/webhooks/neon/"},
+		{"POST", "/api/webhooks/neonx"}, {"POST", "/api/webhooks"}, {"PUT", "/api/progress/roundabouts-101"},
+		{"DELETE", "/api/account/data"},
+	} {
+		if rec := send(h, c.method, c.path, "x", noOrigin, `{}`); rec.Code != 403 {
+			t.Errorf("%s %s without Origin = %d, want 403", c.method, c.path, rec.Code)
+		}
+	}
+	// Other routes keep the 16 KiB cap.
+	if rec := send(h, "PUT", "/api/progress/roundabouts-101", "x", nil, big); gotBody >= len(big) && rec.Code == 200 {
+		t.Errorf("a 40 KiB progress body was read whole")
+	}
+}
+
+// bodyLenEndpoints is okEndpoints, but every handler reads the whole body and records its length.
+type bodyLenEndpoints struct{ n *int }
+
+func (e bodyLenEndpoints) read(w http.ResponseWriter, r *http.Request) {
+	b, err := io.ReadAll(r.Body)
+	*e.n = len(b)
+	if err != nil {
+		InvalidRequest(w)
+		return
+	}
+	ok(w, r)
+}
+func (e bodyLenEndpoints) Health(w http.ResponseWriter, r *http.Request)            { e.read(w, r) }
+func (e bodyLenEndpoints) ScheduledCleanup(w http.ResponseWriter, r *http.Request)  { e.read(w, r) }
+func (e bodyLenEndpoints) Me(w http.ResponseWriter, r *http.Request)                { e.read(w, r) }
+func (e bodyLenEndpoints) DeleteAccountData(w http.ResponseWriter, r *http.Request) { e.read(w, r) }
+func (e bodyLenEndpoints) NeonWebhook(w http.ResponseWriter, r *http.Request)       { e.read(w, r) }
+func (e bodyLenEndpoints) ListContent(w http.ResponseWriter, r *http.Request)       { e.read(w, r) }
+func (e bodyLenEndpoints) GetContent(w http.ResponseWriter, r *http.Request)        { e.read(w, r) }
+func (e bodyLenEndpoints) PutProgress(w http.ResponseWriter, r *http.Request)       { e.read(w, r) }
 
 func TestSecurityHeadersOnEveryResponse(t *testing.T) {
 	h := testRouter()

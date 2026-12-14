@@ -45,6 +45,13 @@ func TestStubServesTheWholeContract(t *testing.T) {
 			}
 			continue
 		}
+		if api.SignedWebhooks[rt.Key()] {
+			// The stub has no Neon branch, so it refuses every webhook; Neon never calls the stub.
+			if rec.Code != 401 {
+				t.Errorf("%s = %d, want 401 (the stub verifies no signatures)", rt.Key(), rec.Code)
+			}
+			continue
+		}
 		if rec.Code >= 300 {
 			t.Errorf("%s signed in = %d %s", rt.Key(), rec.Code, rec.Body)
 		}
