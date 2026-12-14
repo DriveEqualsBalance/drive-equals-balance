@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -24,6 +25,34 @@ type WebhookEventUpdate struct {
 // Where appends a list predicates to the WebhookEventUpdate builder.
 func (_u *WebhookEventUpdate) Where(ps ...predicate.WebhookEvent) *WebhookEventUpdate {
 	_u.mutation.Where(ps...)
+	return _u
+}
+
+// SetReceivedAt sets the "received_at" field.
+func (_u *WebhookEventUpdate) SetReceivedAt(v time.Time) *WebhookEventUpdate {
+	_u.mutation.SetReceivedAt(v)
+	return _u
+}
+
+// SetNillableReceivedAt sets the "received_at" field if the given value is not nil.
+func (_u *WebhookEventUpdate) SetNillableReceivedAt(v *time.Time) *WebhookEventUpdate {
+	if v != nil {
+		_u.SetReceivedAt(*v)
+	}
+	return _u
+}
+
+// SetState sets the "state" field.
+func (_u *WebhookEventUpdate) SetState(v webhookevent.State) *WebhookEventUpdate {
+	_u.mutation.SetState(v)
+	return _u
+}
+
+// SetNillableState sets the "state" field if the given value is not nil.
+func (_u *WebhookEventUpdate) SetNillableState(v *webhookevent.State) *WebhookEventUpdate {
+	if v != nil {
+		_u.SetState(*v)
+	}
 	return _u
 }
 
@@ -59,7 +88,20 @@ func (_u *WebhookEventUpdate) ExecX(ctx context.Context) {
 	}
 }
 
+// check runs all checks and user-defined validators on the builder.
+func (_u *WebhookEventUpdate) check() error {
+	if v, ok := _u.mutation.State(); ok {
+		if err := webhookevent.StateValidator(v); err != nil {
+			return &ValidationError{Name: "state", err: fmt.Errorf(`ent: validator failed for field "WebhookEvent.state": %w`, err)}
+		}
+	}
+	return nil
+}
+
 func (_u *WebhookEventUpdate) sqlSave(ctx context.Context) (_node int, err error) {
+	if err := _u.check(); err != nil {
+		return _node, err
+	}
 	_spec := sqlgraph.NewUpdateSpec(webhookevent.Table, webhookevent.Columns, sqlgraph.NewFieldSpec(webhookevent.FieldID, field.TypeString))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
@@ -67,6 +109,12 @@ func (_u *WebhookEventUpdate) sqlSave(ctx context.Context) (_node int, err error
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.ReceivedAt(); ok {
+		_spec.SetField(webhookevent.FieldReceivedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.State(); ok {
+		_spec.SetField(webhookevent.FieldState, field.TypeEnum, value)
 	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -86,6 +134,34 @@ type WebhookEventUpdateOne struct {
 	fields   []string
 	hooks    []Hook
 	mutation *WebhookEventMutation
+}
+
+// SetReceivedAt sets the "received_at" field.
+func (_u *WebhookEventUpdateOne) SetReceivedAt(v time.Time) *WebhookEventUpdateOne {
+	_u.mutation.SetReceivedAt(v)
+	return _u
+}
+
+// SetNillableReceivedAt sets the "received_at" field if the given value is not nil.
+func (_u *WebhookEventUpdateOne) SetNillableReceivedAt(v *time.Time) *WebhookEventUpdateOne {
+	if v != nil {
+		_u.SetReceivedAt(*v)
+	}
+	return _u
+}
+
+// SetState sets the "state" field.
+func (_u *WebhookEventUpdateOne) SetState(v webhookevent.State) *WebhookEventUpdateOne {
+	_u.mutation.SetState(v)
+	return _u
+}
+
+// SetNillableState sets the "state" field if the given value is not nil.
+func (_u *WebhookEventUpdateOne) SetNillableState(v *webhookevent.State) *WebhookEventUpdateOne {
+	if v != nil {
+		_u.SetState(*v)
+	}
+	return _u
 }
 
 // Mutation returns the WebhookEventMutation object of the builder.
@@ -133,7 +209,20 @@ func (_u *WebhookEventUpdateOne) ExecX(ctx context.Context) {
 	}
 }
 
+// check runs all checks and user-defined validators on the builder.
+func (_u *WebhookEventUpdateOne) check() error {
+	if v, ok := _u.mutation.State(); ok {
+		if err := webhookevent.StateValidator(v); err != nil {
+			return &ValidationError{Name: "state", err: fmt.Errorf(`ent: validator failed for field "WebhookEvent.state": %w`, err)}
+		}
+	}
+	return nil
+}
+
 func (_u *WebhookEventUpdateOne) sqlSave(ctx context.Context) (_node *WebhookEvent, err error) {
+	if err := _u.check(); err != nil {
+		return _node, err
+	}
 	_spec := sqlgraph.NewUpdateSpec(webhookevent.Table, webhookevent.Columns, sqlgraph.NewFieldSpec(webhookevent.FieldID, field.TypeString))
 	id, ok := _u.mutation.ID()
 	if !ok {
@@ -158,6 +247,12 @@ func (_u *WebhookEventUpdateOne) sqlSave(ctx context.Context) (_node *WebhookEve
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.ReceivedAt(); ok {
+		_spec.SetField(webhookevent.FieldReceivedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.State(); ok {
+		_spec.SetField(webhookevent.FieldState, field.TypeEnum, value)
 	}
 	_node = &WebhookEvent{config: _u.config}
 	_spec.Assign = _node.assignValues

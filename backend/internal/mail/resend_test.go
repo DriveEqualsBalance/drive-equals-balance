@@ -73,3 +73,25 @@ func TestResendReportsFailures(t *testing.T) {
 		}
 	}
 }
+
+// Resend's message may quote the recipient; the error (which callers log) must not carry it, in
+// any case, while keeping the status and error name.
+func TestResendErrorRedactsAddresses(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusUnprocessableEntity)
+		io.WriteString(w, `{"name":"validation_error","message":"Invalid to: Rider.Name+tag@Example.co.uk and other@example.com rejected"}`)
+	}))
+	defer srv.Close()
+	r := &Resend{APIKey: "k", From: "x@example.com", Endpoint: srv.URL}
+	err := r.Send(context.Background(), SignInLink("rider.name+tag@example.co.uk", "https://auth.example.com/v?token=t"))
+	if err == nil {
+		t.Fatal("want an error")
+	}
+	msg := strings.ToLower(err.Error())
+	if strings.Contains(msg, "@") || strings.Contains(msg, "rider.name") || strings.Contains(msg, "other@") {
+		t.Errorf("error %q carries an address", err)
+	}
+	if !strings.Contains(msg, "422") || !strings.Contains(msg, "validation_error") {
+		t.Errorf("error %q lacks the status or name", err)
+	}
+}

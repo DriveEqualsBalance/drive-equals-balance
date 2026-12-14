@@ -3977,6 +3977,7 @@ type WebhookEventMutation struct {
 	typ           string
 	id            *string
 	received_at   *time.Time
+	state         *webhookevent.State
 	clearedFields map[string]struct{}
 	done          bool
 	oldValue      func(context.Context) (*WebhookEvent, error)
@@ -4123,6 +4124,42 @@ func (m *WebhookEventMutation) ResetReceivedAt() {
 	m.received_at = nil
 }
 
+// SetState sets the "state" field.
+func (m *WebhookEventMutation) SetState(w webhookevent.State) {
+	m.state = &w
+}
+
+// State returns the value of the "state" field in the mutation.
+func (m *WebhookEventMutation) State() (r webhookevent.State, exists bool) {
+	v := m.state
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldState returns the old "state" field's value of the WebhookEvent entity.
+// If the WebhookEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WebhookEventMutation) OldState(ctx context.Context) (v webhookevent.State, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldState is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldState requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldState: %w", err)
+	}
+	return oldValue.State, nil
+}
+
+// ResetState resets all changes to the "state" field.
+func (m *WebhookEventMutation) ResetState() {
+	m.state = nil
+}
+
 // Where appends a list predicates to the WebhookEventMutation builder.
 func (m *WebhookEventMutation) Where(ps ...predicate.WebhookEvent) {
 	m.predicates = append(m.predicates, ps...)
@@ -4157,9 +4194,12 @@ func (m *WebhookEventMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *WebhookEventMutation) Fields() []string {
-	fields := make([]string, 0, 1)
+	fields := make([]string, 0, 2)
 	if m.received_at != nil {
 		fields = append(fields, webhookevent.FieldReceivedAt)
+	}
+	if m.state != nil {
+		fields = append(fields, webhookevent.FieldState)
 	}
 	return fields
 }
@@ -4171,6 +4211,8 @@ func (m *WebhookEventMutation) Field(name string) (ent.Value, bool) {
 	switch name {
 	case webhookevent.FieldReceivedAt:
 		return m.ReceivedAt()
+	case webhookevent.FieldState:
+		return m.State()
 	}
 	return nil, false
 }
@@ -4182,6 +4224,8 @@ func (m *WebhookEventMutation) OldField(ctx context.Context, name string) (ent.V
 	switch name {
 	case webhookevent.FieldReceivedAt:
 		return m.OldReceivedAt(ctx)
+	case webhookevent.FieldState:
+		return m.OldState(ctx)
 	}
 	return nil, fmt.Errorf("unknown WebhookEvent field %s", name)
 }
@@ -4197,6 +4241,13 @@ func (m *WebhookEventMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetReceivedAt(v)
+		return nil
+	case webhookevent.FieldState:
+		v, ok := value.(webhookevent.State)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetState(v)
 		return nil
 	}
 	return fmt.Errorf("unknown WebhookEvent field %s", name)
@@ -4249,6 +4300,9 @@ func (m *WebhookEventMutation) ResetField(name string) error {
 	switch name {
 	case webhookevent.FieldReceivedAt:
 		m.ResetReceivedAt()
+		return nil
+	case webhookevent.FieldState:
+		m.ResetState()
 		return nil
 	}
 	return fmt.Errorf("unknown WebhookEvent field %s", name)

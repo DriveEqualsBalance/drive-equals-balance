@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"regexp"
 	"time"
 )
 
@@ -25,8 +26,9 @@ type Resend struct {
 
 var defaultResendClient = &http.Client{Timeout: 10 * time.Second}
 
-// Send implements Mailer. Errors carry the HTTP status and Resend's message, never the key,
-// recipient or message content, because the caller logs them.
+// Send implements Mailer. Errors carry the HTTP status and Resend's error name and message, with
+// anything shaped like an address redacted, and never the key or message content, because the
+// caller logs them.
 func (r *Resend) Send(ctx context.Context, m Message) error {
 	html, err := m.HTML(r.Origin)
 	if err != nil {
@@ -70,5 +72,11 @@ func (r *Resend) Send(ctx context.Context, m Message) error {
 		Message string `json:"message"`
 	}
 	json.NewDecoder(io.LimitReader(resp.Body, 4<<10)).Decode(&e)
-	return fmt.Errorf("resend: %d %s: %s", resp.StatusCode, e.Name, e.Message)
+	return fmt.Errorf("resend: %d %s: %s", resp.StatusCode, redact(e.Name), redact(e.Message))
 }
+
+// anyAddress matches anything shaped like an email address (any case), so Resend's text, which
+// may quote the recipient, can be logged without it.
+var anyAddress = regexp.MustCompile(`[^\s<>"'` + "`" + `,;:()\[\]]*@[^\s<>"'` + "`" + `,;:()\[\]]*`)
+
+func redact(s string) string { return anyAddress.ReplaceAllString(s, "[address]") }

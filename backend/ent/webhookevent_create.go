@@ -29,6 +29,20 @@ func (_c *WebhookEventCreate) SetReceivedAt(v time.Time) *WebhookEventCreate {
 	return _c
 }
 
+// SetState sets the "state" field.
+func (_c *WebhookEventCreate) SetState(v webhookevent.State) *WebhookEventCreate {
+	_c.mutation.SetState(v)
+	return _c
+}
+
+// SetNillableState sets the "state" field if the given value is not nil.
+func (_c *WebhookEventCreate) SetNillableState(v *webhookevent.State) *WebhookEventCreate {
+	if v != nil {
+		_c.SetState(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *WebhookEventCreate) SetID(v string) *WebhookEventCreate {
 	_c.mutation.SetID(v)
@@ -42,6 +56,7 @@ func (_c *WebhookEventCreate) Mutation() *WebhookEventMutation {
 
 // Save creates the WebhookEvent in the database.
 func (_c *WebhookEventCreate) Save(ctx context.Context) (*WebhookEvent, error) {
+	_c.defaults()
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
@@ -67,10 +82,26 @@ func (_c *WebhookEventCreate) ExecX(ctx context.Context) {
 	}
 }
 
+// defaults sets the default values of the builder before save.
+func (_c *WebhookEventCreate) defaults() {
+	if _, ok := _c.mutation.State(); !ok {
+		v := webhookevent.DefaultState
+		_c.mutation.SetState(v)
+	}
+}
+
 // check runs all checks and user-defined validators on the builder.
 func (_c *WebhookEventCreate) check() error {
 	if _, ok := _c.mutation.ReceivedAt(); !ok {
 		return &ValidationError{Name: "received_at", err: errors.New(`ent: missing required field "WebhookEvent.received_at"`)}
+	}
+	if _, ok := _c.mutation.State(); !ok {
+		return &ValidationError{Name: "state", err: errors.New(`ent: missing required field "WebhookEvent.state"`)}
+	}
+	if v, ok := _c.mutation.State(); ok {
+		if err := webhookevent.StateValidator(v); err != nil {
+			return &ValidationError{Name: "state", err: fmt.Errorf(`ent: validator failed for field "WebhookEvent.state": %w`, err)}
+		}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := webhookevent.IDValidator(v); err != nil {
@@ -116,6 +147,10 @@ func (_c *WebhookEventCreate) createSpec() (*WebhookEvent, *sqlgraph.CreateSpec)
 	if value, ok := _c.mutation.ReceivedAt(); ok {
 		_spec.SetField(webhookevent.FieldReceivedAt, field.TypeTime, value)
 		_node.ReceivedAt = value
+	}
+	if value, ok := _c.mutation.State(); ok {
+		_spec.SetField(webhookevent.FieldState, field.TypeEnum, value)
+		_node.State = value
 	}
 	return _node, _spec
 }
@@ -169,6 +204,30 @@ type (
 	}
 )
 
+// SetReceivedAt sets the "received_at" field.
+func (u *WebhookEventUpsert) SetReceivedAt(v time.Time) *WebhookEventUpsert {
+	u.Set(webhookevent.FieldReceivedAt, v)
+	return u
+}
+
+// UpdateReceivedAt sets the "received_at" field to the value that was provided on create.
+func (u *WebhookEventUpsert) UpdateReceivedAt() *WebhookEventUpsert {
+	u.SetExcluded(webhookevent.FieldReceivedAt)
+	return u
+}
+
+// SetState sets the "state" field.
+func (u *WebhookEventUpsert) SetState(v webhookevent.State) *WebhookEventUpsert {
+	u.Set(webhookevent.FieldState, v)
+	return u
+}
+
+// UpdateState sets the "state" field to the value that was provided on create.
+func (u *WebhookEventUpsert) UpdateState() *WebhookEventUpsert {
+	u.SetExcluded(webhookevent.FieldState)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -185,9 +244,6 @@ func (u *WebhookEventUpsertOne) UpdateNewValues() *WebhookEventUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
 		if _, exists := u.create.mutation.ID(); exists {
 			s.SetIgnore(webhookevent.FieldID)
-		}
-		if _, exists := u.create.mutation.ReceivedAt(); exists {
-			s.SetIgnore(webhookevent.FieldReceivedAt)
 		}
 	}))
 	return u
@@ -218,6 +274,34 @@ func (u *WebhookEventUpsertOne) Update(set func(*WebhookEventUpsert)) *WebhookEv
 		set(&WebhookEventUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetReceivedAt sets the "received_at" field.
+func (u *WebhookEventUpsertOne) SetReceivedAt(v time.Time) *WebhookEventUpsertOne {
+	return u.Update(func(s *WebhookEventUpsert) {
+		s.SetReceivedAt(v)
+	})
+}
+
+// UpdateReceivedAt sets the "received_at" field to the value that was provided on create.
+func (u *WebhookEventUpsertOne) UpdateReceivedAt() *WebhookEventUpsertOne {
+	return u.Update(func(s *WebhookEventUpsert) {
+		s.UpdateReceivedAt()
+	})
+}
+
+// SetState sets the "state" field.
+func (u *WebhookEventUpsertOne) SetState(v webhookevent.State) *WebhookEventUpsertOne {
+	return u.Update(func(s *WebhookEventUpsert) {
+		s.SetState(v)
+	})
+}
+
+// UpdateState sets the "state" field to the value that was provided on create.
+func (u *WebhookEventUpsertOne) UpdateState() *WebhookEventUpsertOne {
+	return u.Update(func(s *WebhookEventUpsert) {
+		s.UpdateState()
+	})
 }
 
 // Exec executes the query.
@@ -277,6 +361,7 @@ func (_c *WebhookEventCreateBulk) Save(ctx context.Context) ([]*WebhookEvent, er
 	for i := range _c.builders {
 		func(i int, root context.Context) {
 			builder := _c.builders[i]
+			builder.defaults()
 			var mut Mutator = MutateFunc(func(ctx context.Context, m Mutation) (Value, error) {
 				mutation, ok := m.(*WebhookEventMutation)
 				if !ok {
@@ -402,9 +487,6 @@ func (u *WebhookEventUpsertBulk) UpdateNewValues() *WebhookEventUpsertBulk {
 			if _, exists := b.mutation.ID(); exists {
 				s.SetIgnore(webhookevent.FieldID)
 			}
-			if _, exists := b.mutation.ReceivedAt(); exists {
-				s.SetIgnore(webhookevent.FieldReceivedAt)
-			}
 		}
 	}))
 	return u
@@ -435,6 +517,34 @@ func (u *WebhookEventUpsertBulk) Update(set func(*WebhookEventUpsert)) *WebhookE
 		set(&WebhookEventUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetReceivedAt sets the "received_at" field.
+func (u *WebhookEventUpsertBulk) SetReceivedAt(v time.Time) *WebhookEventUpsertBulk {
+	return u.Update(func(s *WebhookEventUpsert) {
+		s.SetReceivedAt(v)
+	})
+}
+
+// UpdateReceivedAt sets the "received_at" field to the value that was provided on create.
+func (u *WebhookEventUpsertBulk) UpdateReceivedAt() *WebhookEventUpsertBulk {
+	return u.Update(func(s *WebhookEventUpsert) {
+		s.UpdateReceivedAt()
+	})
+}
+
+// SetState sets the "state" field.
+func (u *WebhookEventUpsertBulk) SetState(v webhookevent.State) *WebhookEventUpsertBulk {
+	return u.Update(func(s *WebhookEventUpsert) {
+		s.SetState(v)
+	})
+}
+
+// UpdateState sets the "state" field to the value that was provided on create.
+func (u *WebhookEventUpsertBulk) UpdateState() *WebhookEventUpsertBulk {
+	return u.Update(func(s *WebhookEventUpsert) {
+		s.UpdateState()
+	})
 }
 
 // Exec executes the query.

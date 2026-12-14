@@ -511,3 +511,62 @@ func TestCleanupOrphans(t *testing.T) {
 		t.Errorf("young orphan after an hour: member %d, entitlements %d, progress %d, audit %d", m, e, p, a)
 	}
 }
+
+// The orphan step has a safety valve: if neon_auth."user" is empty (a wrong branch or a broken
+// read), or more than 20% of members (and more than 5) would go, Cleanup deletes no member data,
+// logs a warning and still does the rest of its work.
+func TestCleanupOrphansSafetyValve(t *testing.T) {
+	setup := func(t *testing.T, n int) (*harness, []string) {
+		h := newHarness(t)
+		var ids []string
+		for i := 0; i < n; i++ {
+			email := fmt.Sprintf("m%d@example.com", i)
+			h.expect(h.do("PUT", "/api/progress/roundabouts-101", h.member(email), map[string]any{"completed": true}), 200, "")
+			ids = append(ids, h.userID(email))
+		}
+		h.clock.Advance(2 * time.Hour)
+		return h, ids
+	}
+	t.Run("empty neon_auth", func(t *testing.T) {
+		h, _ := setup(t, 2)
+		h.insertWebhookEvent("evt-old", h.clock.Now().Add(-25*time.Hour))
+		h.exec(`DELETE FROM neon_auth."user"`)
+		logs := captureLog(t)
+		if err := h.s.Cleanup(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+		if n := h.count(`SELECT COUNT(*) FROM member`); n != 2 {
+			t.Errorf("%d members left, want 2 (nothing deleted)", n)
+		}
+		if !strings.Contains(logs.String(), "warning") {
+			t.Errorf("no warning logged: %q", logs)
+		}
+		if n := h.count(`SELECT COUNT(*) FROM webhook_event`); n != 0 {
+			t.Error("the rest of Cleanup did not run")
+		}
+	})
+	t.Run("too many orphans", func(t *testing.T) {
+		h, ids := setup(t, 10)
+		for _, id := range ids[:6] { // 6 of 10: over 5 and over 20%
+			h.exec(`DELETE FROM neon_auth."user" WHERE id = $1`, id)
+		}
+		logs := captureLog(t)
+		if err := h.s.Cleanup(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+		if n := h.count(`SELECT COUNT(*) FROM member`); n != 10 {
+			t.Errorf("%d members left, want 10 (nothing deleted)", n)
+		}
+		if !strings.Contains(logs.String(), "warning") {
+			t.Errorf("no warning logged: %q", logs)
+		}
+		// Five of ten is within the minimum: they go.
+		h.exec(`INSERT INTO neon_auth."user" (id, email, "emailVerified") VALUES ($1, 'back@example.com', true)`, ids[0])
+		if err := h.s.Cleanup(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+		if n := h.count(`SELECT COUNT(*) FROM member`); n != 5 {
+			t.Errorf("%d members left, want 5", n)
+		}
+	})
+}

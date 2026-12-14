@@ -113,11 +113,22 @@ func (s *Server) Cleanup(ctx context.Context) error {
 // brand-new sign-up is never raced.
 const orphanGrace = time.Hour
 
+// The orphan step's safety valve: it deletes nothing when more members than this share (or this
+// minimum, whichever is larger) would go at once, or when neon_auth."user" is empty. Either
+// suggests a wrong or broken neon_auth (another branch's database, a failed restore), not
+// members who left.
+const (
+	orphanMaxShare = 0.20
+	orphanMinCap   = 5
+)
+
 // deleteOrphans deletes the data of members whose Neon Auth user no longer exists (deleted in
 // Neon without DELETE /api/account/data finishing, say), as DeleteAccountData would: progress,
 // entitlements and the member row go; audit rows stay, anonymised. Only members created more than
 // orphanGrace ago count. It runs in one transaction: the orphans are read once (and their member
-// rows locked) so every table sees the same set. It returns how many members it removed.
+// rows locked) so every table sees the same set. Past the safety valve (orphanMaxShare,
+// orphanMinCap, or no Neon users at all) it deletes nothing and logs a warning instead. It
+// returns how many members it removed.
 func (s *Server) deleteOrphans(ctx context.Context, now time.Time) (int, error) {
 	var removed int
 	err := s.withTx(ctx, func(tx *ent.Tx) error {
@@ -140,6 +151,28 @@ func (s *Server) deleteOrphans(ctx context.Context, now time.Time) (int, error) 
 		rows.Close()
 		if err := rows.Err(); err != nil || len(ids) == 0 {
 			return err
+		}
+		var neonUsers, members int
+		crows, err := tx.QueryContext(ctx, `SELECT (SELECT COUNT(*) FROM neon_auth."user"), (SELECT COUNT(*) FROM "member")`)
+		if err != nil {
+			return err
+		}
+		if crows.Next() {
+			err = crows.Scan(&neonUsers, &members)
+		}
+		crows.Close()
+		if err != nil {
+			return err
+		}
+		if err := crows.Err(); err != nil {
+			return err
+		}
+		limit := max(orphanMinCap, int(float64(members)*orphanMaxShare))
+		if neonUsers == 0 || len(ids) > limit {
+			log.Printf("cleanup: warning: %d of %d members look orphaned and neon_auth has %d users; "+
+				"deleting none (limit %d, and neon_auth must not be empty). Check NEON_AUTH_BASE_URL and DATABASE_URL point at the same branch.",
+				len(ids), members, neonUsers, limit)
+			return nil
 		}
 		if err := tx.AuditLog.Update().Where(auditlog.UserIDIn(ids...)).ClearUserID().ClearUserAgent().Exec(ctx); err != nil {
 			return err

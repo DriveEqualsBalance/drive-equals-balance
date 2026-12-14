@@ -3,6 +3,8 @@
 package webhookevent
 
 import (
+	"fmt"
+
 	"entgo.io/ent/dialect/sql"
 )
 
@@ -13,6 +15,8 @@ const (
 	FieldID = "id"
 	// FieldReceivedAt holds the string denoting the received_at field in the database.
 	FieldReceivedAt = "received_at"
+	// FieldState holds the string denoting the state field in the database.
+	FieldState = "state"
 	// Table holds the table name of the webhookevent in the database.
 	Table = "webhook_event"
 )
@@ -21,6 +25,7 @@ const (
 var Columns = []string{
 	FieldID,
 	FieldReceivedAt,
+	FieldState,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -38,6 +43,32 @@ var (
 	IDValidator func(string) error
 )
 
+// State defines the type for the "state" enum field.
+type State string
+
+// StatePending is the default value of the State enum.
+const DefaultState = StatePending
+
+// State values.
+const (
+	StatePending State = "pending"
+	StateSent    State = "sent"
+)
+
+func (s State) String() string {
+	return string(s)
+}
+
+// StateValidator is a validator for the "state" field enum values. It is called by the builders before save.
+func StateValidator(s State) error {
+	switch s {
+	case StatePending, StateSent:
+		return nil
+	default:
+		return fmt.Errorf("webhookevent: invalid enum value for state field: %q", s)
+	}
+}
+
 // OrderOption defines the ordering options for the WebhookEvent queries.
 type OrderOption func(*sql.Selector)
 
@@ -49,4 +80,9 @@ func ByID(opts ...sql.OrderTermOption) OrderOption {
 // ByReceivedAt orders the results by the received_at field.
 func ByReceivedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldReceivedAt, opts...).ToFunc()
+}
+
+// ByState orders the results by the state field.
+func ByState(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldState, opts...).ToFunc()
 }

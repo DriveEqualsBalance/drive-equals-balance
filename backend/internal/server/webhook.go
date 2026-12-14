@@ -8,10 +8,12 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/invite"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/webhookevent"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/api"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/mail"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/neonauth"
@@ -49,6 +51,13 @@ const (
 	linkTypeEmailVerification = "email-verification"
 
 	webhookMaxSkew = 5 * time.Minute // the guide's replay window for the timestamp
+
+	// webhookSendTimeout bounds the email send, under Neon's default 5 s per-attempt timeout, so
+	// our answer (503 on failure) reaches Neon before it gives up on the attempt.
+	webhookSendTimeout = 4 * time.Second
+	// webhookAbandoned is how long a pending event may stay claimed before another delivery may
+	// take it over (the claiming process died mid-send). Far above webhookSendTimeout.
+	webhookAbandoned = 30 * time.Second
 )
 
 // beforeCreateResponse is the user.before_create answer.
@@ -143,10 +152,12 @@ func (s *Server) NeonWebhook(w http.ResponseWriter, r *http.Request) {
 }
 
 // magicLinkWebhook sends Neon's link in our branded email, once per event id, through the
-// per-address quota. The event id is recorded before sending, so concurrent or repeated
-// deliveries send one email; if sending fails the record is removed and the answer is 503, so
-// Neon's retry can send. Over the quota, or for a link type we don't send, the answer is 200 so
-// Neon doesn't retry. In invite mode a sign-in link for an address that is neither a Neon user
+// per-address quota. Before sending, the delivery claims the event id (claimWebhookEvent): only
+// the claimant sends, so concurrent or repeated deliveries send one email. A delivery that finds
+// the event still being sent gets 503, so Neon keeps retrying until the outcome is known; one that
+// finds it sent gets 200. If sending fails (or takes over webhookSendTimeout) the claim is
+// dropped and the answer is 503, so Neon's retry can send. Over the quota, or for a link type we
+// don't send, the answer is 200 so Neon doesn't retry. In invite mode a sign-in link for an address that is neither a Neon user
 // nor invited is replaced by the invite-only email (R6): nobody gets a link that would fail at
 // user.before_create, and the caller sees the same response either way.
 func (s *Server) magicLinkWebhook(w http.ResponseWriter, r *http.Request, id string, ev *webhookEnvelope) {
@@ -161,8 +172,7 @@ func (s *Server) magicLinkWebhook(w http.ResponseWriter, r *http.Request, id str
 		return
 	}
 	to, norm, ok := normEmail(ev.email())
-	link, err := url.Parse(ev.EventData.LinkURL)
-	if !ok || err != nil || (link.Scheme != "https" && link.Scheme != "http") || link.Host == "" {
+	if !ok || !s.neonLink(ev.EventData.LinkURL) {
 		logf("no valid address or link")
 		api.InvalidRequest(w)
 		return
@@ -171,7 +181,7 @@ func (s *Server) magicLinkWebhook(w http.ResponseWriter, r *http.Request, id str
 	if t, err := time.Parse(time.RFC3339Nano, ev.EventData.ExpiresAt); err == nil {
 		expiresIn = t.Sub(s.now())
 	}
-	msg := mail.SignInLinkExpiring(to, link.String(), expiresIn)
+	msg := mail.SignInLinkExpiring(to, ev.EventData.LinkURL, expiresIn) // Neon's string, unchanged
 	if s.cfg.SignupMode == "invite" && lt == linkTypeSignIn {
 		allowed, err := s.mayHaveAccount(ctx, norm)
 		if err != nil {
@@ -184,29 +194,33 @@ func (s *Server) magicLinkWebhook(w http.ResponseWriter, r *http.Request, id str
 		}
 	}
 
-	res, err := s.ent.ExecContext(ctx, `INSERT INTO "webhook_event" ("id", "received_at") VALUES ($1, $2) ON CONFLICT ("id") DO NOTHING`, id, s.now())
-	if err != nil {
-		logf("record event: %v", err)
+	claimedAt, claim, err := s.claimWebhookEvent(ctx, id)
+	switch {
+	case err != nil:
+		logf("claim event: %v", err)
 		api.Unavailable(w)
 		return
-	}
-	if n, err := res.RowsAffected(); err != nil {
-		logf("record event: %v", err)
+	case claim == claimBusy:
+		logf("another delivery of this event is still sending; asking Neon to retry")
 		api.Unavailable(w)
 		return
-	} else if n == 0 {
+	case claim == claimDone:
 		logf("duplicate delivery; already handled")
 		w.WriteHeader(http.StatusOK)
 		return
 	}
-	sent, err := s.sendLimitedErr(ctx, norm, func(*ent.Tx) (mail.Message, error) { return msg, nil })
+	sent, err := s.sendLimitedErr(ctx, norm, s.webhookSendTimeout, func(*ent.Tx) (mail.Message, error) { return msg, nil })
 	if err != nil {
 		logf("send failed (%s); Neon will retry: %v", msg.Kind, err)
-		if _, derr := s.ent.ExecContext(ctx, `DELETE FROM "webhook_event" WHERE "id" = $1`, id); derr != nil {
-			logf("forget event after failed send: %v", derr)
+		if _, derr := s.ent.ExecContext(ctx, `DELETE FROM "webhook_event" WHERE "id" = $1 AND "state" = 'pending' AND "received_at" = $2`, id, claimedAt); derr != nil {
+			logf("release event after failed send: %v", derr)
 		}
 		api.Unavailable(w)
 		return
+	}
+	// Handled: sent, or not sent because of the quota (a retry wouldn't change that).
+	if _, err := s.ent.ExecContext(ctx, `UPDATE "webhook_event" SET "state" = 'sent' WHERE "id" = $1 AND "received_at" = $2`, id, claimedAt); err != nil {
+		logf("mark event sent: %v", err) // a retry may send again once the claim is abandoned
 	}
 	if sent {
 		logf("sent %s", msg.Kind)
@@ -214,6 +228,61 @@ func (s *Server) magicLinkWebhook(w http.ResponseWriter, r *http.Request, id str
 		logf("over the address's mail quota; not sent")
 	}
 	w.WriteHeader(http.StatusOK)
+}
+
+type claimResult int
+
+const (
+	claimOwned claimResult = iota // this delivery sends
+	claimBusy                     // another delivery is sending it now
+	claimDone                     // already handled
+)
+
+// claimWebhookEvent claims event id for this delivery: a new row in state pending, or the take-over
+// of a pending row older than webhookAbandoned. Otherwise it reports whether the event is being
+// sent (pending) or handled (sent). claimedAt identifies this claim: the later mark-sent or
+// release only touches the row while it is still this claim. One statement does the
+// insert-or-take-over, so concurrent deliveries can't both own the event.
+func (s *Server) claimWebhookEvent(ctx context.Context, id string) (claimedAt time.Time, _ claimResult, _ error) {
+	now := s.now().UTC().Truncate(time.Microsecond) // Postgres timestamptz precision, so = matches
+	rows, err := s.ent.QueryContext(ctx, `INSERT INTO "webhook_event" ("id", "received_at", "state") VALUES ($1, $2, 'pending')
+		ON CONFLICT ("id") DO UPDATE SET "received_at" = EXCLUDED."received_at"
+		WHERE "webhook_event"."state" = 'pending' AND "webhook_event"."received_at" <= $3
+		RETURNING "id"`, id, now, now.Add(-webhookAbandoned))
+	if err != nil {
+		return now, 0, err
+	}
+	owned := rows.Next()
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return now, 0, err
+	}
+	if owned {
+		return now, claimOwned, nil
+	}
+	state, err := s.ent.WebhookEvent.Query().Where(webhookevent.ID(id)).Select(webhookevent.FieldState).String(ctx)
+	switch {
+	case ent.IsNotFound(err):
+		return now, claimBusy, nil // released just now by a failed send: let Neon retry
+	case err != nil:
+		return now, 0, err
+	case state == string(webhookevent.StateSent):
+		return now, claimDone, nil
+	default:
+		return now, claimBusy, nil
+	}
+}
+
+// neonLink reports whether link is a sign-in link we will put in an email: it parses, has no
+// user info, is on this branch's Neon Auth host (NEON_AUTH_BASE_URL), and is https (http only
+// when the base URL itself is http, as in development and tests).
+func (s *Server) neonLink(link string) bool {
+	u, err := url.Parse(link)
+	base, berr := url.Parse(s.cfg.NeonAuthBaseURL)
+	if err != nil || berr != nil || u.User != nil || u.Host == "" || !strings.EqualFold(u.Host, base.Host) {
+		return false
+	}
+	return u.Scheme == "https" || (u.Scheme == "http" && base.Scheme == "http")
 }
 
 // beforeCreateWebhook answers whether Neon may create a user. In open mode everyone may; in

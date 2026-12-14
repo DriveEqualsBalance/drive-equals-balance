@@ -39,6 +39,8 @@ type Server struct {
 	now      func() time.Time
 	verifier *neonauth.Verifier
 
+	webhookSendTimeout time.Duration // bounds the Neon webhook's email send (tests shorten it)
+
 	keyIP    []byte // HMAC key for audit IP hashes
 	keyEmail []byte // HMAC key for the per-address mail quota
 }
@@ -71,6 +73,8 @@ func New(o Options) *Server {
 		now:      o.Now,
 		keyIP:    c.SubKey("ip"),
 		keyEmail: c.SubKey("email"),
+
+		webhookSendTimeout: webhookSendTimeout,
 	}
 	if c.NeonAuthBaseURL != "" {
 		s.verifier = neonauth.NewVerifier(c.NeonAuthBaseURL, nil, o.Now)
@@ -163,16 +167,16 @@ func (s *Server) audit(r *http.Request, userID, event string) {
 // the last hour. build runs only when the quota allows, inside the quota's transaction. Errors are
 // logged, never returned to the caller, so responses don't differ.
 func (s *Server) sendLimited(ctx context.Context, emailNorm string, build func(tx *ent.Tx) (mail.Message, error)) {
-	if _, err := s.sendLimitedErr(ctx, emailNorm, build); err != nil {
+	if _, err := s.sendLimitedErr(ctx, emailNorm, 0, build); err != nil {
 		log.Printf("mail: %v", err)
 	}
 }
 
 // sendLimitedErr is sendLimited for callers that must know the outcome (the Neon webhook answers
 // 503 so Neon retries): sent is false when the quota is used up, and err is a quota or send
-// error. A failed send still counts against the quota, so retries can't exceed it. Errors never
-// carry the address or the message.
-func (s *Server) sendLimitedErr(ctx context.Context, emailNorm string, build func(tx *ent.Tx) (mail.Message, error)) (sent bool, err error) {
+// error. sendTimeout, if not zero, bounds the mailer call. A failed send still counts against the
+// quota, so retries can't exceed it. Errors never carry the address or the message.
+func (s *Server) sendLimitedErr(ctx context.Context, emailNorm string, sendTimeout time.Duration, build func(tx *ent.Tx) (mail.Message, error)) (sent bool, err error) {
 	ctx = context.WithoutCancel(ctx)
 	key := mac(s.keyEmail, emailNorm)
 	var m mail.Message
@@ -207,6 +211,11 @@ func (s *Server) sendLimitedErr(ctx context.Context, emailNorm string, build fun
 	}
 	if !send {
 		return false, nil
+	}
+	if sendTimeout > 0 {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, sendTimeout)
+		defer cancel()
 	}
 	if err := s.mailer.Send(ctx, m); err != nil {
 		return false, fmt.Errorf("mail send (%s): %w", m.Kind, err)

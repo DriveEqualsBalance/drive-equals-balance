@@ -109,6 +109,26 @@ func ReceivedAtLTE(v time.Time) predicate.WebhookEvent {
 	return predicate.WebhookEvent(sql.FieldLTE(FieldReceivedAt, v))
 }
 
+// StateEQ applies the EQ predicate on the "state" field.
+func StateEQ(v State) predicate.WebhookEvent {
+	return predicate.WebhookEvent(sql.FieldEQ(FieldState, v))
+}
+
+// StateNEQ applies the NEQ predicate on the "state" field.
+func StateNEQ(v State) predicate.WebhookEvent {
+	return predicate.WebhookEvent(sql.FieldNEQ(FieldState, v))
+}
+
+// StateIn applies the In predicate on the "state" field.
+func StateIn(vs ...State) predicate.WebhookEvent {
+	return predicate.WebhookEvent(sql.FieldIn(FieldState, vs...))
+}
+
+// StateNotIn applies the NotIn predicate on the "state" field.
+func StateNotIn(vs ...State) predicate.WebhookEvent {
+	return predicate.WebhookEvent(sql.FieldNotIn(FieldState, vs...))
+}
+
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.WebhookEvent) predicate.WebhookEvent {
 	return predicate.WebhookEvent(sql.AndPredicates(predicates...))

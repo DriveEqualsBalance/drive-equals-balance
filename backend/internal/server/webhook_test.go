@@ -5,7 +5,9 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"log"
+	"net/http"
 	"net/http/httptest"
 	"strconv"
 	"strings"
@@ -19,9 +21,14 @@ import (
 )
 
 const (
-	testLink  = "https://auth.example.test/neondb/auth/magic-link/verify?token=tok-secret-123&callbackURL=%2Fmembers%2F"
-	testToken = "tok-secret-123"
+	// testLinkPath is the magic link's path and query on the harness's Neon Auth URL. The odd
+	// escaping is kept as Neon sent it: the email must carry the original string.
+	testLinkPath = "/magic-link/verify?token=tok-secret-123&callbackURL=%2Fmembers%2F&x=a%20b"
+	testToken    = "tok-secret-123"
 )
+
+// link is the sign-in link Neon would send for this harness's branch.
+func (h *harness) link() string { return h.iss.URL() + testLinkPath }
 
 // hook is one webhook delivery: the raw body and the six Neon-Better-Auth-* headers' values.
 type hook struct {
@@ -58,7 +65,7 @@ func (h *harness) sign(hk hook, ts int64) hook {
 // magicLink is a send.magic_link delivery for email.
 func (h *harness) magicLink(id, email, linkType string) hook {
 	return h.signedHook("send.magic_link", id, map[string]any{"email": email},
-		map[string]any{"link_type": linkType, "link_url": testLink, "token": testToken,
+		map[string]any{"link_type": linkType, "link_url": h.link(), "token": testToken,
 			"expires_at": h.clock.Now().Add(15 * time.Minute).UTC().Format(time.RFC3339Nano),
 			"ip_address": "198.51.100.7", "user_agent": "test"})
 }
@@ -108,7 +115,7 @@ func (h *harness) send(hk hook) resp {
 // noSecrets fails if a response body carries the link, its token or the address.
 func noSecrets(t *testing.T, what string, r resp, email string) {
 	t.Helper()
-	for _, s := range []string{testLink, testToken, email} {
+	for _, s := range []string{testLinkPath, testToken, email} {
 		if s != "" && strings.Contains(r.Body.String(), s) {
 			t.Errorf("%s: response %q leaks %q", what, r.Body, s)
 		}
@@ -156,7 +163,7 @@ func TestWebhookMagicLinkSendsOnce(t *testing.T) {
 	if !ok || h.mail.Count(email, mail.KindSignInLink) != 1 {
 		t.Fatalf("sign-in emails: %+v", h.mail.All())
 	}
-	if m.Link != testLink || m.Subject != "Your sign-in link for Drive Equals Balance" || !strings.Contains(m.Text(), "expires in 15 minutes") {
+	if m.Link != h.link() || m.Subject != "Your sign-in link for Drive Equals Balance" || !strings.Contains(m.Text(), "expires in 15 minutes") {
 		t.Errorf("email %+v", m)
 	}
 	for i, attempt := range []string{"2", "3"} {
@@ -177,13 +184,15 @@ func TestWebhookMagicLinkSendsOnce(t *testing.T) {
 	if !strings.Contains(logs.String(), "evt-1") {
 		t.Errorf("log has no event id: %q", logs)
 	}
-	for _, s := range []string{testLink, testToken, email, strings.ToLower(email)} {
+	for _, s := range []string{testLinkPath, testToken, email, strings.ToLower(email)} {
 		if strings.Contains(logs.String(), s) {
 			t.Errorf("log leaks %q: %q", s, logs)
 		}
 	}
 
-	// Ten deliveries of a new event id at once send exactly one email. Run with -race.
+	// Ten deliveries of a new event id at once send exactly one email. Each is answered 200
+	// (sent, or already sent) or 503 (another delivery was still sending: Neon retries). Then a
+	// later delivery is a 200 that sends nothing. Run with -race.
 	other := "second@example.com"
 	hk2 := h.magicLink("evt-2", other, "sign-in")
 	var wg sync.WaitGroup
@@ -194,11 +203,20 @@ func TestWebhookMagicLinkSendsOnce(t *testing.T) {
 	}
 	wg.Wait()
 	close(codes)
+	ok200 := 0
 	for c := range codes {
-		if c != 200 {
-			t.Errorf("concurrent delivery = %d, want 200", c)
+		switch c {
+		case 200:
+			ok200++
+		case 503:
+		default:
+			t.Errorf("concurrent delivery = %d, want 200 or 503", c)
 		}
 	}
+	if ok200 == 0 {
+		t.Error("no concurrent delivery got 200")
+	}
+	h.expect(h.send(hk2), 200, "")
 	if n := h.mail.Count(other, mail.KindSignInLink); n != 1 {
 		t.Fatalf("concurrent deliveries sent %d emails, want 1", n)
 	}
@@ -217,6 +235,12 @@ func TestWebhookRejects(t *testing.T) {
 	foreign.sig, foreign.kid = other.SignDetached(good.body, good.ts)
 	tampered := good
 	tampered.body = bytes.Replace(good.body, []byte("rider@example.com"), []byte("victim@example.com"), 1)
+	linkHook := func(id, link string) hook {
+		return h.signedHook("send.magic_link", id, map[string]any{"email": email},
+			map[string]any{"link_type": "sign-in", "link_url": link, "token": testToken})
+	}
+	otherHost := linkHook("evt-otherhost", "http://evil.example"+testLinkPath)
+	userinfo := linkHook("evt-userinfo", strings.Replace(h.link(), "://", "://user@", 1))
 	stale := h.sign(good, now.Add(-6*time.Minute).UnixMilli())
 	future := h.sign(good, now.Add(6*time.Minute).UnixMilli())
 	badTS := good
@@ -229,8 +253,8 @@ func TestWebhookRejects(t *testing.T) {
 	badLink := h.signedHook("send.magic_link", "evt-badlink", map[string]any{"email": email},
 		map[string]any{"link_type": "sign-in", "link_url": "javascript:alert(1)", "token": testToken})
 	noEmail := h.signedHook("send.magic_link", "evt-noemail", map[string]any{},
-		map[string]any{"link_type": "sign-in", "link_url": testLink, "token": testToken})
-	notJSON := h.sign(hook{body: []byte(`not json ` + testLink), typ: "send.magic_link", id: "evt-notjson"}, now.UnixMilli())
+		map[string]any{"link_type": "sign-in", "link_url": h.link(), "token": testToken})
+	notJSON := h.sign(hook{body: []byte(`not json ` + h.link()), typ: "send.magic_link", id: "evt-notjson"}, now.UnixMilli())
 	tooBig := h.sign(hook{body: []byte(`{"x":"` + strings.Repeat("a", 70<<10) + `"}`), typ: "send.magic_link", id: "evt-big"}, now.UnixMilli())
 
 	cases := []struct {
@@ -252,6 +276,8 @@ func TestWebhookRejects(t *testing.T) {
 		{"event type differs from the body's", wrongType, 400},
 		{"unknown event type", unknown, 400},
 		{"link is not http(s)", badLink, 400},
+		{"link on another host", otherHost, 400},
+		{"link with userinfo", userinfo, 400},
 		{"no address", noEmail, 400},
 		{"body is not JSON", notJSON, 400},
 		{"body over 64 KiB", tooBig, 400},
@@ -319,7 +345,7 @@ func TestWebhookMailerDown(t *testing.T) {
 	if !strings.Contains(logs.String(), "evt-down") || !strings.Contains(logs.String(), "send.magic_link") {
 		t.Errorf("log lacks the event id or type: %q", logs)
 	}
-	for _, s := range []string{testLink, testToken, email} {
+	for _, s := range []string{testLinkPath, testToken, email} {
 		if strings.Contains(logs.String(), s) {
 			t.Errorf("log leaks %q: %q", s, logs)
 		}
@@ -405,7 +431,7 @@ func TestWebhookMagicLinkInviteMode(t *testing.T) {
 			t.Errorf("%s: want one %s email; all: %+v", c.email, c.kind, h.mail.All())
 		}
 	}
-	if m, _ := h.mail.Last("stranger@example.com", mail.KindInviteOnly); strings.Contains(m.Text(), testLink) {
+	if m, _ := h.mail.Last("stranger@example.com", mail.KindInviteOnly); strings.Contains(m.Text(), testToken) {
 		t.Error("the invite-only email carries the link")
 	}
 
@@ -452,5 +478,141 @@ func TestBeforeCreateInvite(t *testing.T) {
 	r = o.send(o.beforeCreate("evt-bc-open", "stranger@example.com"))
 	if strings.TrimSpace(r.Body.String()) != `{"allowed":true}` {
 		t.Errorf("open mode: %s", r.Body)
+	}
+}
+
+// blockingMailer blocks each send until release is closed (or ctx ends), then fails while fail is
+// set. entered gets a value when a send starts.
+type blockingMailer struct {
+	mail.Memory
+	entered chan struct{}
+	release chan struct{}
+	mu      sync.Mutex
+	fail    bool
+}
+
+func (b *blockingMailer) Send(ctx context.Context, m mail.Message) error {
+	b.mu.Lock()
+	fail, release := b.fail, b.release
+	b.mu.Unlock()
+	if release != nil {
+		select {
+		case b.entered <- struct{}{}:
+		default:
+		}
+		select {
+		case <-release:
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}
+	if fail {
+		return errors.New("resend: 500 internal_server_error")
+	}
+	return b.Memory.Send(ctx, m)
+}
+
+// A slow send that then fails must not leave the member with no email: a second delivery that
+// arrives while the first is still sending gets 503 (so Neon keeps retrying), not a 200
+// "duplicate"; after the failure, the next delivery sends exactly one email.
+func TestWebhookSlowSendThenFail(t *testing.T) {
+	h := newHarness(t)
+	bm := &blockingMailer{entered: make(chan struct{}, 1), release: make(chan struct{}), fail: true}
+	h.s.mailer = bm
+	email := "rider@example.com"
+	hk := h.magicLink("evt-slow", email, "sign-in")
+
+	first := make(chan int, 1)
+	go func() { first <- h.send(hk).Code }()
+	<-bm.entered // attempt 1 is sending (Neon has given up on it)
+
+	second := hk
+	second.attempt = "2"
+	if r := h.send(second); r.Code != 503 {
+		t.Fatalf("delivery while the first is still sending = %d %s, want 503", r.Code, r.Body)
+	}
+	close(bm.release) // now attempt 1's send fails
+	if c := <-first; c != 503 {
+		t.Fatalf("the failed first delivery = %d, want 503", c)
+	}
+	bm.mu.Lock()
+	bm.fail, bm.release = false, nil
+	bm.mu.Unlock()
+	third := hk
+	third.attempt = "3"
+	h.expect(h.send(third), 200, "")
+	if n := bm.Count(email, mail.KindSignInLink); n != 1 {
+		t.Fatalf("after the failure: %d emails, want exactly 1", n)
+	}
+	h.expect(h.send(third), 200, "")
+	if n := bm.Count(email, mail.KindSignInLink); n != 1 {
+		t.Fatalf("a delivery after success sent again (%d emails)", n)
+	}
+}
+
+// The webhook bounds its own send (under Neon's 5 s per-attempt timeout): a mailer that never
+// answers gives 503 within the bound, and the event is released for Neon's retry.
+func TestWebhookSendTimeout(t *testing.T) {
+	h := newHarness(t)
+	if webhookSendTimeout != 4*time.Second {
+		t.Errorf("webhookSendTimeout = %v, want 4s", webhookSendTimeout)
+	}
+	h.s.webhookSendTimeout = 200 * time.Millisecond
+	bm := &blockingMailer{entered: make(chan struct{}, 1), release: make(chan struct{})}
+	h.s.mailer = bm
+	unstick := time.AfterFunc(5*time.Second, func() { close(bm.release) }) // so a missing bound fails, not hangs
+	defer unstick.Stop()
+	start := time.Now()
+	r := h.send(h.magicLink("evt-timeout", "rider@example.com", "sign-in"))
+	if r.Code != 503 || time.Since(start) > 3*time.Second {
+		t.Fatalf("stalled mailer = %d after %v, want 503 within the bound", r.Code, time.Since(start))
+	}
+	if n := h.count(`SELECT COUNT(*) FROM webhook_event WHERE id = 'evt-timeout'`); n != 0 {
+		t.Error("a timed-out send left its event claimed")
+	}
+}
+
+// A pending row older than 30 seconds was abandoned (the process died mid-send): the next delivery
+// takes it over and sends. A younger pending row is still someone's: 503, nothing sent.
+func TestWebhookPendingTakeover(t *testing.T) {
+	h := newHarness(t)
+	now := h.clock.Now()
+	h.exec(`INSERT INTO webhook_event (id, received_at, state) VALUES ('evt-dead', $1, 'pending'), ('evt-busy', $2, 'pending')`,
+		now.Add(-31*time.Second), now.Add(-10*time.Second))
+	h.expect(h.send(h.magicLink("evt-busy", "busy@example.com", "sign-in")), 503, "unavailable")
+	if n := len(h.mail.All()); n != 0 {
+		t.Fatalf("a busy pending event sent %d emails", n)
+	}
+	h.expect(h.send(h.magicLink("evt-dead", "dead@example.com", "sign-in")), 200, "")
+	if n := h.mail.Count("dead@example.com", mail.KindSignInLink); n != 1 {
+		t.Fatalf("abandoned event: %d emails, want 1", n)
+	}
+	if n := h.count(`SELECT COUNT(*) FROM webhook_event WHERE id = 'evt-dead' AND state = 'sent'`); n != 1 {
+		t.Error("taken-over event not marked sent")
+	}
+	h.expect(h.send(h.magicLink("evt-dead", "dead@example.com", "sign-in")), 200, "")
+	if n := h.mail.Count("dead@example.com", mail.KindSignInLink); n != 1 {
+		t.Fatalf("sent event sent again (%d)", n)
+	}
+}
+
+// Resend's error text is passed on verbatim and may contain the recipient: the webhook's log
+// must not.
+func TestWebhookResendErrorNotLoggedWithAddress(t *testing.T) {
+	h := newHarness(t)
+	email := "rider@example.com"
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusUnprocessableEntity)
+		io.WriteString(w, `{"name":"validation_error","message":"Invalid `+"`to`"+` field: Rider@Example.com is not allowed"}`)
+	}))
+	defer srv.Close()
+	h.s.mailer = &mail.Resend{APIKey: "re_test", From: "x@example.com", Endpoint: srv.URL}
+	logs := captureLog(t)
+	h.expect(h.send(h.magicLink("evt-resend", email, "sign-in")), 503, "unavailable")
+	if !strings.Contains(logs.String(), "422") {
+		t.Errorf("log lacks the status: %q", logs)
+	}
+	if l := strings.ToLower(logs.String()); strings.Contains(l, email) || strings.Contains(l, testToken) {
+		t.Errorf("log leaks the address or token: %q", logs)
 	}
 }

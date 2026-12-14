@@ -18,8 +18,10 @@ type WebhookEvent struct {
 	// ID of the ent.
 	// Neon event id
 	ID string `json:"id,omitempty"`
-	// ReceivedAt holds the value of the "received_at" field.
-	ReceivedAt   time.Time `json:"received_at,omitempty"`
+	// when the row was (last) claimed
+	ReceivedAt time.Time `json:"received_at,omitempty"`
+	// State holds the value of the "state" field.
+	State        webhookevent.State `json:"state,omitempty"`
 	selectValues sql.SelectValues
 }
 
@@ -28,7 +30,7 @@ func (*WebhookEvent) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case webhookevent.FieldID:
+		case webhookevent.FieldID, webhookevent.FieldState:
 			values[i] = new(sql.NullString)
 		case webhookevent.FieldReceivedAt:
 			values[i] = new(sql.NullTime)
@@ -58,6 +60,12 @@ func (_m *WebhookEvent) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field received_at", values[i])
 			} else if value.Valid {
 				_m.ReceivedAt = value.Time
+			}
+		case webhookevent.FieldState:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field state", values[i])
+			} else if value.Valid {
+				_m.State = webhookevent.State(value.String)
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -97,6 +105,9 @@ func (_m *WebhookEvent) String() string {
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
 	builder.WriteString("received_at=")
 	builder.WriteString(_m.ReceivedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	builder.WriteString("state=")
+	builder.WriteString(fmt.Sprintf("%v", _m.State))
 	builder.WriteByte(')')
 	return builder.String()
 }

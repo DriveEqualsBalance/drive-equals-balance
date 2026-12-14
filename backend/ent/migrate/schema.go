@@ -154,6 +154,7 @@ var (
 	WebhookEventColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString, Size: 2147483647},
 		{Name: "received_at", Type: field.TypeTime},
+		{Name: "state", Type: field.TypeEnum, Enums: []string{"pending", "sent"}, Default: "pending"},
 	}
 	// WebhookEventTable holds the schema information for the "webhook_event" table.
 	WebhookEventTable = &schema.Table{
