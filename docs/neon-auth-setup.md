@@ -1,6 +1,6 @@
 # Neon Auth setup guide
 
-You do this part yourself, in Vercel, Neon, Google Cloud, Resend and the Vercel Firewall. Nothing here is automated, and nobody else has your logins. The build tasks that need a real Neon branch or Google client wait for sections 1 to 4. Work through the sections in order.
+You do this part yourself, in Vercel, Neon, Google Cloud, Resend and the Vercel Firewall. Nothing here is automated. The build tasks that need a real Neon branch or Google client wait for sections 1 to 4. Work through the sections in order.
 
 Console wording below follows Neon's docs as of 2026-12-14 (<https://neon.com/docs/auth/overview>, `/guides/setup-oauth`, `/guides/webhooks`, `/production-checklist`, `/branching-authentication`). Neon changes its console often. Where the docs don't name a button, this guide describes the setting instead. If a label differs from what you see, go by the description.
 
@@ -39,12 +39,12 @@ Local files, both git-ignored (the repo's `.gitignore` has `*.local`, which cove
 ## 2. Enable Neon Auth and make a `dev` branch
 
 1. Open the Neon console (<https://console.neon.tech>) and choose the project the integration created.
-2. On the project's **Branches** page, create a branch named `dev` from your production branch.
-3. Choose the **production** branch first. Open the **Better Auth** page and click **Enable Auth**.
+2. Choose the **production** branch. Open the **Better Auth** page and click **Enable Auth**. Do this before creating `dev`, so `dev` starts with a copy of it.
+3. On the project's **Branches** page, create a branch named `dev` from your production branch.
 4. Still on that branch, go to **Settings**, then **Better Auth**, then **Project Info**, and copy the **Auth URL**. That is that branch's `NEON_AUTH_BASE_URL`. Keep it somewhere private for now.
 5. Switch to the `dev` branch and do the same: enable Auth if it isn't on already, then copy its **Auth URL**. Each branch has its own URL, its own users and its own keys.
-6. Put `NEON_AUTH_BASE_URL` for production into the project's Vercel environment variables for **Production**, for both the web and api services (a variable on the project is visible to both). Preview branches get their own value from the Neon branch; how that is wired is settled in Task 1 (the spike), not here.
-7. Add `NEON_AUTH_COOKIE_SECRET` in Vercel for Production and Preview (a new random value for each). Add `SIGNUP_MODE` (`open` or `invite`) and `RESEND_API_KEY` for the api service if they aren't already there.
+6. Put `NEON_AUTH_BASE_URL` for production into the project's Vercel environment variables for **Production**, for both the web and api services (a variable on the project is visible to both). Preview branches get their own value from the Neon branch; how that is wired is for the build to settle, not you.
+7. Add `NEON_AUTH_COOKIE_SECRET` in Vercel for Production and Preview (a new random value for each). Confirm `SIGNUP_MODE`, `RESEND_API_KEY`, `MAIL_MODE=resend` and `MAIL_FROM` are set for the api service in Production and Preview, adding any that are missing (see the table above).
 8. On your own computer, create two files (both are git-ignored):
    - `.env.local` in the repo root, with these names: `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`.
    - `backend/.env.local`, with these names: `NEON_AUTH_BASE_URL`, `DATABASE_URL`, `SIGNUP_MODE`. Add `RESEND_API_KEY` only if you want to test real sending locally.
@@ -59,7 +59,7 @@ Repeat on the production branch and on the `dev` branch (Neon's auth settings ar
 
 1. In the Neon console choose the branch, then go to **Settings**, then **Better Auth**.
 2. Sign-in methods: turn **on** magic link (sign-in link by email) and Google. Turn **off** email and password. Neon's docs don't name these switches, so look for the sign-in methods or authentication methods settings and switch off anything that isn't Magic Link or Google. Email codes (6 digits) stay off too, because the sign-in page doesn't use them.
-3. Link lifetime: if the console offers a setting for how long a sign-in link lasts, set it to **15 minutes** (the email says how many minutes). If you can't find one, leave Neon's default and note the number it shows; the sign-in page copy will be adjusted to match.
+3. Link lifetime: if the console offers a setting for how long a sign-in link lasts, pick a short lifetime, such as 10 to 15 minutes. If you can't find one, leave Neon's default. Either way, note the number, because the sign-in email and page copy will state it.
 4. Trusted domains (where Neon may send people back to after sign-in):
    - `dev` branch: add `http://localhost:3000`.
    - Production branch: add your production domain, for example `https://www.example.com` (use your real one, with `https://`). Don't add localhost here. On production also turn off **Allow Localhost** if you see that setting.
@@ -90,9 +90,9 @@ The API already sends mail through Resend (`backend/internal/mail/resend.go`), f
 1. Look at the value of `MAIL_FROM` in Vercel's environment variables for the api service (it is the part after the `@`) and note the domain.
 2. Open Resend (<https://resend.com>), go to **Domains**, and find that domain.
 3. Check its status is **Verified** (SPF and DKIM rows green). If not, add the DNS records Resend shows at your DNS provider and click **Verify**.
-4. Check `RESEND_API_KEY` in Vercel is a **sending-only** key. If it's missing, create one under **API Keys** with the **Sending access** permission and add it in Vercel for Production and Preview.
+4. If you need a new `RESEND_API_KEY`, create a **sending-only** one under **API Keys** (**Sending access** permission) and add it in Vercel (section 2).
 
-**You're done when** Resend shows your domain as Verified, and `MAIL_MODE=resend`, `MAIL_FROM` and `RESEND_API_KEY` are set in Vercel for Production and Preview.
+**You're done when** Resend shows your sending domain as Verified.
 
 ## 6. Webhooks (production and each preview branch, not dev)
 
@@ -106,31 +106,31 @@ For production, and again for each preview Neon branch you want branded emails o
 4. Events to tick:
    - `send.magic_link` always.
    - `user.before_create` only if `SIGNUP_MODE=invite` for that environment. With `open`, leave it off.
-5. Leave the per-attempt timeout at its default (5 seconds) unless Task 5 tells you otherwise.
+5. Leave the per-attempt timeout at its default (5 seconds) unless the build tells you otherwise.
 6. Click **Save**.
 
 Good to know:
 
 - Neon retries failed deliveries up to 3 times immediately, with the same event id; the API sends only one email per event.
 - If delivery fails, the member sees an error saying the email couldn't be sent, and nobody else is told. Neon has no test button, no event log and no redelivery, so you check it by really signing in.
-- On previews, Vercel Deployment Protection can block Neon's calls. Task 1 checks how to get around that; if a preview webhook returns an authentication page, that is why.
+- On previews, Vercel Deployment Protection can block Neon's calls. The build will check how to get around that; if a preview webhook returns an authentication page, that is why.
 
-**You're done when** production shows webhooks on with the URL `https://<your production domain>/api/webhooks/neon` and the right events saved, and the same is true for each preview you plan to test (the preview ones can wait until Task 1 or later).
+**You're done when** production shows webhooks on with the URL `https://<your production domain>/api/webhooks/neon` and the right events saved, and the same is true for each preview you plan to test (the preview ones can wait until the build has checked previews).
 
 ## 7. Vercel Firewall rate limit on sending links
 
 1. In the Vercel dashboard open the project, then **Firewall** (under **Security** or **Settings**), then **Configure**, then add a new **Custom Rule** (rate limiting).
 2. Name it "Limit sign-in link requests".
-3. Condition: **Request Path** equals `/auth/sign-in/magic-link` (confirmed after the spike, Task 1; if Task 1 changes the path, use the new one).
+3. Condition: **Request Path** equals `/auth/sign-in/magic-link` (confirmed after the first sign-in test; if the build changes the path, use the new one).
 4. Rate limit: **Fixed window**, **10 minutes**, **5 requests**, keyed by **IP address**.
 5. When the limit is exceeded: **Deny**, response status **429**.
 6. Save the rule and publish the changes (Vercel's firewall rules need an explicit publish or review step).
 
-**You're done when** the rule appears in the project's Firewall list as active, with path `/auth/sign-in/magic-link` (confirmed after the spike, Task 1), 5 requests per 10 minutes per IP, and action Deny with 429.
+**You're done when** the rule appears in the project's Firewall list as active, with path `/auth/sign-in/magic-link` (confirmed after the first sign-in test), 5 requests per 10 minutes per IP, and action Deny with 429.
 
 ---
 
 ## Order and what each later task needs
 
-- Tasks 2 to 8 can proceed on local Postgres with test keys while you do this.
-- Tasks 1, 9 and 10 need sections 1 to 4 done. Tell the build when they are done (never include secret values).
+- Most of the build can proceed on local Postgres with test keys while you do this.
+- The steps that need a real Neon branch or Google client wait for sections 1 to 4. Tell the build when they are done (never include secret values).
