@@ -4,21 +4,50 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
-	"time"
 
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/auditlog"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/emailsend"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/emailtoken"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/loginthrottle"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/passwordcredential"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/session"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/api"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/auth"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/mail"
 )
 
-// currentRow loads the signed-in user. It writes 401 if the session's user is gone.
+func (s *Server) Health(w http.ResponseWriter, r *http.Request) {
+	api.WriteJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+}
+
+// Me returns the signed-in member, their tiers and, while their sign-in is recent, until when it
+// counts as recent. Signed out, or signed in to Neon with no data here yet, it is {user: null}.
+func (s *Server) Me(w http.ResponseWriter, r *http.Request) {
+	p, err := api.CurrentUser(r.Context())
+	if err != nil {
+		api.WriteJSON(w, http.StatusOK, map[string]any{"user": nil})
+		return
+	}
+	u, err := s.userByID(r.Context(), s.ent, p.UserID)
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	if u == nil {
+		api.WriteJSON(w, http.StatusOK, map[string]any{"user": nil})
+		return
+	}
+	tiers, err := s.activeTiers(r.Context(), u.ID)
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	var reauthUntil *string
+	if until := p.SignedInAt.Add(recentSignIn); !p.SignedInAt.IsZero() && until.After(s.now()) {
+		reauthUntil = api.TimePtr(until)
+	}
+	api.WriteJSON(w, http.StatusOK, map[string]any{"user": u.JSON(), "tiers": tiers, "reauthUntil": reauthUntil})
+}
+
+// currentRow loads the signed-in member's row. A verified token whose user has no row here yet
+// gets 404 not_found (no account data yet), not 401: the token itself is fine.
 func (s *Server) currentRow(w http.ResponseWriter, r *http.Request) (*api.Principal, *userRow, bool) {
 	p, ok := api.MustUser(w, r)
 	if !ok {
@@ -30,124 +59,10 @@ func (s *Server) currentRow(w http.ResponseWriter, r *http.Request) (*api.Princi
 		return nil, nil, false
 	}
 	if u == nil {
-		api.Unauthenticated(w)
+		api.NotFound(w)
 		return nil, nil, false
 	}
 	return p, u, true
-}
-
-// passwordGate maps checkPassword results to responses. It returns true only for a correct password.
-func (s *Server) passwordGate(w http.ResponseWriter, r *http.Request, u *userRow, password string) bool {
-	res, wait, needsRehash, err := s.checkPassword(r, u, u.EmailNorm, password)
-	if err != nil {
-		s.fail(w, r, err)
-		return false
-	}
-	switch res {
-	case pwThrottled, pwBusy:
-		api.RateLimited(w, wait)
-		return false
-	case pwWrong:
-		api.InvalidCredentials(w)
-		return false
-	}
-	if needsRehash {
-		s.rehash(r.Context(), u.ID, password)
-	}
-	return true
-}
-
-// Reauth proves the password again, opening the step-up window for this session.
-func (s *Server) Reauth(w http.ResponseWriter, r *http.Request) {
-	p, u, ok := s.currentRow(w, r)
-	if !ok {
-		return
-	}
-	var in struct {
-		Password string `json:"password"`
-	}
-	if !api.DecodeJSON(w, r, &in) {
-		return
-	}
-	if in.Password == "" {
-		api.InvalidRequest(w)
-		return
-	}
-	if !s.passwordGate(w, r, u, in.Password) {
-		return
-	}
-	now := s.now()
-	if err := s.ent.Session.Update().Where(session.ID(p.SessionID)).SetLastAuthAt(now).Exec(r.Context()); err != nil {
-		s.fail(w, r, err)
-		return
-	}
-	s.audit(r, u.ID, "reauth.password")
-	api.WriteJSON(w, http.StatusOK, map[string]string{"reauthUntil": api.Time(now.Add(stepUpWindow))})
-}
-
-// ChangePassword takes the current password, sets the new one, revokes every other session and
-// rotates the current one.
-func (s *Server) ChangePassword(w http.ResponseWriter, r *http.Request) {
-	_, u, ok := s.currentRow(w, r)
-	if !ok {
-		return
-	}
-	var in struct {
-		CurrentPassword string `json:"currentPassword"`
-		NewPassword     string `json:"newPassword"`
-	}
-	if !api.DecodeJSON(w, r, &in) {
-		return
-	}
-	if in.CurrentPassword == "" || in.NewPassword == "" {
-		api.InvalidRequest(w)
-		return
-	}
-	if !s.passwordGate(w, r, u, in.CurrentPassword) {
-		return
-	}
-	if reasons := s.policy.Check(in.NewPassword, u.EmailNorm); len(reasons) > 0 {
-		api.WeakPassword(w, reasons, s.policy.Min)
-		return
-	}
-	ctx := r.Context()
-	hash, err := s.hasher.Hash(ctx, in.NewPassword)
-	if errors.Is(err, auth.ErrBusy) {
-		api.RateLimited(w, time.Second)
-		return
-	}
-	if err != nil {
-		s.fail(w, r, err)
-		return
-	}
-	var token string
-	var expires time.Time
-	err = s.withTx(ctx, func(tx *ent.Tx) error {
-		now := s.now()
-		if err := tx.PasswordCredential.Update().Where(passwordcredential.UserID(u.ID)).SetHash(hash).SetUpdatedAt(now).Exec(ctx); err != nil {
-			return err
-		}
-		if _, err := tx.Session.Delete().Where(session.UserID(u.ID)).Exec(ctx); err != nil {
-			return err
-		}
-		if err := tx.EmailToken.Update().
-			Where(emailtoken.UserID(u.ID), emailtoken.PurposeEQ(emailtoken.PurposeResetPassword), emailtoken.UsedAtIsNil()).
-			SetUsedAt(now).
-			Exec(ctx); err != nil {
-			return err
-		}
-		var err error
-		token, expires, err = s.createSession(ctx, tx.Client(), r, u.ID, true)
-		return err
-	})
-	if err != nil {
-		s.fail(w, r, err)
-		return
-	}
-	s.audit(r, u.ID, "password.changed")
-	s.send(ctx, mail.PasswordChanged(u.Email, s.cfg.PublicOrigin))
-	s.cookies.Set(w, token, expires, s.now())
-	api.NoContent(w)
 }
 
 // UpdateAccount sets the display name ({"name": "…"} or {"name": null}).
@@ -198,7 +113,8 @@ func (s *Server) UpdateAccount(w http.ResponseWriter, r *http.Request) {
 	api.WriteJSON(w, http.StatusOK, map[string]any{"user": u.JSON()})
 }
 
-// RevokeAllSessions signs out everywhere, including this browser.
+// RevokeAllSessions deletes the member's rows in the old sessions table. Sign-in sessions now
+// live in Neon Auth, so this no longer signs anyone out; the route goes in Task 5.
 func (s *Server) RevokeAllSessions(w http.ResponseWriter, r *http.Request) {
 	p, ok := api.MustUser(w, r)
 	if !ok {
@@ -209,26 +125,32 @@ func (s *Server) RevokeAllSessions(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.audit(r, p.UserID, "session.revoked_all")
-	s.cookies.Clear(w)
 	api.NoContent(w)
 }
 
-// DeleteAccount (step-up enforced by the router) deletes the user; foreign keys cascade to
-// sessions, credentials, tokens, entitlements and progress. Audit rows are anonymised.
+// DeleteAccount deletes the member's data here; foreign keys cascade to sessions, credentials,
+// tokens, entitlements and progress. Audit rows are anonymised. With no data here it is a no-op
+// (204), so a retry after success is harmless. It does not delete the Neon Auth user.
 func (s *Server) DeleteAccount(w http.ResponseWriter, r *http.Request) {
-	_, u, ok := s.currentRow(w, r)
+	p, ok := api.MustUser(w, r)
 	if !ok {
 		return
 	}
+	u, err := s.userByID(r.Context(), s.ent, p.UserID)
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	if u == nil {
+		api.NoContent(w)
+		return
+	}
 	ctx := r.Context()
-	err := s.withTx(ctx, func(tx *ent.Tx) error {
+	err = s.withTx(ctx, func(tx *ent.Tx) error {
 		if err := tx.AuditLog.Update().Where(auditlog.UserID(u.ID)).ClearUserID().ClearUserAgent().Exec(ctx); err != nil {
 			return err
 		}
 		if err := tx.User.DeleteOneID(u.ID).Exec(ctx); err != nil { // cascades to every user_id row
-			return err
-		}
-		if _, err := tx.LoginThrottle.Delete().Where(loginthrottle.ID(s.accountKey(u.EmailNorm))).Exec(ctx); err != nil {
 			return err
 		}
 		_, err := tx.EmailSend.Delete().Where(emailsend.Key(mac(s.keyEmail, u.EmailNorm))).Exec(ctx)
@@ -240,6 +162,5 @@ func (s *Server) DeleteAccount(w http.ResponseWriter, r *http.Request) {
 	}
 	s.audit(r, "", "account.deleted")
 	s.send(ctx, mail.AccountDeleted(u.Email))
-	s.cookies.Clear(w)
 	api.NoContent(w)
 }

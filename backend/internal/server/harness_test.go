@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"crypto/rand"
 	"database/sql"
 	"encoding/json"
 	"net/http"
@@ -13,19 +14,17 @@ import (
 
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/user"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/api"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/auth"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/config"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/db"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/mail"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/neonauth"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/neonauth/neonauthtest"
 )
 
 const (
 	testOrigin = "http://localhost:3000"
 	// testCronSecret is the harness's CRON_SECRET, for the scheduled cleanup route.
 	testCronSecret = "harness-cron-secret-0123456789"
-	goodPW         = "a perfectly fine passphrase"
-	otherPW        = "another perfectly fine passphrase"
 )
 
 type clock struct {
@@ -53,19 +52,24 @@ type harness struct {
 	pool  *sql.DB // the same connection pool, for raw reads in assertions
 	mail  *mail.Memory
 	clock *clock
-	ip    string // RemoteAddr host for the next requests
+	iss   *neonauthtest.TestIssuer // the fake Neon Auth branch the server trusts
+	ip    string                   // RemoteAddr host for the next requests
 }
 
 // newHarness builds a real server on its own Postgres database (a copy of the migrated template),
-// with fast argon2 parameters, no per-minute request limit, an in-memory mailer and a fake clock.
+// trusting a fake Neon Auth branch, with an in-memory mailer and a fake clock.
 func newHarness(t *testing.T, mutate ...func(*config.Config)) *harness {
 	t.Helper()
-	cfg, err := config.Load(func(string) string { return "" })
+	iss := neonauthtest.NewTestIssuer(t)
+	cfg, err := config.Load(func(k string) string {
+		if k == "NEON_AUTH_BASE_URL" {
+			return iss.URL()
+		}
+		return ""
+	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	cfg.Argon2 = auth.Params{Memory: 64, Time: 1, Threads: 1}
-	cfg.RateLimitPerMinute = 0
 	cfg.TrustProxy = false
 	cfg.CronSecret = testCronSecret
 	for _, m := range mutate {
@@ -82,7 +86,7 @@ func newHarness(t *testing.T, mutate ...func(*config.Config)) *harness {
 	if err := s.Seed(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	return &harness{t: t, s: s, h: s.Handler(), ent: client, pool: conn, mail: mem, clock: clk, ip: "192.0.2.10"}
+	return &harness{t: t, s: s, h: s.Handler(), ent: client, pool: conn, mail: mem, clock: clk, iss: iss, ip: "192.0.2.10"}
 }
 
 type resp struct {
@@ -95,25 +99,17 @@ func (r resp) str(key string) string {
 	return v
 }
 
-// cookie returns the Set-Cookie value for name ("" if absent) and whether it was set at all.
-func (r resp) cookie(name string) (*http.Cookie, bool) {
-	for _, c := range (&http.Response{Header: r.Header()}).Cookies() {
-		if c.Name == name {
-			return c, true
-		}
-	}
-	return nil, false
-}
-
-// do sends a request through the full middleware. body is JSON-encoded if not nil.
-func (h *harness) do(method, path, session string, body any, hdr ...string) resp {
+// do sends a request through the full middleware with token (a Neon JWT; "" for none) as
+// "Authorization: Bearer". body is JSON-encoded if not nil. hdr pairs are set last, so they can
+// replace the Authorization header.
+func (h *harness) do(method, path, token string, body any, hdr ...string) resp {
 	h.t.Helper()
-	return h.doFrom(h.ip, method, path, session, body, hdr...)
+	return h.doFrom(h.ip, method, path, token, body, hdr...)
 }
 
 // doFrom is do from a given client IP. It reads no mutable harness state and never fails the
 // test, so goroutines can call it concurrently.
-func (h *harness) doFrom(ip, method, path, session string, body any, hdr ...string) resp {
+func (h *harness) doFrom(ip, method, path, token string, body any, hdr ...string) resp {
 	var rdr *strings.Reader
 	if body != nil {
 		b, _ := json.Marshal(body)
@@ -129,11 +125,11 @@ func (h *harness) doFrom(ip, method, path, session string, body any, hdr ...stri
 	if method != "GET" {
 		req.Header.Set("Origin", testOrigin)
 	}
+	if token != "" {
+		req.Header.Set("Authorization", "Bearer "+token)
+	}
 	for i := 0; i+1 < len(hdr); i += 2 {
 		req.Header.Set(hdr[i], hdr[i+1])
-	}
-	if session != "" {
-		req.Header.Set("Cookie", h.s.cookies.Name+"="+session)
 	}
 	rec := httptest.NewRecorder()
 	h.h.ServeHTTP(rec, req)
@@ -152,50 +148,28 @@ func (h *harness) expect(r resp, status int, errCode string) {
 	}
 }
 
-// session returns the session token set by r (fails if none).
-func (h *harness) session(r resp) string {
-	h.t.Helper()
-	c, ok := r.cookie(h.s.cookies.Name)
-	if !ok || c.Value == "" {
-		h.t.Fatalf("no session cookie set; headers %v", r.Header())
-	}
-	return c.Value
+// token signs a Neon Auth token for userID, issued now (the harness clock), valid for an hour.
+func (h *harness) token(userID string) string {
+	now := h.clock.Now()
+	return h.iss.Sign(neonauth.Claims{UserID: userID, SessionID: "neon-sess-" + strings.ToLower(rand.Text()[:8]), IssuedAt: now, Expires: now.Add(time.Hour)})
 }
 
-func (h *harness) lastCode(email string) string {
+// member creates a verified user row keyed by a new Neon user id, with the free member tier, and
+// returns a token for it. (Task 4 replaces the user table with member rows made by ensureMember.)
+func (h *harness) member(email string) string {
 	h.t.Helper()
-	m, ok := h.mail.Last(email, mail.KindVerifyCode)
-	if !ok {
-		h.t.Fatalf("no verify code sent to %s; mail: %+v", email, h.mail.All())
+	ctx := context.Background()
+	id := "neon-" + strings.ToLower(rand.Text()[:12])
+	now := h.clock.Now()
+	if err := h.ent.User.Create().SetID(id).SetEmail(email).SetEmailNorm(strings.ToLower(email)).
+		SetEmailVerifiedAt(now).SetCreatedAt(now).SetUpdatedAt(now).Exec(ctx); err != nil {
+		h.t.Fatal(err)
 	}
-	return m.Code
-}
-
-func (h *harness) lastResetToken(email string) string {
-	h.t.Helper()
-	m, ok := h.mail.Last(email, mail.KindResetLink)
-	if !ok {
-		h.t.Fatalf("no reset link sent to %s", email)
+	if err := h.ent.Entitlement.Create().SetID(newID("ent")).SetUserID(id).SetTier("member").SetSource("signup").
+		SetStartsAt(now).SetCreatedAt(now).Exec(ctx); err != nil {
+		h.t.Fatal(err)
 	}
-	prefix := testOrigin + "/reset-password/#token="
-	if !strings.HasPrefix(m.Link, prefix) {
-		h.t.Fatalf("reset link %q does not start with %q", m.Link, prefix)
-	}
-	return strings.TrimPrefix(m.Link, prefix)
-}
-
-// signUp creates and verifies an account, returning its session token.
-func (h *harness) signUp(email string) string {
-	h.t.Helper()
-	h.expect(h.do("POST", "/api/auth/sign-up", "", map[string]any{"email": email, "password": goodPW}), 202, "")
-	r := h.do("POST", "/api/auth/verify-email", "", map[string]any{"email": email, "code": h.lastCode(email)})
-	h.expect(r, 200, "")
-	return h.session(r)
-}
-
-func (h *harness) signIn(email, pw string) resp {
-	h.t.Helper()
-	return h.do("POST", "/api/auth/sign-in", "", map[string]any{"email": email, "password": pw})
+	return h.token(id)
 }
 
 // count runs a COUNT query (Postgres SQL, $n placeholders) and returns the number.
@@ -224,5 +198,3 @@ func (h *harness) userID(email string) string {
 	}
 	return id
 }
-
-var _ = api.NavHintCookie

@@ -57,8 +57,8 @@ func run(stubMode bool, port string, args []string) error {
 		if origin == "" {
 			origin = "http://localhost:3000"
 		}
-		log.Printf("STUB mode: fixtures only, no database. Origin %s. Verify code %s, reset token %q, header %s picks errors.",
-			origin, stub.GoodCode, stub.GoodToken, stub.ScenarioHeader)
+		log.Printf("STUB mode: fixtures only, no database. Origin %s. Any deb_session cookie signs in; header %s picks errors.",
+			origin, stub.ScenarioHeader)
 		return serve(port, stub.New("deb_session").Handler(origin), nil)
 	}
 

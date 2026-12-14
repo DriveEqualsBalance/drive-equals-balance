@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-// MaxBodyBytes caps every request body. Our largest body is a password change.
+// MaxBodyBytes caps every request body. Our bodies are small JSON objects.
 const MaxBodyBytes = 16 << 10
 
 // WriteJSON writes body as JSON with the given status. Cache-Control: no-store is already set by
@@ -47,36 +47,16 @@ func InvalidToken(w http.ResponseWriter) {
 	WriteError(w, http.StatusBadRequest, "invalid_token", nil)
 }
 
-func WeakPassword(w http.ResponseWriter, reasons []string, minLength int) {
-	WriteError(w, http.StatusBadRequest, "weak_password", map[string]any{"reasons": reasons, "minLength": minLength})
-}
-
 func Unauthenticated(w http.ResponseWriter) {
 	WriteError(w, http.StatusUnauthorized, "unauthenticated", nil)
-}
-
-func InvalidCredentials(w http.ResponseWriter) {
-	WriteError(w, http.StatusUnauthorized, "invalid_credentials", nil)
-}
-
-func EmailNotVerified(w http.ResponseWriter) {
-	WriteError(w, http.StatusForbidden, "email_not_verified", nil)
 }
 
 func Forbidden(w http.ResponseWriter, requiredTier string) {
 	WriteError(w, http.StatusForbidden, "forbidden", map[string]any{"requiredTier": requiredTier})
 }
 
-func ReauthRequired(w http.ResponseWriter) {
-	WriteError(w, http.StatusForbidden, "reauth_required", map[string]any{"methods": []string{"password"}})
-}
-
 func BadOrigin(w http.ResponseWriter) {
 	WriteError(w, http.StatusForbidden, "bad_origin", nil)
-}
-
-func SignupClosed(w http.ResponseWriter) {
-	WriteError(w, http.StatusForbidden, "signup_closed", nil)
 }
 
 func NotFound(w http.ResponseWriter) {

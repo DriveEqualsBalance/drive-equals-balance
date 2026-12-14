@@ -21,39 +21,25 @@ type okEndpoints struct{}
 
 func ok(w http.ResponseWriter, _ *http.Request) { WriteJSON(w, 200, map[string]bool{"ok": true}) }
 
-func (okEndpoints) Health(w http.ResponseWriter, r *http.Request)             { ok(w, r) }
-func (okEndpoints) ScheduledCleanup(w http.ResponseWriter, r *http.Request)   { ok(w, r) }
-func (okEndpoints) Me(w http.ResponseWriter, r *http.Request)                 { ok(w, r) }
-func (okEndpoints) AuthConfig(w http.ResponseWriter, r *http.Request)         { ok(w, r) }
-func (okEndpoints) SignUp(w http.ResponseWriter, r *http.Request)             { ok(w, r) }
-func (okEndpoints) VerifyEmail(w http.ResponseWriter, r *http.Request)        { ok(w, r) }
-func (okEndpoints) ResendVerification(w http.ResponseWriter, r *http.Request) { ok(w, r) }
-func (okEndpoints) SignIn(w http.ResponseWriter, r *http.Request)             { ok(w, r) }
-func (okEndpoints) SignOut(w http.ResponseWriter, r *http.Request)            { ok(w, r) }
-func (okEndpoints) ForgotPassword(w http.ResponseWriter, r *http.Request)     { ok(w, r) }
-func (okEndpoints) ResetPassword(w http.ResponseWriter, r *http.Request)      { ok(w, r) }
-func (okEndpoints) Reauth(w http.ResponseWriter, r *http.Request)             { ok(w, r) }
-func (okEndpoints) ChangePassword(w http.ResponseWriter, r *http.Request)     { ok(w, r) }
-func (okEndpoints) UpdateAccount(w http.ResponseWriter, r *http.Request)      { ok(w, r) }
-func (okEndpoints) RevokeAllSessions(w http.ResponseWriter, r *http.Request)  { ok(w, r) }
-func (okEndpoints) DeleteAccount(w http.ResponseWriter, r *http.Request)      { ok(w, r) }
-func (okEndpoints) ListContent(w http.ResponseWriter, r *http.Request)        { ok(w, r) }
-func (okEndpoints) GetContent(w http.ResponseWriter, r *http.Request)         { ok(w, r) }
-func (okEndpoints) PutProgress(w http.ResponseWriter, r *http.Request)        { ok(w, r) }
+func (okEndpoints) Health(w http.ResponseWriter, r *http.Request)            { ok(w, r) }
+func (okEndpoints) ScheduledCleanup(w http.ResponseWriter, r *http.Request)  { ok(w, r) }
+func (okEndpoints) Me(w http.ResponseWriter, r *http.Request)                { ok(w, r) }
+func (okEndpoints) UpdateAccount(w http.ResponseWriter, r *http.Request)     { ok(w, r) }
+func (okEndpoints) RevokeAllSessions(w http.ResponseWriter, r *http.Request) { ok(w, r) }
+func (okEndpoints) DeleteAccount(w http.ResponseWriter, r *http.Request)     { ok(w, r) }
+func (okEndpoints) ListContent(w http.ResponseWriter, r *http.Request)       { ok(w, r) }
+func (okEndpoints) GetContent(w http.ResponseWriter, r *http.Request)        { ok(w, r) }
+func (okEndpoints) PutProgress(w http.ResponseWriter, r *http.Request)       { ok(w, r) }
 
-// cookieResolver signs in when the cookie "s" is present; "fresh" also sets a recent password proof.
+// cookieResolver signs in when the test cookie "s" is present. (The real resolver reads a Bearer
+// token; the router only cares whether a Principal comes back.)
 type cookieResolver struct{ now time.Time }
 
 func (c cookieResolver) Resolve(_ http.ResponseWriter, r *http.Request) *Principal {
-	ck, err := r.Cookie("s")
-	if err != nil {
+	if _, err := r.Cookie("s"); err != nil {
 		return nil
 	}
-	p := &Principal{UserID: "u1", SessionID: "s1"}
-	if ck.Value == "fresh" {
-		p.LastAuthAt = c.now.Add(-time.Minute)
-	}
-	return p
+	return &Principal{UserID: "u1", SessionID: "s1", SignedInAt: c.now.Add(-time.Hour)}
 }
 
 const origin = "http://localhost:3000"
@@ -99,12 +85,7 @@ func examplePath(rt Route) string {
 
 // The allowlist must be exactly the contract's (members-api.md §1).
 func TestPublicAllowlistMatchesContract(t *testing.T) {
-	want := []string{
-		"GET /api/health", "GET /api/me", "GET /api/auth/config",
-		"POST /api/auth/sign-up", "POST /api/auth/verify-email", "POST /api/auth/verify-email/resend",
-		"POST /api/auth/sign-in", "POST /api/auth/sign-out",
-		"POST /api/auth/password/forgot", "POST /api/auth/password/reset",
-	}
+	want := []string{"GET /api/health", "GET /api/me"}
 	got := slices.Sorted(maps.Keys(PublicRoutes))
 	slices.Sort(want)
 	if !slices.Equal(got, want) {
@@ -124,9 +105,6 @@ func TestEveryRouteHasExampleForWildcards(t *testing.T) {
 		}
 		if strings.HasSuffix(rt.Path, "/") {
 			t.Errorf("%s: paths have no trailing slash", rt.Key())
-		}
-		if rt.Method == "GET" && rt.Access == StepUp {
-			t.Errorf("%s: GET routes never change state", rt.Key())
 		}
 	}
 }
@@ -148,13 +126,26 @@ func TestRouteWalkAnonymous(t *testing.T) {
 	}
 }
 
-func TestStepUp(t *testing.T) {
+// There is no password step-up any more: a signed-in member reaches DELETE /api/account however
+// long ago they signed in, and every route is Session, Public or Cron.
+func TestNoStepUp(t *testing.T) {
 	h := testRouter()
-	if rec := send(h, "DELETE", "/api/account", "stale", nil, ""); rec.Code != 403 || !strings.Contains(rec.Body.String(), `"reauth_required"`) || !strings.Contains(rec.Body.String(), `"methods":["password"]`) {
-		t.Fatalf("stale session: %d %s", rec.Code, rec.Body)
+	if rec := send(h, "DELETE", "/api/account", "old-sign-in", nil, ""); rec.Code != 200 {
+		t.Fatalf("signed in an hour ago: %d %s", rec.Code, rec.Body)
 	}
-	if rec := send(h, "DELETE", "/api/account", "fresh", nil, ""); rec.Code != 200 {
-		t.Fatalf("fresh session: %d %s", rec.Code, rec.Body)
+	for _, rt := range Routes(okEndpoints{}) {
+		switch rt.Access {
+		case Session, Public, Cron:
+		default:
+			t.Errorf("%s has access %v", rt.Key(), rt.Access)
+		}
+	}
+	for _, gone := range []string{"/api/account/reauth", "/api/account/password", "/api/auth/sign-in", "/api/auth/config"} {
+		for _, rt := range Routes(okEndpoints{}) {
+			if rt.Path == gone {
+				t.Errorf("%s is still in the route table", rt.Key())
+			}
+		}
 	}
 }
 
@@ -199,9 +190,9 @@ func TestPathTricks(t *testing.T) {
 func TestOriginAndContentType(t *testing.T) {
 	h := testRouter()
 	for _, o := range []string{"", "null", "http://evil.example", "http://localhost:3000/", "https://localhost:3000", "http://localhost:8080"} {
-		rec := send(h, "POST", "/api/auth/sign-in", "", map[string]string{"Origin": o}, `{}`)
+		rec := send(h, "PATCH", "/api/account", "x", map[string]string{"Origin": o}, `{}`)
 		if o == "" {
-			rec = send(h, "POST", "/api/auth/sign-in", "", map[string]string{"Origin": ""}, `{}`)
+			rec = send(h, "PATCH", "/api/account", "x", map[string]string{"Origin": ""}, `{}`)
 		}
 		if rec.Code != 403 || !strings.Contains(rec.Body.String(), `"bad_origin"`) {
 			t.Errorf("Origin %q: %d %s, want 403 bad_origin", o, rec.Code, rec.Body)
@@ -215,19 +206,19 @@ func TestOriginAndContentType(t *testing.T) {
 	if rec := send(h, "GET", "/api/me", "", nil, ""); rec.Code != 200 {
 		t.Errorf("GET without Origin = %d, want 200", rec.Code)
 	}
-	rec := send(h, "POST", "/api/auth/sign-in", "", map[string]string{"Content-Type": "text/plain"}, `{}`)
+	rec := send(h, "PATCH", "/api/account", "x", map[string]string{"Content-Type": "text/plain"}, `{}`)
 	if rec.Code != 415 || !strings.Contains(rec.Body.String(), "unsupported_media_type") {
 		t.Errorf("text/plain body = %d %s, want 415", rec.Code, rec.Body)
 	}
-	rec = send(h, "POST", "/api/auth/sign-in", "", map[string]string{"Content-Type": "application/x-www-form-urlencoded"}, `a=b`)
+	rec = send(h, "PATCH", "/api/account", "x", map[string]string{"Content-Type": "application/x-www-form-urlencoded"}, `a=b`)
 	if rec.Code != 415 {
 		t.Errorf("form body = %d, want 415", rec.Code)
 	}
-	if rec := send(h, "POST", "/api/auth/sign-in", "", map[string]string{"Content-Type": "application/json; charset=utf-8"}, `{}`); rec.Code != 200 {
+	if rec := send(h, "PATCH", "/api/account", "x", map[string]string{"Content-Type": "application/json; charset=utf-8"}, `{}`); rec.Code != 200 {
 		t.Errorf("json with charset = %d, want 200", rec.Code)
 	}
-	if rec := send(h, "POST", "/api/auth/sign-out", "", nil, ""); rec.Code != 200 {
-		t.Errorf("POST with no body and no Content-Type = %d, want 200", rec.Code)
+	if rec := send(h, "DELETE", "/api/account/sessions", "x", nil, ""); rec.Code != 200 {
+		t.Errorf("DELETE with no body and no Content-Type = %d, want 200", rec.Code)
 	}
 }
 
@@ -275,36 +266,6 @@ func TestNewRouterPanicsOnAllowlistMismatch(t *testing.T) {
 	demoted[0].Access = Session // /api/health stays in PublicRoutes
 	mustPanic("PublicRoutes names a non-public route", demoted)
 	mustPanic("duplicate", append(slices.Clone(routes), routes[len(routes)-1]))
-}
-
-func TestCookies(t *testing.T) {
-	now := time.Now()
-	for _, secure := range []bool{false, true} {
-		c := Cookies{Name: "deb_session", Secure: secure}
-		if secure {
-			c.Name = "__Host-deb_session"
-		}
-		rec := httptest.NewRecorder()
-		c.Set(rec, "tok", now.Add(30*24*time.Hour), now)
-		cks := (&http.Response{Header: rec.Header()}).Cookies()
-		if len(cks) != 2 {
-			t.Fatalf("want 2 cookies, got %d", len(cks))
-		}
-		sess, hint := cks[0], cks[1]
-		if sess.Name != c.Name || !sess.HttpOnly || sess.Secure != secure || sess.Path != "/" || sess.Domain != "" || sess.SameSite != http.SameSiteLaxMode || sess.MaxAge != 30*24*3600 {
-			t.Errorf("session cookie %+v", sess)
-		}
-		if hint.Name != NavHintCookie || hint.Value != "1" || hint.HttpOnly || hint.Secure != secure || hint.MaxAge != sess.MaxAge {
-			t.Errorf("hint cookie %+v", hint)
-		}
-		rec = httptest.NewRecorder()
-		c.Clear(rec)
-		for _, ck := range (&http.Response{Header: rec.Header()}).Cookies() {
-			if ck.MaxAge >= 0 || ck.Value != "" {
-				t.Errorf("clear: %+v", ck)
-			}
-		}
-	}
 }
 
 // No code may register handlers except router.go: the route table is the only way in.
@@ -412,7 +373,7 @@ func TestExtraOrigins(t *testing.T) {
 		"http://deb-abc123.vercel.app":       403,
 		"":                                   403,
 	} {
-		if rec := send(h, "POST", "/api/auth/sign-in", "", map[string]string{"Origin": o}, `{}`); rec.Code != want {
+		if rec := send(h, "PATCH", "/api/account", "x", map[string]string{"Origin": o}, `{}`); rec.Code != want {
 			t.Errorf("Origin %q = %d, want %d", o, rec.Code, want)
 		}
 	}

@@ -99,7 +99,7 @@ func (s *Server) Cleanup(ctx context.Context) error {
 		func() (int, error) {
 			return s.ent.LoginThrottle.Delete().
 				Where(
-					loginthrottle.LastFailedAtLTE(now.Add(-accountDecay)),
+					loginthrottle.LastFailedAtLTE(now.Add(-throttleDecay)),
 					loginthrottle.Or(loginthrottle.LockedUntilIsNil(), loginthrottle.LockedUntilLTE(now)),
 				).
 				Exec(ctx)

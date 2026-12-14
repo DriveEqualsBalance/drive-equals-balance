@@ -12,8 +12,8 @@ import (
 	"time"
 )
 
-// SessionResolver turns the request's cookie into a Principal (or nil). It may write cookies,
-// for example to extend a sliding session or to clear a stale one.
+// SessionResolver turns the request's credentials into a Principal (or nil). The real server reads
+// only "Authorization: Bearer <Neon Auth JWT>".
 type SessionResolver interface {
 	Resolve(w http.ResponseWriter, r *http.Request) *Principal
 }
@@ -24,7 +24,6 @@ type Options struct {
 	ExtraOrigins []string        // also accepted (a Vercel preview's own deployment URLs)
 	CronSecret   string          // bearer token for Cron routes; empty means they never run
 	Resolver     SessionResolver // resolves the session once per request
-	StepUpWindow time.Duration   // how recent the last password proof must be for StepUp routes
 	TrustProxy   bool            // take the client IP from X-Forwarded-For (only behind our own proxy)
 	HSTS         bool            // send Strict-Transport-Security (production)
 	Now          func() time.Time
@@ -34,15 +33,12 @@ type Options struct {
 // routes on a mux (a test enforces that). It panics if the table and PublicRoutes disagree.
 //
 // Middleware, outermost first: recover → security headers and no-store → client IP → path guard →
-// Origin check (unsafe methods) → JSON content type → body limit → session resolve → mux →
+// Origin check (unsafe methods) → JSON content type → body limit → identity resolve → mux →
 // per-route access check → handler. Anything that matches no route gets 401 when anonymous and
 // 404 when signed in.
 func NewRouter(routes []Route, opt Options) http.Handler {
 	if opt.Now == nil {
 		opt.Now = time.Now
-	}
-	if opt.StepUpWindow == 0 {
-		opt.StepUpWindow = 10 * time.Minute
 	}
 	checkPublic(routes)
 
@@ -105,15 +101,9 @@ func guard(rt Route, opt Options) http.Handler {
 			rt.Handler(w, r)
 		})
 	}
-	stepUp := rt.Access == StepUp
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		p, err := CurrentUser(r.Context())
-		if err != nil {
+		if _, err := CurrentUser(r.Context()); err != nil {
 			Unauthenticated(w)
-			return
-		}
-		if stepUp && (p.LastAuthAt.IsZero() || opt.Now().Sub(p.LastAuthAt) > opt.StepUpWindow) {
-			ReauthRequired(w)
 			return
 		}
 		rt.Handler(w, r)

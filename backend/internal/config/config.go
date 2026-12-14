@@ -10,31 +10,24 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
-
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/auth"
 )
 
 // Config is the server configuration. See backend/README.md for every variable.
 type Config struct {
-	Env                string // development | staging | production
-	Port               string
-	PublicOrigin       string
-	ExtraOrigins       []string // a Vercel preview's own URLs, also accepted as Origin
-	CronSecret         string   // bearer token Vercel's scheduler sends to /api/internal/cleanup
-	DatabaseURL        string   // Postgres connection URL
-	SessionCookie      string
-	CookieSecure       bool
-	MailMode           string // console | resend
-	MailFrom           string // From address for resend, on a domain verified in Resend
-	ResendAPIKey       string
-	Argon2             auth.Params
-	HashConcurrency    int
-	PasswordMin        int
-	PasswordMax        int
-	SignupMode         string // open | invite
-	ServerSecret       []byte
-	TrustProxy         bool
-	RateLimitPerMinute int
+	Env             string // development | staging | production
+	Port            string
+	PublicOrigin    string
+	ExtraOrigins    []string // a Vercel preview's own URLs, also accepted as Origin
+	CronSecret      string   // bearer token Vercel's scheduler sends to /api/internal/cleanup
+	DatabaseURL     string   // Postgres connection URL
+	NeonAuthBaseURL string   // the Neon Auth URL of this branch; tokens must be issued by it
+	CookieSecure    bool     // a secure (https) deployment: sends HSTS
+	MailMode        string   // console | resend
+	MailFrom        string   // From address for resend, on a domain verified in Resend
+	ResendAPIKey    string
+	SignupMode      string // open | invite
+	ServerSecret    []byte
+	TrustProxy      bool
 }
 
 // Dev reports whether this is a development build.
@@ -55,18 +48,6 @@ func Load(getenv func(string) string) (Config, error) {
 		return def
 	}
 	var errs []error
-	intv := func(k string, def int) int {
-		s := get(k, "")
-		if s == "" {
-			return def
-		}
-		n, err := strconv.Atoi(s)
-		if err != nil || n < 0 {
-			errs = append(errs, fmt.Errorf("%s: not a non-negative integer: %q", k, s))
-			return def
-		}
-		return n
-	}
 	boolv := func(k string, def bool) bool {
 		s := get(k, "")
 		if s == "" {
@@ -105,26 +86,13 @@ func Load(getenv func(string) string) (Config, error) {
 		defDB = DevDatabaseURL
 	}
 	c.DatabaseURL = get("DATABASE_URL", defDB)
+	c.NeonAuthBaseURL = strings.TrimRight(get("NEON_AUTH_BASE_URL", ""), "/")
 	c.CookieSecure = boolv("COOKIE_SECURE", !dev)
-	defCookie := "__Host-deb_session"
-	if !c.CookieSecure {
-		defCookie = "deb_session"
-	}
-	c.SessionCookie = get("SESSION_COOKIE", defCookie)
 	c.MailMode = get("MAIL_MODE", "console")
 	c.MailFrom = get("MAIL_FROM", "")
 	c.ResendAPIKey = get("RESEND_API_KEY", "")
-	c.Argon2 = auth.Params{
-		Memory:  uint32(intv("ARGON2_M", int(auth.DefaultParams.Memory))),
-		Time:    uint32(intv("ARGON2_T", int(auth.DefaultParams.Time))),
-		Threads: uint8(intv("ARGON2_P", int(auth.DefaultParams.Threads))),
-	}
-	c.HashConcurrency = intv("HASH_CONCURRENCY", 4)
-	c.PasswordMin = intv("PASSWORD_MIN", auth.DefaultPolicy.Min)
-	c.PasswordMax = intv("PASSWORD_MAX", auth.DefaultPolicy.Max)
 	c.SignupMode = get("SIGNUP_MODE", "open")
 	c.TrustProxy = boolv("TRUST_PROXY", dev)
-	c.RateLimitPerMinute = intv("RATE_LIMIT_PER_MINUTE", 30)
 	secret := get("SERVER_SECRET", "")
 	if secret == "" && dev {
 		secret = devSecret
@@ -160,18 +128,15 @@ func (c Config) Validate() error {
 	default:
 		errs = append(errs, fmt.Errorf("MAIL_MODE must be console or resend, not %q", c.MailMode))
 	}
-	if c.PasswordMin < 8 || c.PasswordMax < 64 || c.PasswordMax < c.PasswordMin {
-		errs = append(errs, errors.New("PASSWORD_MIN must be at least 8 and PASSWORD_MAX at least 64 and above the minimum"))
-	}
-	if c.Argon2.Memory < 8*uint32(max(c.Argon2.Threads, 1)) || c.Argon2.Time < 1 || c.Argon2.Threads < 1 {
-		errs = append(errs, errors.New("ARGON2_M/T/P are out of range"))
+	if err := checkNeonAuthBaseURL(c.NeonAuthBaseURL, c.Dev()); err != nil {
+		errs = append(errs, err)
 	}
 	if !c.Dev() {
 		if !strings.HasPrefix(c.PublicOrigin, "https://") {
 			errs = append(errs, errors.New("PUBLIC_ORIGIN must be https outside development"))
 		}
-		if !c.CookieSecure || !strings.HasPrefix(c.SessionCookie, "__Host-") {
-			errs = append(errs, errors.New("COOKIE_SECURE must be true and SESSION_COOKIE must start with __Host- outside development"))
+		if !c.CookieSecure {
+			errs = append(errs, errors.New("COOKIE_SECURE must be true outside development"))
 		}
 		if c.MailMode == "console" {
 			errs = append(errs, errors.New("MAIL_MODE=console is for development only"))
@@ -185,11 +150,25 @@ func (c Config) Validate() error {
 		if err := checkDatabaseURL(c.DatabaseURL); err != nil {
 			errs = append(errs, err)
 		}
-		if c.Argon2.Memory < auth.DefaultParams.Memory || c.Argon2.Time < auth.DefaultParams.Time {
-			errs = append(errs, errors.New("ARGON2 parameters below the OWASP minimum outside development"))
-		}
 	}
 	return errors.Join(errs...)
+}
+
+// checkNeonAuthBaseURL requires NEON_AUTH_BASE_URL (every mode except -stub, which never loads
+// this config): without it no token could be verified. It must be an http(s) URL with a host,
+// and https outside development. The value is never echoed in the error.
+func checkNeonAuthBaseURL(raw string, dev bool) error {
+	if raw == "" {
+		return errors.New("NEON_AUTH_BASE_URL must be set (the Neon Auth URL of this branch, from the Neon console)")
+	}
+	u, err := url.Parse(raw)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.User != nil {
+		return errors.New("NEON_AUTH_BASE_URL must be an http(s) URL: the branch's Auth URL from the Neon console")
+	}
+	if !dev && u.Scheme != "https" {
+		return errors.New("NEON_AUTH_BASE_URL must be https outside development")
+	}
+	return nil
 }
 
 // checkDatabaseURL refuses, outside development, a missing DATABASE_URL or one that allows a
@@ -219,8 +198,8 @@ func checkDatabaseURL(raw string) error {
 	}
 }
 
-// SubKey derives a purpose-specific key from SERVER_SECRET, so one secret feeds the throttle
-// keys, code hashes and IP hashes without reusing a key across purposes.
+// SubKey derives a purpose-specific key from SERVER_SECRET, so one secret feeds the mail quota
+// keys and audit IP hashes without reusing a key across purposes.
 func (c Config) SubKey(purpose string) []byte {
 	h := sha256.New()
 	h.Write([]byte("deb/" + purpose + "/"))

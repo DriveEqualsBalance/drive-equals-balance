@@ -7,11 +7,12 @@ import (
 	"time"
 )
 
-// Principal is the signed-in user as resolved from the session cookie, once per request.
+// Principal is the signed-in member as resolved from the verified Neon Auth token
+// (Authorization: Bearer), once per request.
 type Principal struct {
-	UserID     string
-	SessionID  string
-	LastAuthAt time.Time // zero if the session has never proved the password (e.g. right after verify)
+	UserID     string    // the Neon Auth user id (the token's sub)
+	SessionID  string    // the Neon Auth session id (sid, or jti)
+	SignedInAt time.Time // when the token was issued (iat)
 }
 
 // ErrUnauthenticated is returned by CurrentUser when there is no signed-in user.

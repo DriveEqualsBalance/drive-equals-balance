@@ -1,45 +1,31 @@
 // Package stub serves every contract endpoint from fixtures, with no database, so the frontend
 // can be built before the real server is ready. It runs the same route table and middleware as
-// the real server (Origin check, 401 for unknown routes, step-up and so on).
+// the real server (Origin check, 401 for unknown routes and so on).
 //
 // Error cases: send the header X-Stub-Scenario: <error code> on any request (see Scenarios).
-// Fixtures: verify code 123456 is right, any other code is wrong. Reset token "good" is right,
-// any other token is wrong. Sign-in with unverified@example.com gives email_not_verified and
-// locked@example.com gives rate_limited. Any session cookie value counts as signed in.
+// Any value of the stub's cookie counts as signed in. (The password routes are gone; Task 6 moves
+// the stub to fake Neon tokens.)
 package stub
 
 import (
 	"net/http"
-	"strings"
 	"sync"
 	"time"
 
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/api"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/auth"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/content"
 )
 
 // ScenarioHeader picks an error response.
 const ScenarioHeader = "X-Stub-Scenario"
 
-// Fixture values.
-const (
-	GoodCode  = "123456"
-	GoodToken = "good"
-)
-
 // Scenarios lists the error codes X-Stub-Scenario accepts.
 var Scenarios = map[string]func(http.ResponseWriter){
 	"invalid_request":        api.InvalidRequest,
-	"weak_password":          func(w http.ResponseWriter) { api.WeakPassword(w, []string{auth.ReasonTooShort}, 15) },
 	"invalid_token":          api.InvalidToken,
 	"unauthenticated":        api.Unauthenticated,
-	"invalid_credentials":    api.InvalidCredentials,
-	"email_not_verified":     api.EmailNotVerified,
 	"forbidden":              func(w http.ResponseWriter) { api.Forbidden(w, "premium") },
-	"reauth_required":        api.ReauthRequired,
 	"bad_origin":             api.BadOrigin,
-	"signup_closed":          api.SignupClosed,
 	"not_found":              api.NotFound,
 	"unsupported_media_type": api.UnsupportedMediaType,
 	"rate_limited":           func(w http.ResponseWriter) { api.RateLimited(w, 30*time.Second) },
@@ -48,9 +34,8 @@ var Scenarios = map[string]func(http.ResponseWriter){
 
 // Server is the stub. Its state (name, progress) is in memory and shared by every caller.
 type Server struct {
-	cookies api.Cookies
-	policy  auth.Policy
-	now     func() time.Time
+	cookie string // any value of this cookie means signed in
+	now    func() time.Time
 
 	mu       sync.Mutex
 	email    string
@@ -62,8 +47,7 @@ type Server struct {
 func New(cookieName string) *Server {
 	name := "Sam Rider"
 	return &Server{
-		cookies:  api.Cookies{Name: cookieName},
-		policy:   auth.DefaultPolicy,
+		cookie:   cookieName,
 		now:      time.Now,
 		email:    "rider@example.com",
 		name:     &name,
@@ -80,17 +64,12 @@ func (s *Server) Handler(publicOrigin string) http.Handler {
 	})
 }
 
-// Resolve implements api.SessionResolver: any session cookie means signed in, with a fresh
-// password proof unless the scenario is reauth_required.
+// Resolve implements api.SessionResolver: any value of the stub's cookie means signed in, just now.
 func (s *Server) Resolve(_ http.ResponseWriter, r *http.Request) *api.Principal {
-	if s.cookies.Token(r) == "" {
+	if ck, err := r.Cookie(s.cookie); err != nil || ck.Value == "" {
 		return nil
 	}
-	p := &api.Principal{UserID: "usr_stub", SessionID: "ses_stub", LastAuthAt: s.now()}
-	if r.Header.Get(ScenarioHeader) == "reauth_required" {
-		p.LastAuthAt = time.Time{}
-	}
-	return p
+	return &api.Principal{UserID: "usr_stub", SessionID: "ses_stub", SignedInAt: s.now()}
 }
 
 // scenario writes the requested error, if any, and reports whether it did.
@@ -106,16 +85,6 @@ func (s *Server) user() api.User {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return api.User{ID: "usr_stub", Email: s.email, Name: s.name, EmailVerified: true, CreatedAt: "2026-12-01T09:00:00Z"}
-}
-
-func (s *Server) signIn(w http.ResponseWriter, email string) {
-	if email != "" {
-		s.mu.Lock()
-		s.email = strings.ToLower(strings.TrimSpace(email))
-		s.mu.Unlock()
-	}
-	now := s.now()
-	s.cookies.Set(w, "stub-session", now.Add(30*24*time.Hour), now)
 }
 
 // ScheduledCleanup has nothing to clean in the stub. (The stub sets no CRON_SECRET, so the
@@ -139,173 +108,6 @@ func (s *Server) Me(w http.ResponseWriter, r *http.Request) {
 	api.WriteJSON(w, http.StatusOK, map[string]any{
 		"user": s.user(), "tiers": []string{"member"}, "reauthUntil": api.Time(s.now().Add(10 * time.Minute)),
 	})
-}
-
-func (s *Server) AuthConfig(w http.ResponseWriter, r *http.Request) {
-	if scenario(w, r) {
-		return
-	}
-	api.WriteJSON(w, http.StatusOK, map[string]any{
-		"signUp": "open", "passwordMinLength": s.policy.Min, "passwordMaxLength": s.policy.Max,
-		"methods": []string{"password"}, "turnstileSiteKey": nil,
-	})
-}
-
-type credentials struct {
-	Email    string  `json:"email"`
-	Password string  `json:"password"`
-	Name     *string `json:"name"`
-	Code     string  `json:"code"`
-	Token    string  `json:"token"`
-}
-
-func (s *Server) SignUp(w http.ResponseWriter, r *http.Request) {
-	if scenario(w, r) {
-		return
-	}
-	var in credentials
-	if !api.DecodeJSON(w, r, &in) {
-		return
-	}
-	if !strings.Contains(in.Email, "@") || in.Password == "" {
-		api.InvalidRequest(w)
-		return
-	}
-	if reasons := s.policy.Check(in.Password, in.Email); len(reasons) > 0 {
-		api.WeakPassword(w, reasons, s.policy.Min)
-		return
-	}
-	api.WriteJSON(w, http.StatusAccepted, map[string]bool{"ok": true})
-}
-
-func (s *Server) VerifyEmail(w http.ResponseWriter, r *http.Request) {
-	if scenario(w, r) {
-		return
-	}
-	var in credentials
-	if !api.DecodeJSON(w, r, &in) {
-		return
-	}
-	if in.Email == "" {
-		api.InvalidRequest(w)
-		return
-	}
-	if in.Code != GoodCode {
-		api.InvalidToken(w)
-		return
-	}
-	s.signIn(w, in.Email)
-	api.WriteJSON(w, http.StatusOK, map[string]any{"user": s.user()})
-}
-
-func (s *Server) ResendVerification(w http.ResponseWriter, r *http.Request) {
-	s.accepted(w, r)
-}
-
-func (s *Server) ForgotPassword(w http.ResponseWriter, r *http.Request) {
-	s.accepted(w, r)
-}
-
-func (s *Server) accepted(w http.ResponseWriter, r *http.Request) {
-	if scenario(w, r) {
-		return
-	}
-	var in credentials
-	if !api.DecodeJSON(w, r, &in) {
-		return
-	}
-	if !strings.Contains(in.Email, "@") {
-		api.InvalidRequest(w)
-		return
-	}
-	api.WriteJSON(w, http.StatusAccepted, map[string]bool{"ok": true})
-}
-
-func (s *Server) SignIn(w http.ResponseWriter, r *http.Request) {
-	if scenario(w, r) {
-		return
-	}
-	var in credentials
-	if !api.DecodeJSON(w, r, &in) {
-		return
-	}
-	if in.Email == "" || in.Password == "" {
-		api.InvalidRequest(w)
-		return
-	}
-	switch strings.ToLower(in.Email) {
-	case "unverified@example.com":
-		api.EmailNotVerified(w)
-		return
-	case "locked@example.com":
-		api.RateLimited(w, 15*time.Minute)
-		return
-	}
-	s.signIn(w, in.Email)
-	api.WriteJSON(w, http.StatusOK, map[string]any{"user": s.user()})
-}
-
-func (s *Server) SignOut(w http.ResponseWriter, r *http.Request) {
-	s.cookies.Clear(w)
-	api.NoContent(w)
-}
-
-func (s *Server) ResetPassword(w http.ResponseWriter, r *http.Request) {
-	if scenario(w, r) {
-		return
-	}
-	var in credentials
-	if !api.DecodeJSON(w, r, &in) {
-		return
-	}
-	if in.Token != GoodToken {
-		api.InvalidToken(w)
-		return
-	}
-	if reasons := s.policy.Check(in.Password, s.user().Email); len(reasons) > 0 {
-		api.WeakPassword(w, reasons, s.policy.Min)
-		return
-	}
-	s.signIn(w, "")
-	api.WriteJSON(w, http.StatusOK, map[string]any{"user": s.user()})
-}
-
-func (s *Server) Reauth(w http.ResponseWriter, r *http.Request) {
-	if scenario(w, r) {
-		return
-	}
-	var in credentials
-	if !api.DecodeJSON(w, r, &in) {
-		return
-	}
-	if in.Password == "" {
-		api.InvalidRequest(w)
-		return
-	}
-	api.WriteJSON(w, http.StatusOK, map[string]string{"reauthUntil": api.Time(s.now().Add(10 * time.Minute))})
-}
-
-func (s *Server) ChangePassword(w http.ResponseWriter, r *http.Request) {
-	if scenario(w, r) {
-		return
-	}
-	var in struct {
-		CurrentPassword string `json:"currentPassword"`
-		NewPassword     string `json:"newPassword"`
-	}
-	if !api.DecodeJSON(w, r, &in) {
-		return
-	}
-	if in.CurrentPassword == "" || in.NewPassword == "" {
-		api.InvalidRequest(w)
-		return
-	}
-	if reasons := s.policy.Check(in.NewPassword, s.user().Email); len(reasons) > 0 {
-		api.WeakPassword(w, reasons, s.policy.Min)
-		return
-	}
-	s.signIn(w, "")
-	api.NoContent(w)
 }
 
 func (s *Server) UpdateAccount(w http.ResponseWriter, r *http.Request) {
@@ -332,7 +134,6 @@ func (s *Server) RevokeAllSessions(w http.ResponseWriter, r *http.Request) {
 	if scenario(w, r) {
 		return
 	}
-	s.cookies.Clear(w)
 	api.NoContent(w)
 }
 
@@ -340,7 +141,6 @@ func (s *Server) DeleteAccount(w http.ResponseWriter, r *http.Request) {
 	if scenario(w, r) {
 		return
 	}
-	s.cookies.Clear(w)
 	api.NoContent(w)
 }
 

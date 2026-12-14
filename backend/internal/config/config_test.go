@@ -7,16 +7,26 @@ import (
 	"testing"
 )
 
-func env(m map[string]string) func(string) string { return func(k string) string { return m[k] } }
+// testNeonAuth is a well-formed NEON_AUTH_BASE_URL. env supplies it unless the map names the
+// variable (an empty value then means unset), since every mode that loads this config needs one.
+const testNeonAuth = "https://ep-test-123.neonauth.example.com/neondb/auth"
+
+func env(m map[string]string) func(string) string {
+	return func(k string) string {
+		if v, ok := m[k]; ok || k != "NEON_AUTH_BASE_URL" {
+			return v
+		}
+		return testNeonAuth
+	}
+}
 
 func TestDevelopmentDefaults(t *testing.T) {
 	c, err := Load(env(nil))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.Env != "development" || c.Port != "8080" || c.PublicOrigin != "http://localhost:3000" || c.SessionCookie != "deb_session" ||
-		c.CookieSecure || c.MailMode != "console" || c.PasswordMin != 15 || c.PasswordMax != 128 || c.SignupMode != "open" ||
-		c.Argon2.Memory != 19456 || c.Argon2.Time != 2 || c.Argon2.Threads != 1 ||
+	if c.Env != "development" || c.Port != "8080" || c.PublicOrigin != "http://localhost:3000" ||
+		c.CookieSecure || c.MailMode != "console" || c.SignupMode != "open" || c.NeonAuthBaseURL != testNeonAuth ||
 		c.DatabaseURL != "postgres://localhost:5432/deb_dev?sslmode=disable" || len(c.ServerSecret) == 0 {
 		t.Fatalf("defaults %+v", c)
 	}
@@ -37,13 +47,13 @@ func TestProductionRefusesDevShortcuts(t *testing.T) {
 		t.Errorf("insecure cookie in production: %v", err)
 	}
 	c, _ := Load(env(map[string]string{"APP_ENV": "production"}))
-	if c.SessionCookie != "__Host-deb_session" || !c.CookieSecure {
-		t.Errorf("production cookie defaults %q secure=%v", c.SessionCookie, c.CookieSecure)
+	if !c.CookieSecure {
+		t.Errorf("production COOKIE_SECURE default = %v", c.CookieSecure)
 	}
 }
 
 func TestBadValues(t *testing.T) {
-	for k, v := range map[string]string{"APP_ENV": "prod", "SIGNUP_MODE": "closed", "PASSWORD_MIN": "x", "PASSWORD_MAX": "32", "COOKIE_SECURE": "maybe", "MAIL_MODE": "smtp"} {
+	for k, v := range map[string]string{"APP_ENV": "prod", "SIGNUP_MODE": "closed", "COOKIE_SECURE": "maybe", "MAIL_MODE": "smtp"} {
 		if _, err := Load(env(map[string]string{k: v})); err == nil {
 			t.Errorf("%s=%s accepted", k, v)
 		}
@@ -66,6 +76,8 @@ func prodEnv(over map[string]string) map[string]string {
 		"SERVER_SECRET": strings.Repeat("s", 48),
 		"DATABASE_URL":  "postgres://app:pw@db.example.com:5432/deb?sslmode=require",
 		"CRON_SECRET":   strings.Repeat("c", 32),
+
+		"NEON_AUTH_BASE_URL": testNeonAuth,
 	}
 	for k, v := range over {
 		m[k] = v
@@ -190,5 +202,48 @@ func TestVercelPreviewOrigins(t *testing.T) {
 	c, _ = Load(env(prod))
 	if c.PublicOrigin != "https://www.example.com" || len(c.ExtraOrigins) != 0 {
 		t.Errorf("production: %q %v", c.PublicOrigin, c.ExtraOrigins)
+	}
+}
+
+// NEON_AUTH_BASE_URL is required in every environment (only -stub skips this config): without it
+// no member token can be verified. The error names the variable and never echoes the value.
+func TestNeonAuthBaseURL(t *testing.T) {
+	ok := prodEnv(map[string]string{"MAIL_MODE": "resend", "RESEND_API_KEY": "re_x", "MAIL_FROM": "no-reply@example.com"})
+	if c, err := Load(env(ok)); err != nil || c.NeonAuthBaseURL != testNeonAuth {
+		t.Fatalf("production with NEON_AUTH_BASE_URL: %q %v", c.NeonAuthBaseURL, err)
+	}
+	if c, _ := Load(env(map[string]string{"NEON_AUTH_BASE_URL": testNeonAuth + "/"})); c.NeonAuthBaseURL != testNeonAuth {
+		t.Errorf("trailing slash kept: %q", c.NeonAuthBaseURL)
+	}
+	for _, appEnv := range []string{"development", "staging", "production"} {
+		for name, v := range map[string]string{
+			"unset":       "",
+			"blank":       "   ",
+			"no scheme":   "ep-test.neonauth.example.com/neondb/auth",
+			"not http":    "ftp://ep-test.neonauth.example.com/auth",
+			"no host":     "https:///neondb/auth",
+			"credentials": "https://user:s3cret-value@ep-test.neonauth.example.com/auth",
+		} {
+			over := maps.Clone(ok)
+			over["APP_ENV"] = appEnv
+			over["NEON_AUTH_BASE_URL"] = v
+			_, err := Load(env(over))
+			if err == nil || !strings.Contains(err.Error(), "NEON_AUTH_BASE_URL") {
+				t.Errorf("%s, NEON_AUTH_BASE_URL %s: %v", appEnv, name, err)
+				continue
+			}
+			if strings.TrimSpace(v) != "" && strings.Contains(err.Error(), strings.TrimSpace(v)) || strings.Contains(err.Error(), "s3cret") {
+				t.Errorf("%s, NEON_AUTH_BASE_URL %s: error echoes the value: %v", appEnv, name, err)
+			}
+		}
+	}
+	// Plain http is for development only (a local fake issuer).
+	if _, err := Load(env(map[string]string{"NEON_AUTH_BASE_URL": "http://127.0.0.1:4000"})); err != nil {
+		t.Errorf("development refused an http URL: %v", err)
+	}
+	over := maps.Clone(ok)
+	over["NEON_AUTH_BASE_URL"] = "http://ep-test.neonauth.example.com/auth"
+	if _, err := Load(env(over)); err == nil || !strings.Contains(err.Error(), "NEON_AUTH_BASE_URL must be https") {
+		t.Errorf("production accepted an http NEON_AUTH_BASE_URL: %v", err)
 	}
 }

@@ -14,56 +14,34 @@ import (
 	"log"
 	"net/http"
 	"strings"
-	"sync/atomic"
 	"time"
 
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/emailsend"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/api"
-	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/auth"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/config"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/mail"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/neonauth"
 )
 
-// Policy constants (members-api.md "Decisions").
+// Policy constants.
 const (
-	sessionIdle       = 30 * 24 * time.Hour
-	sessionRefresh    = 7 * 24 * time.Hour // extend when less than this is left
-	sessionAbsolute   = 90 * 24 * time.Hour
-	lastSeenEvery     = 5 * time.Minute
-	stepUpWindow      = 10 * time.Minute
-	verifyCodeTTL     = 10 * time.Minute
-	verifyMaxAttempts = 5
-	resetTTL          = 30 * time.Minute
-	mailPerHour       = 5
-	throttleFrom      = 5  // failures before delays start
-	lockAfter         = 10 // failures before the 15-minute lock
-	lockFor           = 15 * time.Minute
-	maxDelay          = 60 * time.Second
-	accountDecay      = 24 * time.Hour   // failures older than this are forgotten (account keys)
-	ipDecay           = 15 * time.Minute // same for IP keys
-	auditRetention    = 365 * 24 * time.Hour
+	recentSignIn   = 10 * time.Minute // a sign-in this recent counts as recent (GET /api/me reauthUntil)
+	mailPerHour    = 5
+	throttleDecay  = 24 * time.Hour // login_throttle rows older than this are purged (the table goes in Task 4)
+	auditRetention = 365 * 24 * time.Hour
 )
 
 // Server implements api.Endpoints and api.SessionResolver.
 type Server struct {
-	cfg     config.Config
-	ent     *ent.Client
-	mailer  mail.Mailer
-	now     func() time.Time
-	hasher  *auth.Hasher
-	policy  auth.Policy
-	cookies api.Cookies
-	limiter *limiter
+	cfg      config.Config
+	ent      *ent.Client
+	mailer   mail.Mailer
+	now      func() time.Time
+	verifier *neonauth.Verifier
 
-	keyThrottle []byte // HMAC key for throttle rows (email and IP)
-	keyCode     []byte // HMAC key for 6-digit codes
-	keyIP       []byte // HMAC key for audit IP hashes
-	keyEmail    []byte // HMAC key for the per-address mail quota
-
-	// dummyVerifies counts password checks against the dummy hash (unknown emails). Tests use it to
-	// show the unknown-email path does the same work as a real check.
-	dummyVerifies atomic.Int64
+	keyIP    []byte // HMAC key for audit IP hashes
+	keyEmail []byte // HMAC key for the per-address mail quota
 }
 
 // Options configures New. Now and Mailer default to time.Now and a console mailer on stdout.
@@ -74,7 +52,9 @@ type Options struct {
 	Now    func() time.Time
 }
 
-// New builds a server. The database must already be migrated (go run . migrate).
+// New builds a server. The database must already be migrated (go run . migrate). The Neon Auth
+// verifier is built here, once, from NEON_AUTH_BASE_URL (config.Load has validated it) with the
+// verifier's own HTTP client and timeouts.
 func New(o Options) *Server {
 	if o.Now == nil {
 		o.Now = time.Now
@@ -84,18 +64,13 @@ func New(o Options) *Server {
 	}
 	c := o.Config
 	return &Server{
-		cfg:         c,
-		ent:         o.Client,
-		mailer:      o.Mailer,
-		now:         o.Now,
-		hasher:      auth.NewHasher(c.Argon2, c.HashConcurrency),
-		policy:      auth.Policy{Min: c.PasswordMin, Max: c.PasswordMax},
-		cookies:     api.Cookies{Name: c.SessionCookie, Secure: c.CookieSecure},
-		limiter:     newLimiter(c.RateLimitPerMinute),
-		keyThrottle: c.SubKey("throttle"),
-		keyCode:     c.SubKey("code"),
-		keyIP:       c.SubKey("ip"),
-		keyEmail:    c.SubKey("email"),
+		cfg:      c,
+		ent:      o.Client,
+		mailer:   o.Mailer,
+		now:      o.Now,
+		verifier: neonauth.NewVerifier(c.NeonAuthBaseURL, nil, o.Now),
+		keyIP:    c.SubKey("ip"),
+		keyEmail: c.SubKey("email"),
 	}
 }
 
@@ -106,7 +81,6 @@ func (s *Server) Handler() http.Handler {
 		ExtraOrigins: s.cfg.ExtraOrigins,
 		CronSecret:   s.cfg.CronSecret,
 		Resolver:     s,
-		StepUpWindow: stepUpWindow,
 		TrustProxy:   s.cfg.TrustProxy,
 		HSTS:         s.cfg.CookieSecure,
 		Now:          s.now,
@@ -120,14 +94,6 @@ func mac(key []byte, parts ...string) []byte {
 	m.Write([]byte(strings.Join(parts, "\x00")))
 	return m.Sum(nil)
 }
-
-func sha(s string) []byte {
-	h := sha256.Sum256([]byte(s))
-	return h[:]
-}
-
-func (s *Server) accountKey(emailNorm string) []byte { return mac(s.keyThrottle, "email", emailNorm) }
-func (s *Server) ipKey(ip string) []byte             { return mac(s.keyThrottle, "ip", ip) }
 
 // fail logs an unexpected error and answers 500.
 func (s *Server) fail(w http.ResponseWriter, r *http.Request, err error) {
@@ -156,9 +122,6 @@ func (s *Server) withTx(ctx context.Context, fn func(tx *ent.Tx) error) (err err
 	}
 	return tx.Commit()
 }
-
-// errStale marks a lost race on a single-use row (a token used by a concurrent request).
-var errStale = errors.New("stale")
 
 // audit records a security event. It never fails the request.
 func (s *Server) audit(r *http.Request, userID, event string) {
@@ -229,19 +192,9 @@ func quotaLockKey(key []byte) int64 {
 	return int64(binary.BigEndian.Uint64(key[:8]))
 }
 
-// send sends a notification without the quota (password changed, locked, deleted).
+// send sends a notification without the quota (account deleted).
 func (s *Server) send(ctx context.Context, m mail.Message) {
 	if err := s.mailer.Send(context.WithoutCancel(ctx), m); err != nil {
 		log.Printf("mail send (%s): %v", m.Kind, err)
 	}
-}
-
-// allow applies the in-process per-IP request limit for a public auth route. It writes 429 and
-// returns false when the limit is reached.
-func (s *Server) allow(w http.ResponseWriter, r *http.Request, bucket string) bool {
-	ok, retry := s.limiter.allow(bucket+"|"+api.ClientIP(r), s.now())
-	if !ok {
-		api.RateLimited(w, retry)
-	}
-	return ok
 }
