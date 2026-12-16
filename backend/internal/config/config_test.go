@@ -262,3 +262,46 @@ func TestNeonAuthBaseURL(t *testing.T) {
 		t.Errorf("production accepted an http NEON_AUTH_BASE_URL: %v", err)
 	}
 }
+
+// NEON_API_KEY and NEON_PROJECT_ID are optional: with both set (and an ep-… Auth URL) account
+// deletion can delete the Neon user; with either missing it is off. NEON_API_URL defaults to
+// Neon's v2 API. No error echoes the key.
+func TestNeonAdminAPI(t *testing.T) {
+	const key = "napi_secret_value_0123456789"
+	c, err := Load(env(nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.NeonAPIURL != "https://console.neon.tech/api/v2" || c.NeonAPIKey != "" || c.NeonProjectID != "" || c.NeonAdminConfigured() {
+		t.Fatalf("defaults %q %q %q %v", c.NeonAPIURL, c.NeonAPIKey, c.NeonProjectID, c.NeonAdminConfigured())
+	}
+	for name, over := range map[string]map[string]string{"key only": {"NEON_API_KEY": key}, "project only": {"NEON_PROJECT_ID": "proj-1"}} {
+		c, err := Load(env(prodEnv(over)))
+		if err != nil && !strings.Contains(err.Error(), "MAIL_MODE") {
+			t.Errorf("%s: %v", name, err)
+		}
+		if c.NeonAdminConfigured() {
+			t.Errorf("%s: configured", name)
+		}
+	}
+	c, err = Load(env(map[string]string{"NEON_API_KEY": key, "NEON_PROJECT_ID": "proj-1", "NEON_API_URL": "http://127.0.0.1:9999/"}))
+	if err != nil || !c.NeonAdminConfigured() || c.NeonAPIKey != key || c.NeonProjectID != "proj-1" || c.NeonAPIURL != "http://127.0.0.1:9999" {
+		t.Fatalf("set: %+v %v", c, err)
+	}
+	for name, over := range map[string]map[string]string{
+		"not a URL":           {"NEON_API_URL": "console.neon.tech"},
+		"http in production":  {"NEON_API_URL": "http://console.neon.tech/api/v2"},
+		"Auth URL with no ep": {"NEON_AUTH_BASE_URL": "https://auth.example.com/neondb/auth"},
+	} {
+		m := prodEnv(map[string]string{"NEON_API_KEY": key, "NEON_PROJECT_ID": "proj-1"})
+		for k, v := range over {
+			m[k] = v
+		}
+		_, err := Load(env(m))
+		if err == nil || !strings.Contains(err.Error(), "NEON_") {
+			t.Errorf("%s: %v", name, err)
+		} else if strings.Contains(err.Error(), key) {
+			t.Errorf("%s: error echoes the key", name)
+		}
+	}
+}

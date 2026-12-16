@@ -82,6 +82,11 @@ CREATE TABLE neon_auth."user" (
 	name text,
 	"emailVerified" boolean NOT NULL DEFAULT false,
 	"createdAt" timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE neon_auth.session (
+	id text PRIMARY KEY,
+	"userId" text NOT NULL REFERENCES neon_auth."user" (id) ON DELETE CASCADE,
+	"createdAt" timestamptz NOT NULL DEFAULT now()
 );`
 
 // dbURL is TEST_DATABASE_URL pointed at another database on the same server.

@@ -1,0 +1,137 @@
+package neonauthtest
+
+import (
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync"
+	"testing"
+)
+
+// FakeAPI is a fake Neon management API (console.neon.tech/api/v2) with one project, one endpoint
+// on one branch, and the Neon Auth user delete. It never talks to the real Neon.
+type FakeAPI struct {
+	Key, Project, Endpoint, Branch string
+
+	srv *httptest.Server
+
+	mu              sync.Mutex
+	endpointLookups int
+	deletes         []string // user ids whose delete reached the fake (whatever it answered)
+	deleteStatus    int      // 0: delete succeeds (200); else the delete answers this status
+	lookupStatus    int      // 0: endpoint lookup succeeds; else it answers this status
+	onDelete        func(userID string)
+	headers         []http.Header
+}
+
+// NewFakeAPI starts a fake Neon API, closed when the test ends.
+func NewFakeAPI(t testing.TB) *FakeAPI {
+	f := &FakeAPI{Key: "napi_test_key_do_not_log_0123456789", Project: "proj-test-123", Endpoint: "ep-test-river-123", Branch: "br-test-456"}
+	f.srv = httptest.NewServer(http.HandlerFunc(f.serve))
+	t.Cleanup(f.srv.Close)
+	return f
+}
+
+// URL is the API base, as NEON_API_URL.
+func (f *FakeAPI) URL() string { return f.srv.URL }
+
+// AuthBaseURL is a NEON_AUTH_BASE_URL whose host's first label is the fake's endpoint id.
+func (f *FakeAPI) AuthBaseURL() string {
+	return "https://" + f.Endpoint + ".neonauth.example.com/neondb/auth"
+}
+
+// FailDeletes makes user deletes answer status (0 restores success).
+func (f *FakeAPI) FailDeletes(status int) {
+	f.mu.Lock()
+	f.deleteStatus = status
+	f.mu.Unlock()
+}
+
+// FailLookups makes endpoint lookups answer status (0 restores success).
+func (f *FakeAPI) FailLookups(status int) {
+	f.mu.Lock()
+	f.lookupStatus = status
+	f.mu.Unlock()
+}
+
+// OnDelete runs fn for each successful user delete (to remove the user from a stand-in schema).
+func (f *FakeAPI) OnDelete(fn func(userID string)) {
+	f.mu.Lock()
+	f.onDelete = fn
+	f.mu.Unlock()
+}
+
+// EndpointLookups counts GET /projects/{p}/endpoints/{ep} requests.
+func (f *FakeAPI) EndpointLookups() int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.endpointLookups
+}
+
+// Deletes lists the user ids whose delete request reached the fake.
+func (f *FakeAPI) Deletes() []string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return append([]string(nil), f.deletes...)
+}
+
+// Headers lists the headers of every request received.
+func (f *FakeAPI) Headers() []http.Header {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return append([]http.Header(nil), f.headers...)
+}
+
+func (f *FakeAPI) serve(w http.ResponseWriter, r *http.Request) {
+	f.mu.Lock()
+	f.headers = append(f.headers, r.Header.Clone())
+	f.mu.Unlock()
+	if r.Header.Get("Authorization") != "Bearer "+f.Key {
+		writeJSON(w, http.StatusUnauthorized, map[string]any{"message": "authentication required"})
+		return
+	}
+	parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
+	switch {
+	case r.Method == http.MethodGet && len(parts) == 4 && parts[0] == "projects" && parts[2] == "endpoints":
+		f.mu.Lock()
+		f.endpointLookups++
+		status := f.lookupStatus
+		f.mu.Unlock()
+		if status != 0 {
+			writeJSON(w, status, map[string]any{"message": "fake failure"})
+			return
+		}
+		if parts[1] != f.Project || parts[3] != f.Endpoint {
+			writeJSON(w, http.StatusNotFound, map[string]any{"message": "not found"})
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"endpoint": map[string]any{"id": f.Endpoint, "project_id": f.Project, "branch_id": f.Branch}})
+	case r.Method == http.MethodDelete && len(parts) == 7 && parts[0] == "projects" && parts[2] == "branches" && parts[4] == "auth" && parts[5] == "users":
+		id := parts[6]
+		f.mu.Lock()
+		f.deletes = append(f.deletes, id)
+		status, onDelete := f.deleteStatus, f.onDelete
+		f.mu.Unlock()
+		if parts[1] != f.Project || parts[3] != f.Branch {
+			writeJSON(w, http.StatusNotFound, map[string]any{"message": "branch not found"})
+			return
+		}
+		if status != 0 {
+			writeJSON(w, status, map[string]any{"message": "fake failure"})
+			return
+		}
+		if onDelete != nil {
+			onDelete(id)
+		}
+		writeJSON(w, http.StatusOK, map[string]any{})
+	default:
+		writeJSON(w, http.StatusNotFound, map[string]any{"message": "not found"})
+	}
+}
+
+func writeJSON(w http.ResponseWriter, status int, body any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(body)
+}

@@ -70,6 +70,8 @@ Everything comes from the environment, and the development defaults need no setu
 | `TEST_DATABASE_URL` | `postgres://localhost:5432/postgres?sslmode=disable` | Tests only: the server (and a database on it to connect to) where test databases are created and dropped. |
 | `MIGRATE_DEV_URL` | same as `TEST_DATABASE_URL` | `cmd/migrategen` only: where its scratch database is created. |
 | `NEON_AUTH_BASE_URL` | — | **Required to serve** (`go run .`), in every environment; `migrate`, `seed`, `invite`, `preview-mail` and `-stub` run without it, so the Vercel build's `migrate` step doesn't need it. The branch's Auth URL from the Neon console; when set, its format is checked on every command. Tokens are accepted only if signed by a key from `<this URL>/.well-known/jwks.json` with `iss` and `aud` equal to its origin, so a token from another branch is refused. https outside development. |
+| `NEON_API_KEY`, `NEON_PROJECT_ID` | — | Optional. A **project-scoped** Neon API key and the project id: `DELETE /api/account/data` uses them to delete the member's Neon user. With either missing, the server logs at startup that account deletion is disabled and that route answers 503 before deleting anything. With both set, `NEON_AUTH_BASE_URL`'s host must start with the `ep-…` endpoint id (the branch is found from it). The key is never logged. |
+| `NEON_API_URL` | `https://console.neon.tech/api/v2` | Neon's management API. https outside development. |
 | `COOKIE_SECURE` | `false` (`true` elsewhere) | A secure deployment: sends HSTS. (The API sets no cookies.) |
 | `MAIL_MODE` | `console` | `console` prints each email as a `[dev-mail]` line (codes and links included). `resend` sends through Resend's API and is required outside development. |
 | `MAIL_FROM` | — | With `resend`: the From address, e.g. `Drive Equals Balance <no-reply@your-domain>`, on a domain verified in Resend. |
@@ -136,6 +138,7 @@ Environment variables for `api`. They're needed at build time too, because the b
 | `PUBLIC_ORIGIN` | `https://www.driveequalsbalance.com` | leave unset (the branch URL) |
 | `DATABASE_URL` | from the Postgres integration, `sslmode=require` | a separate database or branch |
 | `NEON_AUTH_BASE_URL` | the production branch's Auth URL | that preview's branch Auth URL |
+| `NEON_API_KEY`, `NEON_PROJECT_ID` | project-scoped key (sensitive), project id | the same |
 | `SERVER_SECRET` | 32+ random bytes, sensitive | a different value |
 | `CRON_SECRET` | 16+ random characters, sensitive | any value |
 | `MAIL_MODE`, `MAIL_FROM`, `RESEND_API_KEY` | `resend`, your address, a sending key | the same |

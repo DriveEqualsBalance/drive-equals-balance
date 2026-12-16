@@ -1,7 +1,10 @@
 package server
 
 import (
+	"context"
+	"database/sql"
 	"errors"
+	"log"
 	"net/http"
 	"strings"
 
@@ -70,15 +73,30 @@ func (s *Server) Me(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// DeleteAccountData is DELETE /api/account/data. It deletes the member's data here, keyed by the Neon user id: progress, entitlements
-// and the member row, plus the mail-quota rows for their address. Audit rows are kept but
-// anonymised (user_id and user_agent cleared). With no data here it is a no-op (204), so a retry
-// after success is harmless and sends no second email. It does not delete the Neon Auth user, and
-// it doesn't create a member first (Handler leaves it out of withMember). The account-deleted email
-// goes to the address read from neon_auth before deleting.
+// DeleteAccountData is DELETE /api/account/data: it deletes the member's account, here and in
+// Neon, in this order:
+//
+//  1. Without the Neon admin client (NEON_API_KEY, NEON_PROJECT_ID) it answers 503 before
+//     deleting anything. A user not in neon_auth."user" (already deleted) is no identity: 401.
+//  2. Recent sign-in: the member's newest neon_auth.session must be at most recentSignIn old,
+//     else 409 {"reason":"reauth"}. (The JWT has no session id and its iat moves on refresh.)
+//  3. Our data, in one transaction: progress, entitlements, the member row and the mail-quota
+//     rows for their address; audit rows are kept but anonymised. Idempotent.
+//  4. The Neon user, through Neon's management API (it also removes their sessions). If that
+//     fails the answer is 502 {"reason":"retry"} with our rows already gone: the retry repeats
+//     every step and finishes the job.
+//  5. Then, once, the account.deleted audit and the AccountDeleted email to the address read from
+//     neon_auth before step 4, and 204. After success the Neon user and its sessions are gone, so
+//     a repeat is a 401 that sends nothing.
+//
+// It doesn't create a member first (Handler leaves it out of withMember).
 func (s *Server) DeleteAccountData(w http.ResponseWriter, r *http.Request) {
 	p, ok := api.MustUser(w, r)
 	if !ok {
+		return
+	}
+	if s.admin == nil {
+		api.Unavailable(w)
 		return
 	}
 	ctx := r.Context()
@@ -87,40 +105,67 @@ func (s *Server) DeleteAccountData(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	deleted := false
+	if u == nil {
+		api.Unauthenticated(w)
+		return
+	}
+	recent, err := s.signedInRecently(ctx, u.ID)
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	if !recent {
+		api.WriteError(w, http.StatusConflict, "reauth_required", map[string]any{"reason": "reauth"})
+		return
+	}
 	err = s.withTx(ctx, func(tx *ent.Tx) error {
-		if err := tx.AuditLog.Update().Where(auditlog.UserID(p.UserID)).ClearUserID().ClearUserAgent().Exec(ctx); err != nil {
+		if err := tx.AuditLog.Update().Where(auditlog.UserID(u.ID)).ClearUserID().ClearUserAgent().Exec(ctx); err != nil {
 			return err
 		}
-		if _, err := tx.Progress.Delete().Where(progress.UserID(p.UserID)).Exec(ctx); err != nil {
+		if _, err := tx.Progress.Delete().Where(progress.UserID(u.ID)).Exec(ctx); err != nil {
 			return err
 		}
-		if _, err := tx.Entitlement.Delete().Where(entitlement.UserID(p.UserID)).Exec(ctx); err != nil {
+		if _, err := tx.Entitlement.Delete().Where(entitlement.UserID(u.ID)).Exec(ctx); err != nil {
 			return err
 		}
-		n, err := tx.Member.Delete().Where(member.ID(p.UserID)).Exec(ctx)
-		if err != nil {
+		if _, err := tx.Member.Delete().Where(member.ID(u.ID)).Exec(ctx); err != nil {
 			return err
 		}
-		deleted = n > 0
-		if u != nil {
-			if _, err := tx.EmailSend.Delete().Where(emailsend.Key(mac(s.keyEmail, emailNorm(u.Email)))).Exec(ctx); err != nil {
-				return err
-			}
-		}
-		return nil
+		_, err := tx.EmailSend.Delete().Where(emailsend.Key(mac(s.keyEmail, emailNorm(u.Email)))).Exec(ctx)
+		return err
 	})
 	if err != nil {
 		s.fail(w, r, err)
 		return
 	}
-	if deleted {
-		s.audit(r, "", "account.deleted")
-		if u != nil {
-			s.send(ctx, mail.AccountDeleted(u.Email))
+	if err := s.admin.DeleteUser(ctx, u.ID); err != nil {
+		log.Printf("delete account: our data is gone, Neon's delete failed: %v", err)
+		api.WriteError(w, http.StatusBadGateway, "upstream_failed", map[string]any{"reason": "retry"})
+		return
+	}
+	s.audit(r, "", "account.deleted")
+	s.send(ctx, mail.AccountDeleted(u.Email))
+	api.NoContent(w)
+}
+
+// signedInRecently reports whether the user's newest Neon Auth session was created at most
+// recentSignIn ago (plain SQL: Neon owns neon_auth; Go only reads it).
+func (s *Server) signedInRecently(ctx context.Context, userID string) (bool, error) {
+	rows, err := s.ent.QueryContext(ctx, `SELECT max("createdAt") FROM neon_auth.session WHERE "userId" = $1`, userID)
+	if err != nil {
+		return false, err
+	}
+	defer rows.Close()
+	var newest sql.NullTime
+	if rows.Next() {
+		if err := rows.Scan(&newest); err != nil {
+			return false, err
 		}
 	}
-	api.NoContent(w)
+	if err := rows.Err(); err != nil {
+		return false, err
+	}
+	return newest.Valid && !newest.Time.Before(s.now().Add(-recentSignIn)), nil
 }
 
 // emailNorm is the lower-cased, trimmed address that keys the per-address mail quota.

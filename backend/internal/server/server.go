@@ -28,7 +28,8 @@ import (
 const (
 	mailPerHour      = 5
 	auditRetention   = 365 * 24 * time.Hour
-	webhookRetention = 24 * time.Hour // webhook_event rows (seen Neon event ids) older than this are pruned
+	webhookRetention = 24 * time.Hour   // webhook_event rows (seen Neon event ids) older than this are pruned
+	recentSignIn     = 10 * time.Minute // deleting an account needs a Neon session created this recently
 )
 
 // Server implements api.Endpoints and api.SessionResolver.
@@ -38,6 +39,7 @@ type Server struct {
 	mailer   mail.Mailer
 	now      func() time.Time
 	verifier *neonauth.Verifier
+	admin    *neonauth.Admin // Neon's management API, to delete the Neon user; nil: account deletion off
 
 	webhookSendTimeout time.Duration // bounds the Neon webhook's email send (tests shorten it)
 
@@ -51,13 +53,18 @@ type Options struct {
 	Client *ent.Client
 	Mailer mail.Mailer
 	Now    func() time.Time
+
+	// NeonAdmin, if not nil, replaces the admin client New would build from the configuration
+	// (tests point it at a fake Neon API).
+	NeonAdmin *neonauth.Admin
 }
 
 // New builds a server. The database must already be migrated (go run . migrate). The Neon Auth
 // verifier is built here, once, from NEON_AUTH_BASE_URL (its format checked by config.Load) with
 // the verifier's own HTTP client and timeouts. Without the URL (migrate, seed and invite don't
 // need it; serving requires it via Config.ValidateServe) there is no verifier and Resolve trusts
-// no token.
+// no token. The Neon admin client (for deleting the Neon user) is built when NEON_API_KEY and
+// NEON_PROJECT_ID are set; without it DELETE /api/account/data answers 503.
 func New(o Options) *Server {
 	if o.Now == nil {
 		o.Now = time.Now
@@ -79,8 +86,16 @@ func New(o Options) *Server {
 	if c.NeonAuthBaseURL != "" {
 		s.verifier = neonauth.NewVerifier(c.NeonAuthBaseURL, nil, o.Now)
 	}
+	s.admin = o.NeonAdmin
+	if s.admin == nil && c.NeonAdminConfigured() && c.NeonAuthBaseURL != "" {
+		s.admin = neonauth.NewAdmin(c.NeonAPIURL, c.NeonAPIKey, c.NeonProjectID, c.NeonAuthBaseURL, nil)
+	}
 	return s
 }
+
+// AccountDeletionEnabled reports whether DELETE /api/account/data can delete the Neon user (the
+// Neon admin client is configured). Serving logs it once at startup.
+func (s *Server) AccountDeletionEnabled() bool { return s.admin != nil }
 
 // skipEnsureMember lists the Session routes that must not create a member first: deleting the
 // member's data has nothing to do for a Neon user with no member row yet.

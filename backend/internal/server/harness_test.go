@@ -52,14 +52,18 @@ type harness struct {
 	mail  *mail.Memory
 	clock *clock
 	iss   *neonauthtest.TestIssuer // the fake Neon Auth branch the server trusts
+	neon  *neonauthtest.FakeAPI    // the fake Neon management API (deletes neon_auth users)
 	ip    string                   // RemoteAddr host for the next requests
 }
 
 // newHarness builds a real server on its own Postgres database (a copy of the migrated template),
-// trusting a fake Neon Auth branch, with an in-memory mailer and a fake clock.
+// trusting a fake Neon Auth branch, with an in-memory mailer, a fake clock and a fake Neon API
+// whose user delete removes the user (and, by cascade, their sessions) from the neon_auth
+// stand-in. A mutate that clears NeonAPIKey or NeonProjectID leaves the server without it.
 func newHarness(t *testing.T, mutate ...func(*config.Config)) *harness {
 	t.Helper()
 	iss := neonauthtest.NewTestIssuer(t)
+	neon := neonauthtest.NewFakeAPI(t)
 	cfg, err := config.Load(func(k string) string {
 		if k == "NEON_AUTH_BASE_URL" {
 			return iss.URL()
@@ -71,6 +75,7 @@ func newHarness(t *testing.T, mutate ...func(*config.Config)) *harness {
 	}
 	cfg.TrustProxy = false
 	cfg.CronSecret = testCronSecret
+	cfg.NeonAPIURL, cfg.NeonAPIKey, cfg.NeonProjectID = neon.URL(), neon.Key, neon.Project
 	for _, m := range mutate {
 		m(&cfg)
 	}
@@ -81,11 +86,21 @@ func newHarness(t *testing.T, mutate ...func(*config.Config)) *harness {
 	t.Cleanup(func() { client.Close() }) // registered after the drop, so it runs first
 	clk := &clock{t: time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)}
 	mem := &mail.Memory{}
-	s := New(Options{Config: cfg, Client: client, Mailer: mem, Now: clk.Now})
+	var admin *neonauth.Admin
+	if cfg.NeonAdminConfigured() {
+		// The Auth URL here is the issuer's (127.0.0.1), so the admin gets the fake's ep-… URL.
+		admin = neonauth.NewAdmin(cfg.NeonAPIURL, cfg.NeonAPIKey, cfg.NeonProjectID, neon.AuthBaseURL(), nil)
+	}
+	neon.OnDelete(func(id string) {
+		if _, err := conn.Exec(`DELETE FROM neon_auth."user" WHERE id = $1`, id); err != nil {
+			t.Errorf("fake Neon delete: %v", err)
+		}
+	})
+	s := New(Options{Config: cfg, Client: client, Mailer: mem, Now: clk.Now, NeonAdmin: admin})
 	if err := s.Seed(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	return &harness{t: t, s: s, h: s.Handler(), ent: client, pool: conn, mail: mem, clock: clk, iss: iss, ip: "192.0.2.10"}
+	return &harness{t: t, s: s, h: s.Handler(), ent: client, pool: conn, mail: mem, clock: clk, iss: iss, neon: neon, ip: "192.0.2.10"}
 }
 
 type resp struct {
@@ -153,8 +168,9 @@ func (h *harness) token(userID string) string {
 	return h.iss.Sign(neonauth.Claims{UserID: userID, SessionID: "neon-sess-" + strings.ToLower(rand.Text()[:8]), IssuedAt: now, Expires: now.Add(time.Hour)})
 }
 
-// neonUser inserts a verified user into the neon_auth stand-in (as Neon Auth would on sign-up)
-// and returns its id. No member row: ensureMember makes that on the first verified request.
+// neonUser inserts a verified user into the neon_auth stand-in (as Neon Auth would on sign-up),
+// signed in now (a neon_auth.session row), and returns its id. No member row: ensureMember makes
+// that on the first verified request.
 func (h *harness) neonUser(t *testing.T, email string) string {
 	t.Helper()
 	id := "neon-" + strings.ToLower(rand.Text()[:12])
@@ -162,7 +178,17 @@ func (h *harness) neonUser(t *testing.T, email string) string {
 		id, email, h.clock.Now()); err != nil {
 		t.Fatal(err)
 	}
+	h.signIn(t, id)
 	return id
+}
+
+// signIn adds a Neon Auth session for the user, created now (the harness clock).
+func (h *harness) signIn(t *testing.T, userID string) {
+	t.Helper()
+	if _, err := h.pool.Exec(`INSERT INTO neon_auth.session (id, "userId", "createdAt") VALUES ($1, $2, $3)`,
+		"sess-"+strings.ToLower(rand.Text()[:12]), userID, h.clock.Now()); err != nil {
+		t.Fatal(err)
+	}
 }
 
 // member signs up a new Neon user with email and returns a token for it.

@@ -81,5 +81,8 @@ func runReal(cfg config.Config, args []string) error {
 		return fmt.Errorf("config: %w", err)
 	}
 	log.Printf("env=%s origin=%s db=%s signup=%s mail=%s", cfg.Env, cfg.PublicOrigin, db.Redact(cfg.DatabaseURL), cfg.SignupMode, cfg.MailMode)
+	if !srv.AccountDeletionEnabled() {
+		log.Printf("account deletion is disabled: set NEON_API_KEY and NEON_PROJECT_ID (DELETE /api/account/data answers 503)")
+	}
 	return serve(cfg.Port, srv.Handler(), func(ctx context.Context) { srv.RunCleanup(ctx, time.Hour) })
 }

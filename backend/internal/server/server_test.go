@@ -207,19 +207,24 @@ func TestFirstRequestMakesTheMember(t *testing.T) {
 		t.Fatalf("via /api/me: member %d, entitlement %d, signed_up %d; want 1, 1, 1", m, e, a)
 	}
 
-	// Deleting with no data here is a no-op that makes no member on the way.
+	// Deleting with no data here makes no member on the way; it still deletes the Neon user (the
+	// account), so the account-deleted email goes out.
 	id3 := h.neonUser(t, "never@example.com")
 	h.expect(h.do("DELETE", "/api/account/data", h.token(id3), nil), 204, "")
 	if m, e, a := h.memberCounts(id3); m+e+a != 0 {
 		t.Fatalf("delete made member %d, entitlement %d, signed_up %d", m, e, a)
 	}
-	if h.mail.Count("never@example.com", mail.KindAccountDeleted) != 0 {
-		t.Error("deleting nothing sent the account-deleted email")
+	if n := h.count(`SELECT COUNT(*) FROM neon_auth."user" WHERE id = $1`, id3); n != 0 {
+		t.Error("the Neon user is still there")
+	}
+	if h.mail.Count("never@example.com", mail.KindAccountDeleted) != 1 {
+		t.Error("account-deleted email not sent once")
 	}
 }
 
-// DELETE /api/account/data needs only a valid token (no password step-up): the member's rows go,
-// audit rows stay anonymised, the account-deleted email goes out, and a retry is a 204 no-op.
+// DELETE /api/account/data, signed in within 10 minutes: the member's rows go, audit rows stay
+// anonymised, the Neon user is deleted through Neon's API, and the account-deleted email goes out.
+// The member's token then counts as no identity.
 func TestDeleteAccountData(t *testing.T) {
 	h := newHarness(t)
 	email := "rider@example.com"
@@ -229,7 +234,7 @@ func TestDeleteAccountData(t *testing.T) {
 	h.expect(h.do("GET", "/api/content/advanced-cornering", s, nil), 403, "forbidden") // audits authz.denied
 	h.quotaSend(email)                                                                 // a mail-quota row for the address
 
-	h.clock.Advance(30 * time.Minute) // well past any recent-sign-in window: no step-up any more
+	h.clock.Advance(9 * time.Minute) // still within the recent sign-in window
 	s = h.token(uid)
 	r := h.do("DELETE", "/api/account/data", s, nil)
 	h.expect(r, 204, "")
@@ -238,6 +243,12 @@ func TestDeleteAccountData(t *testing.T) {
 	}
 	if h.mail.Count(email, mail.KindAccountDeleted) != 2 { // the quotaSend one and this
 		t.Errorf("account-deleted mail %+v", h.mail.All())
+	}
+	if d := h.neon.Deletes(); len(d) != 1 || d[0] != uid {
+		t.Errorf("Neon deletes %v, want [%s]", d, uid)
+	}
+	if n := h.count(`SELECT COUNT(*) FROM audit_log WHERE event = 'account.deleted' AND user_id IS NULL`); n != 1 {
+		t.Errorf("%d account.deleted audit rows, want 1", n)
 	}
 
 	// No row anywhere still references the user; audit rows are kept but anonymised.
@@ -272,19 +283,17 @@ func TestDeleteAccountData(t *testing.T) {
 	if n := h.count(`SELECT COUNT(*) FROM email_sends`); n != 0 {
 		t.Errorf("%d mail-quota rows left for the deleted address", n)
 	}
-	if n := h.count(`SELECT COUNT(*) FROM neon_auth."user" WHERE id = $1`, uid); n != 1 {
-		t.Error("deleting our data touched neon_auth")
-	}
 
-	// A retry (Neon's delete failed, say) is a no-op: no second email.
+	// The token is still valid, but its user is gone: no identity, nothing deleted or sent again,
+	// and /api/me is {user: null} and makes nothing.
 	before := len(h.mail.All())
-	h.expect(h.do("DELETE", "/api/account/data", s, nil), 204, "")
+	h.expect(h.do("DELETE", "/api/account/data", s, nil), 401, "unauthenticated")
 	if after := len(h.mail.All()); after != before {
-		t.Errorf("a retried delete sent %d more emails", after-before)
+		t.Errorf("a repeated delete sent %d more emails", after-before)
 	}
-
-	// Then Neon deletes the user (auth.deleteUser): /api/me is {user: null} and makes nothing.
-	h.exec(`DELETE FROM neon_auth."user" WHERE id = $1`, uid)
+	if len(h.neon.Deletes()) != 1 {
+		t.Error("a repeated delete called Neon again")
+	}
 	me := h.do("GET", "/api/me", s, nil)
 	if h.expect(me, 200, ""); me.body["user"] != nil {
 		t.Errorf("me after delete %s", me.Body)

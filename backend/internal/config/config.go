@@ -21,6 +21,9 @@ type Config struct {
 	CronSecret      string   // bearer token Vercel's scheduler sends to /api/internal/cleanup
 	DatabaseURL     string   // Postgres connection URL
 	NeonAuthBaseURL string   // the Neon Auth URL of this branch; tokens must be issued by it
+	NeonAPIURL      string   // Neon's management API, for deleting a Neon Auth user
+	NeonAPIKey      string   // project-scoped Neon API key; never logged
+	NeonProjectID   string   // the Neon project holding this branch
 	CookieSecure    bool     // a secure (https) deployment: sends HSTS
 	MailMode        string   // console | resend
 	MailFrom        string   // From address for resend, on a domain verified in Resend
@@ -36,6 +39,9 @@ func (c Config) Dev() bool { return c.Env == "development" }
 // DevDatabaseURL is the development default for DATABASE_URL: the local Homebrew Postgres as the
 // current OS user.
 const DevDatabaseURL = "postgres://localhost:5432/deb_dev?sslmode=disable"
+
+// DefaultNeonAPIURL is Neon's management API (NEON_API_URL's default).
+const DefaultNeonAPIURL = "https://console.neon.tech/api/v2"
 
 const devSecret = "dev-only-secret-change-me-in-any-shared-environment"
 
@@ -87,6 +93,9 @@ func Load(getenv func(string) string) (Config, error) {
 	}
 	c.DatabaseURL = get("DATABASE_URL", defDB)
 	c.NeonAuthBaseURL = strings.TrimRight(get("NEON_AUTH_BASE_URL", ""), "/")
+	c.NeonAPIURL = strings.TrimRight(get("NEON_API_URL", DefaultNeonAPIURL), "/")
+	c.NeonAPIKey = get("NEON_API_KEY", "")
+	c.NeonProjectID = get("NEON_PROJECT_ID", "")
 	c.CookieSecure = boolv("COOKIE_SECURE", !dev)
 	c.MailMode = get("MAIL_MODE", "console")
 	c.MailFrom = get("MAIL_FROM", "")
@@ -133,6 +142,9 @@ func (c Config) Validate() error {
 			errs = append(errs, err)
 		}
 	}
+	if err := c.checkNeonAdmin(); err != nil {
+		errs = append(errs, err)
+	}
 	if !c.Dev() {
 		if !strings.HasPrefix(c.PublicOrigin, "https://") {
 			errs = append(errs, errors.New("PUBLIC_ORIGIN must be https outside development"))
@@ -164,6 +176,32 @@ func (c Config) ValidateServe() error {
 		return errors.New("NEON_AUTH_BASE_URL must be set to serve the API (the Neon Auth URL of this branch, from the Neon console)")
 	}
 	return nil
+}
+
+// NeonAdminConfigured reports whether Go can delete Neon Auth users (account deletion): both
+// NEON_API_KEY and NEON_PROJECT_ID are set. Without them DELETE /api/account/data answers 503.
+func (c Config) NeonAdminConfigured() bool { return c.NeonAPIKey != "" && c.NeonProjectID != "" }
+
+// checkNeonAdmin checks NEON_API_URL (http(s), https outside development) and, when the admin API
+// is configured, that NEON_AUTH_BASE_URL's host starts with the ep-… endpoint id the branch is
+// found from. No value is echoed in the errors.
+func (c Config) checkNeonAdmin() error {
+	var errs []error
+	u, err := url.Parse(c.NeonAPIURL)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.User != nil {
+		errs = append(errs, errors.New("NEON_API_URL must be an http(s) URL such as "+DefaultNeonAPIURL))
+	} else if !c.Dev() && u.Scheme != "https" {
+		errs = append(errs, errors.New("NEON_API_URL must be https outside development"))
+	}
+	if c.NeonAdminConfigured() && c.NeonAuthBaseURL != "" {
+		if a, err := url.Parse(c.NeonAuthBaseURL); err == nil && a.Host != "" {
+			label, _, _ := strings.Cut(a.Hostname(), ".")
+			if !strings.HasPrefix(label, "ep-") {
+				errs = append(errs, errors.New("NEON_AUTH_BASE_URL's host must start with the branch's ep-… endpoint id when NEON_API_KEY is set (account deletion finds the branch from it)"))
+			}
+		}
+	}
+	return errors.Join(errs...)
 }
 
 // checkNeonAuthBaseURL checks a NEON_AUTH_BASE_URL that is present: an http(s) URL with a host,

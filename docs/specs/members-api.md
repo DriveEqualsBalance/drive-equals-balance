@@ -118,7 +118,7 @@ Paths have no trailing slash.
 | `GET /api/health` | public | none | 200 `{"status":"ok"}` | none |
 | `GET /api/me` | public | none | 200 `{"user": User, "tiers": ["member"], "reauthUntil": null}`, or `{"user": null}` without identity | none |
 | `POST /api/webhooks/neon` | public (Neon signature) | Neon's webhook body | see below | 401 `invalid_signature`, 400 `invalid_request`, 503 `unavailable` |
-| `DELETE /api/account/data` | session | none | **204**; progress, entitlements and the member row deleted, audit rows anonymised, the account-deleted email sent. Idempotent: with nothing left it is a 204 no-op with no email. Does not delete the Neon user (Next does that). | 401 |
+| `DELETE /api/account/data` | session, signed in within 10 minutes | none | **204**; the account is deleted here and in Neon (see below), and the account-deleted email sent | 401, 409 `reauth_required` `{"reason":"reauth"}`, 502 `upstream_failed` `{"reason":"retry"}`, 503 `unavailable` |
 | `GET /api/content` | session | none | 200 `{"items": [ContentSummary]}` | 401 |
 | `GET /api/content/{slug}` | session + tier | none | as v1 | 403 `forbidden`, 404 |
 | `PUT /api/progress/{slug}` | session + tier | `{"completed": bool}` | as v1 | 403, 404 |
@@ -129,6 +129,18 @@ Paths have no trailing slash.
 **Public allowlist** (exactly): `GET /api/health`, `GET /api/me`, `POST /api/webhooks/neon`.
 
 **CSRF:** as v1 (unsafe methods need `Origin` equal to `PUBLIC_ORIGIN`), with one exception: `POST /api/webhooks/neon` may omit `Origin` because Neon calls it server to server. A foreign `Origin` is still 403 and the body must still be JSON. Its body may be up to 64 KiB (16 KiB elsewhere).
+
+### Deleting an account
+
+`DELETE /api/account/data` deletes the member's account, in this order. Neon has self-service deletion switched off, so Go deletes the Neon user with a project-scoped Neon API key.
+
+1. **Configured?** Without `NEON_API_KEY` or `NEON_PROJECT_ID` → 503 `unavailable`, nothing deleted (the server logs once at startup that account deletion is disabled). A token whose user isn't in `neon_auth."user"` → 401.
+2. **Recent sign-in:** the member's newest `neon_auth.session` (`max("createdAt")` for their `"userId"`) must be at most 10 minutes old, else 409 `{"error":"reauth_required","reason":"reauth"}` and nothing deleted. Next shows the "sign in again" step; the JWT has no session id and its `iat` moves on refresh, so Go checks the session table.
+3. **Our data**, in one transaction: progress, entitlements, the member row and the per-address mail-quota rows; audit rows are kept with `user_id` and `user_agent` cleared. Idempotent.
+4. **The Neon user:** `DELETE {NEON_API_URL}/projects/{NEON_PROJECT_ID}/branches/{branch}/auth/users/{id}` with `Authorization: Bearer <NEON_API_KEY>` (it also removes their account, session and verification rows). `{branch}` is looked up once from `GET /projects/{NEON_PROJECT_ID}/endpoints/{ep-…}` (`endpoint.branch_id`), where `ep-…` is the first DNS label of `NEON_AUTH_BASE_URL`'s host, and cached. A 404 counts as already deleted. Each call times out after 10 s and is bounded by the request. On failure → 502 `{"error":"upstream_failed","reason":"retry"}` with our rows already gone; the member presses "Try again" and the whole request repeats.
+5. **Then** an `account.deleted` audit row (no user id) and the AccountDeleted email, once, to the address read from `neon_auth."user"` before step 4; 204. After success the Neon user and their sessions are gone, so the same token gets 401 and nothing more is sent.
+
+The key is never logged or returned in an error. `NEON_API_URL` defaults to `https://console.neon.tech/api/v2`. With the key and project set, `NEON_AUTH_BASE_URL`'s host must start with `ep-` or the server refuses to start.
 
 ### Neon webhook
 

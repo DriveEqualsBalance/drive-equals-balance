@@ -15,6 +15,8 @@ Console wording below follows Neon's docs as of 2026-12-14 (<https://neon.com/do
 | api (Go) | `NEON_AUTH_BASE_URL` | Same value as the web service for that branch. Go uses it to find the signing keys and to check tokens. |
 | api (Go) | `DATABASE_URL` | Pooled Postgres connection string for the same Neon branch. |
 | api (Go) | `RESEND_API_KEY` | Sending-only Resend key (already used by the API). |
+| api (Go) | `NEON_API_KEY` | A **project-scoped** Neon API key. Go uses it only to delete a member's Neon user when they delete their account. Secret. Section 8. |
+| api (Go) | `NEON_PROJECT_ID` | The Neon project id (not secret). Section 8. |
 | api (Go) | `SIGNUP_MODE` | `open` or `invite` (already used by the API). |
 | api (Go) | `MAIL_MODE`, `MAIL_FROM` | Already used by the API today for Resend (see `backend/README.md`). Unchanged. |
 | Vercel (set by the Neon integration) | `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Pooled and direct connection strings. |
@@ -127,6 +129,27 @@ Good to know:
 6. Save the rule and publish the changes (Vercel's firewall rules need an explicit publish or review step).
 
 **You're done when** the rule appears in the project's Firewall list as active, with path `/auth/sign-in/magic-link` (confirmed after the first sign-in test), 5 requests per 10 minutes per IP, and action Deny with 429.
+
+## 8. Neon API key for account deletion
+
+Neon doesn't let members delete themselves, so the Go API deletes the Neon user through Neon's API when a member deletes their account. Without these two variables, deleting an account answers "not available" and nothing is deleted.
+
+1. In the Neon console open your organization's **Settings**, then **API keys**, then **Create new**, and choose a **Project-scoped** key for this project (if your console shows API keys under the project's own settings instead, create it there). Name it after its job, for example `deb-api-account-deletion`. It must be project-scoped, so it can't touch other projects. Copy it once; Neon won't show it again.
+2. On the same project's **Settings**, **General** page, copy the **Project ID**.
+3. In the Vercel dashboard, add both to the project's environment variables for the **api** service, for **Production** and **Preview**:
+   - `NEON_API_KEY`: the key, marked **Sensitive**.
+   - `NEON_PROJECT_ID`: the project id (not secret).
+   One project-scoped key serves production and every preview, because preview branches are in the same project; Go finds each branch from that environment's `NEON_AUTH_BASE_URL`.
+4. For local development, add the same two names to `backend/.env.local` (git-ignored). Never put the key in `.env.example`, a commit, an issue or a chat, including a chat with the build agent.
+5. Redeploy so the api service picks up the new variables.
+
+Good to know:
+
+- `NEON_AUTH_BASE_URL` must be the branch's Auth URL as Neon gives it (its host starts with `ep-…`); the API finds the branch from that and refuses to start otherwise.
+- When the API starts without the key or project id it logs "account deletion is disabled". It never logs the key.
+- If the key leaks, revoke it on the same **API keys** page, create a new one, and replace `NEON_API_KEY` in Vercel and `backend/.env.local`.
+
+**You're done when** `NEON_API_KEY` (Sensitive) and `NEON_PROJECT_ID` are set for the api service in Production and Preview, both names are in `backend/.env.local`, and the api's startup log no longer says account deletion is disabled.
 
 ---
 
