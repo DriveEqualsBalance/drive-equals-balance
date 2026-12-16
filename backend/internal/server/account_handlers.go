@@ -77,17 +77,20 @@ func (s *Server) Me(w http.ResponseWriter, r *http.Request) {
 // Neon, in this order:
 //
 //  1. Without the Neon admin client (NEON_API_KEY, NEON_PROJECT_ID) it answers 503 before
-//     deleting anything. A user not in neon_auth."user" (already deleted) is no identity: 401.
-//  2. Recent sign-in: the member's newest neon_auth.session must be at most recentSignIn old,
+//     deleting anything.
+//  2. A verified token whose user isn't in neon_auth."user" means the Neon user is already
+//     deleted (say Neon deleted it but its answer was lost, so we said 502): it re-runs the delete
+//     of our rows and answers 204, with no recent-sign-in check (the sessions went with the user)
+//     and no email (the address went too).
+//  3. Recent sign-in: the member's newest neon_auth.session must be at most recentSignIn old,
 //     else 409 {"reason":"reauth"}. (The JWT has no session id and its iat moves on refresh.)
-//  3. Our data, in one transaction: progress, entitlements, the member row and the mail-quota
-//     rows for their address; audit rows are kept but anonymised. Idempotent.
-//  4. The Neon user, through Neon's management API (it also removes their sessions). If that
+//  4. Our data, in one transaction (deleteOurData). Idempotent.
+//  5. The Neon user, through Neon's management API (it also removes their sessions). If that
 //     fails the answer is 502 {"reason":"retry"} with our rows already gone: the retry repeats
 //     every step and finishes the job.
-//  5. Then, once, the account.deleted audit and the AccountDeleted email to the address read from
-//     neon_auth before step 4, and 204. After success the Neon user and its sessions are gone, so
-//     a repeat is a 401 that sends nothing.
+//  6. Only if this request's Neon delete removed the user (not a 404 because a concurrent request
+//     got there first): the account.deleted audit and the AccountDeleted email to the address read
+//     from neon_auth before step 5. Then 204.
 //
 // It doesn't create a member first (Handler leaves it out of withMember).
 func (s *Server) DeleteAccountData(w http.ResponseWriter, r *http.Request) {
@@ -106,7 +109,7 @@ func (s *Server) DeleteAccountData(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if u == nil {
-		api.Unauthenticated(w)
+		s.alreadyDeleted(w, r, p.UserID)
 		return
 	}
 	recent, err := s.signedInRecently(ctx, u.ID)
@@ -115,37 +118,67 @@ func (s *Server) DeleteAccountData(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !recent {
-		api.WriteError(w, http.StatusConflict, "reauth_required", map[string]any{"reason": "reauth"})
+		// A concurrent delete (a double-click) may have removed the user, and their sessions with
+		// it, since we read it: that is "already deleted", not "sign in again".
+		if again, err := s.neonUser(ctx, u.ID); err != nil {
+			s.fail(w, r, err)
+		} else if again == nil {
+			s.alreadyDeleted(w, r, u.ID)
+		} else {
+			api.WriteError(w, http.StatusConflict, "reauth_required", map[string]any{"reason": "reauth"})
+		}
 		return
 	}
-	err = s.withTx(ctx, func(tx *ent.Tx) error {
-		if err := tx.AuditLog.Update().Where(auditlog.UserID(u.ID)).ClearUserID().ClearUserAgent().Exec(ctx); err != nil {
-			return err
-		}
-		if _, err := tx.Progress.Delete().Where(progress.UserID(u.ID)).Exec(ctx); err != nil {
-			return err
-		}
-		if _, err := tx.Entitlement.Delete().Where(entitlement.UserID(u.ID)).Exec(ctx); err != nil {
-			return err
-		}
-		if _, err := tx.Member.Delete().Where(member.ID(u.ID)).Exec(ctx); err != nil {
-			return err
-		}
-		_, err := tx.EmailSend.Delete().Where(emailsend.Key(mac(s.keyEmail, emailNorm(u.Email)))).Exec(ctx)
-		return err
-	})
-	if err != nil {
+	if err := s.deleteOurData(ctx, u.ID, u.Email); err != nil {
 		s.fail(w, r, err)
 		return
 	}
-	if err := s.admin.DeleteUser(ctx, u.ID); err != nil {
+	deleted, err := s.admin.DeleteUser(ctx, u.ID)
+	if err != nil {
 		log.Printf("delete account: our data is gone, Neon's delete failed: %v", err)
 		api.WriteError(w, http.StatusBadGateway, "upstream_failed", map[string]any{"reason": "retry"})
 		return
 	}
-	s.audit(r, "", "account.deleted")
-	s.send(ctx, mail.AccountDeleted(u.Email))
+	if deleted {
+		s.audit(r, "", "account.deleted")
+		s.send(ctx, mail.AccountDeleted(u.Email))
+	}
 	api.NoContent(w)
+}
+
+// alreadyDeleted answers a delete whose Neon user is gone: it re-runs the delete of our rows
+// (idempotent) and answers 204, sending nothing.
+func (s *Server) alreadyDeleted(w http.ResponseWriter, r *http.Request, userID string) {
+	if err := s.deleteOurData(r.Context(), userID, ""); err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	api.NoContent(w)
+}
+
+// deleteOurData deletes, in one transaction, the user's progress, entitlements and member row and,
+// if email is known, the mail-quota rows for that address; audit rows are kept but anonymised
+// (user_id and user_agent cleared). Deleting what is already gone changes nothing.
+func (s *Server) deleteOurData(ctx context.Context, userID, email string) error {
+	return s.withTx(ctx, func(tx *ent.Tx) error {
+		if err := tx.AuditLog.Update().Where(auditlog.UserID(userID)).ClearUserID().ClearUserAgent().Exec(ctx); err != nil {
+			return err
+		}
+		if _, err := tx.Progress.Delete().Where(progress.UserID(userID)).Exec(ctx); err != nil {
+			return err
+		}
+		if _, err := tx.Entitlement.Delete().Where(entitlement.UserID(userID)).Exec(ctx); err != nil {
+			return err
+		}
+		if _, err := tx.Member.Delete().Where(member.ID(userID)).Exec(ctx); err != nil {
+			return err
+		}
+		if email == "" {
+			return nil
+		}
+		_, err := tx.EmailSend.Delete().Where(emailsend.Key(mac(s.keyEmail, emailNorm(email)))).Exec(ctx)
+		return err
+	})
 }
 
 // signedInRecently reports whether the user's newest Neon Auth session was created at most

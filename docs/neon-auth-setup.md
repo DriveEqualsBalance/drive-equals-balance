@@ -145,7 +145,7 @@ Neon doesn't let members delete themselves, so the Go API deletes the Neon user 
 
 Good to know:
 
-- `NEON_AUTH_BASE_URL` must be the branch's Auth URL as Neon gives it (its host starts with `ep-…`); the API finds the branch from that and refuses to start otherwise.
+- `NEON_AUTH_BASE_URL` must be the branch's Auth URL as Neon gives it (its host starts with `ep-…`); the API finds the branch from that and refuses to serve otherwise.
 - When the API starts without the key or project id it logs "account deletion is disabled". It never logs the key.
 - If the key leaks, revoke it on the same **API keys** page, create a new one, and replace `NEON_API_KEY` in Vercel and `backend/.env.local`.
 

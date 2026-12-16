@@ -142,9 +142,6 @@ func (c Config) Validate() error {
 			errs = append(errs, err)
 		}
 	}
-	if err := c.checkNeonAdmin(); err != nil {
-		errs = append(errs, err)
-	}
 	if !c.Dev() {
 		if !strings.HasPrefix(c.PublicOrigin, "https://") {
 			errs = append(errs, errors.New("PUBLIC_ORIGIN must be https outside development"))
@@ -171,11 +168,18 @@ func (c Config) Validate() error {
 // ValidateServe is the extra check for serving the API (not for migrate, seed or invite, so the
 // Vercel build's migrate step runs without it): NEON_AUTH_BASE_URL must be set, or no member
 // token could be verified. Its format is already checked by Validate whenever it is present.
+//
+// It also checks the Neon admin settings (checkNeonAdmin), which only serving uses, so a bad
+// NEON_API_URL or a non-ep… Auth host never stops migrate.
 func (c Config) ValidateServe() error {
+	var errs []error
 	if c.NeonAuthBaseURL == "" {
-		return errors.New("NEON_AUTH_BASE_URL must be set to serve the API (the Neon Auth URL of this branch, from the Neon console)")
+		errs = append(errs, errors.New("NEON_AUTH_BASE_URL must be set to serve the API (the Neon Auth URL of this branch, from the Neon console)"))
 	}
-	return nil
+	if err := c.checkNeonAdmin(); err != nil {
+		errs = append(errs, err)
+	}
+	return errors.Join(errs...)
 }
 
 // NeonAdminConfigured reports whether Go can delete Neon Auth users (account deletion): both

@@ -137,7 +137,22 @@ func (s *Server) NeonWebhook(w http.ResponseWriter, r *http.Request) {
 	api.WriteError(w, http.StatusUnauthorized, "invalid_signature", nil)
 }
 
+// DeleteScenarios are the X-Stub-Scenario values only DELETE /api/account/data accepts, with the
+// real server's bodies: reauth (409, sign in again) and retry (502, Neon's delete failed).
+var DeleteScenarios = map[string]func(http.ResponseWriter){
+	"reauth": func(w http.ResponseWriter) {
+		api.WriteError(w, http.StatusConflict, "reauth_required", map[string]any{"reason": "reauth"})
+	},
+	"retry": func(w http.ResponseWriter) {
+		api.WriteError(w, http.StatusBadGateway, "upstream_failed", map[string]any{"reason": "retry"})
+	},
+}
+
 func (s *Server) DeleteAccountData(w http.ResponseWriter, r *http.Request) {
+	if f, ok := DeleteScenarios[r.Header.Get(ScenarioHeader)]; ok {
+		f(w)
+		return
+	}
 	if scenario(w, r) {
 		return
 	}

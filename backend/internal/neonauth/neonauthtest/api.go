@@ -20,8 +20,9 @@ type FakeAPI struct {
 	endpointLookups int
 	deletes         []string // user ids whose delete reached the fake (whatever it answered)
 	deleteStatus    int      // 0: delete succeeds (200); else the delete answers this status
+	afterStatus     int      // 0: normal; else the delete happens, then answers this status (a lost answer)
 	lookupStatus    int      // 0: endpoint lookup succeeds; else it answers this status
-	onDelete        func(userID string)
+	onDelete        func(userID string) bool
 	headers         []http.Header
 }
 
@@ -55,8 +56,18 @@ func (f *FakeAPI) FailLookups(status int) {
 	f.mu.Unlock()
 }
 
-// OnDelete runs fn for each successful user delete (to remove the user from a stand-in schema).
-func (f *FakeAPI) OnDelete(fn func(userID string)) {
+// FailAfterDeletes makes user deletes really delete, then answer status (0 restores success):
+// Neon did the work but the caller sees a failure.
+func (f *FakeAPI) FailAfterDeletes(status int) {
+	f.mu.Lock()
+	f.afterStatus = status
+	f.mu.Unlock()
+}
+
+// OnDelete runs fn for each user delete (to remove the user from a stand-in schema). fn reports
+// whether the user existed; if not, the delete answers 404 as Neon does. Without fn every delete
+// finds its user.
+func (f *FakeAPI) OnDelete(fn func(userID string) bool) {
 	f.mu.Lock()
 	f.onDelete = fn
 	f.mu.Unlock()
@@ -111,7 +122,7 @@ func (f *FakeAPI) serve(w http.ResponseWriter, r *http.Request) {
 		id := parts[6]
 		f.mu.Lock()
 		f.deletes = append(f.deletes, id)
-		status, onDelete := f.deleteStatus, f.onDelete
+		status, after, onDelete := f.deleteStatus, f.afterStatus, f.onDelete
 		f.mu.Unlock()
 		if parts[1] != f.Project || parts[3] != f.Branch {
 			writeJSON(w, http.StatusNotFound, map[string]any{"message": "branch not found"})
@@ -121,8 +132,13 @@ func (f *FakeAPI) serve(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, status, map[string]any{"message": "fake failure"})
 			return
 		}
-		if onDelete != nil {
-			onDelete(id)
+		if onDelete != nil && !onDelete(id) {
+			writeJSON(w, http.StatusNotFound, map[string]any{"message": "user not found"})
+			return
+		}
+		if after != 0 {
+			writeJSON(w, after, map[string]any{"message": "fake failure after deleting"})
+			return
 		}
 		writeJSON(w, http.StatusOK, map[string]any{})
 	default:

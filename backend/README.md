@@ -70,8 +70,8 @@ Everything comes from the environment, and the development defaults need no setu
 | `TEST_DATABASE_URL` | `postgres://localhost:5432/postgres?sslmode=disable` | Tests only: the server (and a database on it to connect to) where test databases are created and dropped. |
 | `MIGRATE_DEV_URL` | same as `TEST_DATABASE_URL` | `cmd/migrategen` only: where its scratch database is created. |
 | `NEON_AUTH_BASE_URL` | — | **Required to serve** (`go run .`), in every environment; `migrate`, `seed`, `invite`, `preview-mail` and `-stub` run without it, so the Vercel build's `migrate` step doesn't need it. The branch's Auth URL from the Neon console; when set, its format is checked on every command. Tokens are accepted only if signed by a key from `<this URL>/.well-known/jwks.json` with `iss` and `aud` equal to its origin, so a token from another branch is refused. https outside development. |
-| `NEON_API_KEY`, `NEON_PROJECT_ID` | — | Optional. A **project-scoped** Neon API key and the project id: `DELETE /api/account/data` uses them to delete the member's Neon user. With either missing, the server logs at startup that account deletion is disabled and that route answers 503 before deleting anything. With both set, `NEON_AUTH_BASE_URL`'s host must start with the `ep-…` endpoint id (the branch is found from it). The key is never logged. |
-| `NEON_API_URL` | `https://console.neon.tech/api/v2` | Neon's management API. https outside development. |
+| `NEON_API_KEY`, `NEON_PROJECT_ID` | — | Optional. A **project-scoped** Neon API key and the project id: `DELETE /api/account/data` uses them to delete the member's Neon user. With either missing, the server logs at startup that account deletion is disabled and that route answers 503 before deleting anything. With both set, serving requires `NEON_AUTH_BASE_URL`'s host to start with the `ep-…` endpoint id (the branch is found from it); `migrate` doesn't check it. The key is never logged. |
+| `NEON_API_URL` | `https://console.neon.tech/api/v2` | Neon's management API. https outside development (checked only when serving). |
 | `COOKIE_SECURE` | `false` (`true` elsewhere) | A secure deployment: sends HSTS. (The API sets no cookies.) |
 | `MAIL_MODE` | `console` | `console` prints each email as a `[dev-mail]` line (codes and links included). `resend` sends through Resend's API and is required outside development. |
 | `MAIL_FROM` | — | With `resend`: the From address, e.g. `Drive Equals Balance <no-reply@your-domain>`, on a domain verified in Resend. |
@@ -115,7 +115,7 @@ internal/config/            env parsing and the production guard
 
 `go run . -stub` serves the whole contract from fixtures, through the same route table and middleware. Details:
 
-- `Authorization: Bearer stub:u_demo` signs in as the demo member; any other token, or none, is no identity (`/api/me` returns `{user: null}`). Cookies are ignored. The webhook route always answers 401, `DELETE /api/account/data` resets the demo state, and `reauthUntil` is null. The stub refuses to start when `VERCEL_ENV` or `APP_ENV` is `production`.
+- `Authorization: Bearer stub:u_demo` signs in as the demo member; any other token, or none, is no identity (`/api/me` returns `{user: null}`). Cookies are ignored. The webhook route always answers 401, `DELETE /api/account/data` resets the demo state (or answers 409 `{"reason":"reauth"}` with `X-Stub-Scenario: reauth`, 502 `{"reason":"retry"}` with `retry`), and `reauthUntil` is null. The stub refuses to start when `VERCEL_ENV` or `APP_ENV` is `production`.
 - `advanced-cornering` is premium (403).
 - Send `X-Stub-Scenario: <error code>` to force any contract error (`rate_limited`, `forbidden`, `invalid_token`, `unavailable`, …).
 

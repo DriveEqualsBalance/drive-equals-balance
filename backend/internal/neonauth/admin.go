@@ -60,27 +60,28 @@ func EndpointID(authBaseURL string) string {
 }
 
 // DeleteUser deletes the Neon Auth user (and their account, session and verification rows) on
-// this branch. A 404 counts as already deleted (nil).
-func (a *Admin) DeleteUser(ctx context.Context, userID string) error {
+// this branch. deleted is true when this call deleted the user (2xx), false when Neon answered 404
+// (already deleted, by an earlier or concurrent request); err is any other outcome.
+func (a *Admin) DeleteUser(ctx context.Context, userID string) (deleted bool, err error) {
 	if userID == "" {
-		return errors.New("neon admin: empty user id")
+		return false, errors.New("neon admin: empty user id")
 	}
 	branch, err := a.branchID(ctx)
 	if err != nil {
-		return err
+		return false, err
 	}
 	status, _, err := a.call(ctx, http.MethodDelete,
 		"/projects/"+url.PathEscape(a.project)+"/branches/"+url.PathEscape(branch)+"/auth/users/"+url.PathEscape(userID))
 	if err != nil {
-		return fmt.Errorf("neon admin: delete user: %w", err)
+		return false, fmt.Errorf("neon admin: delete user: %w", err)
 	}
 	switch {
 	case status == http.StatusNotFound:
-		return nil
+		return false, nil
 	case status >= 200 && status < 300:
-		return nil
+		return true, nil
 	default:
-		return fmt.Errorf("neon admin: delete user: status %d", status)
+		return false, fmt.Errorf("neon admin: delete user: status %d", status)
 	}
 }
 

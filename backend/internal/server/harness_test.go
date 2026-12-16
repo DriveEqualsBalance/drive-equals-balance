@@ -91,10 +91,14 @@ func newHarness(t *testing.T, mutate ...func(*config.Config)) *harness {
 		// The Auth URL here is the issuer's (127.0.0.1), so the admin gets the fake's ep-… URL.
 		admin = neonauth.NewAdmin(cfg.NeonAPIURL, cfg.NeonAPIKey, cfg.NeonProjectID, neon.AuthBaseURL(), nil)
 	}
-	neon.OnDelete(func(id string) {
-		if _, err := conn.Exec(`DELETE FROM neon_auth."user" WHERE id = $1`, id); err != nil {
+	neon.OnDelete(func(id string) bool {
+		res, err := conn.Exec(`DELETE FROM neon_auth."user" WHERE id = $1`, id)
+		if err != nil {
 			t.Errorf("fake Neon delete: %v", err)
+			return false
 		}
+		n, _ := res.RowsAffected()
+		return n > 0
 	})
 	s := New(Options{Config: cfg, Client: client, Mailer: mem, Now: clk.Now, NeonAdmin: admin})
 	if err := s.Seed(context.Background()); err != nil {

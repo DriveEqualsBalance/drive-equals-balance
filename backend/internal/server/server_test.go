@@ -284,10 +284,10 @@ func TestDeleteAccountData(t *testing.T) {
 		t.Errorf("%d mail-quota rows left for the deleted address", n)
 	}
 
-	// The token is still valid, but its user is gone: no identity, nothing deleted or sent again,
-	// and /api/me is {user: null} and makes nothing.
+	// The token is still valid, but its user is gone: a repeat is the "already deleted" 204 that
+	// calls Neon and sends nothing, and /api/me is {user: null} and makes nothing.
 	before := len(h.mail.All())
-	h.expect(h.do("DELETE", "/api/account/data", s, nil), 401, "unauthenticated")
+	h.expect(h.do("DELETE", "/api/account/data", s, nil), 204, "")
 	if after := len(h.mail.All()); after != before {
 		t.Errorf("a repeated delete sent %d more emails", after-before)
 	}

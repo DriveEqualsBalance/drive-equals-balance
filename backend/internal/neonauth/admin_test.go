@@ -27,12 +27,12 @@ func TestAdminDeleteUser(t *testing.T) {
 	logs := captureLog(t)
 	f := neonauthtest.NewFakeAPI(t)
 	var deleted []string
-	f.OnDelete(func(id string) { deleted = append(deleted, id) })
+	f.OnDelete(func(id string) bool { deleted = append(deleted, id); return true })
 	a := neonauth.NewAdmin(f.URL(), f.Key, f.Project, f.AuthBaseURL(), nil)
 
 	for _, id := range []string{"user-1", "user-2"} {
-		if err := a.DeleteUser(context.Background(), id); err != nil {
-			t.Fatalf("delete %s: %v", id, err)
+		if ok, err := a.DeleteUser(context.Background(), id); err != nil || !ok {
+			t.Fatalf("delete %s: %v, %v; want true, nil", id, ok, err)
 		}
 	}
 	if strings.Join(deleted, ",") != "user-1,user-2" {
@@ -51,13 +51,13 @@ func TestAdminDeleteUser(t *testing.T) {
 	}
 }
 
-// 404 from the delete counts as already deleted.
+// 404 from the delete counts as already deleted: no error, but not deleted by this call.
 func TestAdminDeleteUserNotFound(t *testing.T) {
 	f := neonauthtest.NewFakeAPI(t)
 	f.FailDeletes(http.StatusNotFound)
 	a := neonauth.NewAdmin(f.URL(), f.Key, f.Project, f.AuthBaseURL(), nil)
-	if err := a.DeleteUser(context.Background(), "gone"); err != nil {
-		t.Fatalf("404: %v, want nil", err)
+	if ok, err := a.DeleteUser(context.Background(), "gone"); err != nil || ok {
+		t.Fatalf("404: %v, %v; want false, nil", ok, err)
 	}
 }
 
@@ -68,9 +68,9 @@ func TestAdminDeleteUserErrors(t *testing.T) {
 
 	f.FailDeletes(http.StatusInternalServerError)
 	a := neonauth.NewAdmin(f.URL(), f.Key, f.Project, f.AuthBaseURL(), nil)
-	err := a.DeleteUser(context.Background(), "user-1")
-	if err == nil {
-		t.Fatal("500: nil error")
+	ok, err := a.DeleteUser(context.Background(), "user-1")
+	if err == nil || ok {
+		t.Fatalf("500: %v, %v", ok, err)
 	}
 	if strings.Contains(err.Error(), f.Key) {
 		t.Errorf("error carries the key: %v", err)
@@ -92,7 +92,7 @@ func TestAdminDeleteUserErrors(t *testing.T) {
 			ctx = c
 		}
 		before := len(f.Deletes())
-		err := a.DeleteUser(ctx, "user-1")
+		_, err := a.DeleteUser(ctx, "user-1")
 		if err == nil {
 			t.Errorf("%s: nil error", name)
 			continue
@@ -114,11 +114,11 @@ func TestAdminRetriesLookup(t *testing.T) {
 	f := neonauthtest.NewFakeAPI(t)
 	f.FailLookups(http.StatusServiceUnavailable)
 	a := neonauth.NewAdmin(f.URL(), f.Key, f.Project, f.AuthBaseURL(), nil)
-	if err := a.DeleteUser(context.Background(), "user-1"); err == nil {
+	if _, err := a.DeleteUser(context.Background(), "user-1"); err == nil {
 		t.Fatal("a failed lookup still deleted")
 	}
 	f.FailLookups(0)
-	if err := a.DeleteUser(context.Background(), "user-1"); err != nil {
+	if _, err := a.DeleteUser(context.Background(), "user-1"); err != nil {
 		t.Fatalf("after the project exists: %v", err)
 	}
 	if n := f.EndpointLookups(); n != 2 {

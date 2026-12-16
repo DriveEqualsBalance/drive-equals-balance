@@ -2,6 +2,7 @@ package server
 
 import (
 	"net/http"
+	"sync"
 	"testing"
 	"time"
 
@@ -120,5 +121,74 @@ func TestDeleteAccountNotConfigured(t *testing.T) {
 				t.Error("503 reached Neon or sent mail")
 			}
 		})
+	}
+}
+
+// A double-click: two concurrent deletes for the same fresh member both answer 204, and only the
+// one whose Neon delete removed the user sends the email and writes the audit row.
+func TestDeleteAccountTwiceAtOnce(t *testing.T) {
+	h := newHarness(t)
+	email := "rider@example.com"
+	s := h.member(email)
+	uid := h.userID(email)
+	h.expect(h.do("PUT", "/api/progress/roundabouts-101", s, map[string]any{"completed": true}), 200, "")
+
+	var wg sync.WaitGroup
+	codes := make([]int, 2)
+	for i := range codes {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			codes[i] = h.doFrom(h.ip, "DELETE", "/api/account/data", s, nil).Code
+		}()
+	}
+	wg.Wait()
+	if codes[0] != 204 || codes[1] != 204 {
+		t.Fatalf("codes %v, want both 204", codes)
+	}
+	if n := h.mail.Count(email, mail.KindAccountDeleted); n != 1 {
+		t.Errorf("account-deleted email sent %d times, want once", n)
+	}
+	if n := h.count(`SELECT COUNT(*) FROM audit_log WHERE event = 'account.deleted'`); n != 1 {
+		t.Errorf("%d account.deleted audit rows, want 1", n)
+	}
+	if p, e, m := h.dataCounts(uid); p+e+m != 0 {
+		t.Errorf("rows left: progress %d, entitlement %d, member %d", p, e, m)
+	}
+}
+
+// Neon deletes the user but its answer is lost (here: a 500 after deleting), so Go answers 502.
+// "Try again" then finds the user gone from neon_auth: that means already deleted, so it re-runs
+// the delete of our rows and answers 204 (no email: the address went with the Neon user).
+func TestDeleteAccountNeonAnswerLost(t *testing.T) {
+	h := newHarness(t)
+	email := "rider@example.com"
+	s := h.member(email)
+	uid := h.userID(email)
+	h.expect(h.do("PUT", "/api/progress/roundabouts-101", s, map[string]any{"completed": true}), 200, "")
+
+	h.neon.FailAfterDeletes(http.StatusInternalServerError)
+	r := h.do("DELETE", "/api/account/data", s, nil)
+	h.expect(r, http.StatusBadGateway, "")
+	if r.str("reason") != "retry" {
+		t.Fatalf("body %s", r.Body)
+	}
+	if n := h.count(`SELECT COUNT(*) FROM neon_auth."user" WHERE id = $1`, uid); n != 0 {
+		t.Fatal("the fake didn't delete the Neon user")
+	}
+	// A row left behind (say a request in flight when our transaction ran): the retry cleans it up.
+	h.exec(`INSERT INTO progress (user_id, content_id, completed, updated_at) SELECT $1, id, true, now() FROM content LIMIT 1`, uid)
+
+	h.neon.FailAfterDeletes(0)
+	h.clock.Advance(time.Hour) // no recent-sign-in check: the sessions went with the user
+	h.expect(h.do("DELETE", "/api/account/data", s, nil), 204, "")
+	if p, e, m := h.dataCounts(uid); p+e+m != 0 {
+		t.Errorf("rows after the retry: progress %d, entitlement %d, member %d", p, e, m)
+	}
+	if n := h.mail.Count(email, mail.KindAccountDeleted); n != 0 {
+		t.Errorf("%d account-deleted emails; none can be sent without the address", n)
+	}
+	if len(h.neon.Deletes()) != 1 {
+		t.Errorf("the retry called Neon: %v", h.neon.Deletes())
 	}
 }

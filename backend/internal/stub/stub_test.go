@@ -136,3 +136,24 @@ func TestStubRefusesProduction(t *testing.T) {
 		}
 	}
 }
+
+// DELETE /api/account/data honours the delete-only scenarios reauth (409) and retry (502), with
+// the real server's bodies, and leaves the demo state alone.
+func TestStubDeleteAccountDataScenarios(t *testing.T) {
+	h := New().Handler("http://localhost:3000")
+	if rec := call(h, "PUT", "/api/progress/roundabouts-101", true, nil, `{"completed":true}`); rec.Code != 200 {
+		t.Fatalf("put = %d %s", rec.Code, rec.Body)
+	}
+	for scenario, want := range map[string]struct {
+		code   int
+		reason string
+	}{"reauth": {409, "reauth"}, "retry": {502, "retry"}} {
+		rec := call(h, "DELETE", "/api/account/data", true, map[string]string{ScenarioHeader: scenario}, "")
+		if rec.Code != want.code || !strings.Contains(rec.Body.String(), `"reason":"`+want.reason+`"`) {
+			t.Errorf("%s: %d %s", scenario, rec.Code, rec.Body)
+		}
+	}
+	if rec := call(h, "GET", "/api/content", true, nil, ""); !strings.Contains(rec.Body.String(), `"completed":true`) {
+		t.Errorf("a scenario reset the demo state: %s", rec.Body)
+	}
+}

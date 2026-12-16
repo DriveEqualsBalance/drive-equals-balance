@@ -70,12 +70,14 @@ func TestSubKeysDiffer(t *testing.T) {
 // prodEnv is a production environment that passes every check except the ones a test overrides.
 func prodEnv(over map[string]string) map[string]string {
 	m := map[string]string{
-		"APP_ENV":       "production",
-		"PUBLIC_ORIGIN": "https://www.example.com",
-		"MAIL_MODE":     "console",
-		"SERVER_SECRET": strings.Repeat("s", 48),
-		"DATABASE_URL":  "postgres://app:pw@db.example.com:5432/deb?sslmode=require",
-		"CRON_SECRET":   strings.Repeat("c", 32),
+		"APP_ENV":        "production",
+		"PUBLIC_ORIGIN":  "https://www.example.com",
+		"MAIL_MODE":      "resend",
+		"MAIL_FROM":      "Drive Equals Balance <no-reply@example.com>",
+		"RESEND_API_KEY": "re_x",
+		"SERVER_SECRET":  strings.Repeat("s", 48),
+		"DATABASE_URL":   "postgres://app:pw@db.example.com:5432/deb?sslmode=require",
+		"CRON_SECRET":    strings.Repeat("c", 32),
 
 		"NEON_AUTH_BASE_URL": testNeonAuth,
 	}
@@ -86,7 +88,7 @@ func prodEnv(over map[string]string) map[string]string {
 }
 
 func TestDatabaseURLGuard(t *testing.T) {
-	// MAIL_MODE=console is always refused in production, so check only for the DATABASE_URL errors.
+	// Check only for the DATABASE_URL errors.
 	dbErr := func(over map[string]string) string {
 		_, err := Load(env(prodEnv(over)))
 		if err == nil {
@@ -265,7 +267,7 @@ func TestNeonAuthBaseURL(t *testing.T) {
 
 // NEON_API_KEY and NEON_PROJECT_ID are optional: with both set (and an ep-… Auth URL) account
 // deletion can delete the Neon user; with either missing it is off. NEON_API_URL defaults to
-// Neon's v2 API. No error echoes the key.
+// Neon's v2 API. Its checks are serve-only, so migrate never fails on them. No error echoes the key.
 func TestNeonAdminAPI(t *testing.T) {
 	const key = "napi_secret_value_0123456789"
 	c, err := Load(env(nil))
@@ -277,16 +279,19 @@ func TestNeonAdminAPI(t *testing.T) {
 	}
 	for name, over := range map[string]map[string]string{"key only": {"NEON_API_KEY": key}, "project only": {"NEON_PROJECT_ID": "proj-1"}} {
 		c, err := Load(env(prodEnv(over)))
-		if err != nil && !strings.Contains(err.Error(), "MAIL_MODE") {
+		if err != nil {
 			t.Errorf("%s: %v", name, err)
+		}
+		if err := c.ValidateServe(); err != nil {
+			t.Errorf("%s: serve check: %v", name, err)
 		}
 		if c.NeonAdminConfigured() {
 			t.Errorf("%s: configured", name)
 		}
 	}
 	c, err = Load(env(map[string]string{"NEON_API_KEY": key, "NEON_PROJECT_ID": "proj-1", "NEON_API_URL": "http://127.0.0.1:9999/"}))
-	if err != nil || !c.NeonAdminConfigured() || c.NeonAPIKey != key || c.NeonProjectID != "proj-1" || c.NeonAPIURL != "http://127.0.0.1:9999" {
-		t.Fatalf("set: %+v %v", c, err)
+	if err != nil || c.ValidateServe() != nil || !c.NeonAdminConfigured() || c.NeonAPIKey != key || c.NeonProjectID != "proj-1" || c.NeonAPIURL != "http://127.0.0.1:9999" {
+		t.Fatalf("set: %+v %v %v", c, err, c.ValidateServe())
 	}
 	for name, over := range map[string]map[string]string{
 		"not a URL":           {"NEON_API_URL": "console.neon.tech"},
@@ -297,9 +302,13 @@ func TestNeonAdminAPI(t *testing.T) {
 		for k, v := range over {
 			m[k] = v
 		}
-		_, err := Load(env(m))
+		c, err := Load(env(m)) // what migrate runs: must pass
+		if err != nil {
+			t.Errorf("%s: Load (migrate) refused: %v", name, err)
+		}
+		err = c.ValidateServe()
 		if err == nil || !strings.Contains(err.Error(), "NEON_") {
-			t.Errorf("%s: %v", name, err)
+			t.Errorf("%s: serve check = %v", name, err)
 		} else if strings.Contains(err.Error(), key) {
 			t.Errorf("%s: error echoes the key", name)
 		}
