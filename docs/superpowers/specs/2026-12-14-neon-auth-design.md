@@ -99,14 +99,14 @@ Deleting the account requires a sign-in within the last 10 minutes (session `cre
 
 ### Deleting an account
 
-One Server Action, in this order:
+Neon has self-service deletion switched off (Answers from the spike, 3), so **Go deletes the Neon user** with a project-scoped Neon API key (decided 2026-12-16). One Go request, `DELETE /api/account/data`, does it all, in this order:
 
-1. Check recent sign-in.
-2. Tell Go to delete our data for the user (progress, entitlements, any future saved plans; audit rows keep the event but drop `user_id`, as today), authenticated as that user. Idempotent.
-3. Delete the Neon user through Neon's management API (`auth.deleteUser()` is switched off on Neon; see Answers from the spike, 3).
-4. Clear the session and show "Your account has been deleted."
+1. **Recent sign-in, checked in Go:** the member must have a `neon_auth.session` row created within the last 10 minutes; otherwise 409 `{"reason":"reauth"}`. (The JWT carries no session id, so Go checks the member's newest session.) Next checks `session.createdAt` first too, so the member sees the "sign in again" step without a round trip, but Go's check is the one that counts.
+2. Delete our data for the user (progress, entitlements, member; audit rows keep the event but drop `user_id`). Idempotent.
+3. Delete the Neon user: `DELETE /projects/{NEON_PROJECT_ID}/branches/{branch}/auth/users/{id}` with `NEON_API_KEY`. Go finds `{branch}` once from the endpoint id in `NEON_AUTH_BASE_URL`'s host (`GET /projects/{id}/endpoints/{ep-…}` → `branch_id`) and caches it. A 404 from Neon counts as already deleted.
+4. Send the AccountDeleted email (address read from `neon_auth.user` before step 3), then 204.
 
-If step 3 fails after step 2, the member still exists with no data; retrying the delete finishes the job. A nightly Go cleanup (existing `cleanup` schedule) also removes data for Neon user ids that no longer exist in `neon_auth.user`, so nothing is orphaned if a member is deleted from the Neon console.
+If step 3 fails, Go answers 502 `{"reason":"retry"}`; the member presses "Try again" and the whole request repeats safely. If `NEON_API_KEY` or `NEON_PROJECT_ID` is missing, Go answers 503 before deleting anything. Next then clears the session cookie and shows "Your account has been deleted." The nightly cleanup still removes data for Neon user ids that no longer exist, for members deleted from the Neon console.
 
 ### Abuse limits
 
