@@ -103,7 +103,7 @@ One Server Action, in this order:
 
 1. Check recent sign-in.
 2. Tell Go to delete our data for the user (progress, entitlements, any future saved plans; audit rows keep the event but drop `user_id`, as today), authenticated as that user. Idempotent.
-3. Call `auth.deleteUser()`.
+3. Delete the Neon user through Neon's management API (`auth.deleteUser()` is switched off on Neon; see Answers from the spike, 3).
 4. Clear the session and show "Your account has been deleted."
 
 If step 3 fails after step 2, the member still exists with no data; retrying the delete finishes the job. A nightly Go cleanup (existing `cleanup` schedule) also removes data for Neon user ids that no longer exist in `neon_auth.user`, so nothing is orphaned if a member is deleted from the Neon console.
@@ -174,3 +174,13 @@ If step 3 fails after step 2, the member still exists with no data; retrying the
 3. Whether `auth.deleteUser()` needs a fresh session and what it removes in `neon_auth`.
 4. Whether the auth handler can live outside `/api/`.
 5. Whether Neon's API can set a branch's trusted domain and webhook URL, and whether its webhook calls can get past Vercel Deployment Protection.
+
+## Answers from the spike (2026-12-16, Neon `dev` branch, `@neon/auth` 0.9.0)
+
+1. **Server JWT: preferred design holds.** On the server, `auth.token()` from `createNeonAuth()` returns `{ data: { token }, error }` for the current session. A `GET ${NEON_AUTH_BASE_URL}/token` with the session cookie returns the same token. Claims: `sub` (= `neon_auth.user.id`), `iat`, `exp` (15 minutes after `iat`), `iss` and `aud` = the Auth origin only (`https://ep-….neonauth.….aws.neon.tech`, no `/neondb/auth` path), `role: "authenticated"`, plus `email`, `name`, `emailVerified`. Header `alg: EdDSA` with a `kid`. **There is no `sid` or `jti`**, so `Principal.SessionID` stays empty. The fallback (HMAC assertions) is not needed.
+2. **Linking works.** Magic link first, then Google with the same Gmail: one `neon_auth.user` row. Magic-link sign-in creates **no** `neon_auth.account` row; Google adds one `account` row (`providerId = google`) to the same user.
+3. **`auth.deleteUser()` is unavailable.** Neon's hosted Better Auth answers `POST /delete-user` with 404 for a signed-in member (401 when signed out), so self-service deletion is switched off on Neon's side and there's no setting to turn it on. Deleting needs **Neon's management API**: `DELETE /projects/{project_id}/branches/{branch_id}/auth/users/{user_id}` with a Neon API key. It removed the user, account, session and verification rows at once. After deletion `auth.token()` fails (401) straight away, while `auth.getSession()` in Next can still return the cached session data for up to `sessionDataTtl` (300 s by default). Go already refuses such tokens because the `neon_auth.user` row is gone.
+4. **Custom base path works.** The handler mounted at `app/auth/[...path]/route.js`, with the browser client created as `createAuthClient(origin + '/auth')` from `@neon/auth`, handles get-session, magic link, Google and sign-out. `createAuthClient()` from `@neon/auth/next` takes no URL and assumes `/api/auth`, so use the `@neon/auth` one. If `auth.middleware()` is used, set `basePath: '/auth'`. Neon's guide warns `/auth` clashes with Better Auth UI's views; we don't use those.
+5. **Preview automation.** Neon's API (and MCP) can set a branch's trusted domains and webhook URL/events/timeout (1–10 s). The webhook config has **no custom headers**, so Vercel Deployment Protection must be bypassed another way (the bypass token as a query parameter on the webhook URL, or protection off for that path). The `send.magic_link` payload couldn't be seen on `dev` (no public URL); it is checked on the first preview.
+6. **Recent sign-in uses the session's `createdAt`.** The JWT's `iat` is when the token was issued, and tokens are reissued every 15 minutes, so it says nothing about when the member signed in. `auth.getSession()` returns `session.createdAt`; the delete route checks it in Next.
+7. **Cookies:** `__Secure-neon-auth.session_token`, `__Secure-neon-auth.session_data`, `__Secure-neon-auth.local.session_data`, `__Secure-neon-auth.dont_remember`; the same names on `http://localhost`. Magic links on `dev` last 10 minutes. A used or expired link returns to the callback URL with `?error=INVALID_TOKEN`.
