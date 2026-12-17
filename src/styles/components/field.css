@@ -1,6 +1,6 @@
 /*
  * Field: a labelled form control on a dark page (member forms, the test-plan notes).
- * React: src/components/members/TextField.jsx and PasswordField.jsx render it.
+ * React: src/components/members/TextField.jsx renders it.
  *
  *   <div class="field">
  *     <label class="field__label" for="email">Email</label>
@@ -81,74 +81,4 @@ textarea.input {
   font-family: var(--mono);
   font-size: 1.35rem;
   letter-spacing: 0.3em;
-}
-
-/* ——— Password: a Show/Hide toggle inside the input, and a live length counter ——— */
-.password-input {
-  position: relative;
-  display: flex;
-}
-
-.password-input .input {
-  padding-right: 5rem;
-}
-
-.password-input__toggle {
-  position: absolute;
-  top: 50%;
-  right: 6px;
-  min-inline-size: 4rem;
-  min-block-size: 36px;
-  padding: 0.3rem 0.7rem;
-  border: 1px solid var(--white-a28);
-  border-radius: var(--radius-m);
-  background: var(--white-a08);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-  transform: translateY(-50%);
-}
-
-.password-input__toggle:hover {
-  background: var(--white-a16);
-}
-
-/* A length count, not a "strength meter": no composition advice. */
-.password-count {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  margin: 0.1rem 0 0;
-  color: var(--text-muted);
-  font-size: 0.85rem;
-}
-
-.password-count__bar {
-  display: block;
-  overflow: hidden;
-  block-size: 4px;
-  border-radius: 2px;
-  background: var(--white-a14);
-}
-
-.password-count__fill {
-  display: block;
-  inline-size: 0;
-  block-size: 100%;
-  background: var(--chalk);
-  transition: width var(--dur-fast) ease;
-}
-
-.password-count--ok {
-  color: var(--success-on-dark);
-}
-
-.password-count--ok .password-count__fill {
-  background: var(--green-400);
-}
-
-.password-count--over {
-  color: var(--danger-on-dark);
 }

@@ -32,11 +32,21 @@ export const SESSION_COOKIE = '__Secure-neon-auth.session_token'
 /**
  * Signs the page's browser context in as the mock API's member: the Neon session cookie, which
  * the mock's /neon-auth/token swaps for the Bearer token its /api/* routes accept.
+ * `tag` gives the session its own state in the mock (e2e/mock-api.mjs), e.g. `fresh-1a2b`.
+ * @returns {Promise<string>} the session token, for reading the mock's calls (mockCalls)
  */
-export async function signIn(page) {
+export async function signIn(page, tag = '') {
+  const value = tag ? `e2e-member.${tag}` : 'e2e-member'
   await page.context().addCookies([
-    { name: SESSION_COOKIE, value: 'e2e-member', domain: 'localhost', path: '/', secure: true, httpOnly: true, sameSite: 'Lax' },
+    { name: SESSION_COOKIE, value, domain: 'localhost', path: '/', secure: true, httpOnly: true, sameSite: 'Lax' },
   ])
+  return value
+}
+
+/** What the mock API recorded for a session token: `{ deleteData, signOut, revokeSessions, updateUser, progress }`. */
+export async function mockCalls(request, token) {
+  const response = await request.get(`http://127.0.0.1:3199/e2e/calls?token=${encodeURIComponent(token)}`)
+  return response.json()
 }
 
 const STAND_IN_THUMBNAIL = fs.readFileSync(new URL('../public/hero-poster.jpg', import.meta.url))

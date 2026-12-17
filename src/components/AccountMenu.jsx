@@ -1,8 +1,8 @@
 'use client'
 
 import { useEffect, useId, useRef, useState } from 'react'
-import { api, errorMessage } from '@/lib/api'
 import { accountUrl, homeUrl, membersUrl } from '@/lib/site-urls'
+import { signOutHere } from './members/load-auth-client'
 
 /**
  * Account badge at the right-hand end of the site nav, for signed-in members. A disclosure button
@@ -54,13 +54,13 @@ export default function AccountMenu({ user, currentPage, onOpen }) {
     if (pending) return
     setPending(true)
     setError('')
-    try {
-      await api('POST', '/api/auth/sign-out', {})
+    // Neon Auth's sign-out through Next's /auth/ handler, which clears the session cookies.
+    if (await signOutHere()) {
       window.location.replace(homeUrl)
-    } catch (err) {
-      setPending(false)
-      setError(errorMessage(err))
+      return
     }
+    setPending(false)
+    setError('We couldn’t log you out. Please try again.')
   }
 
   const current = (page) => (currentPage === page ? 'page' : undefined)

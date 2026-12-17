@@ -1,15 +1,18 @@
 'use client'
 
 import { useState } from 'react'
-import { ApiError, api, errorMessage, loginRedirectUrl } from '@/lib/api'
+import { loginRedirectUrl } from '@/lib/api'
 import FormStatus, { EMPTY_STATUS } from './FormStatus'
+import { loadAuthClient } from './load-auth-client'
 import TextField from './TextField'
 import { useFocusRequest } from './useFocusRequest'
 
 const MAX_NAME = 80
+const FAILED = 'We couldn’t save your name. Please try again.'
 
 /**
- * Account page: display name (PATCH /api/account). An empty field clears it (`name: null`).
+ * Account page: display name, saved to Neon Auth (`updateUser({ name })` through Next's /auth/
+ * handler); Go reads it from `neon_auth.user`. An empty field clears it.
  * @param {{ name: string | null }} props
  */
 export default function ProfileForm({ name }) {
@@ -33,20 +36,20 @@ export default function ProfileForm({ name }) {
     setPending(true)
     setStatus({ message: 'Saving…', kind: 'info' })
     try {
-      const data = await api('PATCH', '/api/account', { name: value || null })
-      const next = data?.user?.name || ''
-      setSaved(next)
-      setStatus({ message: next ? 'Name saved.' : 'Name removed.', kind: 'success' })
-    } catch (err) {
-      if (err instanceof ApiError && err.status === 401) {
+      const authClient = await loadAuthClient()
+      const { error: failure } = await authClient.updateUser({ name: value })
+      if (failure?.status === 401) {
         window.location.assign(loginRedirectUrl())
         return
       }
-      if (err instanceof ApiError && err.code === 'invalid_request') {
-        setError('That name can’t be used. Try a shorter one.')
-        requestFocus('profile-name')
+      if (failure) {
+        setStatus({ message: FAILED, kind: 'error' })
+        return
       }
-      setStatus({ message: errorMessage(err), kind: 'error' })
+      setSaved(value)
+      setStatus({ message: value ? 'Name saved.' : 'Name removed.', kind: 'success' })
+    } catch {
+      setStatus({ message: FAILED, kind: 'error' })
     } finally {
       setPending(false)
     }

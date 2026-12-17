@@ -156,7 +156,7 @@ test.describe('account in the nav', () => {
     await openPage(page, '/members/')
     const header = page.locator('header.site-nav')
     await header.getByRole('button', { name: 'Account: Sam' }).click()
-    const signOut = page.waitForRequest((request) => request.url().endsWith('/api/auth/sign-out'))
+    const signOut = page.waitForRequest((request) => new URL(request.url()).pathname === '/auth/sign-out')
     await header.getByRole('button', { name: 'Log out' }).click()
     expect((await signOut).method()).toBe('POST')
     await page.waitForURL((url) => url.pathname === '/')

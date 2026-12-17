@@ -13,7 +13,7 @@ export default async function MembersPage({ searchParams }) {
   // Progress counts only what this member can open: locked items aren't theirs to finish.
   const open = items.filter((item) => !item.locked)
   const done = open.filter((item) => item.completed).length
-  // Set by /verify-email/ right after sign-up (VerifyEmailForm.jsx).
+  // A first-visit greeting. Nothing sets `?welcome=1` today; Neon's `newUserCallbackURL` could.
   const isNew = (await searchParams)?.welcome === '1'
   const greeting = isNew ? 'Welcome' : 'Welcome back'
 

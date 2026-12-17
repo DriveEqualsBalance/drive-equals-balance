@@ -81,7 +81,8 @@ export async function proxy(request) {
     return NextResponse.redirect(url, 308)
   }
 
-  if (url.searchParams.has(VERIFIER_PARAM) && CHALLENGE_COOKIES.some((name) => request.cookies.has(name))) {
+  const hasChallenge = CHALLENGE_COOKIES.some((name) => request.cookies.has(name))
+  if (url.searchParams.has(VERIFIER_PARAM) && hasChallenge) {
     const exchanged = await neonMiddleware(request)
     // Only the swap's own redirect (same path, verifier removed); anything else carries on below.
     const location = exchanged.headers.get('location')
@@ -93,11 +94,18 @@ export async function proxy(request) {
   if (!under(path, MEMBER_GROUP)) return syncHint(request, NextResponse.next(), https)
 
   if (under(path, MEMBER_ONLY) && !request.cookies.has(SESSION_COOKIE)) {
+    // `next` is the page without Neon's one-time additions: a spent verifier or an old error
+    // must not come back after the member signs in.
+    const back = new URL(url)
+    back.searchParams.delete('error')
+    back.searchParams.delete(VERIFIER_PARAM)
     const login = new URL(`${basePath}/login/`, url)
-    login.search = `?next=${encodeURIComponent(url.pathname + url.search)}`
+    login.search = `?next=${encodeURIComponent(back.pathname + back.search)}`
     // A sign-in that failed on the way back (Neon adds `?error=`): say so on the sign-in page.
     const error = url.searchParams.get('error')
     if (error) login.searchParams.set('error', error)
+    // A verifier but no challenge cookie to swap it with: the link was opened in another browser.
+    else if (url.searchParams.has(VERIFIER_PARAM) && !hasChallenge) login.searchParams.set('link', 'other-browser')
     return syncHint(request, NextResponse.redirect(login, 307), https)
   }
 

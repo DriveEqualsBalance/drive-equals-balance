@@ -13,8 +13,10 @@ const memberSince = (iso) => {
   return new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'Europe/London' }).format(date)
 }
 
-export default async function AccountPage() {
+export default async function AccountPage({ searchParams }) {
   const { user } = await requireMember('/account/')
+  // Back from signing in again to delete (DeleteAccount's RETURN_PATH): open that step.
+  const deleting = (await searchParams)?.delete === '1'
   const since = user.createdAt ? memberSince(user.createdAt) : null
 
   return (
@@ -22,7 +24,7 @@ export default async function AccountPage() {
       <header className="member-hero member-hero--left">
         <h1 id="account-title">Your account</h1>
         <p className="member-hero__lede">
-          Logged in as <strong>{user.email}</strong>
+          Signed in as <strong>{user.email}</strong>
           {since ? (
             <>
               {' '}
@@ -45,7 +47,7 @@ export default async function AccountPage() {
       <section className="panel member-section" aria-labelledby="sessions-heading">
         <h2 id="sessions-heading">Devices</h2>
         <p className="panel__lede">
-          Lost a phone or used a shared computer? Log out everywhere, then log in again on the devices you use.
+          Lost a phone or used a shared computer? Sign out everywhere, then sign in again on the devices you use.
         </p>
         <div className="member-form__actions">
           <SignOutEverywhere />
@@ -54,9 +56,12 @@ export default async function AccountPage() {
 
       <section className="panel panel--danger member-section" aria-labelledby="delete-heading">
         <h2 id="delete-heading">Delete account</h2>
-        <p className="panel__lede">Permanently delete your account and your progress. You’ll need your password.</p>
+        <p className="panel__lede">
+          Permanently delete your account and your progress. If you signed in more than 10 minutes ago, we’ll ask you
+          to sign in again first.
+        </p>
         <div className="member-form__actions">
-          <DeleteAccount email={user.email} />
+          <DeleteAccount email={user.email} initiallyOpen={deleting} />
         </div>
       </section>
     </PageShell>

@@ -1,92 +1,119 @@
 'use client'
 
-import { useCallback, useState } from 'react'
-import { ApiError, api, errorMessage, waitText } from '@/lib/api'
-import { homeUrl, loginUrl } from '@/lib/site-urls'
+import { useCallback, useEffect, useState } from 'react'
+import { loginRedirectUrl } from '@/lib/api'
+import { accountUrl, loginUrl } from '@/lib/site-urls'
 import Dialog from './Dialog'
-import PasswordField from './PasswordField'
+import GoogleButton from './GoogleButton'
+import { loadAuthClient } from './load-auth-client'
 import { useFocusRequest } from './useFocusRequest'
 
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || ''
+
+/** Signing in again comes back here, with the delete step open. */
+const RETURN_PATH = `${accountUrl}?delete=1`
+
+const MESSAGES = {
+  retry: 'We couldn’t finish deleting your account. Your progress is already gone; press Try again to finish.',
+  unavailable: 'Deleting accounts isn’t available right now. Please try again later.',
+  network: 'Couldn’t reach the server. Check your connection and try again.',
+  error: 'Something went wrong. Please try again.',
+}
+
 /**
- * Account page: delete the account with password step-up (members-api.md "Step-up").
- * 1. Confirm → DELETE /api/account.
- * 2. 403 reauth_required → ask for the password → POST /api/account/reauth → retry DELETE once.
- * @param {{ email: string }} props
+ * POST /account/delete/ (src/app/(members)/account/delete/route.js). Resolves with what happened:
+ * `deleted`, or the route's `reason` (`reauth`, `retry`, `unavailable`, `signed_out`, …).
  */
-export default function DeleteAccount({ email }) {
-  const [open, setOpen] = useState(false)
-  const [step, setStep] = useState('confirm') // 'confirm' | 'password'
+async function requestDelete() {
+  let response
+  try {
+    // `manual`: the 303 to /login/?deleted=1 is followed by replacing the page, not by fetch.
+    response = await fetch(`${basePath}/account/delete/`, {
+      method: 'POST',
+      credentials: 'same-origin',
+      redirect: 'manual',
+      headers: { Accept: 'application/json' },
+    })
+  } catch {
+    return 'network'
+  }
+  if (response.type === 'opaqueredirect' || response.status === 303) return 'deleted'
+  const body = await response.json().catch(() => null)
+  return typeof body?.reason === 'string' ? body.reason : 'error'
+}
+
+/**
+ * Account page: delete the account. Needs a sign-in in the last 10 minutes; otherwise the dialog
+ * offers a fresh emailed link or Google, both coming back to `/account/?delete=1`, which opens
+ * this dialog again (`initiallyOpen`). If Neon's delete fails after our data is gone, the dialog
+ * offers "Try again", which repeats the whole (repeatable) request.
+ * @param {{ email: string, initiallyOpen?: boolean }} props
+ */
+export default function DeleteAccount({ email, initiallyOpen = false }) {
+  const [open, setOpen] = useState(initiallyOpen)
+  const [step, setStep] = useState('confirm') // 'confirm' | 'retry' | 'reauth'
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
-  const [fieldError, setFieldError] = useState('')
+  const [linkSent, setLinkSent] = useState(false)
   const requestFocus = useFocusRequest()
+
+  // Back from signing in again: the dialog is open; drop `?delete=1` so a reload doesn't reopen it.
+  useEffect(() => {
+    if (!initiallyOpen) return
+    const url = new URL(window.location.href)
+    if (!url.searchParams.has('delete')) return
+    url.searchParams.delete('delete')
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash)
+  }, [initiallyOpen])
 
   const close = useCallback(() => {
     setOpen(false)
     setStep('confirm')
     setError('')
-    setFieldError('')
+    setLinkSent(false)
     setPending(false)
   }, [])
-
-  async function deleteAccount() {
-    await api('DELETE', '/api/account')
-    window.location.replace(homeUrl)
-  }
 
   async function confirm() {
     if (pending) return
     setPending(true)
     setError('')
-    try {
-      await deleteAccount()
-    } catch (err) {
-      setPending(false)
-      if (err instanceof ApiError && err.code === 'reauth_required') {
-        setStep('password')
-        requestFocus('delete-password')
-      } else if (err instanceof ApiError && err.status === 401) {
-        window.location.replace(loginUrl)
-      } else {
-        setError(errorMessage(err))
-      }
+    const outcome = await requestDelete()
+    if (outcome === 'deleted') {
+      window.location.replace(`${loginUrl}?deleted=1`)
+      return
+    }
+    setPending(false)
+    if (outcome === 'reauth') {
+      setStep('reauth')
+      requestFocus('delete-reauth')
+    } else if (outcome === 'signed_out') window.location.replace(loginRedirectUrl(RETURN_PATH))
+    else {
+      if (outcome === 'retry') setStep('retry')
+      setError(MESSAGES[outcome] || MESSAGES.error)
     }
   }
 
-  async function reauthAndDelete(event) {
-    event.preventDefault()
+  async function sendLink() {
     if (pending) return
-    const form = event.currentTarget
-    const password = String(new FormData(form).get('password') || '')
-    if (!password) {
-      setFieldError('Enter your password.')
-      requestFocus('delete-password')
-      return
-    }
     setPending(true)
-    setFieldError('')
     setError('')
+    const absolute = (path) => new URL(path, window.location.origin).href
+    let ok = false
     try {
-      await api('POST', '/api/account/reauth', { password })
-    } catch (err) {
-      setPending(false)
-      if (err instanceof ApiError && err.code === 'invalid_credentials') {
-        form.elements.password.value = ''
-        setFieldError('That password isn’t right.')
-        requestFocus('delete-password')
-      } else if (err instanceof ApiError && err.code === 'rate_limited') {
-        setError(`Too many attempts. Please try again ${waitText(err.retryAfter)}.`)
-      } else {
-        setError(errorMessage(err))
-      }
-      return
+      const authClient = await loadAuthClient()
+      const { error: failure } = await authClient.signIn.magicLink({
+        email,
+        callbackURL: absolute(RETURN_PATH),
+        errorCallbackURL: absolute(`${loginUrl}?next=${encodeURIComponent(RETURN_PATH)}`),
+      })
+      ok = !failure
+    } catch {
+      ok = false
     }
-    try {
-      await deleteAccount()
-    } catch (err) {
-      setPending(false)
-      setError(errorMessage(err))
-    }
+    setPending(false)
+    if (ok) setLinkSent(true)
+    else setError('We couldn’t send the email. Try again in a minute.')
   }
 
   return (
@@ -99,43 +126,51 @@ export default function DeleteAccount({ email }) {
         onClose={close}
         labelledBy="delete-title"
         describedBy="delete-desc"
-        initialFocusId={step === 'confirm' ? 'delete-cancel' : 'delete-password'}
+        initialFocusId={step === 'reauth' ? 'delete-reauth' : 'delete-cancel'}
       >
         <h2 id="delete-title">Delete your account?</h2>
         <p id="delete-desc">
-          This permanently deletes your account, your login sessions and your progress. It can’t be undone.
+          This permanently deletes your account, your sign-in sessions and your progress. It can’t be undone.
         </p>
-        {step === 'confirm' ? (
+        {step === 'reauth' ? (
+          <div className="member-form member-form--dialog">
+            <p id="delete-reauth" tabIndex={-1}>
+              <strong>For your security, sign in again to delete your account.</strong> We’ll bring you back here.
+            </p>
+            {linkSent ? (
+              <p>
+                We’ve sent a sign-in link to <strong>{email}</strong>. Open it to come back and delete your account.
+              </p>
+            ) : null}
+            <p className="status status--error" role="status" aria-live="polite">
+              {error}
+            </p>
+            <div className="member-form__actions">
+              {linkSent ? null : (
+                <button type="button" className="button button--primary" onClick={sendLink} aria-busy={pending || undefined}>
+                  Email me a sign-in link
+                </button>
+              )}
+              <GoogleButton returnPath={RETURN_PATH} errorPath={`${loginUrl}?next=${encodeURIComponent(RETURN_PATH)}`} onError={setError} />
+              <button type="button" className="button button--quiet" onClick={close}>
+                Cancel
+              </button>
+            </div>
+          </div>
+        ) : (
           <>
             <p className="status status--error" role="status" aria-live="polite">
               {error}
             </p>
             <div className="member-form__actions">
               <button type="button" className="button button--danger" onClick={confirm} aria-disabled={pending || undefined}>
-                {pending ? 'Deleting…' : 'Delete my account'}
+                {pending ? 'Deleting…' : step === 'retry' ? 'Try again' : 'Delete my account'}
               </button>
               <button type="button" id="delete-cancel" className="button button--secondary" onClick={close}>
                 Cancel
               </button>
             </div>
           </>
-        ) : (
-          <form method="post" noValidate onSubmit={reauthAndDelete} className="member-form member-form--dialog">
-            <p>For your security, enter your password to confirm.</p>
-            <input type="email" name="username" autoComplete="username" value={email} readOnly hidden />
-            <PasswordField id="delete-password" name="password" label="Password" autoComplete="current-password" error={fieldError} />
-            <p className="status status--error" role="status" aria-live="polite">
-              {error}
-            </p>
-            <div className="member-form__actions">
-              <button type="submit" className="button button--danger" aria-disabled={pending || undefined}>
-                {pending ? 'Deleting…' : 'Confirm and delete'}
-              </button>
-              <button type="button" className="button button--secondary" onClick={close}>
-                Cancel
-              </button>
-            </div>
-          </form>
         )}
       </Dialog>
     </>

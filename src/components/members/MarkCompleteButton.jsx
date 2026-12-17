@@ -2,9 +2,11 @@
 
 import { useState } from 'react'
 import { ApiError, api, errorMessage, loginRedirectUrl } from '@/lib/api'
+import { loadBrowserToken } from './load-auth-client'
 
 /**
- * PUT /api/progress/{slug} { completed }. The label says the current state; a polite status announces each change.
+ * PUT /api/progress/{slug} { completed }, with the session's Neon JWT as the Bearer (Go trusts nothing else).
+ * The label says the current state; a polite status announces each change.
  * @param {{ slug: string, completed: boolean }} props
  */
 export default function MarkCompleteButton({ slug, completed: initial }) {
@@ -18,7 +20,9 @@ export default function MarkCompleteButton({ slug, completed: initial }) {
     setPending(true)
     setStatus({ message: 'Saving…', kind: 'info' })
     try {
-      const data = await api('PUT', `/api/progress/${encodeURIComponent(slug)}`, { completed: next })
+      const token = await loadBrowserToken()
+      if (!token) throw new ApiError(401, { error: 'unauthenticated' })
+      const data = await api('PUT', `/api/progress/${encodeURIComponent(slug)}`, { completed: next }, { token })
       const saved = typeof data?.completed === 'boolean' ? data.completed : next
       setCompleted(saved)
       setStatus({ message: saved ? 'Marked as complete.' : 'Marked as not complete.', kind: 'success' })

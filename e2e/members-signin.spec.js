@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { openPage, signIn } from './pages.js'
+import { openPage, SESSION_COOKIE, signIn } from './pages.js'
 
 /*
  * The one sign-in page (/login/): an emailed link or Google, through Neon Auth.
@@ -121,6 +121,11 @@ test.describe('where sign-in returns to (callbackURL)', () => {
     { next: '//evil.example/', expected: '/members/' },
     { next: '/auth/sign-out', expected: '/members/' },
     { next: '/auth', expected: '/members/' },
+    { next: '/\\evil.example/', expected: '/members/' },
+    { next: '/%2e%2e/auth/sign-out', expected: '/members/' },
+    { next: '/AUTH/sign-out', expected: '/members/' },
+    { next: '/%61uth/sign-out', expected: '/members/' },
+    { next: '/%2561uth/sign-out', expected: '/members/' },
   ]
   for (const { next, expected } of cases) {
     test(`next=${next} → ${expected}`, async ({ page }) => {
@@ -204,11 +209,53 @@ test.describe('back from an emailed link or Google', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome back, Sam')
   })
 
+  const OTHER_BROWSER = 'That link was opened in a different browser. Open it in the browser you asked from, or send a new link here.'
+
+  test('a link opened in a different browser (no challenge cookie) says so on the sign-in page', async ({ page }) => {
+    await openPage(page, '/members/?neon_auth_session_verifier=good')
+    await expect(page).toHaveURL((url) => url.pathname === '/login/')
+    await expect(page.getByRole('status')).toHaveText(OTHER_BROWSER)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sign in or create an account')
+    await expect(page.getByRole('button', { name: 'Email me a sign-in link' })).toBeVisible()
+    expect(new URL(page.url()).searchParams.get('next')).toBe('/members/')
+  })
+
+  test('the same, when the link was for the sign-in page itself', async ({ page }) => {
+    await openPage(page, '/login/?neon_auth_session_verifier=good')
+    await expect(page.getByRole('status')).toHaveText(OTHER_BROWSER)
+  })
+
+  test('the sign-in page’s next= leaves out Neon’s error and verifier', async ({ request }) => {
+    const response = await request.get('/members/mod-2-roundabouts/?a=1&error=INVALID_TOKEN&neon_auth_session_verifier=x', {
+      maxRedirects: 0,
+    })
+    expect(response.status()).toBe(307)
+    const login = new URL(response.headers().location, BASE)
+    expect(login.pathname).toBe('/login/')
+    expect(login.searchParams.get('next')).toBe('/members/mod-2-roundabouts/?a=1')
+    expect(login.searchParams.get('error')).toBe('INVALID_TOKEN')
+  })
+
   test('a spent verifier ends on the sign-in page, not signed in', async ({ page }) => {
     await page.context().addCookies([challenge])
     await openPage(page, '/members/?neon_auth_session_verifier=used')
     await expect(page).toHaveURL((url) => url.pathname === '/login/')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sign in or create an account')
     await expect(page.getByRole('status')).toHaveText('That didn’t work. Please try again.')
+  })
+})
+
+test.describe('Neon Auth handler', () => {
+  test('is mounted at /auth/* under trailingSlash: get-session answers without a redirect', async ({ request }) => {
+    const signedOut = await request.get('/auth/get-session', { maxRedirects: 0 })
+    expect(signedOut.status()).toBe(200)
+
+    const response = await request.get('/auth/get-session', {
+      maxRedirects: 0,
+      headers: { Cookie: `${SESSION_COOKIE}=e2e-member` },
+    })
+    expect(response.status()).toBe(200)
+    const body = await response.json()
+    expect(body.user.email).toBe('rider@example.com')
   })
 })

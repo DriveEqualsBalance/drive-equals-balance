@@ -3,16 +3,22 @@
  * suite can render member pages signed in. Started by playwright.config.mjs next to the app
  * (API_ORIGIN and NEON_AUTH_BASE_URL point here).
  *
- * - GET /neon-auth/token: Neon's "JWT for this session". With the Neon session cookie
- *   `__Secure-neon-auth.session_token=e2e-member` (signIn in pages.js) it answers
- *   `{ token: 'e2e-member' }` (plus a refreshed Set-Cookie when `__Secure-neon-auth.e2e_refresh=1`
- *   is sent too); without it, 401.
+ * Sessions: the Neon session cookie `__Secure-neon-auth.session_token` is `e2e-member`, or
+ * `e2e-member.<tag>` for a test that needs its own state (signIn in pages.js). The session's
+ * token, and so the Bearer token Go sees, is the cookie value. Tags:
+ *   - `fresh…`: signed in a minute ago; `stale…`: 11 minutes ago; otherwise a fixed old date.
+ *   - for DELETE /api/account/data: `…reauth…` 409, `…retry…` 502 once then 204,
+ *     `…off…` 503, otherwise 204. Calls are counted per token (GET /e2e/calls?token=…).
+ *
+ * - GET /neon-auth/token: Neon's "JWT for this session": `{ token }` (plus a refreshed
+ *   Set-Cookie when `__Secure-neon-auth.e2e_refresh=1` is sent too); without a session, 401.
  * - GET /neon-auth/get-session: the session, or the swap of a session verifier on the way back
  *   from an emailed link or Google (`?neon_auth_session_verifier=good`; any other value is spent).
+ * - POST /neon-auth/sign-out, /revoke-sessions, /update-user: Neon's answers (sign-out clears
+ *   the session cookie). Each body is recorded for /e2e/calls too.
  * - /api/*: like Go, identity is `Authorization: Bearer <token>` only. Without it /api/me says
  *   signed out, so pages render exactly as with no API at all. With it, a verified member
  *   with a fixed catalogue: one completed lesson, one open lesson with a body, one locked item.
- * - POST /api/auth/sign-out clears the Neon session cookie (204).
  * - Anything else answers 404, so a page that calls an unexpected endpoint fails visibly.
  *
  * Fixed dates and names keep screenshots stable.
@@ -68,18 +74,63 @@ const BODY = `<p>Most hesitation at roundabouts comes from deciding too late. Pi
 
 const NEON_SESSION_COOKIE = '__Secure-neon-auth.session_token'
 
-function hasNeonSession(request) {
-  return (request.headers.cookie || '').split(/;\s*/).includes(`${NEON_SESSION_COOKIE}=${SESSION}`)
+const isSession = (value) => value === SESSION || (typeof value === 'string' && value.startsWith(`${SESSION}.`))
+
+/** The Neon session cookie's value when it names a mock session, else null. */
+function neonSession(request) {
+  for (const pair of (request.headers.cookie || '').split(/;\s*/)) {
+    const [name, ...rest] = pair.split('=')
+    if (name === NEON_SESSION_COOKIE && isSession(rest.join('='))) return rest.join('=')
+  }
+  return null
 }
 
-function signedIn(request) {
-  return request.headers.authorization === `Bearer ${SESSION}`
+/** The Bearer token when it names a mock session, else null. */
+function bearer(request) {
+  const token = (request.headers.authorization || '').replace(/^Bearer /, '')
+  return isSession(token) ? token : null
+}
+
+/** Calls the tests read back, per session token: `{ deleteData, signOut, revokeSessions, updateUser, progress }`. */
+const calls = new Map()
+function record(token, kind, body = null) {
+  const entry = calls.get(token) || {}
+  ;(entry[kind] ||= []).push(body)
+  calls.set(token, entry)
+  return entry[kind].length
+}
+
+function readBody(request) {
+  return new Promise((resolve) => {
+    let raw = ''
+    request.on('data', (chunk) => (raw += chunk))
+    request.on('end', () => {
+      try {
+        resolve(raw ? JSON.parse(raw) : null)
+      } catch {
+        resolve(null)
+      }
+    })
+  })
 }
 
 function send(response, status, body) {
   response.writeHead(status, { 'Content-Type': 'application/json' })
   response.end(JSON.stringify(body))
 }
+
+/** When the session was created (signed in): see the tags above. */
+function signedInAt(token) {
+  const tag = token.slice(SESSION.length + 1)
+  if (tag.startsWith('fresh')) return new Date(Date.now() - 60_000).toISOString()
+  if (tag.startsWith('stale')) return new Date(Date.now() - 11 * 60_000).toISOString()
+  return '2026-03-14T10:00:00Z'
+}
+
+const neonSessionFor = (token) => ({
+  ...NEON_SESSION,
+  session: { ...NEON_SESSION.session, token, createdAt: signedInAt(token), updatedAt: signedInAt(token) },
+})
 
 const NEON_SESSION = {
   session: {
@@ -100,9 +151,14 @@ const NEON_SESSION = {
   },
 }
 
-const server = http.createServer((request, response) => {
+const server = http.createServer(async (request, response) => {
   const { pathname, searchParams } = new URL(request.url, 'http://localhost')
-  const member = signedIn(request)
+  const member = bearer(request)
+  const session = neonSession(request)
+
+  if (request.method === 'GET' && pathname === '/e2e/calls') {
+    return send(response, 200, calls.get(searchParams.get('token')) || {})
+  }
 
   if (request.method === 'GET' && pathname === '/neon-auth/get-session') {
     // Back from an emailed link or Google: `good` is swapped for the session, `used` is spent.
@@ -112,27 +168,46 @@ const server = http.createServer((request, response) => {
       return send(response, 200, NEON_SESSION)
     }
     if (verifier) return send(response, 400, { code: 'VERIFICATION_NOT_FOUND', message: 'Verification not found' })
-    return send(response, 200, hasNeonSession(request) ? NEON_SESSION : null)
+    return send(response, 200, session ? neonSessionFor(session) : null)
+  }
+  if (request.method === 'POST' && pathname === '/neon-auth/sign-out') {
+    if (session) record(session, 'signOut')
+    response.setHeader('Set-Cookie', `${NEON_SESSION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`)
+    return send(response, 200, { success: true })
+  }
+  if (request.method === 'POST' && (pathname === '/neon-auth/revoke-sessions' || pathname === '/neon-auth/update-user')) {
+    if (!session) return send(response, 401, { code: 'UNAUTHORIZED' })
+    record(session, pathname === '/neon-auth/update-user' ? 'updateUser' : 'revokeSessions', await readBody(request))
+    return send(response, 200, { status: true })
   }
   if (request.method === 'GET' && pathname === '/neon-auth/token') {
-    if (!hasNeonSession(request)) return send(response, 401, { code: 'UNAUTHORIZED' })
+    if (!session) return send(response, 401, { code: 'UNAUTHORIZED' })
     // Neon refreshes a session now and then, answering with Set-Cookie; a test asks for that here.
     if ((request.headers.cookie || '').includes(`${NEON_SESSION_COOKIE.replace('session_token', 'e2e_refresh')}=1`)) {
-      response.setHeader('Set-Cookie', `${NEON_SESSION_COOKIE}=${SESSION}; Path=/; HttpOnly; Secure; SameSite=Lax`)
+      response.setHeader('Set-Cookie', `${NEON_SESSION_COOKIE}=${session}; Path=/; HttpOnly; Secure; SameSite=Lax`)
     }
-    return send(response, 200, { token: SESSION })
+    return send(response, 200, { token: session })
   }
   if (request.method === 'GET' && pathname === '/api/me') {
     return send(response, 200, { user: member ? USER : null })
   }
-  if (request.method === 'POST' && pathname === '/api/auth/sign-out') {
-    // Idempotent: clears the session and the display-only sign-in hint.
-    response.writeHead(204, {
-      'Set-Cookie': [`${NEON_SESSION_COOKIE}=; Path=/; Max-Age=0; Secure; HttpOnly`, 'deb_signed_in=; Path=/; Max-Age=0'],
-    })
+  if (!member) return send(response, 401, { error: { code: 'unauthenticated' } })
+
+  if (request.method === 'DELETE' && pathname === '/api/account/data') {
+    // Go: recent sign-in check, our data, the Neon user, the email; repeatable (see the tags above).
+    const count = record(member, 'deleteData')
+    if (member.includes('reauth')) return send(response, 409, { reason: 'reauth' })
+    if (member.includes('off')) return send(response, 503, { reason: 'unavailable' })
+    if (member.includes('retry') && count === 1) return send(response, 502, { reason: 'retry' })
+    response.writeHead(204)
     return response.end()
   }
-  if (!member) return send(response, 401, { error: { code: 'unauthenticated' } })
+  const progress = pathname.match(/^\/api\/progress\/([^/]+)$/)
+  if (request.method === 'PUT' && progress) {
+    const body = await readBody(request)
+    record(member, 'progress', body)
+    return send(response, 200, { slug: decodeURIComponent(progress[1]), completed: Boolean(body?.completed) })
+  }
 
   if (request.method === 'GET' && pathname === '/api/content') {
     return send(response, 200, { items: ITEMS })

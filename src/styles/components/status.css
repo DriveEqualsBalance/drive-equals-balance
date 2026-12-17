@@ -3,7 +3,7 @@
  * page, so screen readers hear changes to its text; it takes no space while empty.
  * React: src/components/members/FormStatus.jsx.
  *
- *   <p class="status status--error" role="status" aria-live="polite">Wrong email or password.</p>
+ *   <p class="status status--error" role="status" aria-live="polite">We couldn’t send the email.</p>
  *
  * Variants: --error (coral, bold), --success (green, bold). Plain is info. --reserve keeps its
  * line while empty, so a message appearing doesn't push the buttons below it down (test plan).

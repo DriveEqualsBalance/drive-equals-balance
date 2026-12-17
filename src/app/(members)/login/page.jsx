@@ -1,3 +1,4 @@
+import { cookies } from 'next/headers'
 import AuthCard from '@/components/members/AuthCard'
 import MagicLinkForm from '@/components/members/MagicLinkForm'
 import PageShell from '@/components/members/PageShell'
@@ -16,6 +17,22 @@ function errorNotice(error) {
   return 'That didn’t work. Please try again.'
 }
 
+const VERIFIER_PARAM = 'neon_auth_session_verifier'
+const CHALLENGE_COOKIES = ['__Secure-neon-auth.session_challenge', '__Secure-neon-auth.session_challange']
+const OTHER_BROWSER = 'That link was opened in a different browser. Open it in the browser you asked from, or send a new link here.'
+
+/**
+ * A sign-in link or Google return that couldn't finish here: the URL has Neon's session verifier
+ * but this browser has no challenge cookie to swap it with (src/proxy.js swaps it when it does),
+ * either on this page or passed on by the proxy as `?link=other-browser` from a member page.
+ */
+async function openedElsewhere(params) {
+  if (params.link === 'other-browser') return true
+  if (typeof params[VERIFIER_PARAM] !== 'string') return false
+  const jar = await cookies()
+  return !CHALLENGE_COOKIES.some((name) => jar.has(name))
+}
+
 /**
  * The one sign-in page: an emailed link or Google (Neon Auth). Signing in for the first time
  * creates the account, so there is no separate sign-up page (the old ones redirect here).
@@ -28,7 +45,9 @@ export default async function LoginPage({ searchParams }) {
   let notice = null
   const error = errorNotice(typeof params.error === 'string' ? params.error : null)
   if (error) notice = { message: error, kind: 'error' }
-  else if (params.signedOut === 'everywhere') notice = { message: 'You’ve been logged out on every device.', kind: 'info' }
+  else if (params.deleted === '1') notice = { message: 'Your account has been deleted.', kind: 'info' }
+  else if (await openedElsewhere(params)) notice = { message: OTHER_BROWSER, kind: 'info' }
+  else if (params.signedOut === 'everywhere') notice = { message: 'You’ve been signed out on every device.', kind: 'info' }
   else if (next) notice = { message: 'Please sign in to continue.', kind: 'info' }
 
   return (
