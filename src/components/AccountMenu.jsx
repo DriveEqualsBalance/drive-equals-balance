@@ -7,7 +7,7 @@ import { signOutHere } from './members/load-auth-client'
 /**
  * Account badge at the right-hand end of the site nav, for signed-in members. A disclosure button
  * (not an ARIA menu: it holds ordinary links) that opens a short list: Members area, Account
- * settings, Log out. Closes on Escape (focus back to the badge), a click outside, or tabbing away.
+ * settings, Sign out. Closes on Escape (focus back to the badge), a click outside, or tabbing away.
  *
  * @param {object} props
  * @param {{ name?: string | null, email?: string } | null} [props.user] shown at the top of the list
@@ -103,7 +103,7 @@ export default function AccountMenu({ user, currentPage, onOpen }) {
           </li>
           <li className="account-menu__divider">
             <button type="button" onClick={logOut} aria-disabled={pending || undefined}>
-              {pending ? 'Logging out…' : 'Log out'}
+              {pending ? 'Signing out…' : 'Sign out'}
             </button>
           </li>
         </ul>

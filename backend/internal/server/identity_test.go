@@ -45,8 +45,35 @@ func TestIdentityFromBearerToken(t *testing.T) {
 		if p == nil {
 			t.Fatalf("%s token: nil principal", scheme)
 		}
-		if p.UserID != "neon-user-1" || p.SessionID != "neon-sess-1" || !p.SignedInAt.Equal(signedIn) {
+		if p.UserID != "neon-user-1" || p.SessionID != "" || !p.SignedInAt.Equal(signedIn) {
 			t.Fatalf("%s token: principal %+v", scheme, p)
+		}
+	}
+}
+
+// Real Neon tokens carry neither sid nor jti (spike, Answers 1): the user id alone is the
+// identity. A sid, when present, is carried through.
+func TestIdentityWithoutSessionID(t *testing.T) {
+	iss := neonauthtest.NewTestIssuer(t)
+	now := time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
+	s := identityServer(t, iss, now)
+	claims := neonauth.Claims{UserID: "neon-user-1", SessionID: "neon-sess-1", IssuedAt: now, Expires: now.Add(time.Hour)}
+	for name, tc := range map[string]struct {
+		tok     string
+		wantSID string
+	}{
+		"neither sid nor jti": {iss.Sign(claims), ""},
+		"sid":                 {iss.Sign(claims, neonauthtest.WithSID()), "neon-sess-1"},
+		"jti only":            {iss.Sign(claims, neonauthtest.WithJTIOnly()), "neon-sess-1"},
+	} {
+		r := resolveWith(s, func(r *http.Request) { r.Header.Set("Authorization", "Bearer "+tc.tok) })
+		p := s.Resolve(httptest.NewRecorder(), r)
+		if p == nil {
+			t.Errorf("%s: nil principal, want neon-user-1", name)
+			continue
+		}
+		if p.UserID != "neon-user-1" || p.SessionID != tc.wantSID {
+			t.Errorf("%s: principal %+v", name, p)
 		}
 	}
 }
@@ -90,9 +117,6 @@ func TestIdentityRejects(t *testing.T) {
 		},
 		"no sub": func(r *http.Request) {
 			r.Header.Set("Authorization", "Bearer "+iss.Sign(claims, neonauthtest.WithoutSub()))
-		},
-		"neither sid nor jti": func(r *http.Request) {
-			r.Header.Set("Authorization", "Bearer "+iss.Sign(neonauth.Claims{UserID: "neon-user-1", SessionID: "", IssuedAt: now, Expires: now.Add(time.Hour)}))
 		},
 		"deb_session cookie alone": func(r *http.Request) {
 			r.AddCookie(&http.Cookie{Name: "deb_session", Value: "a-live-looking-session-token"})

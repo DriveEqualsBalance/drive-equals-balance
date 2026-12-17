@@ -18,6 +18,7 @@ type Config struct {
 	Port            string
 	PublicOrigin    string
 	ExtraOrigins    []string // a Vercel preview's own URLs, also accepted as Origin
+	Preview         bool     // VERCEL_ENV=preview: the Neon admin client refuses the default branch
 	CronSecret      string   // bearer token Vercel's scheduler sends to /api/internal/cleanup
 	DatabaseURL     string   // Postgres connection URL
 	NeonAuthBaseURL string   // the Neon Auth URL of this branch; tokens must be issued by it
@@ -75,6 +76,7 @@ func Load(getenv func(string) string) (Config, error) {
 	// the Origin check. VERCEL_BRANCH_URL stays the same across a branch's deployments, so it is
 	// the default PUBLIC_ORIGIN there (for email links). Production only trusts PUBLIC_ORIGIN.
 	if getenv("VERCEL_ENV") == "preview" {
+		c.Preview = true
 		var vercel []string
 		for _, k := range []string{"VERCEL_BRANCH_URL", "VERCEL_URL"} {
 			if h := get(k, ""); h != "" {

@@ -95,3 +95,28 @@ func TestResendErrorRedactsAddresses(t *testing.T) {
 		t.Errorf("error %q lacks the status or name", err)
 	}
 }
+
+// A message's IdempotencyKey goes to Resend as the Idempotency-Key header; without one, none is sent.
+func TestResendIdempotencyKey(t *testing.T) {
+	var keys []string
+	var present []bool
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, ok := r.Header["Idempotency-Key"]
+		keys, present = append(keys, r.Header.Get("Idempotency-Key")), append(present, ok)
+		w.WriteHeader(http.StatusOK)
+		io.WriteString(w, `{"id":"abc"}`)
+	}))
+	defer srv.Close()
+	r := &Resend{APIKey: "re_test_key", From: "no-reply@example.com", Origin: "https://www.example.com", Endpoint: srv.URL}
+	m := SignInLink("rider@example.com", "https://auth.example.com/magic-link/verify?token=xyz")
+	m.IdempotencyKey = "evt-123"
+	if err := r.Send(context.Background(), m); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.Send(context.Background(), AccountDeleted("rider@example.com")); err != nil {
+		t.Fatal(err)
+	}
+	if len(keys) != 2 || keys[0] != "evt-123" || !present[0] || present[1] {
+		t.Fatalf("Idempotency-Key headers %q (present %v), want evt-123 then none", keys, present)
+	}
+}

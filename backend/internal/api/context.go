@@ -10,8 +10,10 @@ import (
 // Principal is the signed-in member as resolved from the verified Neon Auth token
 // (Authorization: Bearer), once per request.
 type Principal struct {
-	UserID     string    // the Neon Auth user id (the token's sub)
-	SessionID  string    // the Neon Auth session id (sid, or jti)
+	UserID string // the Neon Auth user id (the token's sub): this is the identity
+	// SessionID is the token's sid (or jti) if it has one. Real Neon JWTs carry neither, so it
+	// is normally empty: never require it or key anything on it.
+	SessionID  string
 	SignedInAt time.Time // the token's iat: when it was minted, which a refresh moves forward (not proof of a recent sign-in)
 }
 
@@ -26,11 +28,11 @@ func WithPrincipal(ctx context.Context, p *Principal) context.Context {
 	return context.WithValue(ctx, principalKey{}, p)
 }
 
-// CurrentUser returns the signed-in user. It fails closed: a missing, nil or empty principal is
+// CurrentUser returns the signed-in user. It fails closed: a missing or nil principal, or one with no user id, is
 // ErrUnauthenticated, so a handler on a wrongly allowlisted route still refuses to run.
 func CurrentUser(ctx context.Context) (*Principal, error) {
 	p, _ := ctx.Value(principalKey{}).(*Principal)
-	if p == nil || p.UserID == "" || p.SessionID == "" {
+	if p == nil || p.UserID == "" {
 		return nil, ErrUnauthenticated
 	}
 	return p, nil

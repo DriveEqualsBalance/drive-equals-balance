@@ -177,7 +177,7 @@ test.describe('old auth pages', () => {
 })
 
 test.describe('signed in on the server', () => {
-  test('a member page sends Go the session token and renders signed in', async ({ page }) => {
+  test('a member page sends Go the session’s JWT and renders signed in', async ({ page }) => {
     await signIn(page)
     await openPage(page, '/members/')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome back, Sam')

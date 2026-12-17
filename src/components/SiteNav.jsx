@@ -13,7 +13,7 @@ import NavGroup from './NavGroup'
  * Sign-in state for statically prerendered pages: Go sets a display-only, non-HttpOnly
  * `deb_signed_in=1` cookie next to the session cookie (members-api.md §1). It grants nothing;
  * a stale hint only leads to /login/. The inline script below applies it before first paint,
- * so the nav shows the account badge or "Log in" without a flash; CSS picks the label from
+ * so the nav shows the account badge or "Sign in" without a flash; CSS picks the label from
  * `<header data-auth>`. After hydration React reads the same cookie, so the two agree.
  * The script and an effect also copy the state to `<html data-auth>`, so page content can switch
  * too: `data-show-when="in"` / `"out"` (src/styles/utilities/auth.css).
@@ -26,8 +26,8 @@ const serverHint = () => false
 
 /**
  * Shared fixed site navigation (same links on every page). Project R1 sits under a "Projects"
- * group (NavGroup.jsx). Signed out, the last link is "Log in";
- * signed in, an account badge at the right-hand end opens Members area, Account settings and Log out.
+ * group (NavGroup.jsx). Signed out, the last link is "Sign in";
+ * signed in, an account badge at the right-hand end opens Members area, Account settings and Sign out.
  * @param {object} props
  * @param {'home' | 'project-r1' | 'test-plan' | 'members' | 'account' | 'login' | 'legal'} props.currentPage sets aria-current on the matching link
  * @param {'dark'} [props.theme] solid dark bar for pages without a hero; pair it with `<body data-nav-theme="dark">`
@@ -107,7 +107,7 @@ export default function SiteNav({ currentPage, theme, signedIn, user }) {
             </li>
             <li className="site-nav__auth site-nav__auth--out">
               <a href={loginUrl} aria-current={current('login')}>
-                Log in
+                Sign in
               </a>
             </li>
             <li>

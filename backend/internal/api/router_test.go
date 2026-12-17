@@ -303,10 +303,14 @@ func TestCurrentUserFailsClosed(t *testing.T) {
 	if _, err := CurrentUser(req.Context()); err == nil {
 		t.Fatal("no principal: want error")
 	}
-	for _, p := range []*Principal{nil, {}, {UserID: "u"}, {SessionID: "s"}} {
+	for _, p := range []*Principal{nil, {}, {SessionID: "s"}} {
 		if _, err := CurrentUser(WithPrincipal(req.Context(), p)); err == nil {
 			t.Errorf("principal %+v: want error", p)
 		}
+	}
+	// Real Neon tokens carry no session id: the user id alone is a signed-in member.
+	if p, err := CurrentUser(WithPrincipal(req.Context(), &Principal{UserID: "u"})); err != nil || p.UserID != "u" {
+		t.Errorf("principal without a session id: %+v, %v; want accepted", p, err)
 	}
 }
 

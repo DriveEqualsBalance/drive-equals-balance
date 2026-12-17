@@ -16,6 +16,7 @@ import (
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/progress"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/api"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/mail"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/neonauth"
 )
 
 func (s *Server) Health(w http.ResponseWriter, r *http.Request) {
@@ -77,7 +78,9 @@ func (s *Server) Me(w http.ResponseWriter, r *http.Request) {
 // Neon, in this order:
 //
 //  1. Without the Neon admin client (NEON_API_KEY, NEON_PROJECT_ID) it answers 503 before
-//     deleting anything.
+//     deleting anything; so does a preview whose Neon Auth URL resolves to the project's default
+//     (production) branch (neonauth.ErrDefaultBranch). Any other branch-lookup failure is left
+//     to step 5 (502, retry).
 //  2. A verified token whose user isn't in neon_auth."user" means the Neon user is already
 //     deleted (say Neon deleted it but its answer was lost, so we said 502): it re-runs the delete
 //     of our rows and answers 204, with no recent-sign-in check (the sessions went with the user)
@@ -88,6 +91,8 @@ func (s *Server) Me(w http.ResponseWriter, r *http.Request) {
 //  5. The Neon user, through Neon's management API (it also removes their sessions). If that
 //     fails the answer is 502 {"reason":"retry"} with our rows already gone: the retry repeats
 //     every step and finishes the job.
+//     A 404 counts as "already deleted" only if neon_auth."user" no longer has the row; if it
+//     does, the answer is 502 {"reason":"retry"} too.
 //  6. Only if this request's Neon delete removed the user (not a 404 because a concurrent request
 //     got there first): the account.deleted audit and the AccountDeleted email to the address read
 //     from neon_auth before step 5. Then 204.
@@ -103,6 +108,11 @@ func (s *Server) DeleteAccountData(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ctx := r.Context()
+	if err := s.admin.Ready(ctx); errors.Is(err, neonauth.ErrDefaultBranch) {
+		log.Printf("delete account: unavailable: %v", err)
+		api.Unavailable(w)
+		return
+	}
 	u, err := s.neonUser(ctx, p.UserID) // for the address: the quota rows and the email
 	if err != nil {
 		s.fail(w, r, err)
@@ -138,6 +148,21 @@ func (s *Server) DeleteAccountData(w http.ResponseWriter, r *http.Request) {
 		log.Printf("delete account: our data is gone, Neon's delete failed: %v", err)
 		api.WriteError(w, http.StatusBadGateway, "upstream_failed", map[string]any{"reason": "retry"})
 		return
+	}
+	if !deleted {
+		// Neon said 404. That is "already deleted" (a concurrent request got there first) only if
+		// the user has really gone from this branch; if the row is still here, Neon was asked on
+		// the wrong branch or answered wrongly, and the member must not be told it worked.
+		again, err := s.neonUser(ctx, u.ID)
+		if err != nil {
+			s.fail(w, r, err)
+			return
+		}
+		if again != nil {
+			log.Printf("delete account: our data is gone, but Neon answered 404 for a user still in neon_auth.user")
+			api.WriteError(w, http.StatusBadGateway, "upstream_failed", map[string]any{"reason": "retry"})
+			return
+		}
 	}
 	if deleted {
 		s.audit(r, "", "account.deleted")

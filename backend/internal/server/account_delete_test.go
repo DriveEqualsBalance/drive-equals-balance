@@ -2,6 +2,7 @@ package server
 
 import (
 	"net/http"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -190,5 +191,75 @@ func TestDeleteAccountNeonAnswerLost(t *testing.T) {
 	}
 	if len(h.neon.Deletes()) != 1 {
 		t.Errorf("the retry called Neon: %v", h.neon.Deletes())
+	}
+}
+
+// Go refuses an unsafe request without Origin, server-to-server calls included: Next's delete
+// route must forward the browser's (already checked) Origin, or deleting can never succeed
+// (final review C2). With no Origin or a foreign one nothing is deleted; with ours it works.
+func TestDeleteAccountNeedsOrigin(t *testing.T) {
+	h := newHarness(t)
+	email := "rider@example.com"
+	s := h.member(email)
+	uid := h.userID(email)
+	h.expect(h.do("PUT", "/api/progress/roundabouts-101", s, map[string]any{"completed": true}), 200, "")
+
+	h.expect(h.do("DELETE", "/api/account/data", s, nil, "Origin", ""), http.StatusForbidden, "bad_origin")
+	h.expect(h.do("DELETE", "/api/account/data", s, nil, "Origin", "https://evil.example"), http.StatusForbidden, "bad_origin")
+	if p, e, m := h.dataCounts(uid); p != 1 || e != 1 || m != 1 || len(h.neon.Deletes()) != 0 {
+		t.Fatalf("a refused delete changed something: progress %d, entitlement %d, member %d, neon deletes %d", p, e, m, len(h.neon.Deletes()))
+	}
+	h.expect(h.do("DELETE", "/api/account/data", s, nil, "Origin", testOrigin), 204, "")
+}
+
+// A preview whose Neon Auth URL names the project's default (production) branch must never delete
+// a Neon user there (final review I2): 503 before anything is deleted, here or in Neon.
+func TestDeleteAccountRefusesDefaultBranchOnPreview(t *testing.T) {
+	h := newHarness(t, func(c *config.Config) { c.Preview = true })
+	h.neon.SetBranchFlags(map[string]any{"default": true, "primary": true})
+	email := "rider@example.com"
+	s := h.member(email)
+	uid := h.userID(email)
+	h.expect(h.do("PUT", "/api/progress/roundabouts-101", s, map[string]any{"completed": true}), 200, "")
+
+	h.expect(h.do("DELETE", "/api/account/data", s, nil), http.StatusServiceUnavailable, "")
+	if p, e, m := h.dataCounts(uid); p != 1 || e != 1 || m != 1 {
+		t.Errorf("rows after 503: progress %d, entitlement %d, member %d", p, e, m)
+	}
+	if len(h.neon.Deletes()) != 0 || h.mail.Count(email, mail.KindAccountDeleted) != 0 {
+		t.Error("the default branch was touched or the email sent")
+	}
+
+	// A preview on its own branch (the fake's default flags) deletes as usual.
+	h2 := newHarness(t, func(c *config.Config) { c.Preview = true })
+	s2 := h2.member(email)
+	h2.expect(h2.do("DELETE", "/api/account/data", s2, nil), 204, "")
+}
+
+// Neon answering 404 for a user who is still in neon_auth."user" (the branch lookup went to the
+// wrong branch, say) is not "already deleted": 502 {"reason":"retry"}, logged without secrets, no
+// email and no account.deleted audit (final review M4).
+func TestDeleteAccountNeon404ButUserRemains(t *testing.T) {
+	h := newHarness(t)
+	logs := captureLog(t)
+	email := "rider@example.com"
+	s := h.member(email)
+	uid := h.userID(email)
+	h.neon.OnDelete(func(string) bool { return false }) // 404, and the user stays
+
+	r := h.do("DELETE", "/api/account/data", s, nil)
+	h.expect(r, http.StatusBadGateway, "")
+	if r.str("reason") != "retry" {
+		t.Fatalf("body %s, want reason retry", r.Body)
+	}
+	if h.count(`SELECT COUNT(*) FROM neon_auth."user" WHERE id = $1`, uid) != 1 {
+		t.Fatal("the stand-in user went")
+	}
+	if h.mail.Count(email, mail.KindAccountDeleted) != 0 || h.count(`SELECT COUNT(*) FROM audit_log WHERE event = 'account.deleted'`) != 0 {
+		t.Error("a 404 with the user still there sent the email or wrote the audit row")
+	}
+	out := logs.String()
+	if !strings.Contains(out, "404") || strings.Contains(out, h.neon.Key) || strings.Contains(out, email) || strings.Contains(out, s) {
+		t.Errorf("log %q: want the 404 noted, no key, address or token", out)
 	}
 }

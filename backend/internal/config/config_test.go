@@ -192,6 +192,9 @@ func TestVercelPreviewOrigins(t *testing.T) {
 	if !slices.Equal(c.ExtraOrigins, []string{"https://deb-abc123-team.vercel.app"}) {
 		t.Errorf("ExtraOrigins = %v", c.ExtraOrigins)
 	}
+	if !c.Preview {
+		t.Error("VERCEL_ENV=preview: Preview = false")
+	}
 	// An explicit PUBLIC_ORIGIN wins; both Vercel URLs are still accepted.
 	base["PUBLIC_ORIGIN"] = "https://staging.example.com"
 	c, _ = Load(env(base))
@@ -202,8 +205,8 @@ func TestVercelPreviewOrigins(t *testing.T) {
 	prod := prodEnv(map[string]string{"MAIL_MODE": "resend", "RESEND_API_KEY": "re_x", "MAIL_FROM": "no-reply@example.com",
 		"VERCEL_ENV": "production", "VERCEL_URL": "deb-abc123-team.vercel.app", "VERCEL_BRANCH_URL": "deb-git-main-team.vercel.app"})
 	c, _ = Load(env(prod))
-	if c.PublicOrigin != "https://www.example.com" || len(c.ExtraOrigins) != 0 {
-		t.Errorf("production: %q %v", c.PublicOrigin, c.ExtraOrigins)
+	if c.PublicOrigin != "https://www.example.com" || len(c.ExtraOrigins) != 0 || c.Preview {
+		t.Errorf("production: %q %v preview=%v", c.PublicOrigin, c.ExtraOrigins, c.Preview)
 	}
 }
 

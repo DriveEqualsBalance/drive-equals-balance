@@ -31,7 +31,9 @@ export async function loadBrowserToken() {
  */
 export async function signOutHere() {
   try {
-    const authClient = await loadAuthClient()
+    const { authClient, forgetBrowserToken } = await import('@/lib/auth/client')
+    if (!authClient) return false
+    forgetBrowserToken()
     const { error } = await authClient.signOut()
     return !error
   } catch {

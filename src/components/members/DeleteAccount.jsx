@@ -15,7 +15,8 @@ const RETURN_PATH = `${accountUrl}?delete=1`
 
 const MESSAGES = {
   retry: 'We couldn’t finish deleting your account. Your progress is already gone; press Try again to finish.',
-  error: 'Something went wrong. Nothing was deleted. Try again.',
+  // Go couldn't be reached, or the connection dropped after it finished: we can't tell which.
+  error: 'We couldn’t confirm your account was deleted. Try again.',
   unavailable: 'Deleting accounts isn’t available right now. Please try again later.',
   network: 'Couldn’t reach the server. Check your connection and try again.',
   failed: 'Something went wrong. Please try again.',

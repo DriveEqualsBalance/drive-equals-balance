@@ -91,7 +91,7 @@ func (s *Server) Resolve(_ http.ResponseWriter, r *http.Request) *api.Principal 
 	if !ok || !strings.EqualFold(scheme, "Bearer") || token != DemoToken {
 		return nil
 	}
-	return &api.Principal{UserID: demoID, SessionID: "ses_stub", SignedInAt: s.now()}
+	return &api.Principal{UserID: demoID, SignedInAt: s.now()}
 }
 
 // scenario writes the requested error, if any, and reports whether it did.

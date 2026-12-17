@@ -18,17 +18,20 @@ type FakeAPI struct {
 
 	mu              sync.Mutex
 	endpointLookups int
-	deletes         []string // user ids whose delete reached the fake (whatever it answered)
-	deleteStatus    int      // 0: delete succeeds (200); else the delete answers this status
-	afterStatus     int      // 0: normal; else the delete happens, then answers this status (a lost answer)
-	lookupStatus    int      // 0: endpoint lookup succeeds; else it answers this status
+	branchLookups   int
+	branchFlags     map[string]any // the branch's default/primary flags as GET /branches/{b} answers them
+	deletes         []string       // user ids whose delete reached the fake (whatever it answered)
+	deleteStatus    int            // 0: delete succeeds (200); else the delete answers this status
+	afterStatus     int            // 0: normal; else the delete happens, then answers this status (a lost answer)
+	lookupStatus    int            // 0: endpoint lookup succeeds; else it answers this status
 	onDelete        func(userID string) bool
 	headers         []http.Header
 }
 
 // NewFakeAPI starts a fake Neon API, closed when the test ends.
 func NewFakeAPI(t testing.TB) *FakeAPI {
-	f := &FakeAPI{Key: "napi_test_key_do_not_log_0123456789", Project: "proj-test-123", Endpoint: "ep-test-river-123", Branch: "br-test-456"}
+	f := &FakeAPI{Key: "napi_test_key_do_not_log_0123456789", Project: "proj-test-123", Endpoint: "ep-test-river-123", Branch: "br-test-456",
+		branchFlags: map[string]any{"default": false, "primary": false}}
 	f.srv = httptest.NewServer(http.HandlerFunc(f.serve))
 	t.Cleanup(f.srv.Close)
 	return f
@@ -71,6 +74,21 @@ func (f *FakeAPI) OnDelete(fn func(userID string) bool) {
 	f.mu.Lock()
 	f.onDelete = fn
 	f.mu.Unlock()
+}
+
+// SetBranchFlags sets the "default" and "primary" fields GET /projects/{p}/branches/{b} answers
+// with; a nil map leaves both out (flags unknown).
+func (f *FakeAPI) SetBranchFlags(flags map[string]any) {
+	f.mu.Lock()
+	f.branchFlags = flags
+	f.mu.Unlock()
+}
+
+// BranchLookups counts GET /projects/{p}/branches/{b} requests.
+func (f *FakeAPI) BranchLookups() int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.branchLookups
 }
 
 // EndpointLookups counts GET /projects/{p}/endpoints/{ep} requests.
@@ -118,6 +136,19 @@ func (f *FakeAPI) serve(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"endpoint": map[string]any{"id": f.Endpoint, "project_id": f.Project, "branch_id": f.Branch}})
+	case r.Method == http.MethodGet && len(parts) == 4 && parts[0] == "projects" && parts[2] == "branches":
+		f.mu.Lock()
+		f.branchLookups++
+		branch := map[string]any{"id": f.Branch, "project_id": f.Project, "name": "preview/feature"}
+		for k, v := range f.branchFlags {
+			branch[k] = v
+		}
+		f.mu.Unlock()
+		if parts[1] != f.Project || parts[3] != f.Branch {
+			writeJSON(w, http.StatusNotFound, map[string]any{"message": "not found"})
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"branch": branch})
 	case r.Method == http.MethodDelete && len(parts) == 7 && parts[0] == "projects" && parts[2] == "branches" && parts[4] == "auth" && parts[5] == "users":
 		id := parts[6]
 		f.mu.Lock()

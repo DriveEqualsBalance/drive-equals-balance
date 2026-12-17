@@ -194,6 +194,9 @@ func (s *Server) magicLinkWebhook(w http.ResponseWriter, r *http.Request, id str
 		}
 	}
 
+	// Resend keeps an Idempotency-Key for 24 hours: a send repeated for this event (a claim taken
+	// over after a send that actually went out) delivers nothing more.
+	msg.IdempotencyKey = id
 	claimedAt, claim, err := s.claimWebhookEvent(ctx, id)
 	switch {
 	case err != nil:

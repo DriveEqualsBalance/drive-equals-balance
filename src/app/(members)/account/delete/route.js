@@ -58,7 +58,10 @@ export async function POST(request) {
   try {
     response = await fetch(`${API_ORIGIN}/api/account/data`, {
       method: 'DELETE',
-      headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+      // Go refuses an unsafe request without an Origin it knows, and Node's fetch sends none:
+      // forward the browser's, which isSameOrigin has already checked. Go checks it again
+      // against PUBLIC_ORIGIN, as it would a browser call.
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/json', Origin: request.headers.get('origin') },
       cache: 'no-store',
     })
   } catch {

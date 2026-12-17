@@ -89,7 +89,7 @@ func newHarness(t *testing.T, mutate ...func(*config.Config)) *harness {
 	var admin *neonauth.Admin
 	if cfg.NeonAdminConfigured() {
 		// The Auth URL here is the issuer's (127.0.0.1), so the admin gets the fake's ep-… URL.
-		admin = neonauth.NewAdmin(cfg.NeonAPIURL, cfg.NeonAPIKey, cfg.NeonProjectID, neon.AuthBaseURL(), nil)
+		admin = newAdmin(cfg, neon.AuthBaseURL())
 	}
 	neon.OnDelete(func(id string) bool {
 		res, err := conn.Exec(`DELETE FROM neon_auth."user" WHERE id = $1`, id)
@@ -167,9 +167,10 @@ func (h *harness) expect(r resp, status int, errCode string) {
 }
 
 // token signs a Neon Auth token for userID, issued now (the harness clock), valid for an hour.
+// Like a real Neon token it carries no sid or jti.
 func (h *harness) token(userID string) string {
 	now := h.clock.Now()
-	return h.iss.Sign(neonauth.Claims{UserID: userID, SessionID: "neon-sess-" + strings.ToLower(rand.Text()[:8]), IssuedAt: now, Expires: now.Add(time.Hour)})
+	return h.iss.Sign(neonauth.Claims{UserID: userID, IssuedAt: now, Expires: now.Add(time.Hour)})
 }
 
 // neonUser inserts a verified user into the neon_auth stand-in (as Neon Auth would on sign-up),

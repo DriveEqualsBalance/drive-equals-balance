@@ -4,8 +4,10 @@
  * (API_ORIGIN and NEON_AUTH_BASE_URL point here).
  *
  * Sessions: the Neon session cookie `__Secure-neon-auth.session_token` is `e2e-member`, or
- * `e2e-member.<tag>` for a test that needs its own state (signIn in pages.js). The session's
- * token, and so the Bearer token Go sees, is the cookie value. Tags:
+ * `e2e-member.<tag>` for a test that needs its own state (signIn in pages.js). Like Neon, the
+ * session's token (the cookie value, and `session.token` from get-session) is opaque and is NOT
+ * what Go accepts: /neon-auth/token mints a separate JWT-shaped token (no sid, no jti, like
+ * Neon's), and /api/* accepts only that. Calls are still recorded per session token. Tags:
  *   - `fresh…`: signed in a minute ago; `stale…`: 11 minutes ago; otherwise a fixed old date.
  *   - for DELETE /api/account/data: `…reauth…` 409, `…retry…` 502 once then 204,
  *     `…off…` 503, `…down…` drops the connection (Go unreachable), otherwise 204. Calls are counted per token (GET /e2e/calls?token=…).
@@ -16,7 +18,10 @@
  *   from an emailed link or Google (`?neon_auth_session_verifier=good`; any other value is spent).
  * - POST /neon-auth/sign-out, /revoke-sessions, /update-user: Neon's answers (sign-out clears
  *   the session cookie). Each body is recorded for /e2e/calls too.
- * - /api/*: like Go, identity is `Authorization: Bearer <token>` only. Without it /api/me says
+ * - /api/*: like Go, an unsafe method (PUT, POST, PATCH, DELETE) without this site's `Origin`
+ *   is 403 `bad_origin`, server-to-server calls included (MOCK_ALLOWED_ORIGINS, comma-separated;
+ *   default the e2e app's own origin). Identity is `Authorization: Bearer <JWT>` only, and only a
+ *   JWT from /neon-auth/token: the opaque session token is refused. Without one /api/me says
  *   signed out, so pages render exactly as with no API at all. With it, a verified member
  *   with a fixed catalogue: one completed lesson, one open lesson with a body, one locked item.
  * - Anything else answers 404, so a page that calls an unexpected endpoint fails visibly.
@@ -85,13 +90,39 @@ function neonSession(request) {
   return null
 }
 
-/** The Bearer token when it names a mock session, else null. */
-function bearer(request) {
-  const token = (request.headers.authorization || '').replace(/^Bearer /, '')
-  return isSession(token) ? token : null
+/** Origins Go accepts on unsafe requests (PUBLIC_ORIGIN and friends). */
+const ALLOWED_ORIGINS = (process.env.MOCK_ALLOWED_ORIGINS || 'http://localhost:3100').split(',')
+const UNSAFE = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
+
+const b64url = (value) => Buffer.from(JSON.stringify(value)).toString('base64url')
+
+/** JWTs minted by /neon-auth/token, mapped to their session token. */
+const jwts = new Map()
+
+/**
+ * A JWT-shaped token for a session, as Neon's /token returns: EdDSA header, iss/aud the auth
+ * origin, sub, iat and exp 15 minutes on, and no sid or jti. The signature is not real; the mock
+ * knows its own tokens. Never equal to the session token.
+ */
+function mintJwt(session) {
+  const now = Math.floor(Date.now() / 1000)
+  const origin = `http://127.0.0.1:${PORT}`
+  const token = [
+    b64url({ alg: 'EdDSA', kid: 'e2e-key', typ: 'JWT' }),
+    b64url({ iss: origin, aud: origin, sub: USER.id, iat: now, exp: now + 15 * 60 }),
+    Buffer.from(`e2e-signature-${jwts.size}`).toString('base64url'),
+  ].join('.')
+  jwts.set(token, session)
+  return token
 }
 
-/** Calls the tests read back, per session token: `{ deleteData, signOut, revokeSessions, updateUser, progress }`. */
+/** The session behind a Bearer JWT this mock minted, else null (the session token itself is refused). */
+function bearer(request) {
+  const token = (request.headers.authorization || '').replace(/^Bearer /, '')
+  return jwts.get(token) ?? null
+}
+
+/** Calls the tests read back, per session token: `{ deleteData, signOut, revokeSessions, updateUser, progress, badOrigin }`. */
 const calls = new Map()
 function record(token, kind, body = null) {
   const entry = calls.get(token) || {}
@@ -192,7 +223,12 @@ const server = http.createServer(async (request, response) => {
     if ((request.headers.cookie || '').includes(`${NEON_SESSION_COOKIE.replace('session_token', 'e2e_refresh')}=1`)) {
       response.setHeader('Set-Cookie', `${NEON_SESSION_COOKIE}=${session}; Path=/; HttpOnly; Secure; SameSite=Lax`)
     }
-    return send(response, 200, { token: session })
+    return send(response, 200, { token: mintJwt(session) })
+  }
+  // Like Go's requestChecks, before identity: an unsafe /api/* request needs this site's Origin.
+  if (pathname.startsWith('/api/') && UNSAFE.has(request.method) && !ALLOWED_ORIGINS.includes(request.headers.origin)) {
+    if (member) record(member, 'badOrigin', { method: request.method, path: pathname, origin: request.headers.origin ?? null })
+    return send(response, 403, { error: 'bad_origin' })
   }
   if (request.method === 'GET' && pathname === '/api/me') {
     return send(response, 200, { user: member ? USER : null })
@@ -201,7 +237,7 @@ const server = http.createServer(async (request, response) => {
 
   if (request.method === 'DELETE' && pathname === '/api/account/data') {
     // Go: recent sign-in check, our data, the Neon user, the email; repeatable (see the tags above).
-    const count = record(member, 'deleteData')
+    const count = record(member, 'deleteData', { origin: request.headers.origin })
     if (member.includes('reauth')) return send(response, 409, { reason: 'reauth' })
     if (member.includes('off')) return send(response, 503, { reason: 'unavailable' })
     if (member.includes('down')) return request.socket.destroy()

@@ -143,7 +143,9 @@ test.describe('deleting an account', () => {
     await startDelete(page)
     await page.waitForURL((url) => url.pathname === '/login/' && url.searchParams.get('deleted') === '1')
     await expect(page.getByRole('status')).toHaveText('Your account has been deleted.')
-    expect((await mockCalls(request, token)).deleteData).toHaveLength(1)
+    // Next's server-side call to Go carries the browser's (already checked) Origin: Go refuses
+    // an unsafe request without one, server-to-server included.
+    expect((await mockCalls(request, token)).deleteData).toEqual([{ origin: BASE }])
     expect(await neonCookies(page)).toEqual([])
   })
 
@@ -160,11 +162,13 @@ test.describe('deleting an account', () => {
     expect((await mockCalls(request, token)).deleteData).toBeUndefined()
   })
 
-  test('Go can’t be reached: nothing was deleted, try again', async ({ page }) => {
+  test('Go can’t be reached: we couldn’t confirm it, try again', async ({ page }) => {
     await signIn(page, tag('fresh-down'))
     await openPage(page, '/account/')
     const dialog = await startDelete(page)
-    await expect(dialog).toContainText('Something went wrong. Nothing was deleted. Try again.')
+    // The connection may have dropped after Go finished, so never claim nothing was deleted.
+    await expect(dialog).toContainText('We couldn’t confirm your account was deleted. Try again.')
+    await expect(dialog).not.toContainText('Nothing was deleted')
     await expect(dialog).not.toContainText('already gone')
     expect(await sessionCookie(page)).toBeDefined()
   })
@@ -213,6 +217,50 @@ test.describe('marking progress', () => {
     await openPage(page, '/members/mod-2-roundabouts/')
     await page.getByRole('button', { name: 'Mark as complete' }).click()
     await expect(page.getByRole('button', { name: 'Completed' })).toBeVisible()
+    const calls = await mockCalls(request, token)
+    expect(calls.progress).toEqual([{ completed: true }])
+    expect(calls.badOrigin).toBeUndefined()
+  })
+
+  test('the browser’s Bearer is the JWT from /auth/token, not the session token, with this site’s Origin', async ({ page, request }) => {
+    const token = await signIn(page, tag('progress-jwt'))
+    const sent = []
+    page.on('request', (req) => {
+      if (req.url().includes('/api/progress/')) sent.push(req.headers())
+    })
+    await openPage(page, '/members/mod-2-roundabouts/')
+    await page.getByRole('button', { name: 'Mark as complete' }).click()
+    await expect(page.getByRole('button', { name: 'Completed' })).toBeVisible()
+    expect(sent).toHaveLength(1)
+    const bearer = sent[0].authorization.replace(/^Bearer /, '')
+    expect(bearer).not.toBe(token)
+    expect(bearer.split('.')).toHaveLength(3)
+    const claims = JSON.parse(Buffer.from(bearer.split('.')[1], 'base64url').toString())
+    expect(claims).not.toHaveProperty('sid')
+    expect(claims).not.toHaveProperty('jti')
+    expect(sent[0].origin).toBe(BASE)
     expect((await mockCalls(request, token)).progress).toEqual([{ completed: true }])
+  })
+})
+
+test.describe('the mock behaves like Neon and Go', () => {
+  test('the session token is not a JWT Go accepts, and unsafe /api/* calls need this site’s Origin', async ({ request }) => {
+    const token = `e2e-member.${tag('fidelity')}`
+    const session = await request.get('/auth/get-session', { headers: { Cookie: `${SESSION_COOKIE}=${token}` } })
+    expect((await session.json()).session.token).toBe(token)
+    const jwt = (await (await request.get('/auth/token', { headers: { Cookie: `${SESSION_COOKIE}=${token}` } })).json()).token
+    expect(jwt).not.toBe(token)
+
+    const API = 'http://127.0.0.1:3199'
+    const asSession = await request.get(`${API}/api/me`, { headers: { Authorization: `Bearer ${token}` } })
+    expect((await asSession.json()).user).toBeNull()
+    const asJwt = await request.get(`${API}/api/me`, { headers: { Authorization: `Bearer ${jwt}` } })
+    expect((await asJwt.json()).user.id).toBe('u_e2e')
+
+    const put = (headers) => request.put(`${API}/api/progress/mod-2-roundabouts`, { headers, data: { completed: true } })
+    expect((await put({ Authorization: `Bearer ${jwt}` })).status()).toBe(403)
+    expect((await put({ Authorization: `Bearer ${jwt}`, Origin: 'https://evil.example' })).status()).toBe(403)
+    expect((await put({ Authorization: `Bearer ${token}`, Origin: BASE })).status()).toBe(401)
+    expect((await put({ Authorization: `Bearer ${jwt}`, Origin: BASE })).status()).toBe(200)
   })
 })

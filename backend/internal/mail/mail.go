@@ -31,6 +31,10 @@ type Message struct {
 	Button  string   // the button's label
 	Links   []Link   // secondary text links, after the button
 	Note    string   // small print at the end
+
+	// IdempotencyKey, if set, is sent to Resend as Idempotency-Key, so a repeated send with the
+	// same key delivers one email (the Neon event id for webhook sends). Not part of the email.
+	IdempotencyKey string
 }
 
 // Link is a secondary text link.

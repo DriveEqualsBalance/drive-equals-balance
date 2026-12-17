@@ -166,6 +166,11 @@ func TestWebhookMagicLinkSendsOnce(t *testing.T) {
 	if m.Link != h.link() || m.Subject != "Your sign-in link for Drive Equals Balance" || !strings.Contains(m.Text(), "expires in 15 minutes") {
 		t.Errorf("email %+v", m)
 	}
+	// Resend's Idempotency-Key is the Neon event id, so even a send repeated after an abandoned
+	// claim delivers one email (final review M7).
+	if m.IdempotencyKey != "evt-1" {
+		t.Errorf("IdempotencyKey = %q, want the event id", m.IdempotencyKey)
+	}
 	for i, attempt := range []string{"2", "3"} {
 		again := hk
 		again.attempt = attempt

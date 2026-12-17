@@ -101,20 +101,20 @@ test.describe('Projects in the nav', () => {
 })
 
 test.describe('account in the nav', () => {
-  test('signed out: the nav offers "Log in" and no account badge', async ({ page }) => {
+  test('signed out: the nav offers "Sign in" and no account badge', async ({ page }) => {
     await openPage(page, '/test-plan/')
     const header = page.locator('header.site-nav')
     // Below 769px the link sits in the closed drop-down, out of role queries; find it by its href.
-    await expect(header.locator('a[href="/login/"]')).toHaveText('Log in')
+    await expect(header.locator('a[href="/login/"]')).toHaveText('Sign in')
     await expect(header.locator('.account-menu')).toBeHidden()
     await expect(header.locator('.site-nav__list a[href="/members/"]')).toHaveCount(0)
   })
 
-  test('signed in: the badge opens Members area, Account settings and Log out; Escape closes it', async ({ page }) => {
+  test('signed in: the badge opens Members area, Account settings and Sign out; Escape closes it', async ({ page }) => {
     await signIn(page)
     await openPage(page, '/account/')
     const header = page.locator('header.site-nav')
-    await expect(header.getByRole('link', { name: 'Log in' })).toBeHidden()
+    await expect(header.getByRole('link', { name: 'Sign in' })).toBeHidden()
 
     const badge = header.getByRole('button', { name: 'Account: Sam' })
     await expect(badge).toBeVisible()
@@ -148,16 +148,16 @@ test.describe('account in the nav', () => {
     expect(await page.evaluate(() => window.__authBeforeHydration)).toBe('in')
     const header = page.locator('header.site-nav')
     await expect(header.getByRole('button', { name: 'Account' })).toBeVisible()
-    await expect(header.getByRole('link', { name: 'Log in' })).toBeHidden()
+    await expect(header.getByRole('link', { name: 'Sign in' })).toBeHidden()
   })
 
-  test('Log out signs out and lands on the home page', async ({ page }) => {
+  test('Sign out signs out and lands on the home page', async ({ page }) => {
     await signIn(page)
     await openPage(page, '/members/')
     const header = page.locator('header.site-nav')
     await header.getByRole('button', { name: 'Account: Sam' }).click()
     const signOut = page.waitForRequest((request) => new URL(request.url()).pathname === '/auth/sign-out')
-    await header.getByRole('button', { name: 'Log out' }).click()
+    await header.getByRole('button', { name: 'Sign out' }).click()
     expect((await signOut).method()).toBe('POST')
     await page.waitForURL((url) => url.pathname === '/')
     const cookies = await page.context().cookies()
@@ -171,7 +171,7 @@ test.describe('members on the home page and the members area', () => {
     await openPage(page, '/')
     const section = page.locator('#members')
     await expect(section.getByRole('link', { name: 'Create a free account' })).toHaveAttribute('href', '/login/')
-    await expect(section.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login/')
+    await expect(section.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login/')
     await expect(section.getByRole('link', { name: 'Go to the members area' })).toBeHidden()
     await expect(page.locator('.hero__actions').getByRole('link', { name: 'Watch free lessons' })).toBeVisible()
     await expect(page.locator('.hero__actions').getByRole('link', { name: 'Members area' })).toBeHidden()

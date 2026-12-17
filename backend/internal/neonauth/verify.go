@@ -23,7 +23,7 @@ var b64 = base64.RawURLEncoding.Strict()
 // Claims is the identity Go takes from a verified Neon JWT.
 type Claims struct {
 	UserID    string // sub
-	SessionID string // sid, falling back to jti
+	SessionID string // sid, falling back to jti; empty for real Neon tokens (they carry neither)
 	IssuedAt  time.Time
 	Expires   time.Time
 }
@@ -63,7 +63,8 @@ func NewVerifier(baseURL string, client *http.Client, now func() time.Time) *Ver
 }
 
 // Verify validates token (EdDSA only, iss and aud equal to this branch's
-// origin, exp required and enforced with no leeway) and returns its claims.
+// origin, exp required; exp, nbf and iat are checked with 5s of leeway for clock skew)
+// and returns its claims. SessionID is empty for real Neon tokens, which carry no sid or jti.
 func (v *Verifier) Verify(ctx context.Context, token string) (Claims, error) {
 	var mc jwt.MapClaims
 	_, err := jwt.NewParser(

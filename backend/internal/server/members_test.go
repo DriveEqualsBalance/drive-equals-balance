@@ -2,8 +2,13 @@ package server
 
 import (
 	"context"
+	"encoding/base64"
+	"strings"
 	"sync"
 	"testing"
+	"time"
+
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/neonauth"
 )
 
 // memberCounts returns the member rows, signup entitlements and signed_up audit rows for id.
@@ -136,4 +141,29 @@ func TestSessionRoutesNeedANeonUser(t *testing.T) {
 			t.Errorf("%s: %d audit rows", name, n)
 		}
 	}
+}
+
+// A real Neon JWT has no sid and no jti (spike, Answers 1). A member signed in with such a token
+// sees /api/me, reads content and saves progress (final review C1).
+func TestNeonTokenWithoutSessionID(t *testing.T) {
+	h := newHarness(t)
+	id := h.neonUser(t, "rider@example.com")
+	now := h.clock.Now()
+	tok := h.iss.Sign(neonauth.Claims{UserID: id, IssuedAt: now, Expires: now.Add(time.Hour)})
+	claims := strings.Split(tok, ".")[1]
+	raw, err := base64.RawURLEncoding.DecodeString(claims)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(raw), `"sid"`) || strings.Contains(string(raw), `"jti"`) {
+		t.Fatalf("test token carries a session id: %s", raw)
+	}
+	me := h.do("GET", "/api/me", tok, nil)
+	h.expect(me, 200, "")
+	if u, _ := me.body["user"].(map[string]any); u == nil || u["id"] != id {
+		t.Fatalf("/api/me user = %v, want %s", me.body["user"], id)
+	}
+	h.expect(h.do("GET", "/api/content", tok, nil), 200, "")
+	h.expect(h.do("GET", "/api/content/roundabouts-101", tok, nil), 200, "")
+	h.expect(h.do("PUT", "/api/progress/roundabouts-101", tok, map[string]any{"completed": true}), 200, "")
 }

@@ -237,7 +237,7 @@ export default function HomePage() {
               Create a free account
             </a>
             <p className="members-promo__aside">
-              Already a member? <TextLink href={loginUrl}>Log in</TextLink>
+              Already a member? <TextLink href={loginUrl}>Sign in</TextLink>
             </p>
           </div>
         </div>

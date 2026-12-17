@@ -12,6 +12,7 @@ import (
 // NEON_AUTH_BASE_URL, so a token from another branch fails). Cookies are ignored entirely and
 // nothing is written to the response. Anything malformed or unverifiable is simply no identity,
 // and so is everything when there is no verifier (NEON_AUTH_BASE_URL unset: fail closed).
+// The user id is the identity: real Neon tokens carry no sid or jti, so SessionID is usually empty.
 func (s *Server) Resolve(_ http.ResponseWriter, r *http.Request) *api.Principal {
 	if s.verifier == nil {
 		return nil
@@ -21,7 +22,7 @@ func (s *Server) Resolve(_ http.ResponseWriter, r *http.Request) *api.Principal 
 		return nil
 	}
 	c, err := s.verifier.Verify(r.Context(), token)
-	if err != nil || c.UserID == "" || c.SessionID == "" {
+	if err != nil || c.UserID == "" {
 		return nil
 	}
 	return &api.Principal{UserID: c.UserID, SessionID: c.SessionID, SignedInAt: c.IssuedAt}

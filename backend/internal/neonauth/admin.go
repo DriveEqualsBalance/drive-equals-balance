@@ -25,8 +25,27 @@ type Admin struct {
 	endpoint string // the ep-… id: the first DNS label of NEON_AUTH_BASE_URL's host ("" if it isn't one)
 	client   *http.Client
 
+	refuseDefault bool // a preview: never act on the project's default (production) branch
+
 	mu     sync.Mutex
-	branch string // cached once looked up
+	branch string // cached once looked up (and, on a preview, checked)
+}
+
+// ErrDefaultBranch is the answer on a preview whose NEON_AUTH_BASE_URL names the project's
+// default (production) branch, or a branch whose default/primary flags can't be read.
+var ErrDefaultBranch = errors.New("neon admin: refusing the project's default (production) branch on a preview")
+
+// RefuseDefaultBranch makes the client refuse to act if the branch it resolves is the project's
+// default or primary branch (or its flags are unknown): set on a Vercel preview, so a preview
+// given production's Auth URL can never delete production users. Mirrors isProductionBranch in
+// scripts/neon-preview-auth.mjs. Call it before first use.
+func (a *Admin) RefuseDefaultBranch() { a.refuseDefault = true }
+
+// Ready resolves (and on a preview checks) the branch, so a caller can find out before changing
+// anything whether DeleteUser can work. ErrDefaultBranch is permanent; other errors may pass.
+func (a *Admin) Ready(ctx context.Context) error {
+	_, err := a.branchID(ctx)
+	return err
 }
 
 // NewAdmin returns a client for apiURL (e.g. https://console.neon.tech/api/v2) and the project.
@@ -111,8 +130,36 @@ func (a *Admin) branchID(ctx context.Context) (string, error) {
 	if err := json.Unmarshal(body, &v); err != nil || v.Endpoint.BranchID == "" {
 		return "", errors.New("neon admin: endpoint lookup: no branch_id in the answer")
 	}
+	if a.refuseDefault {
+		if err := a.checkNotDefault(ctx, v.Endpoint.BranchID); err != nil {
+			return "", err
+		}
+	}
 	a.branch = v.Endpoint.BranchID
 	return a.branch, nil
+}
+
+// checkNotDefault looks the branch up and returns ErrDefaultBranch if it is the project's default
+// or primary branch, or if the answer doesn't say (fail safe).
+func (a *Admin) checkNotDefault(ctx context.Context, branch string) error {
+	status, body, err := a.call(ctx, http.MethodGet, "/projects/"+url.PathEscape(a.project)+"/branches/"+url.PathEscape(branch))
+	if err != nil {
+		return fmt.Errorf("neon admin: branch lookup: %w", err)
+	}
+	if status != http.StatusOK {
+		return fmt.Errorf("neon admin: branch lookup: status %d", status)
+	}
+	var v struct {
+		Branch struct {
+			Default *bool `json:"default"`
+			Primary *bool `json:"primary"`
+		} `json:"branch"`
+	}
+	if err := json.Unmarshal(body, &v); err != nil || v.Branch.Default == nil || *v.Branch.Default ||
+		(v.Branch.Primary != nil && *v.Branch.Primary) {
+		return ErrDefaultBranch
+	}
+	return nil
 }
 
 // call sends one authenticated request and returns the status and up to 64 KiB of body. Transport

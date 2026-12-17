@@ -56,6 +56,7 @@ func (i *TestIssuer) ServeRaw(status int, body string) {
 type signOpts struct {
 	iss, aud, alg, kid string
 	noSub, jtiOnly     bool
+	sid                bool
 	noKid              bool
 	nbf                time.Time
 }
@@ -80,7 +81,11 @@ func WithNotBefore(t time.Time) Opt { return func(o *signOpts) { o.nbf = t } }
 // WithoutSub drops the sub claim.
 func WithoutSub() Opt { return func(o *signOpts) { o.noSub = true } }
 
-// WithJTIOnly sends the session id as jti instead of sid.
+// WithSID sends the session id as sid. Real Neon tokens carry neither sid nor jti (spike,
+// Answers 1), so by default Sign sends neither and Claims.SessionID is ignored.
+func WithSID() Opt { return func(o *signOpts) { o.sid = true } }
+
+// WithJTIOnly sends the session id as jti (and no sid).
 func WithJTIOnly() Opt { return func(o *signOpts) { o.jtiOnly = true } }
 
 // NewTestIssuer starts the JWKS server; it is closed when t finishes.
@@ -151,9 +156,10 @@ func (i *TestIssuer) Sign(c neonauth.Claims, opts ...Opt) string {
 	if !o.noSub {
 		m["sub"] = c.UserID
 	}
-	if o.jtiOnly {
+	switch {
+	case o.jtiOnly:
 		m["jti"] = c.SessionID
-	} else {
+	case o.sid:
 		m["sid"] = c.SessionID
 	}
 	var (

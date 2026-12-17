@@ -88,9 +88,19 @@ func New(o Options) *Server {
 	}
 	s.admin = o.NeonAdmin
 	if s.admin == nil && c.NeonAdminConfigured() && c.NeonAuthBaseURL != "" {
-		s.admin = neonauth.NewAdmin(c.NeonAPIURL, c.NeonAPIKey, c.NeonProjectID, c.NeonAuthBaseURL, nil)
+		s.admin = newAdmin(c, c.NeonAuthBaseURL)
 	}
 	return s
+}
+
+// newAdmin is the Neon admin client for the branch behind authBaseURL. On a Vercel preview it
+// refuses the project's default (production) branch, so deleting answers 503 there.
+func newAdmin(c config.Config, authBaseURL string) *neonauth.Admin {
+	a := neonauth.NewAdmin(c.NeonAPIURL, c.NeonAPIKey, c.NeonProjectID, authBaseURL, nil)
+	if c.Preview {
+		a.RefuseDefaultBranch()
+	}
+	return a
 }
 
 // AccountDeletionEnabled reports whether DELETE /api/account/data can delete the Neon user (the

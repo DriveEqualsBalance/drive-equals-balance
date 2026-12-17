@@ -25,8 +25,8 @@ func TestVerifyGoodToken(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got.UserID != "u_1" || got.SessionID != "s_1" {
-		t.Fatalf("claims = %+v", got)
+	if got.UserID != "u_1" || got.SessionID != "" {
+		t.Fatalf("claims = %+v (a Neon token has no sid, so SessionID is empty)", got)
 	}
 	if got.Expires.IsZero() || got.IssuedAt.IsZero() {
 		t.Fatalf("times not set: %+v", got)
@@ -61,6 +61,18 @@ func TestVerifyRejects(t *testing.T) {
 				t.Fatal("expected error")
 			}
 		})
+	}
+}
+
+func TestVerifySessionIDFromSID(t *testing.T) {
+	iss := neonauthtest.NewTestIssuer(t)
+	v := newVerifier(iss)
+	got, err := v.Verify(context.Background(), iss.Sign(goodClaims(), neonauthtest.WithSID()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.SessionID != "s_1" {
+		t.Fatalf("SessionID = %q", got.SessionID)
 	}
 }
 

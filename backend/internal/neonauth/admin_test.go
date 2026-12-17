@@ -3,6 +3,7 @@ package neonauth_test
 import (
 	"bytes"
 	"context"
+	"errors"
 	"log"
 	"net/http"
 	"strings"
@@ -123,5 +124,56 @@ func TestAdminRetriesLookup(t *testing.T) {
 	}
 	if n := f.EndpointLookups(); n != 2 {
 		t.Errorf("lookups %d, want 2", n)
+	}
+}
+
+// On a Vercel preview the admin client refuses the project's default (production) branch, or a
+// branch whose flags it can't read: nothing is deleted, and the error is ErrDefaultBranch. A
+// preview branch is used as usual, and outside previews the flags aren't checked at all.
+func TestAdminRefusesDefaultBranchOnPreview(t *testing.T) {
+	for name, flags := range map[string]map[string]any{
+		"default":       {"default": true, "primary": false},
+		"primary":       {"default": false, "primary": true},
+		"flags unknown": nil,
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := neonauthtest.NewFakeAPI(t)
+			f.SetBranchFlags(flags)
+			a := neonauth.NewAdmin(f.URL(), f.Key, f.Project, f.AuthBaseURL(), nil)
+			a.RefuseDefaultBranch()
+			if err := a.Ready(context.Background()); !errors.Is(err, neonauth.ErrDefaultBranch) {
+				t.Fatalf("Ready: %v, want ErrDefaultBranch", err)
+			}
+			if ok, err := a.DeleteUser(context.Background(), "user-1"); ok || !errors.Is(err, neonauth.ErrDefaultBranch) {
+				t.Fatalf("DeleteUser: %v, %v; want false, ErrDefaultBranch", ok, err)
+			}
+			if len(f.Deletes()) != 0 {
+				t.Fatal("a delete reached the default branch")
+			}
+		})
+	}
+
+	f := neonauthtest.NewFakeAPI(t)
+	a := neonauth.NewAdmin(f.URL(), f.Key, f.Project, f.AuthBaseURL(), nil)
+	a.RefuseDefaultBranch()
+	if ok, err := a.DeleteUser(context.Background(), "user-1"); err != nil || !ok {
+		t.Fatalf("preview branch: %v, %v", ok, err)
+	}
+	if _, err := a.DeleteUser(context.Background(), "user-2"); err != nil {
+		t.Fatal(err)
+	}
+	if n := f.BranchLookups(); n != 1 {
+		t.Errorf("branch looked up %d times, want once", n)
+	}
+
+	// Not a preview: production's own branch is the default one, and that is fine.
+	f = neonauthtest.NewFakeAPI(t)
+	f.SetBranchFlags(map[string]any{"default": true, "primary": true})
+	a = neonauth.NewAdmin(f.URL(), f.Key, f.Project, f.AuthBaseURL(), nil)
+	if ok, err := a.DeleteUser(context.Background(), "user-1"); err != nil || !ok {
+		t.Fatalf("production: %v, %v", ok, err)
+	}
+	if n := f.BranchLookups(); n != 0 {
+		t.Errorf("production looked the branch up %d times", n)
 	}
 }
