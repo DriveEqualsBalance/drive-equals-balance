@@ -14,6 +14,23 @@ const BASE = 'http://localhost:3100'
 const tag = (kind) => `${kind}-${randomUUID().slice(0, 8)}`
 
 const sessionCookie = async (page) => (await page.context().cookies()).find((cookie) => cookie.name === SESSION_COOKIE)
+const neonCookies = async (page) =>
+  (await page.context().cookies()).filter((cookie) => cookie.name.startsWith('__Secure-neon-auth.')).map((cookie) => cookie.name)
+
+/** Neon's cached session copies, as its handler leaves them in a signed-in browser. */
+async function addSessionData(page) {
+  await page.context().addCookies(
+    ['__Secure-neon-auth.session_data', '__Secure-neon-auth.local.session_data'].map((name) => ({
+      name,
+      value: 'e2e',
+      domain: 'localhost',
+      path: '/',
+      secure: true,
+      httpOnly: true,
+      sameSite: 'Lax',
+    }))
+  )
+}
 
 async function startDelete(page) {
   await page.getByRole('button', { name: 'Delete my account' }).click()
@@ -118,14 +135,38 @@ test.describe('deleting an account', () => {
     await expect(page.getByRole('dialog')).toContainText('Delete your account?')
   })
 
-  test('signed in just now: Go deletes once, the session is cleared, "Your account has been deleted."', async ({ page, request }) => {
+  test('signed in just now: Go deletes once, every Neon cookie is cleared, "Your account has been deleted."', async ({ page, request }) => {
     const token = await signIn(page, tag('fresh'))
+    await addSessionData(page)
     await openPage(page, '/account/')
+    expect(await neonCookies(page)).toContain('__Secure-neon-auth.session_data')
     await startDelete(page)
     await page.waitForURL((url) => url.pathname === '/login/' && url.searchParams.get('deleted') === '1')
     await expect(page.getByRole('status')).toHaveText('Your account has been deleted.')
     expect((await mockCalls(request, token)).deleteData).toHaveLength(1)
-    expect(await sessionCookie(page)).toBeUndefined()
+    expect(await neonCookies(page)).toEqual([])
+  })
+
+  test('the session has gone by the time Delete is pressed: never "deleted", sent to sign in and back', async ({ page, request }) => {
+    const token = await signIn(page, tag('fresh-gone'))
+    await openPage(page, '/account/')
+    await page.context().clearCookies({ name: SESSION_COOKIE })
+    await startDelete(page)
+    await page.waitForURL((url) => url.pathname === '/login/')
+    const url = new URL(page.url())
+    expect(url.searchParams.get('next')).toBe('/account/?delete=1')
+    expect(url.searchParams.has('deleted')).toBe(false)
+    await expect(page.getByText('Your account has been deleted.')).toHaveCount(0)
+    expect((await mockCalls(request, token)).deleteData).toBeUndefined()
+  })
+
+  test('Go can’t be reached: nothing was deleted, try again', async ({ page }) => {
+    await signIn(page, tag('fresh-down'))
+    await openPage(page, '/account/')
+    const dialog = await startDelete(page)
+    await expect(dialog).toContainText('Something went wrong. Nothing was deleted. Try again.')
+    await expect(dialog).not.toContainText('already gone')
+    expect(await sessionCookie(page)).toBeDefined()
   })
 
   test('Neon’s delete fails after our data is gone: "Try again" finishes the job', async ({ page, request }) => {
@@ -149,15 +190,19 @@ test.describe('deleting an account', () => {
     expect(await sessionCookie(page)).toBeDefined()
   })
 
-  test('the delete route refuses a POST without a same-origin Origin (403)', async ({ playwright }) => {
+  test('the delete route refuses a POST without a same-origin Origin (403), and accepts this site’s', async ({ playwright }) => {
     const token = `e2e-member.${tag('fresh-origin')}`
     const cookie = `${SESSION_COOKIE}=${token}`
     const api = await playwright.request.newContext({ baseURL: BASE })
-    for (const headers of [{ Cookie: cookie }, { Cookie: cookie, Origin: 'https://evil.example' }]) {
+    const origins = [undefined, 'https://evil.example', 'null', 'http://localhost:3101', 'https://localhost:3100']
+    for (const headers of origins.map((Origin) => (Origin ? { Cookie: cookie, Origin } : { Cookie: cookie }))) {
       const response = await api.post('/account/delete/', { headers, maxRedirects: 0 })
-      expect(response.status()).toBe(403)
+      expect(response.status(), JSON.stringify(headers)).toBe(403)
     }
-    expect((await mockCalls(api, token)).deleteData).toBeUndefined()
+    // The same request from this site is accepted (Go then answers it).
+    const ok = await api.post('/account/delete/', { headers: { Cookie: cookie, Origin: BASE }, maxRedirects: 0 })
+    expect(await ok.json()).toEqual({ reason: 'deleted' })
+    expect((await mockCalls(api, token)).deleteData).toHaveLength(1)
     await api.dispose()
   })
 })

@@ -8,7 +8,7 @@
  * token, and so the Bearer token Go sees, is the cookie value. Tags:
  *   - `fresh…`: signed in a minute ago; `stale…`: 11 minutes ago; otherwise a fixed old date.
  *   - for DELETE /api/account/data: `…reauth…` 409, `…retry…` 502 once then 204,
- *     `…off…` 503, otherwise 204. Calls are counted per token (GET /e2e/calls?token=…).
+ *     `…off…` 503, `…down…` drops the connection (Go unreachable), otherwise 204. Calls are counted per token (GET /e2e/calls?token=…).
  *
  * - GET /neon-auth/token: Neon's "JWT for this session": `{ token }` (plus a refreshed
  *   Set-Cookie when `__Secure-neon-auth.e2e_refresh=1` is sent too); without a session, 401.
@@ -168,7 +168,13 @@ const server = http.createServer(async (request, response) => {
       return send(response, 200, NEON_SESSION)
     }
     if (verifier) return send(response, 400, { code: 'VERIFICATION_NOT_FOUND', message: 'Verification not found' })
-    return send(response, 200, session ? neonSessionFor(session) : null)
+    if (!session) return send(response, 200, null)
+    // Like Neon: a cached copy of the session in cookies of their own.
+    response.setHeader('Set-Cookie', [
+      `__Secure-neon-auth.session_data=e2e; Path=/; HttpOnly; Secure; SameSite=Lax`,
+      `__Secure-neon-auth.local.session_data=e2e; Path=/; HttpOnly; Secure; SameSite=Lax`,
+    ])
+    return send(response, 200, neonSessionFor(session))
   }
   if (request.method === 'POST' && pathname === '/neon-auth/sign-out') {
     if (session) record(session, 'signOut')
@@ -198,6 +204,7 @@ const server = http.createServer(async (request, response) => {
     const count = record(member, 'deleteData')
     if (member.includes('reauth')) return send(response, 409, { reason: 'reauth' })
     if (member.includes('off')) return send(response, 503, { reason: 'unavailable' })
+    if (member.includes('down')) return request.socket.destroy()
     if (member.includes('retry') && count === 1) return send(response, 502, { reason: 'retry' })
     response.writeHead(204)
     return response.end()

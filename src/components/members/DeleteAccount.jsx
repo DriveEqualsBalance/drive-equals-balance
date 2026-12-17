@@ -15,31 +15,31 @@ const RETURN_PATH = `${accountUrl}?delete=1`
 
 const MESSAGES = {
   retry: 'We couldn’t finish deleting your account. Your progress is already gone; press Try again to finish.',
+  error: 'Something went wrong. Nothing was deleted. Try again.',
   unavailable: 'Deleting accounts isn’t available right now. Please try again later.',
   network: 'Couldn’t reach the server. Check your connection and try again.',
-  error: 'Something went wrong. Please try again.',
+  failed: 'Something went wrong. Please try again.',
 }
 
 /**
- * POST /account/delete/ (src/app/(members)/account/delete/route.js). Resolves with what happened:
- * `deleted`, or the route's `reason` (`reauth`, `retry`, `unavailable`, `signed_out`, …).
+ * POST /account/delete/ (src/app/(members)/account/delete/route.js). Resolves with the route's
+ * `reason`: `deleted` only when the route says so, else `reauth`, `retry`, `error`,
+ * `unavailable`, `signed_out`, `failed`, or `network` when the route couldn't be reached.
  */
 async function requestDelete() {
   let response
   try {
-    // `manual`: the 303 to /login/?deleted=1 is followed by replacing the page, not by fetch.
     response = await fetch(`${basePath}/account/delete/`, {
       method: 'POST',
       credentials: 'same-origin',
-      redirect: 'manual',
       headers: { Accept: 'application/json' },
     })
   } catch {
     return 'network'
   }
-  if (response.type === 'opaqueredirect' || response.status === 303) return 'deleted'
   const body = await response.json().catch(() => null)
-  return typeof body?.reason === 'string' ? body.reason : 'error'
+  if (body?.reason === 'deleted') return response.ok ? 'deleted' : 'failed'
+  return typeof body?.reason === 'string' ? body.reason : 'failed'
 }
 
 /**
@@ -90,7 +90,7 @@ export default function DeleteAccount({ email, initiallyOpen = false }) {
     } else if (outcome === 'signed_out') window.location.replace(loginRedirectUrl(RETURN_PATH))
     else {
       if (outcome === 'retry') setStep('retry')
-      setError(MESSAGES[outcome] || MESSAGES.error)
+      setError(MESSAGES[outcome] || MESSAGES.failed)
     }
   }
 

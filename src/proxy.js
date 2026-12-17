@@ -69,7 +69,7 @@ function syncHint(request, response, https) {
  *    /_next and files like /r1-series.html).
  * 2. A return from Neon Auth with a session verifier: Neon's middleware swaps it for the session
  *    cookie and redirects to the same URL without it.
- * 3. Member-only pages without the Neon session cookie → 307 /login/?next=… (optimistic, UX only).
+ * 3. Member-only pages (GET/HEAD) without the Neon session cookie → 307 /login/?next=… (optimistic, UX only).
  * 4. The (members) pages get a nonce CSP and security headers. Marketing pages are untouched and stay static.
  * Every page response also keeps the display-only sign-in hint in step (syncHint).
  */
@@ -93,7 +93,10 @@ export async function proxy(request) {
   const path = basePath && url.pathname.startsWith(basePath) ? url.pathname.slice(basePath.length) || '/' : url.pathname
   if (!under(path, MEMBER_GROUP)) return syncHint(request, NextResponse.next(), https)
 
-  if (under(path, MEMBER_ONLY) && !request.cookies.has(SESSION_COOKIE)) {
+  // Pages only (GET, HEAD): a POST to a member Route Handler (e.g. /account/delete/) goes through
+  // to it, so it answers 401 itself instead of a redirect a fetch would follow or misread.
+  const readsPage = request.method === 'GET' || request.method === 'HEAD'
+  if (readsPage && under(path, MEMBER_ONLY) && !request.cookies.has(SESSION_COOKIE)) {
     // `next` is the page without Neon's one-time additions: a spent verifier or an old error
     // must not come back after the member signs in.
     const back = new URL(url)

@@ -147,6 +147,7 @@ Good to know:
 
 - `NEON_AUTH_BASE_URL` must be the branch's Auth URL as Neon gives it (its host starts with `ep-…`); the API finds the branch from that and refuses to serve otherwise.
 - When the API starts without the key or project id it logs "account deletion is disabled". It never logs the key.
+- After "Sign out everywhere" or a deleted account, other devices can still look signed in for up to 300 seconds (Neon's cached session data, `sessionDataTtl`), while Go already refuses their tokens.
 - If the key leaks, revoke it on the same **API keys** page, create a new one, and replace `NEON_API_KEY` in Vercel and `backend/.env.local`.
 
 **You're done when** `NEON_API_KEY` (Sensitive) and `NEON_PROJECT_ID` are set for the api service in Production and Preview, both names are in `backend/.env.local`, and the api's startup log no longer says account deletion is disabled.
