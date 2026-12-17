@@ -209,6 +209,30 @@ test.describe('back from an emailed link or Google', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome back, Sam')
   })
 
+  test('an emailed link’s verifier is swapped without a challenge cookie, then the page renders signed in', async ({ page }) => {
+    await openPage(page, '/members/?neon_auth_session_verifier=ml-good')
+    await expect(page).toHaveURL(/\/members\/$/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome back, Sam')
+  })
+
+  test('an emailed link opened from a mail site (its Referer) still signs in', async ({ page }) => {
+    await page.setExtraHTTPHeaders({ referer: 'https://mail.example.com/inbox' })
+    await openPage(page, '/members/?neon_auth_session_verifier=ml-good')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome back, Sam')
+  })
+
+  test('an emailed link for the sign-in page itself signs in and goes on to next', async ({ page }) => {
+    await openPage(page, '/login/?next=%2Faccount%2F&neon_auth_session_verifier=ml-good')
+    await expect(page).toHaveURL(/\/account\/$/)
+  })
+
+  test('a spent emailed link ends on the sign-in page saying the link has expired', async ({ page }) => {
+    await openPage(page, '/members/?neon_auth_session_verifier=ml-used')
+    await expect(page).toHaveURL((url) => url.pathname === '/login/')
+    await expect(page.getByRole('status')).toHaveText('That link has expired. We can send you a new one.')
+    expect(new URL(page.url()).searchParams.get('next')).toBe('/members/')
+  })
+
   const OTHER_BROWSER = 'That link was opened in a different browser. Open it in the browser you asked from, or send a new link here.'
 
   test('a link opened in a different browser (no challenge cookie) says so on the sign-in page', async ({ page }) => {

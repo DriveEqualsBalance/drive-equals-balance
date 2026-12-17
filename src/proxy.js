@@ -18,12 +18,50 @@ const HINT_COOKIE = 'deb_signed_in'
 
 /**
  * Back from Google or an emailed link, Neon Auth adds `?neon_auth_session_verifier=…` to the
- * return URL; with the challenge cookie set when sign-in started, it is swapped for the
- * session cookie. Neon's middleware does that swap, so it handles exactly these requests.
+ * return URL, to be swapped for the session cookie.
+ * - Google: the swap also needs the challenge cookie set when sign-in started. Neon's middleware
+ *   does that swap, so it handles exactly these requests.
+ * - An emailed link (verifier `ml-…`): the verifier stands on its own and no challenge cookie is
+ *   set, so Neon's middleware never swaps it. exchangeEmailedLink does.
  */
 const VERIFIER_PARAM = 'neon_auth_session_verifier'
+const EMAILED_LINK_VERIFIER = 'ml-'
 const CHALLENGE_COOKIES = ['__Secure-neon-auth.session_challenge', '__Secure-neon-auth.session_challange']
 const neonMiddleware = auth.middleware({ basePath: `${basePath}/auth`, loginUrl: `${basePath}/login/` })
+const neonHandler = auth.handler()
+
+/**
+ * Swaps an emailed link's verifier for the session cookie through Neon's own handler
+ * (GET /auth/get-session?neon_auth_session_verifier=…, which sets the cookies), then redirects to
+ * the same URL without it. A link that didn't work comes back with Neon's `?error=` code instead.
+ * The Origin is this site's: Neon reads it from the Referer otherwise, and a link clicked in a
+ * mail site's page would name that site.
+ */
+async function exchangeEmailedLink(request, url) {
+  const session = new URL(`${basePath}/auth/get-session`, url)
+  session.searchParams.set(VERIFIER_PARAM, url.searchParams.get(VERIFIER_PARAM))
+  const headers = new Headers(request.headers)
+  headers.set('origin', url.origin)
+  headers.delete('referer')
+  const response = await neonHandler.GET(new Request(session, { headers }), {
+    params: Promise.resolve({ path: ['get-session'] }),
+  })
+  const body = await response
+    .clone()
+    .json()
+    .catch(() => null)
+
+  const back = new URL(url)
+  back.searchParams.delete(VERIFIER_PARAM)
+  const signedIn = response.ok && Boolean(body?.session)
+  // Neon answers 4xx for a link already used or past its 10 minutes: the sign-in page says it has
+  // expired (INVALID_TOKEN, as Neon's own verify step does). Anything else is a plain failure.
+  const failure = response.status >= 400 && response.status < 500 ? 'INVALID_TOKEN' : 'link_failed'
+  if (!signedIn && !back.searchParams.has('error')) back.searchParams.set('error', failure)
+  const redirect = NextResponse.redirect(back, 307)
+  if (signedIn) for (const cookie of response.headers.getSetCookie()) redirect.headers.append('Set-Cookie', cookie)
+  return redirect
+}
 
 const under = (path, prefixes) => prefixes.some((prefix) => path === prefix || path.startsWith(prefix))
 
@@ -81,8 +119,11 @@ export async function proxy(request) {
     return NextResponse.redirect(url, 308)
   }
 
+  const verifier = url.searchParams.get(VERIFIER_PARAM)
+  if (verifier?.startsWith(EMAILED_LINK_VERIFIER)) return exchangeEmailedLink(request, url)
+
   const hasChallenge = CHALLENGE_COOKIES.some((name) => request.cookies.has(name))
-  if (url.searchParams.has(VERIFIER_PARAM) && hasChallenge) {
+  if (verifier && hasChallenge) {
     const exchanged = await neonMiddleware(request)
     // Only the swap's own redirect (same path, verifier removed); anything else carries on below.
     const location = exchanged.headers.get('location')

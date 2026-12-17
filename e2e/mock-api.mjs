@@ -15,7 +15,8 @@
  * - GET /neon-auth/token: Neon's "JWT for this session": `{ token }` (plus a refreshed
  *   Set-Cookie when `__Secure-neon-auth.e2e_refresh=1` is sent too); without a session, 401.
  * - GET /neon-auth/get-session: the session, or the swap of a session verifier on the way back
- *   from an emailed link or Google (`?neon_auth_session_verifier=good`; any other value is spent).
+ *   from an emailed link (`ml-good`, no challenge cookie needed) or Google (`good`, with the
+ *   challenge cookie); any other value is spent.
  * - POST /neon-auth/sign-out, /revoke-sessions, /update-user: Neon's answers (sign-out clears
  *   the session cookie). Each body is recorded for /e2e/calls too.
  * - /api/*: like Go, an unsafe method (PUT, POST, PATCH, DELETE) without this site's `Origin`
@@ -192,9 +193,19 @@ const server = http.createServer(async (request, response) => {
   }
 
   if (request.method === 'GET' && pathname === '/neon-auth/get-session') {
-    // Back from an emailed link or Google: `good` is swapped for the session, `used` is spent.
+    // Back from an emailed link or Google: `good` / `ml-good` are swapped for the session, any
+    // other value is spent. Like Neon: an emailed link's verifier (`ml-…`) stands on its own, while
+    // a Google one also needs the challenge cookie set when sign-in started. Neon reads the
+    // request's Origin as the site; one from elsewhere (a mail client's Referer) gets no session.
     const verifier = searchParams.get('neon_auth_session_verifier')
-    if (verifier === 'good') {
+    const emailed = verifier?.startsWith('ml-')
+    if (verifier && !emailed && !/(^|;\s*)__Secure-neon-auth\.session_challeng[ea]=/.test(request.headers.cookie || '')) {
+      return send(response, 400, { code: 'SESSION_CHALLENGE_COOKIE_NOT_FOUND', message: 'Session challenge cookie not found' })
+    }
+    if (verifier && request.headers.origin && !ALLOWED_ORIGINS.includes(request.headers.origin)) {
+      return send(response, 403, { code: 'INVALID_ORIGIN', message: 'Invalid origin' })
+    }
+    if (verifier === 'good' || verifier === 'ml-good') {
       response.setHeader('Set-Cookie', `${NEON_SESSION_COOKIE}=${SESSION}; Path=/; HttpOnly; Secure; SameSite=Lax`)
       return send(response, 200, NEON_SESSION)
     }
