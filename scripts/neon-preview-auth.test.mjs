@@ -7,6 +7,7 @@ import {
   webhookConfigFor,
   redact,
   isProductionBranch,
+  isPerPreviewBranch,
   sameWebhookConfig,
   run,
 } from './neon-preview-auth.mjs'
@@ -87,7 +88,7 @@ test('sameWebhookConfig ignores event order', () => {
 function fakeNeon(overrides = {}) {
   const calls = []
   const state = {
-    branch: { id: 'br-preview-1', default: false, primary: false },
+    branch: { id: 'br-preview-1', name: 'preview/my-branch', parent_id: 'br-main', default: false, primary: false },
     domains: [{ domain: 'https://other.vercel.app', auth_provider: 'better_auth' }],
     emailPassword: { enabled: true },
     plugins: { magic_link: { enabled: false } },
@@ -247,4 +248,87 @@ test('run honours NEON_API_URL', async () => {
     logger: logger(),
   })
   assert.ok(seen[0].startsWith('https://neon.fake/api/v2/projects/proj-1/endpoints/'))
+})
+
+test('isPerPreviewBranch needs a preview/ name and a parent', () => {
+  assert.equal(isPerPreviewBranch({ name: 'preview/x', parent_id: 'br-main' }), true)
+  assert.equal(isPerPreviewBranch({ name: 'dev', parent_id: 'br-main' }), false)
+  assert.equal(isPerPreviewBranch({ name: 'preview/x', parent_id: '' }), false)
+  assert.equal(isPerPreviewBranch({ name: 'preview/x' }), false)
+  assert.equal(isPerPreviewBranch(undefined), false)
+})
+
+test('run skips a branch that is not a per-preview branch', async () => {
+  for (const branch of [
+    { id: 'br-preview-1', name: 'dev', parent_id: 'br-main' },
+    { id: 'br-preview-1', name: 'preview/x', parent_id: null },
+  ]) {
+    const neon = fakeNeon({ branch })
+    const out = logger()
+    await run({ env: ENV, fetch: neon.fetch, logger: out })
+    assert.deepEqual(mutations(neon.calls), [])
+    assert.ok(out.lines.some(([lvl, m]) => lvl === 'warn' && m.includes('not a per-preview branch; skipping')))
+  }
+})
+
+test('run makes no changes when the branch GET fails or is empty', async () => {
+  const B = '/projects/proj-1/branches/br-preview-1'
+  for (const answer of [[500, { message: 'boom' }], [200, {}]]) {
+    const neon = fakeNeon({ routes: { [`GET ${B}`]: () => answer } })
+    const out = logger()
+    await run({ env: ENV, fetch: neon.fetch, logger: out })
+    assert.deepEqual(mutations(neon.calls), [], String(answer[0]))
+    assert.ok(out.lines.some(([lvl]) => lvl === 'warn'))
+  }
+})
+
+test('run makes no changes when the endpoint has no branch_id', async () => {
+  const neon = fakeNeon({ routes: { 'GET /projects/proj-1/endpoints/ep-cool-river-a1b2c3d4': () => [200, { endpoint: {} }] } })
+  const out = logger()
+  await run({ env: ENV, fetch: neon.fetch, logger: out })
+  assert.deepEqual(mutations(neon.calls), [])
+  assert.ok(out.lines.some(([lvl, m]) => lvl === 'warn' && m.includes('branch_id')))
+})
+
+test('run reads domains given as a bare array', async () => {
+  const B = '/projects/proj-1/branches/br-preview-1'
+  const domains = [{ domain: 'https://my-branch-proj.vercel.app', auth_provider: 'better_auth' }]
+  const neon = fakeNeon({ routes: { [`GET ${B}/auth/domains`]: () => [200, domains] } })
+  await run({ env: ENV, fetch: neon.fetch, logger: logger() })
+  assert.ok(!neon.calls.some((c) => c.method === 'POST'), 'added a domain that was already trusted')
+  assert.ok(neon.calls.some((c) => c.method === 'PUT' && c.path === `${B}/auth/webhooks`), 'stopped before the webhook')
+})
+
+test('run stops with a warning when a request stalls', async () => {
+  const calls = []
+  const stalled = (url, init) => {
+    calls.push(url)
+    // AbortSignal.timeout's timer doesn't hold the event loop open (a real socket would), so hold it here.
+    const keepAlive = setTimeout(() => {}, 60_000)
+    return new Promise((_, reject) => {
+      init.signal.addEventListener('abort', () => {
+        clearTimeout(keepAlive)
+        reject(init.signal.reason)
+      })
+    })
+  }
+  const out = logger()
+  await run({ env: ENV, fetch: stalled, logger: out, timeoutMs: 20 })
+  assert.equal(calls.length, 1)
+  assert.ok(out.lines.some(([lvl, m]) => lvl === 'warn' && /no answer within 20 ms/.test(m)))
+})
+
+test('run logs one line saying whether it acts', async () => {
+  const out = logger()
+  await run({ env: { VERCEL_ENV: 'production' }, fetch: async () => assert.fail('fetched'), logger: out })
+  assert.deepEqual(out.lines, [['log', '[neon-preview-auth] VERCEL_ENV=production: not a preview, nothing to do.']])
+})
+
+test('redact runs before truncation of an error body', async () => {
+  const long = 'x'.repeat(290) + KEY
+  const neon = fakeNeon({ routes: { 'GET /projects/proj-1/endpoints/ep-cool-river-a1b2c3d4': () => [500, long] } })
+  const out = logger()
+  await run({ env: ENV, fetch: neon.fetch, logger: out })
+  const all = out.lines.map(([, m]) => m).join('\n')
+  assert.ok(!all.includes(KEY.slice(0, 10)), 'a truncated key prefix leaked')
 })

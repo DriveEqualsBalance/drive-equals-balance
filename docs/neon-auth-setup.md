@@ -163,7 +163,7 @@ Every preview deployment's web build runs `scripts/neon-preview-auth.mjs` before
 - email and password off, magic link on (previews copy production's settings when branched; this is a second check);
 - the webhook: `https://<VERCEL_BRANCH_URL>/api/webhooks/neon`, timeout 10 seconds, event `send.magic_link`, plus `user.before_create` when `SIGNUP_MODE=invite`.
 
-It reads each setting first and changes only what differs, so rebuilding is safe. It refuses to touch the project's default (production) branch. It never fails the build: a missing variable or a Neon error prints a warning starting `[neon-preview-auth] warning:` in the build log, and the preview still deploys (sign-in on it may then not work). It never prints the API key or the bypass secret.
+It reads each setting first and changes only what differs, so rebuilding is safe. It changes only a per-preview branch: one whose name starts with `preview/` (how the Neon–Vercel integration names them) and that has a parent branch. It refuses the project's default (production) branch, and it skips any other branch, such as `dev`, with the warning "not a per-preview branch; skipping" (for example if a preview's `NEON_AUTH_BASE_URL` points at a shared branch). Each Neon request gives up after 10 seconds, so a slow Neon API can't hold the build. It never fails the build: a missing variable, a Neon error or a timeout prints a warning starting `[neon-preview-auth] warning:` in the build log, and the preview still deploys (sign-in on it may then not work). It never prints the API key or the bypass secret.
 
 **Deployment Protection.** Previews are behind Vercel Authentication, which would block Neon's webhook calls, and Neon's webhooks can't send custom headers. So the build appends Vercel's bypass token to the webhook URL as `?x-vercel-protection-bypass=…`. To allow that:
 
@@ -171,7 +171,7 @@ It reads each setting first and changes only what differs, so rebuilding is safe
 2. Under **Protection Bypass for Automation**, create a secret (Vercel then exposes it to builds as `VERCEL_AUTOMATION_BYPASS_SECRET`; check **Automatically expose System Environment Variables** is on under **Settings**, **Environment Variables**). Don't copy it anywhere.
 3. Redeploy the preview.
 
-Without it the build warns, leaves `send.magic_link` unsubscribed on that preview, and Neon sends its own unbranded sign-in emails there. Branded emails are then checked on production. The secret ends up in the webhook URL stored on the preview's Neon branch (visible in the Neon console) and possibly in Vercel's request logs; anyone with it can open your previews, so if it leaks, regenerate it on the same page and redeploy.
+Without it the build warns, leaves `send.magic_link` unsubscribed on that preview, and Neon sends its own unbranded sign-in emails there. Branded emails are then checked on production. Invite mode on previews needs the bypass secret, or new sign-ups are refused. The secret ends up in the webhook URL stored on the preview's Neon branch (visible in the Neon console) and possibly in Vercel's request logs; anyone with it can open your previews, so if it leaks, regenerate it on the same page and redeploy.
 
 **Production checklist** (nothing here is automated):
 
@@ -181,7 +181,7 @@ Without it the build warns, leaves `send.magic_link` unsubscribed on that previe
 - `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET` (32+ characters) for web; `NEON_AUTH_BASE_URL`, `DATABASE_URL`, `SIGNUP_MODE`, `MAIL_MODE=resend`, `MAIL_FROM`, `RESEND_API_KEY`, `CRON_SECRET` (and the rest of `backend/README.md`'s table) for api.
 - Deployment Protection's **Protection Bypass for Automation** on, for previews.
 
-**You're done when** a preview build's log shows `[neon-preview-auth]` lines with no warning, and signing in on that git branch's branch URL sends a branded email.
+**You're done when** a preview build's log shows `[neon-preview-auth] VERCEL_ENV=preview` and the lines after it with no warning, and signing in on that git branch's branch URL sends a branded email.
 
 ---
 

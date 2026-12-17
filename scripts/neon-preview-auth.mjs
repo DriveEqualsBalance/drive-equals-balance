@@ -5,7 +5,9 @@
  * before `next build`. Idempotent: it reads each setting first and changes only what differs.
  *
  *   1. Find the Neon branch from the ep-… endpoint id in NEON_AUTH_BASE_URL's host.
- *   2. Refuse the project's default/primary (production) branch.
+ *   2. Refuse the project's default/primary (production) branch, and any branch that isn't a
+ *      per-preview branch (name starting preview/, as the Neon–Vercel integration names them, with
+ *      a parent), so a shared branch such as dev is never touched.
  *   3. Trust https://$VERCEL_BRANCH_URL.
  *   4. Email and password off, magic link on (previews inherit production's settings; this is a
  *      second line of defence).
@@ -17,12 +19,14 @@
  * It never fails the build: any missing variable or API error is a warning, and it exits 0.
  * It never prints NEON_API_KEY or the bypass secret. Setup: docs/neon-auth-setup.md, section 9.
  */
+import { realpathSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 const DEFAULT_API = 'https://console.neon.tech/api/v2'
 const BYPASS_PARAM = 'x-vercel-protection-bypass'
 const WEBHOOK_PATH = '/api/webhooks/neon'
 const TIMEOUT_SECONDS = 10
+const REQUEST_TIMEOUT_MS = 10_000
 const PREFIX = '[neon-preview-auth]'
 
 /** The ep-… endpoint id that starts NEON_AUTH_BASE_URL's host, or null. */
@@ -74,6 +78,16 @@ export function isProductionBranch(branch) {
   return branch.default === true || branch.primary === true
 }
 
+/** True only for a per-preview branch made by the Neon–Vercel integration: preview/… with a parent. */
+export function isPerPreviewBranch(branch) {
+  return (
+    typeof branch?.name === 'string' &&
+    branch.name.startsWith('preview/') &&
+    typeof branch.parent_id === 'string' &&
+    branch.parent_id !== ''
+  )
+}
+
 export function sameWebhookConfig(want, have) {
   if (!have) return false
   const sorted = (a) => [...(a || [])].sort().join(',')
@@ -101,8 +115,10 @@ class NeonError extends Error {}
  * Does the work. `fetch` and `logger` ({log, warn}) are injected so tests use fakes.
  * Resolves in every case; it never throws.
  */
-export async function run({ env, fetch, logger = console }) {
-  if (env.VERCEL_ENV !== 'preview') return
+export async function run({ env, fetch, logger = console, timeoutMs = REQUEST_TIMEOUT_MS }) {
+  const preview = env.VERCEL_ENV === 'preview'
+  logger.log(`${PREFIX} VERCEL_ENV=${env.VERCEL_ENV || '(unset)'}: ${preview ? 'configuring this preview’s Neon Auth.' : 'not a preview, nothing to do.'}`)
+  if (!preview) return
 
   const secrets = [env.NEON_API_KEY, env.VERCEL_AUTOMATION_BYPASS_SECRET]
   const log = (m) => logger.log(`${PREFIX} ${redact(m, secrets)}`)
@@ -119,6 +135,7 @@ export async function run({ env, fetch, logger = console }) {
   const call = async (method, path, body) => {
     const res = await fetch(api + path, {
       method,
+      signal: AbortSignal.timeout(timeoutMs),
       headers: {
         Authorization: `Bearer ${env.NEON_API_KEY}`,
         Accept: 'application/json',
@@ -129,7 +146,7 @@ export async function run({ env, fetch, logger = console }) {
     if (!res.ok) {
       let detail = ''
       try {
-        detail = (await res.text()).slice(0, 300)
+        detail = redact(await res.text(), secrets).slice(0, 300)
       } catch {}
       throw new NeonError(`${method} ${path} answered ${res.status}${detail ? `: ${detail}` : ''}`)
     }
@@ -149,6 +166,9 @@ export async function run({ env, fetch, logger = console }) {
     const branch = (await call('GET', b))?.branch
     if (isProductionBranch(branch)) {
       return warn(`branch ${branchId} is the project's default (production) branch, or its flags are unknown; refusing to change it from a preview build.`)
+    }
+    if (!isPerPreviewBranch(branch)) {
+      return warn(`branch ${branchId} (name preview/… with a parent required): not a per-preview branch; skipping.`)
     }
 
     const domain = trustedDomainFor(env.VERCEL_BRANCH_URL)
@@ -181,7 +201,7 @@ export async function run({ env, fetch, logger = console }) {
     if (!env.VERCEL_AUTOMATION_BYPASS_SECRET) {
       logger.warn(
         `${PREFIX} warning: VERCEL_AUTOMATION_BYPASS_SECRET is not set (Protection Bypass for Automation is off), so Neon can't reach this preview's webhook: send.magic_link stays unsubscribed and Neon sends its own sign-in emails.` +
-          (env.SIGNUP_MODE === 'invite' ? ' user.before_create is still subscribed (invite mode), but Deployment Protection will block that call too, so new sign-ups here may fail.' : ''),
+          (env.SIGNUP_MODE === 'invite' ? ' Invite mode on previews needs the bypass secret, or new sign-ups are refused (user.before_create is subscribed but Deployment Protection blocks it).' : ''),
       )
     }
     if (sameWebhookConfig(want, await call('GET', `${b}/auth/webhooks`))) {
@@ -191,11 +211,23 @@ export async function run({ env, fetch, logger = console }) {
       log(`webhook set: ${want.enabled ? `${want.webhook_url} [${want.enabled_events.join(', ')}]` : 'off'}.`)
     }
   } catch (err) {
-    warn(err instanceof NeonError ? `Neon API: ${err.message}.` : `request failed: ${err?.message || err}.`)
+    if (err?.name === 'TimeoutError' || err?.name === 'AbortError') {
+      warn(`a Neon API request got no answer within ${timeoutMs} ms; stopped.`)
+    } else {
+      warn(err instanceof NeonError ? `Neon API: ${err.message}.` : `request failed: ${err?.message || err}.`)
+    }
   }
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+function isMain() {
+  try {
+    return Boolean(process.argv[1]) && realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1])
+  } catch {
+    return false
+  }
+}
+
+if (isMain()) {
   run({ env: process.env, fetch: globalThis.fetch, logger: console })
     .catch((err) => console.warn(`${PREFIX} warning: ${redact(err?.message || err, [process.env.NEON_API_KEY, process.env.VERCEL_AUTOMATION_BYPASS_SECRET])}`))
     .finally(() => process.exit(0))
