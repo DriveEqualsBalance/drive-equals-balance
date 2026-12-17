@@ -134,7 +134,7 @@ func (s *Server) deleteOrphans(ctx context.Context, now time.Time) (int, error) 
 	err := s.withTx(ctx, func(tx *ent.Tx) error {
 		// (Hand-written SQL: neon_auth is not in the ent schema.)
 		rows, err := tx.QueryContext(ctx, `SELECT m.id FROM "member" m
-			WHERE m.created_at <= $1 AND NOT EXISTS (SELECT 1 FROM neon_auth."user" u WHERE u.id = m.id)
+			WHERE m.created_at <= $1 AND NOT EXISTS (SELECT 1 FROM neon_auth."user" u WHERE u.id::text = m.id)
 			FOR UPDATE OF m SKIP LOCKED`, now.Add(-orphanGrace))
 		if err != nil {
 			return err

@@ -26,8 +26,10 @@ type neonUser struct {
 // neonUser loads a Neon Auth user by id; nil if there is none (never signed up, or deleted). It,
 // neonUserExistsByEmail and Cleanup's orphan query are the only reads of the neon_auth schema;
 // nothing writes to it. (Hand-written SQL: the table is not ours, so it is not in the ent schema.)
+// Neon's ids are uuid but ours are text, so every comparison is on id::text: a sub that is not a
+// uuid then matches nothing (no such user) instead of failing the query.
 func (s *Server) neonUser(ctx context.Context, id string) (*neonUser, error) {
-	rows, err := s.ent.QueryContext(ctx, `SELECT id, email, name, "emailVerified" FROM neon_auth."user" WHERE id = $1`, id)
+	rows, err := s.ent.QueryContext(ctx, `SELECT id::text, email, name, "emailVerified" FROM neon_auth."user" WHERE id::text = $1`, id)
 	if err != nil {
 		return nil, err
 	}

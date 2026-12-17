@@ -67,7 +67,7 @@ func migrateTemplate(ctx context.Context) error {
 	}
 	defer client.Close() // no connection may stay open: CREATE DATABASE … TEMPLATE needs it idle
 	// The stand-in for Neon Auth's schema, created before our migrations as on a real Neon branch
-	// (Neon owns it; our migrations never touch it). Columns as Better Auth names them.
+	// (Neon owns it; our migrations never touch it). Columns as Better Auth names them, and ids are uuid as on real Neon.
 	if _, err := conn.ExecContext(ctx, neonAuthStandIn); err != nil {
 		return fmt.Errorf("neon_auth stand-in: %w", err)
 	}
@@ -77,15 +77,15 @@ func migrateTemplate(ctx context.Context) error {
 
 const neonAuthStandIn = `CREATE SCHEMA neon_auth;
 CREATE TABLE neon_auth."user" (
-	id text PRIMARY KEY,
+	id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
 	email text NOT NULL,
 	name text,
 	"emailVerified" boolean NOT NULL DEFAULT false,
 	"createdAt" timestamptz NOT NULL DEFAULT now()
 );
 CREATE TABLE neon_auth.session (
-	id text PRIMARY KEY,
-	"userId" text NOT NULL REFERENCES neon_auth."user" (id) ON DELETE CASCADE,
+	id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+	"userId" uuid NOT NULL REFERENCES neon_auth."user" (id) ON DELETE CASCADE,
 	"createdAt" timestamptz NOT NULL DEFAULT now()
 );`
 

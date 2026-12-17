@@ -105,7 +105,7 @@ func TestNeonUserLookup(t *testing.T) {
 	if u == nil || u.ID != id || u.Email != "Rider@Example.com" || u.Name == nil || *u.Name != "Sam Rider" || !u.EmailVerified {
 		t.Fatalf("neonUser = %+v", u)
 	}
-	if u, err := h.s.neonUser(context.Background(), "neon-unknown"); u != nil || err != nil {
+	if u, err := h.s.neonUser(context.Background(), "00000000-0000-4000-8000-0000000000aa"); u != nil || err != nil {
 		t.Fatalf("unknown id = %+v, %v; want nil, nil", u, err)
 	}
 	// No name is a nil Name, not "".
@@ -127,8 +127,8 @@ func TestSessionRoutesNeedANeonUser(t *testing.T) {
 	h.expect(h.do("DELETE", "/api/account/data", s, nil), 204, "")
 	h.exec(`DELETE FROM neon_auth."user" WHERE id = $1`, uid)
 
-	ghost := h.token("neon-never-existed")
-	for name, c := range map[string]struct{ id, tok string }{"deleted": {uid, s}, "never existed": {"neon-never-existed", ghost}} {
+	ghost := h.token("00000000-0000-4000-8000-0000000000bb")
+	for name, c := range map[string]struct{ id, tok string }{"deleted": {uid, s}, "never existed": {"00000000-0000-4000-8000-0000000000bb", ghost}} {
 		h.expect(h.do("GET", "/api/content", c.tok, nil), 401, "unauthenticated")
 		h.expect(h.do("PUT", "/api/progress/roundabouts-101", c.tok, map[string]any{"completed": true}), 401, "unauthenticated")
 		if m, e, a := h.memberCounts(c.id); m+e+a != 0 {
@@ -166,4 +166,28 @@ func TestNeonTokenWithoutSessionID(t *testing.T) {
 	h.expect(h.do("GET", "/api/content", tok, nil), 200, "")
 	h.expect(h.do("GET", "/api/content/roundabouts-101", tok, nil), 200, "")
 	h.expect(h.do("PUT", "/api/progress/roundabouts-101", tok, map[string]any{"completed": true}), 200, "")
+}
+
+// Neon's ids are uuid. A token whose sub is not one (another issuer's, a bug) is a user that does
+// not exist: the signed-out answers, never a 500, and nothing is created.
+func TestTokenSubNotAUUIDIsNoUser(t *testing.T) {
+	h := newHarness(t)
+	tok := h.token("not-a-uuid")
+	me := h.do("GET", "/api/me", tok, nil)
+	h.expect(me, 200, "")
+	if me.body["user"] != nil {
+		t.Fatalf("me %s", me.Body)
+	}
+	h.expect(h.do("GET", "/api/content", tok, nil), 401, "unauthenticated")
+	h.expect(h.do("PUT", "/api/progress/roundabouts-101", tok, map[string]any{"completed": true}), 401, "unauthenticated")
+	h.expect(h.do("DELETE", "/api/account/data", tok, nil), 204, "") // already gone: idempotent
+	if n := h.count(`SELECT COUNT(*) FROM member`); n != 0 {
+		t.Fatalf("%d member rows for a non-uuid sub", n)
+	}
+	if u, err := h.s.neonUser(context.Background(), "not-a-uuid"); u != nil || err != nil {
+		t.Fatalf("neonUser = %v, %v; want nil, nil", u, err)
+	}
+	if ok, err := h.s.signedInRecently(context.Background(), "not-a-uuid"); ok || err != nil {
+		t.Fatalf("signedInRecently = %v, %v; want false, nil", ok, err)
+	}
 }

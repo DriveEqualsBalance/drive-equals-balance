@@ -13,6 +13,7 @@ import (
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/mail"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/neonauth"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/neonauth/neonauthtest"
+	"github.com/google/uuid"
 )
 
 func bodyFor(rt api.Route) any {
@@ -152,7 +153,7 @@ func TestMe(t *testing.T) {
 	me := h.do("GET", "/api/me", s, nil)
 	h.expect(me, 200, "")
 	u := me.body["user"].(map[string]any)
-	if u["email"] != "Rider@Example.com" || u["emailVerified"] != true || !strings.HasPrefix(u["id"].(string), "neon-") ||
+	if u["email"] != "Rider@Example.com" || u["emailVerified"] != true || uuid.Validate(u["id"].(string)) != nil ||
 		u["name"] != "Sam Rider" || u["createdAt"] != api.Time(h.clock.Now()) || fmt.Sprint(me.body["tiers"]) != "[member]" {
 		t.Fatalf("me %s", me.Body)
 	}
@@ -171,7 +172,7 @@ func TestFirstRequestMakesTheMember(t *testing.T) {
 	h := newHarness(t)
 
 	// Not in neon_auth (deleted there, say): /api/me is null and creates nothing.
-	ghost := h.token("neon-ghost")
+	ghost := h.token("00000000-0000-4000-8000-0000000000cc")
 	me := h.do("GET", "/api/me", ghost, nil)
 	h.expect(me, 200, "")
 	if me.body["user"] != nil {

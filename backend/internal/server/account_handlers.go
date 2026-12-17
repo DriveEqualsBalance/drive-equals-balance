@@ -209,7 +209,7 @@ func (s *Server) deleteOurData(ctx context.Context, userID, email string) error 
 // signedInRecently reports whether the user's newest Neon Auth session was created at most
 // recentSignIn ago (plain SQL: Neon owns neon_auth; Go only reads it).
 func (s *Server) signedInRecently(ctx context.Context, userID string) (bool, error) {
-	rows, err := s.ent.QueryContext(ctx, `SELECT max("createdAt") FROM neon_auth.session WHERE "userId" = $1`, userID)
+	rows, err := s.ent.QueryContext(ctx, `SELECT max("createdAt") FROM neon_auth.session WHERE "userId"::text = $1`, userID)
 	if err != nil {
 		return false, err
 	}

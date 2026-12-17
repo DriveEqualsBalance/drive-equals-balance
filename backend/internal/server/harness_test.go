@@ -2,9 +2,9 @@ package server
 
 import (
 	"context"
-	"crypto/rand"
 	"database/sql"
 	"encoding/json"
+	"github.com/google/uuid"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -178,7 +178,7 @@ func (h *harness) token(userID string) string {
 // that on the first verified request.
 func (h *harness) neonUser(t *testing.T, email string) string {
 	t.Helper()
-	id := "neon-" + strings.ToLower(rand.Text()[:12])
+	id := newUUID()
 	if _, err := h.pool.Exec(`INSERT INTO neon_auth."user" (id, email, "emailVerified", "createdAt") VALUES ($1, $2, true, $3)`,
 		id, email, h.clock.Now()); err != nil {
 		t.Fatal(err)
@@ -187,11 +187,14 @@ func (h *harness) neonUser(t *testing.T, email string) string {
 	return id
 }
 
+// newUUID is a random uuid string: Neon's user and session ids are uuid.
+func newUUID() string { return uuid.NewString() }
+
 // signIn adds a Neon Auth session for the user, created now (the harness clock).
 func (h *harness) signIn(t *testing.T, userID string) {
 	t.Helper()
 	if _, err := h.pool.Exec(`INSERT INTO neon_auth.session (id, "userId", "createdAt") VALUES ($1, $2, $3)`,
-		"sess-"+strings.ToLower(rand.Text()[:12]), userID, h.clock.Now()); err != nil {
+		newUUID(), userID, h.clock.Now()); err != nil {
 		t.Fatal(err)
 	}
 }
