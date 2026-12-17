@@ -1,6 +1,6 @@
 # Neon Auth setup guide
 
-You do this part yourself, in Vercel, Neon, Google Cloud, Resend and the Vercel Firewall. Nothing here is automated. The build tasks that need a real Neon branch or Google client wait for sections 1 to 4. Work through the sections in order.
+You do this part yourself, in Vercel, Neon, Google Cloud, Resend and the Vercel Firewall. The only automated part is the preview branches' Auth settings, which a preview build sets itself (section 9). The build tasks that need a real Neon branch or Google client wait for sections 1 to 4. Work through the sections in order.
 
 Console wording below follows Neon's docs as of 2026-12-14 (<https://neon.com/docs/auth/overview>, `/guides/setup-oauth`, `/guides/webhooks`, `/production-checklist`, `/branching-authentication`). Neon changes its console often. Where the docs don't name a button, this guide describes the setting instead. If a label differs from what you see, go by the description.
 
@@ -11,14 +11,17 @@ Console wording below follows Neon's docs as of 2026-12-14 (<https://neon.com/do
 | Where | Variable | What it is |
 |---|---|---|
 | web (Next.js) | `NEON_AUTH_BASE_URL` | The branch's Auth URL. |
-| web (Next.js) | `NEON_AUTH_COOKIE_SECRET` | A long random string that signs the session cookie. Required by `@neon/auth`'s Next.js guide. Generate one yourself (for example `openssl rand -base64 32`); use a different one per environment. |
+| web (Next.js) | `NEON_AUTH_COOKIE_SECRET` | A long random string (at least 32 characters) that signs the session cookie. Required by `@neon/auth`'s Next.js guide, at build time as well as at runtime. Generate one yourself (for example `openssl rand -base64 32`); use a different one per environment. Secret. |
+| web (Next.js), previews only | `NEON_API_KEY`, `NEON_PROJECT_ID`, `SIGNUP_MODE` | Read by the preview build's `scripts/neon-preview-auth.mjs` (section 9). The same project-level variables the api uses, so nothing extra to add if they are set for both services. |
+| web (Next.js), previews only | `VERCEL_AUTOMATION_BYPASS_SECRET` | Set by Vercel itself when **Protection Bypass for Automation** is on (section 9). You don't add it. Secret. |
 | api (Go) | `NEON_AUTH_BASE_URL` | Same value as the web service for that branch. Go uses it to find the signing keys and to check tokens. |
-| api (Go) | `DATABASE_URL` | Pooled Postgres connection string for the same Neon branch. |
+| api (Go) | `DATABASE_URL` | Pooled Postgres connection string for the same Neon branch. The build's `go run . migrate` uses it too (Go doesn't read `DATABASE_URL_UNPOOLED`). |
 | api (Go) | `RESEND_API_KEY` | Sending-only Resend key (already used by the API). |
 | api (Go) | `NEON_API_KEY` | A **project-scoped** Neon API key. Go uses it only to delete a member's Neon user when they delete their account. Secret. Section 8. |
 | api (Go) | `NEON_PROJECT_ID` | The Neon project id (not secret). Section 8. |
 | api (Go) | `SIGNUP_MODE` | `open` or `invite` (already used by the API). |
-| api (Go) | `MAIL_MODE`, `MAIL_FROM` | Already used by the API today for Resend (see `backend/README.md`). Unchanged. |
+| api (Go) | `MAIL_MODE`, `MAIL_FROM` | `MAIL_MODE=resend` outside development, and the From address on your Resend domain (see `backend/README.md`). Unchanged. |
+| api (Go) | `CRON_SECRET` | 16+ random characters; Vercel's hourly schedule sends it to the cleanup route. Already used. Secret. |
 | Vercel (set by the Neon integration) | `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Pooled and direct connection strings. |
 
 Local files, both git-ignored (the repo's `.gitignore` has `*.local`, which covers them):
@@ -66,7 +69,7 @@ Repeat on the production branch and on the `dev` branch (Neon's auth settings ar
    - `dev` branch: add `http://localhost:3000`.
    - Production branch: add your production domain, for example `https://www.example.com` (use your real one, with `https://`). Don't add localhost here. On production also turn off **Allow Localhost** if you see that setting.
    - Neon's docs say a branch's trusted domains and redirect URLs are set in that branch's Auth configuration and point to Neon's API for adding one. If you don't see a trusted-domains field in the console, say so and we'll add it through Neon's API instead.
-5. Preview branches: Vercel previews use their own `*.vercel.app` addresses, not a custom domain. Neon can't trust a wildcard like `*.vercel.app`. So each preview Neon branch must trust exactly that git branch's **branch URL** (Vercel's `VERCEL_BRANCH_URL`, stable for the life of the git branch, for example `my-branch-yourproject.vercel.app`; it is not the per-commit URL). A later task may add this automatically; until then, for each preview you want to sign in on, add that branch URL as a trusted domain on its Neon branch by hand. Sign-in on a per-commit preview URL will show Neon's untrusted-origin error; that is expected.
+5. Preview branches: Vercel previews use their own `*.vercel.app` addresses, not a custom domain. Neon can't trust a wildcard like `*.vercel.app`. So each preview Neon branch must trust exactly that git branch's **branch URL** (Vercel's `VERCEL_BRANCH_URL`, stable for the life of the git branch, for example `my-branch-yourproject.vercel.app`; it is not the per-commit URL). The preview build adds it for you (section 9). Sign-in on a per-commit preview URL will show Neon's untrusted-origin error; that is expected.
 
 **You're done when** each of production and `dev` shows magic link and Google as the only sign-in methods, email and password is off, and the trusted domain list on `dev` is `http://localhost:3000` and on production is your production domain only.
 
@@ -96,28 +99,28 @@ The API already sends mail through Resend (`backend/internal/mail/resend.go`), f
 
 **You're done when** Resend shows your sending domain as Verified.
 
-## 6. Webhooks (production and each preview branch, not dev)
+## 6. Webhooks (production; previews are automatic; not dev)
 
 Neon calls the Go API to send the sign-in email (so it goes out branded through Resend instead of Neon's template). The `dev` branch skips this: Neon can't reach localhost, so dev uses Neon's built-in emails.
 
-For production, and again for each preview Neon branch you want branded emails on:
+On the production branch (preview branches get theirs from the preview build, section 9):
 
 1. In the Neon console choose the branch, then **Settings**, then **Better Auth**, then **Webhooks**.
 2. Turn on webhook delivery.
-3. **Webhook URL**: `https://<host>/api/webhooks/neon`, where `<host>` is your production domain, or for a preview that git branch's branch URL (the same one you trusted in section 3). It must be `https` with a real domain name. Neon rejects IP addresses, localhost and `neon.com` hosts, and it doesn't follow redirects, so give the final address (the path above, with no trailing slash).
+3. **Webhook URL**: `https://<your production domain>/api/webhooks/neon`. It must be `https` with a real domain name. Neon rejects IP addresses, localhost and `neon.com` hosts, and it doesn't follow redirects, so give the final address (the path above, with no trailing slash).
 4. Events to tick:
    - `send.magic_link` always.
    - `user.before_create` only if `SIGNUP_MODE=invite` for that environment. With `open`, leave it off.
-5. Leave the per-attempt timeout at its default (5 seconds) unless the build tells you otherwise.
+5. Set the per-attempt timeout to **10 seconds** (the most Neon allows; sending through Resend can take a few seconds).
 6. Click **Save**.
 
 Good to know:
 
 - Neon retries failed deliveries up to 3 times immediately, with the same event id; the API sends only one email per event.
 - If delivery fails, the member sees an error saying the email couldn't be sent, and nobody else is told. Neon has no test button, no event log and no redelivery, so you check it by really signing in.
-- On previews, Vercel Deployment Protection can block Neon's calls. The build will check how to get around that; if a preview webhook returns an authentication page, that is why.
+- Production isn't behind Deployment Protection, so its webhook needs no bypass. Previews are (section 9).
 
-**You're done when** production shows webhooks on with the URL `https://<your production domain>/api/webhooks/neon` and the right events saved, and the same is true for each preview you plan to test (the preview ones can wait until the build has checked previews).
+**You're done when** production shows webhooks on with the URL `https://<your production domain>/api/webhooks/neon`, the right events and a 10 second timeout saved.
 
 ## 7. Vercel Firewall rate limit on sending links
 
@@ -136,7 +139,7 @@ Neon doesn't let members delete themselves, so the Go API deletes the Neon user 
 
 1. In the Neon console open your organization's **Settings**, then **API keys**, then **Create new**, and choose a **Project-scoped** key for this project (if your console shows API keys under the project's own settings instead, create it there). Name it after its job, for example `deb-api-account-deletion`. It must be project-scoped, so it can't touch other projects. Copy it once; Neon won't show it again.
 2. On the same project's **Settings**, **General** page, copy the **Project ID**.
-3. In the Vercel dashboard, add both to the project's environment variables for the **api** service, for **Production** and **Preview**:
+3. In the Vercel dashboard, add both to the project's environment variables (project-level, so the api and, for previews, the web build both see them), for **Production** and **Preview**:
    - `NEON_API_KEY`: the key, marked **Sensitive**.
    - `NEON_PROJECT_ID`: the project id (not secret).
    One project-scoped key serves production and every preview, because preview branches are in the same project; Go finds each branch from that environment's `NEON_AUTH_BASE_URL`.
@@ -151,6 +154,34 @@ Good to know:
 - If the key leaks, revoke it on the same **API keys** page, create a new one, and replace `NEON_API_KEY` in Vercel and `backend/.env.local`.
 
 **You're done when** `NEON_API_KEY` (Sensitive) and `NEON_PROJECT_ID` are set for the api service in Production and Preview, both names are in `backend/.env.local`, and the api's startup log no longer says account deletion is disabled.
+
+## 9. Previews (set by the build) and the production checklist
+
+Every preview deployment's web build runs `scripts/neon-preview-auth.mjs` before `next build` (the web service's `buildCommand` in `vercel.json`). It only acts when `VERCEL_ENV=preview`; production and local `npm run build` never run it against Neon. Using `NEON_API_KEY` it sets, on that preview's own Neon branch only (found from the `ep-…` host of `NEON_AUTH_BASE_URL`):
+
+- trusted domain `https://<VERCEL_BRANCH_URL>`;
+- email and password off, magic link on (previews copy production's settings when branched; this is a second check);
+- the webhook: `https://<VERCEL_BRANCH_URL>/api/webhooks/neon`, timeout 10 seconds, event `send.magic_link`, plus `user.before_create` when `SIGNUP_MODE=invite`.
+
+It reads each setting first and changes only what differs, so rebuilding is safe. It refuses to touch the project's default (production) branch. It never fails the build: a missing variable or a Neon error prints a warning starting `[neon-preview-auth] warning:` in the build log, and the preview still deploys (sign-in on it may then not work). It never prints the API key or the bypass secret.
+
+**Deployment Protection.** Previews are behind Vercel Authentication, which would block Neon's webhook calls, and Neon's webhooks can't send custom headers. So the build appends Vercel's bypass token to the webhook URL as `?x-vercel-protection-bypass=…`. To allow that:
+
+1. In the Vercel dashboard open the project, then **Settings**, then **Deployment Protection**.
+2. Under **Protection Bypass for Automation**, create a secret (Vercel then exposes it to builds as `VERCEL_AUTOMATION_BYPASS_SECRET`; check **Automatically expose System Environment Variables** is on under **Settings**, **Environment Variables**). Don't copy it anywhere.
+3. Redeploy the preview.
+
+Without it the build warns, leaves `send.magic_link` unsubscribed on that preview, and Neon sends its own unbranded sign-in emails there. Branded emails are then checked on production. The secret ends up in the webhook URL stored on the preview's Neon branch (visible in the Neon console) and possibly in Vercel's request logs; anyone with it can open your previews, so if it leaks, regenerate it on the same page and redeploy.
+
+**Production checklist** (nothing here is automated):
+
+- Production branch: section 3 done (magic link and Google on, email and password off, trusted domain = your production domain only, **Allow Localhost** off).
+- Production webhook (section 6): `https://<your production domain>/api/webhooks/neon`, timeout 10 seconds, `send.magic_link` (+ `user.before_create` with `SIGNUP_MODE=invite`).
+- `NEON_API_KEY` in Vercel, **Sensitive**, a **project-scoped** key (section 8), plus `NEON_PROJECT_ID`.
+- `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET` (32+ characters) for web; `NEON_AUTH_BASE_URL`, `DATABASE_URL`, `SIGNUP_MODE`, `MAIL_MODE=resend`, `MAIL_FROM`, `RESEND_API_KEY`, `CRON_SECRET` (and the rest of `backend/README.md`'s table) for api.
+- Deployment Protection's **Protection Bypass for Automation** on, for previews.
+
+**You're done when** a preview build's log shows `[neon-preview-auth]` lines with no warning, and signing in on that git branch's branch URL sends a branded email.
 
 ---
 

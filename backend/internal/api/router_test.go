@@ -232,6 +232,11 @@ func TestWebhookOriginExemption(t *testing.T) {
 	if rec := send(h, "POST", "/api/webhooks/neon", "", noOrigin, `{}`); rec.Code != 200 {
 		t.Errorf("webhook without Origin = %d %s, want 200", rec.Code, rec.Body)
 	}
+	// Previews append Vercel's Deployment Protection bypass as a query string (Neon webhooks can't
+	// send headers); the exemption matches method and path, so the route still applies.
+	if rec := send(h, "POST", "/api/webhooks/neon?x-vercel-protection-bypass=abc", "", noOrigin, `{}`); rec.Code != 200 {
+		t.Errorf("webhook with a bypass query string = %d %s, want 200", rec.Code, rec.Body)
+	}
 	big := `{"x":"` + strings.Repeat("a", 40<<10) + `"}`
 	if rec := send(h, "POST", "/api/webhooks/neon", "", noOrigin, big); rec.Code != 200 || gotBody != len(big) {
 		t.Errorf("40 KiB webhook body = %d (read %d of %d), want 200 and all of it", rec.Code, gotBody, len(big))

@@ -76,7 +76,7 @@ Everything comes from the environment, and the development defaults need no setu
 | `MAIL_MODE` | `console` | `console` prints each email as a `[dev-mail]` line (codes and links included). `resend` sends through Resend's API and is required outside development. |
 | `MAIL_FROM` | — | With `resend`: the From address, e.g. `Drive Equals Balance <no-reply@your-domain>`, on a domain verified in Resend. |
 | `RESEND_API_KEY` | — | With `resend`: a **sending-only** API key. A send failure is logged (status and Resend's message, never the key or recipient) and the response doesn't change. |
-| `SIGNUP_MODE` | `open` | `invite` restricts sign-up to the invite list (`go run . invite <email>`). Enforced by the Neon `user.before_create` webhook (not built yet). |
+| `SIGNUP_MODE` | `open` | `invite` restricts sign-up to the invite list (`go run . invite <email>`). Enforced by the Neon `user.before_create` webhook (subscribe it on the branch only in invite mode). |
 | `TRUST_PROXY` | `true` in development | Take the client IP from `X-Forwarded-For`. Turn it on only behind our own proxy. |
 | `SERVER_SECRET` | dev placeholder | Required outside development (32+ bytes). Keys for the mail quota and audit IP hashes are derived from it. |
 
@@ -129,6 +129,9 @@ The repo deploys as one Vercel project with two **Services** (Beta), set in the 
 - **Build:** the `api` build runs `go run . migrate` against that environment's `DATABASE_URL`, then builds the binary. The server refuses to start with a migration pending, so this keeps them in step. The previous deployment keeps serving until the new one is live, so migrations must be additive: add columns and tables, and drop them in a later release.
 - **Cleanup:** the `cleanup` schedule calls `GET /api/internal/cleanup` hourly with `Authorization: Bearer $CRON_SECRET`. That route has its own access rule (`Cron`): no member token opens it, and without the token it answers like an unknown route. Locally, `RunCleanup`'s ticker still runs. Schedules start inactive on previews.
 - **Previews:** with `VERCEL_ENV=preview`, the Origin check also accepts the deployment's own URLs (`VERCEL_URL`, `VERCEL_BRANCH_URL`), and `PUBLIC_ORIGIN` defaults to the branch URL, so email links point at the preview. Production accepts only `PUBLIC_ORIGIN`.
+- **Neon Auth on previews:** the `web` build runs `scripts/neon-preview-auth.mjs` first. On previews only, it sets that Neon branch's trusted domain and webhook (`https://$VERCEL_BRANCH_URL/api/webhooks/neon`, with Vercel's protection-bypass token as a query parameter, since Neon webhooks can't send headers). The webhook route's Origin exemption matches method and path, so the query string doesn't matter, and the request log prints only the path. It never fails the build. See `docs/neon-auth-setup.md` section 9.
+
+The `web` service needs `NEON_AUTH_BASE_URL` and `NEON_AUTH_COOKIE_SECRET` (32+ characters, at build time too); on previews its build also reads `NEON_API_KEY`, `NEON_PROJECT_ID`, `SIGNUP_MODE` and Vercel's `VERCEL_AUTOMATION_BYPASS_SECRET`.
 
 Environment variables for `api`. They're needed at build time too, because the build runs `migrate`, which validates the whole config:
 
@@ -136,14 +139,15 @@ Environment variables for `api`. They're needed at build time too, because the b
 |---|---|---|
 | `APP_ENV` | `production` | `staging` |
 | `PUBLIC_ORIGIN` | `https://www.driveequalsbalance.com` | leave unset (the branch URL) |
-| `DATABASE_URL` | from the Postgres integration, `sslmode=require` | a separate database or branch |
+| `DATABASE_URL` | from the Neon integration (pooled), `sslmode=require`; `migrate` uses it too, `DATABASE_URL_UNPOOLED` isn't read | that preview's Neon branch |
 | `NEON_AUTH_BASE_URL` | the production branch's Auth URL | that preview's branch Auth URL |
 | `NEON_API_KEY`, `NEON_PROJECT_ID` | project-scoped key (sensitive), project id | the same |
 | `SERVER_SECRET` | 32+ random bytes, sensitive | a different value |
 | `CRON_SECRET` | 16+ random characters, sensitive | any value |
 | `MAIL_MODE`, `MAIL_FROM`, `RESEND_API_KEY` | `resend`, your address, a sending key | the same |
+| `SIGNUP_MODE` | `open` or `invite` | the same (the preview build reads it too) |
 | `TRUST_PROXY` | `true` | `true` |
 
 ## Not built yet
 
-Neon webhooks (sign-in link emails, invite-only sign-up), Stream and R2 media (items report `media.available: false`), data export, Stripe and hosting. See the spec.
+Stream and R2 media (items report `media.available: false`), data export, Stripe and hosting. See the spec.

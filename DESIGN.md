@@ -21,7 +21,8 @@ This is the source of truth for how the site looks and is built **today**: the t
 | `/` | `src/app/(site)/page.jsx` | Video hero ("Book a lesson", "Watch free lessons", pause button, social icons). **Project R1 teaser** (`#project-r1`). **My mission** (`#mission`) with an embedded video. **Lessons** (`#lessons`): lede, value bullets, a "Watch all videos on YouTube" button, a featured video, and two horizontal galleries, "More lessons" (4 videos) and "Test routes" (3 videos plus a "Watch more on YouTube" tile). Then **Partner** and the footer. |
 | `/r1-series.html` (rewrite to `/r1-series/`) | `src/app/(site)/r1-series/page.jsx` | Photo hero ("Where to watch", "More free lessons"). **What is Project R1?** (`#overview`) with a fact card. **Collaboration** (`#collab`) with an intro video. **Where to watch** (`#watch`). **Sponsors** (`#sponsors`). Then Partner and the footer. |
 | `/test-plan/` | `src/app/(tools)/test-plan/page.jsx`, `src/components/TestPlanner.jsx` | **Test feedback** tool (beta, `noindex`, no analytics) on a dark page. Pick Mod 1 or Mod 2, optionally add a photo of the DVSA report (previewed locally only), step riding faults and flag S/D per item, add a note, and get a practice plan sorted by severity with drills and a video per item. Saved in `localStorage`. |
-| `/signup/`, `/login/`, `/verify-email/`, `/forgot-password/`, `/reset-password/`, `/members/`, `/members/[slug]/`, `/account/` | `src/app/(members)/` | Members area on a dark page, rendered per request, `noindex`, no analytics. See §6.5. |
+| `/login/`, `/members/`, `/members/[slug]/`, `/account/` | `src/app/(members)/` | Members area on a dark page, rendered per request, `noindex`, no analytics. `/login/` is the one sign-in page: an emailed sign-in link or Google (Neon Auth), then "check your email"; it signs up new members too. The old `/signup/`, `/verify-email/`, `/forgot-password/` and `/reset-password/` redirect to `/login/` (`next.config.mjs`). See §6.5. |
+| `/auth/*` | `src/app/auth/[...path]/route.js` | Neon Auth's handler (sends links, Google callback, session, sign-out). No page. |
 | `/privacy/`, `/terms/` | `src/app/(legal)/` | Placeholder legal pages, same dark styling. |
 
 ---
@@ -205,7 +206,8 @@ Every style is in a component, layout, page or base file (§2.2). The entries be
 - Variants: over a hero, transparent with the `--scrim-top` band; `--on-light` (a solid `--surface-0` bar; the class name is from the old white bar) once the hero has scrolled away and the nav isn't over the footer; `--solid-dark` (the same solid bar) on pages without a hero (`theme="dark"`). The mobile menu sheet is `--surface-0` with `--shadow-overlay`.
 - The switch uses one IntersectionObserver watching a 1px line along the bar's bottom edge for the hero and the footer. No scroll listeners; the line is re-measured when the bar or the window resizes.
 - Menu: button labelled "Menu" with `aria-expanded`/`aria-controls`. Closes on link click, outside click, Escape (focus returns to the button) and on widening past 768px.
-- "Log in" vs the account badge comes from the `deb_signed_in` hint cookie, applied before first paint by an inline script.
+- "Log in" vs the account badge comes from the `deb_signed_in` hint cookie, applied before first paint by an inline script. `src/proxy.js` keeps the hint in step with the HTTP-only Neon Auth session cookie on every page response.
+- "Log in" goes to `/login/`: enter an email and get a sign-in link, or continue with Google (Neon Auth, mounted at `/auth/`). The link or Google returns to `?next=` (same-site member pages only, otherwise `/members/`). There are no passwords; a new email address becomes a member on first sign-in (or only with an invite when `SIGNUP_MODE=invite`).
 
 **Hero** (`src/styles/components/hero.css`, `<section id="center" class="hero">`)
 - `.hero__bg` (`aria-hidden`) holds `.hero__media` (the video or image) and `.hero__scrim`. Then `.hero__content` (`h1.hero__title`, `.hero__lede`), `.hero__actions` (buttons), and `.hero__social` (`src/components/HeroSocial.jsx`: 40px chips on 45% black, bottom-right next to the video toggle, hidden ≤768px).
@@ -256,10 +258,9 @@ Every style is in a component, layout, page or base file (§2.2). The entries be
 **Logo strip** (`src/styles/components/logo-strip.css`, `ul.logo-strip`)
 - A centred, wrapping row of linked logos (R1 sponsors from `SPONSORS`). Each `.logo-strip__logo` keeps its proportions inside 280px (42vw on small screens) × 72px; the link gets a faint background on hover.
 
-**Field** (`src/styles/components/field.css`; React: `members/TextField.jsx`, `members/PasswordField.jsx`)
+**Field** (`src/styles/components/field.css`; React: `members/TextField.jsx`)
 - `.field` stacks `.field__label` (a `<span>` inside it is a muted aside like "(optional)"), an optional `.field__hint`, the control, and `.field__error`. The control is `.input`: 48px tall, 16px text (no iOS zoom), 4px corners, `--surface-0` fill, `--kerb` border (chalk on focus); `textarea.input` for notes (90px, resizable); `.field--code` for one-time codes.
 - **Invalid**: `aria-invalid="true"` on the control, the error linked with `aria-describedby`. The border turns `--danger-border-on-dark` and the message is `--danger-on-dark`, bold. Forms focus the first invalid field and put "Please fix the highlighted fields." in the status line.
-- `.password-input` puts a Show/Hide toggle inside the input; `.password-count` is a live length bar (`--ok`, `--over`), not a strength meter.
 
 **Status** (`src/styles/components/status.css`; React: `members/FormStatus.jsx`)
 - The one polite live region per form: `<p class="status" role="status" aria-live="polite">`. Always in the page, so changes are announced; no space while empty, unless `--reserve` (test plan: the buttons below don't move when a message appears). `--error` coral, `--success` green, both bold.
@@ -415,7 +416,8 @@ Content data lives at the top of each page: `lessonGalleryVideos`, `testRouteGal
 
 ### 6.5 Go backend and members area
 
-- Go owns all of `/api/*`, auth included; Next is UI only (enforced by `check:members`). Contract: `docs/specs/members-api.md`.
+- Go owns all of `/api/*`; Next has no API routes or Server Actions (enforced by `check:members`). Contract: `docs/specs/members-api.md`.
+- Sign-in is Neon Auth (managed Better Auth), magic link and Google: Next mounts its handler at `/auth/` (`src/app/auth/[...path]/route.js`, `src/lib/auth/`) and keeps the session in HTTP-only cookies; Go trusts only a Neon JWT in `Authorization: Bearer` and sends the branded sign-in email from Neon's `send.magic_link` webhook (`POST /api/webhooks/neon`). Setup and per-environment config: `docs/neon-auth-setup.md`.
 - The route table is `backend/internal/api/routes.go`; deny-by-default middleware in `router.go`; public allowlist in `public_routes.go`.
 - Member pages call Go from the server via `src/app/(members)/_lib/server-api.js` and from the browser via `src/lib/api.js`. `src/proxy.js` redirects signed-out visitors from `/members/` and `/account/` and sets a nonce CSP (so member pages can't use inline styles).
 

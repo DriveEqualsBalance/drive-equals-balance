@@ -3,6 +3,7 @@
   "services": {
     "web": {
       "root": "./",
+      "buildCommand": "node scripts/neon-preview-auth.mjs; npm run build",
       "bindings": [
         {
           "type": "service",
