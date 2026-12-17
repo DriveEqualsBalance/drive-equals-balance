@@ -24,6 +24,17 @@ const nextConfig = {
     formats: ['image/avif', 'image/webp'],
     qualities: [75],
   },
+  // The old password pages: signing in by link or Google replaced them all. Query strings,
+  // `?next=` included, pass through to the destination unchanged.
+  async redirects() {
+    return [
+      {
+        source: '/:page(signup|forgot-password|reset-password|verify-email)/',
+        destination: '/login/',
+        permanent: true,
+      },
+    ]
+  },
   async rewrites() {
     return {
       beforeFiles: [

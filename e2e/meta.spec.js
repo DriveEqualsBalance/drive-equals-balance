@@ -14,7 +14,7 @@ const publicPages = [
   { path: '/r1-series.html', canonical: `${ORIGIN}/r1-series.html`, image: '/og/r1-series.jpg', jsonLd: ['CreativeWorkSeries'] },
   { path: '/test-plan/', canonical: `${ORIGIN}/test-plan/`, image: '/og/home.jpg', jsonLd: [] },
 ]
-const otherPages = ['/login/', '/signup/', '/privacy/', '/terms/']
+const otherPages = ['/login/', '/privacy/', '/terms/']
 
 const meta = (page, key) =>
   page.locator(`meta[property="${key}"], meta[name="${key}"]`).first().getAttribute('content')

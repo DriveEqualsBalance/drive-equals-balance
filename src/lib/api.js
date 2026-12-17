@@ -4,7 +4,7 @@
  * No Server Actions and no `src/app/api`: every mutation is a JSON fetch straight to Go,
  * so Go's Origin check is the only CSRF defence and its Set-Cookie reaches the browser.
  */
-import { apiUrl, loginUrl } from './site-urls'
+import { apiUrl, loginUrl, membersUrl } from './site-urls'
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || ''
 
@@ -73,37 +73,24 @@ export function safeNext(next) {
   }
 }
 
+/**
+ * Where sign-in returns to: a safe `next` (see safeNext) that isn't under Neon Auth's handler
+ * (`/auth`, `/auth/…`: sending a member back to, say, `/auth/sign-out` would sign them out),
+ * else the members area.
+ * @returns {string}
+ */
+export function signInReturnPath(next) {
+  const safe = safeNext(next)
+  if (!safe) return membersUrl
+  const path = safe.slice(basePath.length).toLowerCase()
+  if (path === '/auth' || /^\/auth(?:[/?#]|%2f)/.test(path)) return membersUrl
+  return safe
+}
+
 /** `/login/?next=<current path>`: where to send someone whose session has gone (any 401). */
 export function loginRedirectUrl(next = typeof window !== 'undefined' ? window.location.pathname + window.location.search : '') {
   const safe = safeNext(next)
   return safe ? `${loginUrl}?next=${encodeURIComponent(safe)}` : loginUrl
-}
-
-/** Email handed from sign-up / sign-in to /verify-email/ (never in the URL). */
-export const PENDING_EMAIL_KEY = 'deb.pendingEmail'
-
-export function rememberPendingEmail(email) {
-  try {
-    sessionStorage.setItem(PENDING_EMAIL_KEY, email)
-  } catch {
-    /* Private mode: the verify page just asks for the email again. */
-  }
-}
-
-export function readPendingEmail() {
-  try {
-    return sessionStorage.getItem(PENDING_EMAIL_KEY) || ''
-  } catch {
-    return ''
-  }
-}
-
-export function forgetPendingEmail() {
-  try {
-    sessionStorage.removeItem(PENDING_EMAIL_KEY)
-  } catch {
-    /* ignore */
-  }
 }
 
 const minutes = (seconds) => Math.max(1, Math.ceil(seconds / 60))

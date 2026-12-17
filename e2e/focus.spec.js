@@ -79,6 +79,11 @@ function measureFocused() {
 // Signed out, then the signed-in member pages (mock API); states that need a click are left to the screenshots.
 const allPages = [...pages, ...memberPages.filter((entry) => !entry.open).map((entry) => ({ ...entry, member: true }))]
 
+/** Controls a page must reach by Tab (matched against the focused element's label). */
+const mustReach = {
+  login: ['Email me a sign-in link', 'Continue with Google'],
+}
+
 for (const { name, path, member } of allPages) {
   test(`${name}: every focusable element shows a ring with ≥3:1 contrast`, async ({ page }) => {
     if (member) await signIn(page)
@@ -94,6 +99,9 @@ for (const { name, path, member } of allPages) {
       if (!result.ok) failures.push(`${result.label}: ${result.reason}`)
     }
     expect(seen.size, 'tabbed through at least one element').toBeGreaterThan(0)
+    for (const text of mustReach[name] || []) {
+      expect([...seen].some((label) => label.includes(text)), `Tab reaches "${text}"`).toBe(true)
+    }
     expect(failures).toEqual([])
   })
 }

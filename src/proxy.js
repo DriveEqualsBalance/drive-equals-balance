@@ -1,26 +1,29 @@
 import { NextResponse } from 'next/server'
+import { auth, SESSION_COOKIE } from '@/lib/auth/server'
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || ''
 const isDev = process.env.NODE_ENV === 'development'
 
-/** Session cookie names (docs/specs/members-api.md §1). Only their presence is checked here. */
-const SESSION_COOKIES = ['deb_session', '__Host-deb_session']
-
-/** Pages that need a session. The page itself does the real check through GET /api/me. */
+/** Pages that need a session. The page itself does the real check (Neon token, then GET /api/me). */
 const MEMBER_ONLY = ['/members/', '/account/']
 
 /** The (members) route group: dynamic pages that get a per-request nonce CSP. */
-const MEMBER_GROUP = [
-  ...MEMBER_ONLY,
-  '/signup/',
-  '/login/',
-  '/verify-email/',
-  '/forgot-password/',
-  '/reset-password/',
-]
+const MEMBER_GROUP = [...MEMBER_ONLY, '/login/']
 
-/** Pages that read a secret from the URL fragment (`#token=`): never send a Referer from them. */
-const NO_REFERRER = ['/reset-password/']
+/**
+ * Display-only "signed in" hint for the static pages' nav (SiteNav.jsx). It grants nothing:
+ * kept in step with the presence of the HTTP-only Neon session cookie, on every page response.
+ */
+const HINT_COOKIE = 'deb_signed_in'
+
+/**
+ * Back from Google or an emailed link, Neon Auth adds `?neon_auth_session_verifier=…` to the
+ * return URL; with the challenge cookie set when sign-in started, it is swapped for the
+ * session cookie. Neon's middleware does that swap, so it handles exactly these requests.
+ */
+const VERIFIER_PARAM = 'neon_auth_session_verifier'
+const CHALLENGE_COOKIES = ['__Secure-neon-auth.session_challenge', '__Secure-neon-auth.session_challange']
+const neonMiddleware = auth.middleware({ basePath: `${basePath}/auth`, loginUrl: `${basePath}/login/` })
 
 const under = (path, prefixes) => prefixes.some((prefix) => path === prefix || path.startsWith(prefix))
 
@@ -47,14 +50,30 @@ function contentSecurityPolicy(nonce, https) {
   ].join('; ')
 }
 
+/** Sets or clears the sign-in hint so it matches the session cookie the browser sent. */
+function syncHint(request, response, https) {
+  const signedIn = request.cookies.has(SESSION_COOKIE)
+  const hinted = request.cookies.get(HINT_COOKIE)?.value === '1'
+  if (signedIn && !hinted) {
+    response.cookies.set(HINT_COOKIE, '1', { path: `${basePath}/`, sameSite: 'lax', secure: https })
+  } else if (!signedIn && hinted) {
+    response.cookies.set(HINT_COOKIE, '', { path: `${basePath}/`, maxAge: 0 })
+  }
+  return response
+}
+
 /**
  * 1. Page URLs end in a slash: `/test-plan` → 308 `/test-plan/`, as the Vite build's folder pages did.
  *    next.config.mjs sets `skipTrailingSlashRedirect` so /api/* is proxied to the Go server unchanged;
- *    this adds the redirect back for pages only (the matcher skips /api, /_next and files like /r1-series.html).
- * 2. Member-only pages without any session cookie → 307 /login/?next=… (optimistic, UX only).
- * 3. The (members) pages get a nonce CSP and security headers. Marketing pages are untouched and stay static.
+ *    this adds the redirect back for pages only (the matcher skips /api, Neon Auth's /auth,
+ *    /_next and files like /r1-series.html).
+ * 2. A return from Neon Auth with a session verifier: Neon's middleware swaps it for the session
+ *    cookie and redirects to the same URL without it.
+ * 3. Member-only pages without the Neon session cookie → 307 /login/?next=… (optimistic, UX only).
+ * 4. The (members) pages get a nonce CSP and security headers. Marketing pages are untouched and stay static.
+ * Every page response also keeps the display-only sign-in hint in step (syncHint).
  */
-export function proxy(request) {
+export async function proxy(request) {
   // A plain URL (basePath included), not request.nextUrl: NextURL re-formats the path and drops the slash.
   const url = new URL(request.url)
   if (!url.pathname.endsWith('/')) {
@@ -62,16 +81,26 @@ export function proxy(request) {
     return NextResponse.redirect(url, 308)
   }
 
-  const path = basePath && url.pathname.startsWith(basePath) ? url.pathname.slice(basePath.length) || '/' : url.pathname
-  if (!under(path, MEMBER_GROUP)) return NextResponse.next()
-
-  if (under(path, MEMBER_ONLY) && !SESSION_COOKIES.some((name) => request.cookies.has(name))) {
-    const login = new URL(`${basePath}/login/`, url)
-    login.search = `?next=${encodeURIComponent(url.pathname + url.search)}`
-    return NextResponse.redirect(login, 307)
+  if (url.searchParams.has(VERIFIER_PARAM) && CHALLENGE_COOKIES.some((name) => request.cookies.has(name))) {
+    const exchanged = await neonMiddleware(request)
+    // Only the swap's own redirect (same path, verifier removed); anything else carries on below.
+    const location = exchanged.headers.get('location')
+    if (location && new URL(location, url).pathname === url.pathname) return exchanged
   }
 
   const https = url.protocol === 'https:' || request.headers.get('x-forwarded-proto') === 'https'
+  const path = basePath && url.pathname.startsWith(basePath) ? url.pathname.slice(basePath.length) || '/' : url.pathname
+  if (!under(path, MEMBER_GROUP)) return syncHint(request, NextResponse.next(), https)
+
+  if (under(path, MEMBER_ONLY) && !request.cookies.has(SESSION_COOKIE)) {
+    const login = new URL(`${basePath}/login/`, url)
+    login.search = `?next=${encodeURIComponent(url.pathname + url.search)}`
+    // A sign-in that failed on the way back (Neon adds `?error=`): say so on the sign-in page.
+    const error = url.searchParams.get('error')
+    if (error) login.searchParams.set('error', error)
+    return syncHint(request, NextResponse.redirect(login, 307), https)
+  }
+
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64')
   const csp = contentSecurityPolicy(nonce, https)
 
@@ -82,15 +111,17 @@ export function proxy(request) {
   const response = NextResponse.next({ request: { headers: requestHeaders } })
   response.headers.set('Content-Security-Policy', csp)
   response.headers.set('X-Content-Type-Options', 'nosniff')
-  response.headers.set('Referrer-Policy', under(path, NO_REFERRER) ? 'no-referrer' : 'strict-origin-when-cross-origin')
+  response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin')
   response.headers.set(
     'Permissions-Policy',
     'camera=(), microphone=(), geolocation=(), payment=(), usb=(), publickey-credentials-get=(self), publickey-credentials-create=(self)'
   )
   if (https) response.headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains')
-  return response
+  return syncHint(request, response, https)
 }
 
 export const config = {
-  matcher: ['/((?!api(?:/|$)|_next/|.*\\.[^/]+$).+)'],
+  // The home page (for the sign-in hint), and every other page: not /api (Go), /auth (Neon Auth's
+  // handler wants its exact paths, no added slash), /_next or files.
+  matcher: ['/', '/((?!api(?:/|$)|auth(?:/|$)|_next/|.*\\.[^/]+$).+)'],
 }

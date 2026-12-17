@@ -1,11 +1,18 @@
 /**
- * A stand-in for the Go members API, so the e2e suite can render member pages signed in.
- * Started by playwright.config.mjs next to the app (API_ORIGIN points here).
+ * A stand-in for the Go members API and for Neon Auth's server-side token call, so the e2e
+ * suite can render member pages signed in. Started by playwright.config.mjs next to the app
+ * (API_ORIGIN and NEON_AUTH_BASE_URL point here).
  *
- * - With no session cookie, /api/me says signed out: pages render exactly as with no API at all.
- * - A `deb_session=e2e-member` cookie (see SIGNED_IN_COOKIE in pages.js) is a verified member
+ * - GET /neon-auth/token: Neon's "JWT for this session". With the Neon session cookie
+ *   `__Secure-neon-auth.session_token=e2e-member` (signIn in pages.js) it answers
+ *   `{ token: 'e2e-member' }` (plus a refreshed Set-Cookie when `__Secure-neon-auth.e2e_refresh=1`
+ *   is sent too); without it, 401.
+ * - GET /neon-auth/get-session: the session, or the swap of a session verifier on the way back
+ *   from an emailed link or Google (`?neon_auth_session_verifier=good`; any other value is spent).
+ * - /api/*: like Go, identity is `Authorization: Bearer <token>` only. Without it /api/me says
+ *   signed out, so pages render exactly as with no API at all. With it, a verified member
  *   with a fixed catalogue: one completed lesson, one open lesson with a body, one locked item.
- * - POST /api/auth/sign-out clears both cookies (204).
+ * - POST /api/auth/sign-out clears the Neon session cookie (204).
  * - Anything else answers 404, so a page that calls an unexpected endpoint fails visibly.
  *
  * Fixed dates and names keep screenshots stable.
@@ -59,8 +66,14 @@ const BODY = `<p>Most hesitation at roundabouts comes from deciding too late. Pi
 <ul><li>Check the signs for lane markings.</li><li>Mirrors, signal, position, then speed.</li></ul>
 <p>Practise on quiet roundabouts first, then busier ones at the same time of day as your test.</p>`
 
+const NEON_SESSION_COOKIE = '__Secure-neon-auth.session_token'
+
+function hasNeonSession(request) {
+  return (request.headers.cookie || '').split(/;\s*/).includes(`${NEON_SESSION_COOKIE}=${SESSION}`)
+}
+
 function signedIn(request) {
-  return (request.headers.cookie || '').split(/;\s*/).includes(`deb_session=${SESSION}`)
+  return request.headers.authorization === `Bearer ${SESSION}`
 }
 
 function send(response, status, body) {
@@ -68,20 +81,54 @@ function send(response, status, body) {
   response.end(JSON.stringify(body))
 }
 
+const NEON_SESSION = {
+  session: {
+    id: 's_e2e',
+    token: SESSION,
+    userId: USER.id,
+    createdAt: '2026-03-14T10:00:00Z',
+    updatedAt: '2026-03-14T10:00:00Z',
+    expiresAt: '2099-01-01T00:00:00Z',
+  },
+  user: {
+    id: USER.id,
+    email: USER.email,
+    name: USER.name,
+    emailVerified: true,
+    createdAt: '2026-03-14T10:00:00Z',
+    updatedAt: '2026-03-14T10:00:00Z',
+  },
+}
+
 const server = http.createServer((request, response) => {
-  const { pathname } = new URL(request.url, 'http://localhost')
+  const { pathname, searchParams } = new URL(request.url, 'http://localhost')
   const member = signedIn(request)
 
-  if (request.method === 'GET' && pathname === '/api/auth/config') {
-    return send(response, 200, { passwordMinLength: 15, passwordMaxLength: 128, signUp: 'open' })
+  if (request.method === 'GET' && pathname === '/neon-auth/get-session') {
+    // Back from an emailed link or Google: `good` is swapped for the session, `used` is spent.
+    const verifier = searchParams.get('neon_auth_session_verifier')
+    if (verifier === 'good') {
+      response.setHeader('Set-Cookie', `${NEON_SESSION_COOKIE}=${SESSION}; Path=/; HttpOnly; Secure; SameSite=Lax`)
+      return send(response, 200, NEON_SESSION)
+    }
+    if (verifier) return send(response, 400, { code: 'VERIFICATION_NOT_FOUND', message: 'Verification not found' })
+    return send(response, 200, hasNeonSession(request) ? NEON_SESSION : null)
+  }
+  if (request.method === 'GET' && pathname === '/neon-auth/token') {
+    if (!hasNeonSession(request)) return send(response, 401, { code: 'UNAUTHORIZED' })
+    // Neon refreshes a session now and then, answering with Set-Cookie; a test asks for that here.
+    if ((request.headers.cookie || '').includes(`${NEON_SESSION_COOKIE.replace('session_token', 'e2e_refresh')}=1`)) {
+      response.setHeader('Set-Cookie', `${NEON_SESSION_COOKIE}=${SESSION}; Path=/; HttpOnly; Secure; SameSite=Lax`)
+    }
+    return send(response, 200, { token: SESSION })
   }
   if (request.method === 'GET' && pathname === '/api/me') {
     return send(response, 200, { user: member ? USER : null })
   }
   if (request.method === 'POST' && pathname === '/api/auth/sign-out') {
-    // Idempotent, like Go: clears the session and the display-only sign-in hint.
+    // Idempotent: clears the session and the display-only sign-in hint.
     response.writeHead(204, {
-      'Set-Cookie': ['deb_session=; Path=/; Max-Age=0', 'deb_signed_in=; Path=/; Max-Age=0'],
+      'Set-Cookie': [`${NEON_SESSION_COOKIE}=; Path=/; Max-Age=0; Secure; HttpOnly`, 'deb_signed_in=; Path=/; Max-Age=0'],
     })
     return response.end()
   }

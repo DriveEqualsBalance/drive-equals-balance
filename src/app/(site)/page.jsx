@@ -11,7 +11,7 @@ import SiteFooter from '@/components/SiteFooter'
 import SiteNav from '@/components/SiteNav'
 import YouTubeEmbed from '@/components/YouTubeEmbed'
 import { BOOK_LESSON_URL, DRIVING_SCHOOL_TV_URL, YOUTUBE_VIDEOS_URL } from '@/lib/site-links'
-import { loginUrl, membersUrl, r1SeriesPageUrl, signupUrl } from '@/lib/site-urls'
+import { loginUrl, membersUrl, r1SeriesPageUrl } from '@/lib/site-urls'
 import TextLink from '@/components/TextLink'
 
 export const metadata = pageMetadata({
@@ -233,7 +233,7 @@ export default function HomePage() {
             lessons you’ve finished. All you need is an email address.
           </p>
           <div className="members-promo__actions">
-            <a href={signupUrl} className="button button--primary">
+            <a href={loginUrl} className="button button--primary">
               Create a free account
             </a>
             <p className="members-promo__aside">

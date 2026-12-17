@@ -17,11 +17,8 @@ export const r1SeriesPageUrl = `${assetBase}r1-series.html`
 export const testPlanUrl = `${assetBase}test-plan/`
 
 /* Member pages (src/app/(members)) and legal pages (src/app/(legal)). */
-export const signupUrl = `${assetBase}signup/`
+/** The one sign-in page (emailed link or Google); signing in the first time creates the account. */
 export const loginUrl = `${assetBase}login/`
-export const verifyEmailUrl = `${assetBase}verify-email/`
-export const forgotPasswordUrl = `${assetBase}forgot-password/`
-export const resetPasswordUrl = `${assetBase}reset-password/`
 export const membersUrl = `${assetBase}members/`
 export const accountUrl = `${assetBase}account/`
 export const privacyUrl = `${assetBase}privacy/`

@@ -1,6 +1,6 @@
 /**
  * Heading block + panel for the single-form auth pages (sign up, sign in, verify, forgot, reset).
- * @param {{ id: string, title: string, lede?: React.ReactNode, children: React.ReactNode }} props
+ * @param {{ id: string, title: React.ReactNode, lede?: React.ReactNode, children: React.ReactNode }} props
  */
 export default function AuthCard({ id, title, lede, children }) {
   return (

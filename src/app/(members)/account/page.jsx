@@ -1,10 +1,9 @@
-import ChangePasswordForm from '@/components/members/ChangePasswordForm'
 import DeleteAccount from '@/components/members/DeleteAccount'
 import PageShell from '@/components/members/PageShell'
 import ProfileForm from '@/components/members/ProfileForm'
 import SignOutButton from '@/components/members/SignOutButton'
 import SignOutEverywhere from '@/components/members/SignOutEverywhere'
-import { getAuthConfig, requireMember } from '../_lib/server-api'
+import { requireMember } from '../_lib/server-api'
 
 export const metadata = { title: 'Your account — Drive Equals Balance' }
 
@@ -15,7 +14,7 @@ const memberSince = (iso) => {
 }
 
 export default async function AccountPage() {
-  const [{ user }, config] = await Promise.all([requireMember('/account/'), getAuthConfig()])
+  const { user } = await requireMember('/account/')
   const since = user.createdAt ? memberSince(user.createdAt) : null
 
   return (
@@ -41,14 +40,6 @@ export default async function AccountPage() {
           Profile
         </h2>
         <ProfileForm name={user.name} />
-      </section>
-
-      <section className="panel member-section" aria-labelledby="password-heading">
-        <h2 id="password-heading" tabIndex={-1}>
-          Password
-        </h2>
-        <p className="panel__lede">Changing your password signs you out on every other device.</p>
-        <ChangePasswordForm email={user.email} minLength={config.passwordMinLength} maxLength={config.passwordMaxLength} />
       </section>
 
       <section className="panel member-section" aria-labelledby="sessions-heading">

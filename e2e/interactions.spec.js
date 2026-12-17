@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { openPage, signIn } from './pages.js'
+import { openPage, SESSION_COOKIE, signIn } from './pages.js'
 
 test.describe('hero video toggle', () => {
   test('stays paused under reduced motion until the visitor presses play', async ({ page }) => {
@@ -137,7 +137,8 @@ test.describe('account in the nav', () => {
   })
 
   test('static pages show the badge from the sign-in hint before any script runs', async ({ page }) => {
-    await page.context().addCookies([{ name: 'deb_signed_in', value: '1', domain: 'localhost', path: '/' }])
+    // The proxy sets the display-only hint next to the Neon session cookie.
+    await signIn(page)
     await page.addInitScript(() => {
       document.addEventListener('DOMContentLoaded', () => {
         window.__authBeforeHydration = document.querySelector('header.site-nav')?.dataset.auth
@@ -160,7 +161,7 @@ test.describe('account in the nav', () => {
     expect((await signOut).method()).toBe('POST')
     await page.waitForURL((url) => url.pathname === '/')
     const cookies = await page.context().cookies()
-    expect(cookies.find((cookie) => cookie.name === 'deb_session')).toBeUndefined()
+    expect(cookies.find((cookie) => cookie.name === SESSION_COOKIE)).toBeUndefined()
     await expect(page.locator('header.site-nav')).toHaveAttribute('data-auth', 'out')
   })
 })
@@ -169,7 +170,7 @@ test.describe('members on the home page and the members area', () => {
   test('signed out: the home page offers a free account and keeps "Watch free lessons" in the hero', async ({ page }) => {
     await openPage(page, '/')
     const section = page.locator('#members')
-    await expect(section.getByRole('link', { name: 'Create a free account' })).toHaveAttribute('href', '/signup/')
+    await expect(section.getByRole('link', { name: 'Create a free account' })).toHaveAttribute('href', '/login/')
     await expect(section.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login/')
     await expect(section.getByRole('link', { name: 'Go to the members area' })).toBeHidden()
     await expect(page.locator('.hero__actions').getByRole('link', { name: 'Watch free lessons' })).toBeVisible()
@@ -177,7 +178,7 @@ test.describe('members on the home page and the members area', () => {
   })
 
   test('signed in (hint): the home page links to the members area before any script runs', async ({ page }) => {
-    await page.context().addCookies([{ name: 'deb_signed_in', value: '1', domain: 'localhost', path: '/' }])
+    await signIn(page)
     await page.addInitScript(() => {
       document.addEventListener('DOMContentLoaded', () => {
         window.__htmlAuthBeforeHydration = document.documentElement.dataset.auth
@@ -313,12 +314,11 @@ test.describe('form fields', () => {
     const email = page.getByLabel('Email address')
     const before = await email.evaluate((el) => getComputedStyle(el).borderTopColor)
 
-    await page.getByRole('button', { name: 'Log in' }).click()
+    await page.getByRole('button', { name: 'Email me a sign-in link' }).click()
     await expect(email).toHaveAttribute('aria-invalid', 'true')
     await expect(email).toBeFocused()
     await expect(email).toHaveAccessibleDescription('Enter your email address.')
-    await expect(page.getByLabel('Password', { exact: true })).toHaveAccessibleDescription('Enter your password.')
-    await expect(page.getByRole('status')).toHaveText('Please fix the highlighted fields.')
+    await expect(page.getByRole('status')).toHaveText('Enter your email address.')
 
     const colours = await email.evaluate((el) => {
       const token = (name) => {

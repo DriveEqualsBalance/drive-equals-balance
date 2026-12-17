@@ -1,9 +1,6 @@
 import fs from 'node:fs'
 
-/**
- * Pages under test, signed out. They render the same with or without the members API.
- * /verify-email/ and /reset-password/ need a token and are left out.
- */
+/** Pages under test, signed out. They render the same with or without the members API. */
 export const pages = [
   { name: 'home', path: '/' },
   { name: 'r1-series', path: '/r1-series/' },
@@ -11,8 +8,6 @@ export const pages = [
   { name: 'privacy', path: '/privacy/' },
   { name: 'terms', path: '/terms/' },
   { name: 'login', path: '/login/' },
-  { name: 'signup', path: '/signup/' },
-  { name: 'forgot-password', path: '/forgot-password/' },
 ]
 
 /**
@@ -31,9 +26,17 @@ export const memberPages = [
   },
 ]
 
-/** Signs the page's browser context in as the mock API's member. */
+/** Neon Auth's session cookie (the same name on http://localhost). */
+export const SESSION_COOKIE = '__Secure-neon-auth.session_token'
+
+/**
+ * Signs the page's browser context in as the mock API's member: the Neon session cookie, which
+ * the mock's /neon-auth/token swaps for the Bearer token its /api/* routes accept.
+ */
 export async function signIn(page) {
-  await page.context().addCookies([{ name: 'deb_session', value: 'e2e-member', domain: 'localhost', path: '/' }])
+  await page.context().addCookies([
+    { name: SESSION_COOKIE, value: 'e2e-member', domain: 'localhost', path: '/', secure: true, httpOnly: true, sameSite: 'Lax' },
+  ])
 }
 
 const STAND_IN_THUMBNAIL = fs.readFileSync(new URL('../public/hero-poster.jpg', import.meta.url))

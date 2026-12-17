@@ -7,7 +7,8 @@ const MOCK_API_PORT = 3199
  * Smoke, visual-regression and axe checks for the pages the design work touches.
  * Runs against a production build (`next build && next start`) on its own port, so it never
  * collides with a `next dev` server. API_ORIGIN points at e2e/mock-api.mjs, never the local Go
- * API: member pages render signed out unless a test sets the mock's session cookie.
+ * API (and stands in for Neon Auth's server-side token call): member pages render signed out
+ * unless a test sets the Neon session cookie the mock knows (signIn in e2e/pages.js).
  *
  * Screenshots are per platform (system-ui renders differently on macOS and Linux), so a
  * baseline recorded on a Mac only gates runs on a Mac.
@@ -40,14 +41,20 @@ export default defineConfig({
     {
       // Stand-in members API (e2e/mock-api.mjs): signed out unless a test sets the fixture cookie.
       command: `node e2e/mock-api.mjs`,
-      url: `http://127.0.0.1:${MOCK_API_PORT}/api/auth/config`,
+      url: `http://127.0.0.1:${MOCK_API_PORT}/api/me`,
       env: { MOCK_API_PORT: String(MOCK_API_PORT) },
       reuseExistingServer: !process.env.CI,
     },
     {
       command: `npm run build && npx next start -p ${PORT}`,
       url: `http://localhost:${PORT}/`,
-      env: { API_ORIGIN: `http://127.0.0.1:${MOCK_API_PORT}` },
+      // Neon Auth is the mock too (its /neon-auth/token), and the cookie secret is a throwaway:
+      // createNeonAuth() needs one at build time. The browser's /auth/* calls are mocked per test.
+      env: {
+        API_ORIGIN: `http://127.0.0.1:${MOCK_API_PORT}`,
+        NEON_AUTH_BASE_URL: `http://127.0.0.1:${MOCK_API_PORT}/neon-auth`,
+        NEON_AUTH_COOKIE_SECRET: 'e2e-only-cookie-secret-not-used-anywhere-else',
+      },
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
     },
