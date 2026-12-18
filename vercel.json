@@ -15,6 +15,7 @@
     },
     "api": {
       "root": "backend/",
+      "entrypoint": "main.go",
       "buildCommand": "go run . migrate && go build -ldflags '-s -w' -o \"$VERCEL_OUTPUT_FILE\" ."
     }
   },
