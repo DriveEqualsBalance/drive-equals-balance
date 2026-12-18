@@ -4,7 +4,7 @@ import { cache } from 'react'
 import { headers } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
 import { getApiToken } from '@/lib/auth/server'
-import { loginUrl } from '@/lib/site-urls'
+import { loginUrl, welcomeUrl } from '@/lib/site-urls'
 
 /** Where the Go API listens (same variable next.config.mjs uses for the /api rewrite). */
 const API_ORIGIN = process.env.API_ORIGIN || 'http://localhost:8080'
@@ -54,14 +54,22 @@ export function loginWithNext(path) {
   return `${loginUrl}?next=${encodeURIComponent(path)}`
 }
 
+/** `/welcome/?next=<path>`: the first-name step, then on to the page. */
+export function welcomeWithNext(path) {
+  return `${welcomeUrl}?next=${encodeURIComponent(path)}`
+}
+
 /**
  * The real gate for member pages (proxy.js only makes an optimistic check).
- * Redirects to /login/ when there is no valid session; returns the `/api/me` body otherwise.
+ * Redirects to /login/ when there is no valid session, and to /welcome/ when the member has no
+ * name yet (a new account: docs/superpowers/specs/2026-12-18-welcome-first-name-design.md);
+ * returns the `/api/me` body otherwise. /welcome/ itself checks the session with getMe.
  * @param {string} path the page being requested, for `?next=`
  */
 export async function requireMember(path) {
   const me = await getMe()
   if (!me.user) redirect(loginWithNext(path))
+  if (!me.user.name?.trim()) redirect(welcomeWithNext(path))
   return me
 }
 

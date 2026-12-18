@@ -10,7 +10,7 @@ export const metadata = {
 }
 
 /**
- * Root layout for the member pages (/login/, /members/, /account/). No analytics or any third-party script (spec §8.2).
+ * Root layout for the member pages (/login/, /welcome/, /members/, /account/). No analytics or any third-party script (spec §8.2).
  * Every page here reads the session (Neon Auth, then GET /api/me), so it renders per request (never
  * prerendered) and gets the per-request nonce CSP that src/proxy.js sets.
  */

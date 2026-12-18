@@ -59,7 +59,7 @@ test.describe('account page', () => {
   test('has the name, sign out, sign out everywhere and delete; nothing about passwords', async ({ page }) => {
     await signIn(page)
     await openPage(page, '/account/')
-    await expect(page.getByLabel('Display name')).toHaveValue('Sam')
+    await expect(page.getByLabel('First name')).toHaveValue('Sam')
     await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Sign out everywhere' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Delete account' })).toBeVisible()
@@ -71,7 +71,7 @@ test.describe('account page', () => {
   test('saving the name goes to Neon (updateUser)', async ({ page, request }) => {
     const token = await signIn(page, tag('name'))
     await openPage(page, '/account/')
-    await page.getByLabel('Display name').fill('Sam Rider')
+    await page.getByLabel('First name').fill('Sam Rider')
     await page.getByRole('button', { name: 'Save name' }).click()
     await expect(page.locator('#profile-status')).toHaveText('Name saved.')
     expect((await mockCalls(request, token)).updateUser).toEqual([{ name: 'Sam Rider' }])

@@ -5,7 +5,7 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH || ''
 const isDev = process.env.NODE_ENV === 'development'
 
 /** Pages that need a session. The page itself does the real check (Neon token, then GET /api/me). */
-const MEMBER_ONLY = ['/members/', '/account/']
+const MEMBER_ONLY = ['/members/', '/account/', '/welcome/']
 
 /** The (members) route group: dynamic pages that get a per-request nonce CSP. */
 const MEMBER_GROUP = [...MEMBER_ONLY, '/login/']

@@ -21,6 +21,8 @@ export const testPlanUrl = `${assetBase}test-plan/`
 export const loginUrl = `${assetBase}login/`
 export const membersUrl = `${assetBase}members/`
 export const accountUrl = `${assetBase}account/`
+/** Asks a member with no name on file for their first name, then goes on to `?next=`. */
+export const welcomeUrl = `${assetBase}welcome/`
 export const privacyUrl = `${assetBase}privacy/`
 export const termsUrl = `${assetBase}terms/`
 

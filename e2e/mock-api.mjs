@@ -9,6 +9,7 @@
  * what Go accepts: /neon-auth/token mints a separate JWT-shaped token (no sid, no jti, like
  * Neon's), and /api/* accepts only that. Calls are still recorded per session token. Tags:
  *   - `fresh…`: signed in a minute ago; `stale…`: 11 minutes ago; otherwise a fixed old date.
+ *   - `…noname…`: the member has no name yet (as a new Neon user does), until update-user sets one.
  *   - for DELETE /api/account/data: `…reauth…` 409, `…retry…` 502 once then 204,
  *     `…off…` 503, `…down…` drops the connection (Go unreachable), otherwise 204. Calls are counted per token (GET /e2e/calls?token=…).
  *
@@ -18,7 +19,8 @@
  *   from an emailed link (`ml-good`, no challenge cookie needed) or Google (`good`, with the
  *   challenge cookie); any other value is spent.
  * - POST /neon-auth/sign-out, /revoke-sessions, /update-user: Neon's answers (sign-out clears
- *   the session cookie). Each body is recorded for /e2e/calls too.
+ *   the session cookie; update-user's name is the session's name from then on, in /api/me and
+ *   get-session). Each body is recorded for /e2e/calls too.
  * - /api/*: like Go, an unsafe method (PUT, POST, PATCH, DELETE) without this site's `Origin`
  *   is 403 `bad_origin`, server-to-server calls included (MOCK_ALLOWED_ORIGINS, comma-separated;
  *   default the e2e app's own origin). Identity is `Authorization: Bearer <JWT>` only, and only a
@@ -151,6 +153,15 @@ function send(response, status, body) {
   response.end(JSON.stringify(body))
 }
 
+/** Names set with update-user, per session token. */
+const names = new Map()
+
+/** The member as this session sees it: no name for a `noname` tag until update-user sets one. */
+function userFor(token) {
+  if (names.has(token)) return { ...USER, name: names.get(token) }
+  return token.includes('noname') ? { ...USER, name: null } : USER
+}
+
 /** When the session was created (signed in): see the tags above. */
 function signedInAt(token) {
   const tag = token.slice(SESSION.length + 1)
@@ -162,6 +173,7 @@ function signedInAt(token) {
 const neonSessionFor = (token) => ({
   ...NEON_SESSION,
   session: { ...NEON_SESSION.session, token, createdAt: signedInAt(token), updatedAt: signedInAt(token) },
+  user: { ...NEON_SESSION.user, name: userFor(token).name ?? '' },
 })
 
 const NEON_SESSION = {
@@ -225,7 +237,9 @@ const server = http.createServer(async (request, response) => {
   }
   if (request.method === 'POST' && (pathname === '/neon-auth/revoke-sessions' || pathname === '/neon-auth/update-user')) {
     if (!session) return send(response, 401, { code: 'UNAUTHORIZED' })
-    record(session, pathname === '/neon-auth/update-user' ? 'updateUser' : 'revokeSessions', await readBody(request))
+    const body = await readBody(request)
+    record(session, pathname === '/neon-auth/update-user' ? 'updateUser' : 'revokeSessions', body)
+    if (pathname === '/neon-auth/update-user' && typeof body?.name === 'string') names.set(session, body.name)
     return send(response, 200, { status: true })
   }
   if (request.method === 'GET' && pathname === '/neon-auth/token') {
@@ -242,7 +256,7 @@ const server = http.createServer(async (request, response) => {
     return send(response, 403, { error: 'bad_origin' })
   }
   if (request.method === 'GET' && pathname === '/api/me') {
-    return send(response, 200, { user: member ? USER : null })
+    return send(response, 200, { user: member ? userFor(member) : null })
   }
   if (!member) return send(response, 401, { error: { code: 'unauthenticated' } })
 

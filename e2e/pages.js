@@ -13,12 +13,14 @@ export const pages = [
 /**
  * Signed-in pages: the mock API (e2e/mock-api.mjs) serves a member with a fixed catalogue.
  * `open` runs after load, for states that need a click (the delete-account dialog).
+ * `session` is the mock session tag to sign in with (signIn), e.g. `noname` for a member with no name yet.
  */
 export const memberPages = [
   { name: 'members', path: '/members/' },
   { name: 'members-article', path: '/members/mod-2-roundabouts/' },
   { name: 'members-locked', path: '/members/advanced-cornering/' },
   { name: 'account', path: '/account/' },
+  { name: 'welcome', path: '/welcome/', session: 'noname' },
   {
     name: 'account-delete-dialog',
     path: '/account/',

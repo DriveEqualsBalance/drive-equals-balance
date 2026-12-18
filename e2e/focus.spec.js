@@ -84,9 +84,9 @@ const mustReach = {
   login: ['Email me a sign-in link', 'Continue with Google'],
 }
 
-for (const { name, path, member } of allPages) {
+for (const { name, path, member, session } of allPages) {
   test(`${name}: every focusable element shows a ring with ≥3:1 contrast`, async ({ page }) => {
-    if (member) await signIn(page)
+    if (member) await signIn(page, session)
     await openPage(page, path)
     const seen = new Set()
     const failures = []

@@ -2,17 +2,16 @@
 
 import { useState } from 'react'
 import { loginRedirectUrl } from '@/lib/api'
+import { firstNameProblem, MAX_NAME, SAVE_FAILED } from './first-name'
 import FormStatus, { EMPTY_STATUS } from './FormStatus'
 import { loadAuthClient } from './load-auth-client'
 import TextField from './TextField'
 import { useFocusRequest } from './useFocusRequest'
 
-const MAX_NAME = 80
-const FAILED = 'We couldn’t save your name. Please try again.'
-
 /**
- * Account page: display name, saved to Neon Auth (`updateUser({ name })` through Next's /auth/
- * handler); Go reads it from `neon_auth.user`. An empty field clears it.
+ * Account page: first name, saved to Neon Auth (`updateUser({ name })` through Next's /auth/
+ * handler); Go reads it from `neon_auth.user`. Required: it can be changed, not cleared, since a
+ * member with no name is sent through the welcome step (/welcome/) again.
  * @param {{ name: string | null }} props
  */
 export default function ProfileForm({ name }) {
@@ -26,8 +25,9 @@ export default function ProfileForm({ name }) {
     event.preventDefault()
     if (pending) return
     const value = String(new FormData(event.currentTarget).get('name') || '').trim()
-    if ([...value].length > MAX_NAME) {
-      setError(`Use ${MAX_NAME} characters or fewer.`)
+    const problem = firstNameProblem(value)
+    if (problem) {
+      setError(problem)
       setStatus({ message: 'Please fix the highlighted field.', kind: 'error' })
       requestFocus('profile-name')
       return
@@ -43,13 +43,13 @@ export default function ProfileForm({ name }) {
         return
       }
       if (failure) {
-        setStatus({ message: FAILED, kind: 'error' })
+        setStatus({ message: SAVE_FAILED, kind: 'error' })
         return
       }
       setSaved(value)
-      setStatus({ message: value ? 'Name saved.' : 'Name removed.', kind: 'success' })
+      setStatus({ message: 'Name saved.', kind: 'success' })
     } catch {
-      setStatus({ message: FAILED, kind: 'error' })
+      setStatus({ message: SAVE_FAILED, kind: 'error' })
     } finally {
       setPending(false)
     }
@@ -60,10 +60,10 @@ export default function ProfileForm({ name }) {
       <TextField
         id="profile-name"
         name="name"
-        label="Display name"
-        hint="Optional. Leave it empty to remove it."
+        label="First name"
         type="text"
-        autoComplete="name"
+        autoComplete="given-name"
+        required
         maxLength={MAX_NAME}
         defaultValue={saved}
         key={saved}
