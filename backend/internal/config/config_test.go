@@ -317,3 +317,34 @@ func TestNeonAdminAPI(t *testing.T) {
 		}
 	}
 }
+
+// MAIL_ASSET_ORIGIN is where email images load from. It defaults to PUBLIC_ORIGIN (after the
+// preview default), and must be https outside development like PUBLIC_ORIGIN.
+func TestMailAssetOrigin(t *testing.T) {
+	base := prodEnv(map[string]string{"MAIL_MODE": "resend", "RESEND_API_KEY": "re_x", "MAIL_FROM": "no-reply@example.com"})
+	c, err := Load(env(base))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.MailAssetOrigin != c.PublicOrigin {
+		t.Errorf("default MailAssetOrigin = %q, want PUBLIC_ORIGIN %q", c.MailAssetOrigin, c.PublicOrigin)
+	}
+	preview := maps.Clone(base)
+	delete(preview, "PUBLIC_ORIGIN")
+	preview["APP_ENV"] = "staging"
+	preview["VERCEL_ENV"] = "preview"
+	preview["VERCEL_BRANCH_URL"] = "deb-git-feature-team.vercel.app"
+	preview["MAIL_ASSET_ORIGIN"] = "https://www.example.com/"
+	c, err = Load(env(preview))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.PublicOrigin != "https://deb-git-feature-team.vercel.app" || c.MailAssetOrigin != "https://www.example.com" {
+		t.Errorf("preview: PublicOrigin %q, MailAssetOrigin %q", c.PublicOrigin, c.MailAssetOrigin)
+	}
+	plain := maps.Clone(base)
+	plain["MAIL_ASSET_ORIGIN"] = "http://www.example.com"
+	if _, err := Load(env(plain)); err == nil || !strings.Contains(err.Error(), "MAIL_ASSET_ORIGIN") {
+		t.Errorf("http MAIL_ASSET_ORIGIN outside development: err = %v", err)
+	}
+}

@@ -12,7 +12,7 @@ const origin = "https://www.example.com"
 
 func TestEveryEmailRenders(t *testing.T) {
 	for _, m := range Samples(origin) {
-		html, err := m.HTML(origin)
+		html, err := m.HTML(origin, "")
 		if err != nil {
 			t.Fatalf("%s: %v", m.Kind, err)
 		}
@@ -86,7 +86,7 @@ func TestOnlyCurrentKinds(t *testing.T) {
 
 func TestHTMLEscapesContent(t *testing.T) {
 	m := Message{Kind: "x", Subject: "S", Heading: "<b>H</b>", Paras: []string{`<script>alert(1)</script>`}, Link: "javascript:alert(1)", Button: "Go"}
-	html, err := m.HTML(origin)
+	html, err := m.HTML(origin, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -106,5 +106,30 @@ func TestWritePreviews(t *testing.T) {
 				t.Error(err)
 			}
 		}
+	}
+}
+
+// The logo can come from another origin than the links: a preview's own URL is behind Vercel
+// Deployment Protection, which mail apps' image proxies can't get past.
+func TestLogoFromAssetOrigin(t *testing.T) {
+	const assets = "https://assets.example.com"
+	m := Samples(origin)[0]
+	html, err := m.HTML(origin, assets)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(html, `src="`+assets+`/apple-touch-icon.png"`) {
+		t.Errorf("logo not from %s", assets)
+	}
+	if strings.Contains(html, origin+"/apple-touch-icon.png") {
+		t.Error("logo still from the link origin")
+	}
+	if !strings.Contains(html, `href="`+origin+`/"`) {
+		t.Error("home link no longer uses the link origin")
+	}
+	// Empty: the logo comes from the link origin.
+	html, _ = m.HTML(origin, "")
+	if !strings.Contains(html, `src="`+origin+`/apple-touch-icon.png"`) {
+		t.Error("empty asset origin: logo not from the link origin")
 	}
 }

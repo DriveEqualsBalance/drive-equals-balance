@@ -17,6 +17,7 @@ type Config struct {
 	Env             string // development | staging | production
 	Port            string
 	PublicOrigin    string
+	MailAssetOrigin string   // where email images load from: public even when PublicOrigin is a protected preview
 	ExtraOrigins    []string // a Vercel preview's own URLs, also accepted as Origin
 	Preview         bool     // VERCEL_ENV=preview: the Neon admin client refuses the default branch
 	CronSecret      string   // bearer token Vercel's scheduler sends to /api/internal/cleanup
@@ -88,6 +89,7 @@ func Load(getenv func(string) string) (Config, error) {
 		}
 		c.ExtraOrigins = vercel
 	}
+	c.MailAssetOrigin = strings.TrimRight(get("MAIL_ASSET_ORIGIN", c.PublicOrigin), "/")
 	c.CronSecret = get("CRON_SECRET", "")
 	defDB := ""
 	if dev {
@@ -147,6 +149,9 @@ func (c Config) Validate() error {
 	if !c.Dev() {
 		if !strings.HasPrefix(c.PublicOrigin, "https://") {
 			errs = append(errs, errors.New("PUBLIC_ORIGIN must be https outside development"))
+		}
+		if !strings.HasPrefix(c.MailAssetOrigin, "https://") {
+			errs = append(errs, errors.New("MAIL_ASSET_ORIGIN must be https outside development"))
 		}
 		if !c.CookieSecure {
 			errs = append(errs, errors.New("COOKIE_SECURE must be true outside development"))

@@ -16,7 +16,7 @@ func WritePreviews(dir, origin string) error {
 	var index strings.Builder
 	index.WriteString(`<!DOCTYPE html><meta charset="utf-8"><title>Email previews</title><body style="font-family:system-ui;background:#16181b;color:#f2f3f4;padding:24px"><h1>Email previews</h1><ul>`)
 	for _, m := range Samples(origin) {
-		h, err := m.HTML(origin)
+		h, err := m.HTML(origin, "")
 		if err != nil {
 			return err
 		}

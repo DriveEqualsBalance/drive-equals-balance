@@ -17,11 +17,12 @@ const ResendEndpoint = "https://api.resend.com"
 // Resend sends through Resend's HTTP API (https://resend.com/docs/api-reference/emails/send-email).
 // From must be an address on a domain verified in Resend.
 type Resend struct {
-	APIKey   string
-	From     string
-	Origin   string       // PUBLIC_ORIGIN, for the logo and links in the HTML layout
-	Endpoint string       // defaults to ResendEndpoint; tests point it at a local server
-	Client   *http.Client // defaults to a client with a 10s timeout
+	APIKey      string
+	From        string
+	Origin      string       // PUBLIC_ORIGIN, for links in the HTML layout
+	AssetOrigin string       // MAIL_ASSET_ORIGIN, for the logo; Origin when empty
+	Endpoint    string       // defaults to ResendEndpoint; tests point it at a local server
+	Client      *http.Client // defaults to a client with a 10s timeout
 }
 
 var defaultResendClient = &http.Client{Timeout: 10 * time.Second}
@@ -30,7 +31,7 @@ var defaultResendClient = &http.Client{Timeout: 10 * time.Second}
 // anything shaped like an address redacted, and never the key or message content, because the
 // caller logs them.
 func (r *Resend) Send(ctx context.Context, m Message) error {
-	html, err := m.HTML(r.Origin)
+	html, err := m.HTML(r.Origin, r.AssetOrigin)
 	if err != nil {
 		return fmt.Errorf("resend: render %s: %w", m.Kind, err)
 	}

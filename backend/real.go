@@ -46,7 +46,7 @@ func runReal(cfg config.Config, args []string) error {
 	}
 	var mailer mail.Mailer = &mail.Console{W: os.Stdout}
 	if cfg.MailMode == "resend" {
-		mailer = &mail.Resend{APIKey: cfg.ResendAPIKey, From: cfg.MailFrom, Origin: cfg.PublicOrigin}
+		mailer = &mail.Resend{APIKey: cfg.ResendAPIKey, From: cfg.MailFrom, Origin: cfg.PublicOrigin, AssetOrigin: cfg.MailAssetOrigin}
 	}
 	srv := server.New(server.Options{Config: cfg, Client: client, Mailer: mailer})
 

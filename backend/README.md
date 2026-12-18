@@ -74,6 +74,7 @@ Everything comes from the environment, and the development defaults need no setu
 | `NEON_API_URL` | `https://console.neon.tech/api/v2` | Neon's management API. https outside development (checked only when serving). |
 | `COOKIE_SECURE` | `false` (`true` elsewhere) | A secure deployment: sends HSTS. (The API sets no cookies.) |
 | `MAIL_MODE` | `console` | `console` prints each email as a `[dev-mail]` line (codes and links included). `resend` sends through Resend's API and is required outside development. |
+| `MAIL_ASSET_ORIGIN` | `PUBLIC_ORIGIN` | Where email images (the logo) load from. On previews `PUBLIC_ORIGIN` is the branch URL, which Vercel Deployment Protection hides from mail apps' image proxies, so set it to the production site there. https outside development. |
 | `MAIL_FROM` | — | With `resend`: the From address, e.g. `Drive Equals Balance <no-reply@your-domain>`, on a domain verified in Resend. |
 | `RESEND_API_KEY` | — | With `resend`: a **sending-only** API key. A send failure is logged (status and Resend's message, never the key or recipient) and the response doesn't change. |
 | `SIGNUP_MODE` | `open` | `invite` restricts sign-up to the invite list (`go run . invite <email>`). Enforced by the Neon `user.before_create` webhook (subscribe it on the branch only in invite mode). |
@@ -146,6 +147,7 @@ Environment variables for `api`. They're needed at build time too, because the b
 | `CRON_SECRET` | 16+ random characters, sensitive | any value |
 | `MAIL_MODE`, `MAIL_FROM`, `RESEND_API_KEY` | `resend`, your address, a sending key | the same |
 | `SIGNUP_MODE` | `open` or `invite` | the same (the preview build reads it too) |
+| `MAIL_ASSET_ORIGIN` | leave unset (`PUBLIC_ORIGIN`) | `https://www.driveequalsbalance.com` |
 | `TRUST_PROXY` | `true` | `true` |
 
 ## Not built yet
