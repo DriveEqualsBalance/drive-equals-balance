@@ -1,5 +1,5 @@
 /*
- * The test-plan tool (/test-plan/, src/components/TestPlanner.jsx): page frame, photo upload,
+ * The Pass Plan tool (/pass-plan/, src/components/TestPlanner.jsx): page frame,
  * the fault checklist, the generated plan and its print view.
  */
 .feedback-page {
@@ -58,133 +58,6 @@
 /* Module choice */
 .module-choice {
   margin: 0 0 1.5rem;
-}
-
-/* Two-column layout: photo reference beside the checklist on wide screens */
-.feedback-layout {
-  display: grid;
-  gap: 1.5rem;
-}
-
-@media (min-width: 900px) {
-  .feedback-layout {
-    grid-template-columns: minmax(220px, 300px) 1fr;
-    align-items: start;
-  }
-
-  .feedback-photo {
-    position: sticky;
-    top: calc(var(--site-nav-offset) + 1rem);
-  }
-}
-
-.feedback-photo__title {
-  margin: 0 0 0.6rem;
-  font-family: var(--font-body); /* an h2 at label size: condensed type is for large headings */
-  color: var(--white);
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-.feedback-photo__title span {
-  color: var(--white-a55);
-  font-weight: 400;
-}
-
-.upload-box {
-  position: relative;
-  display: flex;
-  min-height: 150px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  padding: 1rem;
-  border: 1.5px dashed var(--kerb);
-  border-radius: var(--radius-m);
-  background: var(--surface-0);
-  text-align: center;
-  cursor: pointer;
-}
-
-.upload-box:hover,
-.upload-box:focus-within {
-  border-color: var(--chalk);
-  background: var(--white-a04);
-}
-
-/* The file input fills the box at opacity 0, so its own ring is invisible: draw it on the box. */
-.upload-box:has(input:focus-visible) {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-
-.upload-box strong {
-  overflow-wrap: anywhere;
-}
-
-.upload-box__icon {
-  color: var(--text-muted);
-  font-size: 2rem;
-  line-height: 1;
-}
-
-.upload-box__hint,
-.upload-note {
-  color: var(--text-muted);
-  font-size: 0.84rem;
-}
-
-.upload-box input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.upload-note {
-  margin: 0.6rem 0 0;
-}
-
-.image-preview {
-  display: grid;
-  gap: 0.5rem;
-  justify-items: start;
-  margin-top: 0.85rem;
-}
-
-.image-preview__link {
-  display: block;
-  width: 100%;
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-
-.image-preview img {
-  display: block;
-  width: 100%;
-  max-height: 60vh;
-  object-fit: contain;
-  background: var(--black);
-}
-
-.image-preview__fallback {
-  color: var(--white-a70);
-  font-size: 0.88rem;
-}
-
-@media (max-width: 899px) {
-  .upload-box {
-    min-height: 110px;
-  }
-
-  .image-preview img {
-    max-height: 220px;
-  }
 }
 
 /* Checklist */
@@ -370,6 +243,289 @@
   }
 }
 
+/* ——— First test path: start choice ——— */
+.path-start {
+  margin: 0 0 var(--space-m);
+}
+
+.path-start__notice:not(:empty) {
+  margin: 0 0 var(--space-s);
+}
+
+.path-start__title {
+  margin: 0 0 var(--space-xs);
+  font-family: var(--font-body); /* an h2 at label size: condensed type is for large headings */
+  color: var(--text);
+  font-size: var(--step-0);
+  font-weight: 600;
+}
+
+.path-start__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.path-card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2xs);
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 7.5rem;
+  padding: var(--space-s) var(--space-s) var(--space-m);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface-0);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) ease,
+    background var(--dur-fast) ease;
+
+  &:focus-visible {
+    outline-offset: 3px;
+  }
+}
+
+/* The short chalk rule echoes the line under the home hero headline: a road marking. */
+.path-card::before {
+  content: '';
+  inline-size: 2rem;
+  block-size: 2px;
+  margin-block-end: var(--space-3xs);
+  background: var(--kerb);
+  transition: inline-size var(--dur-base) var(--ease-out), background var(--dur-base) ease;
+}
+
+.path-card:hover {
+  border-color: var(--kerb);
+  background: var(--white-a04);
+}
+
+.path-card:hover::before,
+.path-card[aria-current='true']::before {
+  inline-size: 3.5rem;
+  background: var(--text);
+}
+
+.path-card[aria-current='true'] {
+  border-color: var(--text);
+  background: var(--white-a06);
+}
+
+.path-card__title {
+  font-size: var(--step-1);
+  font-weight: 600;
+  line-height: var(--leading-ui);
+}
+
+.path-card__text {
+  color: var(--text-muted);
+  font-size: var(--step--1);
+  line-height: var(--leading-body);
+}
+
+/* The chosen path, collapsed: one line with a Change button. */
+.path-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-xs);
+  margin: 0 0 var(--space-m);
+  padding: var(--space-3xs) var(--space-xs);
+  border-inline-start: 3px solid var(--text);
+  border-radius: 0 var(--radius-m) var(--radius-m) 0;
+  background: var(--surface-0);
+}
+
+.path-bar__text {
+  margin: 0;
+  font-weight: 600;
+}
+
+.path-bar__text:focus {
+  outline: none; /* focused by script only, to read the choice back; never by Tab */
+}
+
+/* ——— First test path: checklist rows ——— */
+.struggle-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(17rem, 26rem);
+  align-items: center;
+  gap: var(--space-2xs) var(--space-s);
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--space-2xs) var(--space-xs);
+  border: 0;
+  border-block-end: 1px solid var(--white-a07);
+}
+
+.struggle-row--marked {
+  border-block-end-color: var(--line);
+  background: var(--white-a06);
+}
+
+/* Floated so the legend lays out as a grid item, not in the fieldset's border. */
+.struggle-row__label {
+  float: inline-start;
+  display: grid;
+  gap: 0.1rem;
+  inline-size: 100%;
+  padding: 0;
+}
+
+.struggle-row__plain {
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: var(--leading-ui);
+}
+
+.struggle-row__report {
+  color: var(--text-muted);
+  font-size: var(--step--1);
+  line-height: var(--leading-ui);
+}
+
+.report-group .struggle-row__label {
+  padding-inline-start: 0.85rem;
+}
+
+/* Three joined options: Fine | A bit unsure | Really struggling. */
+.struggle {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--white-a20);
+  border-radius: var(--radius-m);
+}
+
+.struggle__option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--target-m);
+  padding: var(--space-3xs) var(--space-2xs);
+  border: 1px solid transparent;
+  border-radius: var(--radius-s);
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  line-height: var(--leading-ui);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease;
+}
+
+/* The radio fills its option and is invisible, so the option draws the ring. */
+.struggle__option input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.struggle__option:has(input:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.struggle__option:hover {
+  background: var(--white-a06);
+  color: var(--text);
+}
+
+.struggle__option:has(input:checked) {
+  border-color: var(--text);
+  background: var(--white-a12);
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* "Fine" is the default, so its checked state stays quiet. */
+.struggle__option--fine:has(input:checked) {
+  border-color: var(--white-a30);
+  background: var(--white-a08);
+  font-weight: 400;
+}
+
+/* "Really struggling" inverts, matching the Struggling badge. */
+.struggle__option--struggling:has(input:checked) {
+  background: var(--text);
+  color: var(--surface-0);
+}
+
+@media (max-width: 520px) {
+  .struggle-row {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-xs) 0.4rem;
+  }
+
+  .report-group .struggle-row__label {
+    padding-inline-start: 0.5rem;
+  }
+
+  .struggle__option {
+    min-block-size: var(--target-l);
+  }
+}
+
+@media (forced-colors: active) {
+  .struggle__option:has(input:checked) {
+    border: 2px solid Highlight;
+  }
+}
+
+/* ——— First test path: plan ——— */
+.plan-item--struggling {
+  border-inline-start-color: var(--text);
+}
+
+.plan-item__plain {
+  margin: 0.15rem 0 0;
+  color: var(--text-muted);
+  font-size: var(--step--1);
+}
+
+@media print {
+  .path-start,
+  .path-bar {
+    display: none !important;
+  }
+
+  .plan-item__plain {
+    color: var(--black);
+  }
+
+  .plan-item--struggling {
+    border-inline-start-color: var(--black);
+  }
+}
+
+/* Holds the panel's height until saved state is read, so the form doesn't push the page down. */
+.path-pending {
+  min-block-size: 12rem;
+}
+
+@media (max-width: 520px) {
+  .path-pending {
+    min-block-size: 22rem;
+  }
+}
+
 /* Notes, status and actions */
 .custom-notes {
   margin-top: 1.75rem;
@@ -482,32 +638,385 @@
   margin-top: 0.25rem;
 }
 
-.plan-item__video {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  justify-self: start;
-  min-height: 44px;
+/* Video and official guidance, under the advice: video card left, sources right.
+   Container queries so it follows the card's width, not the window's. */
+.plan-item {
+  container-type: inline-size;
+}
+
+.plan-item__more {
+  display: grid;
+  gap: var(--space-s) var(--space-l);
+  margin-top: var(--space-3xs);
+  padding-top: var(--space-s);
+  border-top: 1px solid var(--line);
+}
+
+@container (min-width: 40rem) {
+  .plan-item__more {
+    grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+/* Video card: 16:9 thumbnail with a play button, then the title; a button that opens the player. */
+.plan-video {
+  display: grid;
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  gap: var(--space-2xs);
+  align-content: start;
+  border-radius: var(--radius-m);
+  color: var(--white);
+  text-decoration: none;
+}
+
+.plan-video:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 3px;
+}
+
+.plan-video__thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-m);
+  background: var(--surface-1);
+}
+
+.plan-video__thumb img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.plan-video__play {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 48px;
+  block-size: 34px;
+  translate: -50% -50%;
+  border-radius: var(--radius-m);
+  background: var(--black-a70);
+  transition: background-color var(--dur-fast) ease;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    inline-size: 14px;
+    block-size: 16px;
+    translate: 2px 0;
+    background: var(--white);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+}
+
+.plan-video:is(:hover, :focus-visible) .plan-video__play {
+  background: var(--action);
+
+  &::before {
+    background: var(--text-on-signal);
+  }
+}
+
+.plan-video__text {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.plan-video__kicker {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.plan-video__title {
   color: var(--link);
-  font-size: 0.9rem;
+  font-size: var(--step--1);
   font-weight: 600;
+  text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.plan-item__video:hover {
+.plan-video:hover .plan-video__title {
   color: var(--link-hover);
 }
 
-.plan-item__video:focus-visible {
-  border-radius: 4px;
+/* On narrow cards the video sits as a row: small thumbnail, title beside it. */
+@container (max-width: 28rem) {
+  .plan-video {
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-xs);
+  }
 }
 
-.plan-item__video-icon {
-  width: 22px;
-  height: 22px;
+/* Official guidance (src/lib/test-feedback-sources.js): one row per link, the source document
+   on the left in muted text and the section as the link. Rows keep a 44px target. */
+.plan-item__sources {
+  container-type: inline-size;
+  font-size: var(--step--1);
+}
+
+.plan-item__sources-title {
+  display: block;
+  margin-bottom: var(--space-3xs);
+  color: var(--white);
+}
+
+.plan-item__sources ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-source {
+  display: grid;
+  align-items: center;
+  padding-block: var(--space-3xs);
+}
+
+.plan-source + .plan-source {
+  border-top: 1px solid var(--line);
+}
+
+.plan-source__from {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.plan-source__link {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: var(--target-m);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+@container (min-width: 26rem) {
+  .plan-source {
+    grid-template-columns: 11rem minmax(0, 1fr);
+    column-gap: var(--space-s);
+    padding-block: 0;
+  }
+}
+
+/* Official guidance overlay (SourceDialog in TestPlanner.jsx): a native modal <dialog> with the
+   gov.uk section, scrolling inside; header and footer stay put. No padding on the <dialog>
+   itself, so a click on the backdrop is a click on the dialog element and closes it. */
+.source-dialog {
+  box-sizing: border-box;
+  inline-size: min(calc(100% - 1.5rem), 44rem);
+  max-block-size: min(calc(100dvh - 2rem), 52rem);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-overlay);
+  color: var(--text);
+  text-align: start;
+}
+
+.source-dialog::backdrop {
+  background: var(--black-a70);
+}
+
+.source-dialog__inner {
+  display: flex;
+  flex-direction: column;
+  max-block-size: inherit;
+}
+
+.source-dialog__head {
+  display: flex;
+  gap: var(--space-s);
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: var(--space-s) var(--space-s) var(--space-xs) var(--space-m);
+  border-bottom: 1px solid var(--line);
+}
+
+.source-dialog__from,
+.source-dialog__page {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.source-dialog__head h2 {
+  margin: 0.15rem 0;
+  font-size: var(--step-1);
+  line-height: 1.25;
+}
+
+.source-dialog__close {
+  display: grid;
   flex: 0 0 auto;
-  /* The sprite's path fill is hard-coded dark; same trick as .button__icon */
-  filter: brightness(0) invert(1);
+  place-items: center;
+  inline-size: var(--target-m);
+  block-size: var(--target-m);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: none;
+  color: var(--text);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.source-dialog__close:hover {
+  background: var(--white-a08);
+}
+
+.source-dialog__body {
+  flex: 1 1 auto;
+  min-block-size: 6rem;
+  padding: var(--space-s) var(--space-m);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.source-dialog__body:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: -2px;
+}
+
+.source-dialog__status {
+  color: var(--text-muted);
+}
+
+.source-dialog__foot {
+  display: grid;
+  gap: var(--space-2xs);
+  justify-items: start;
+  padding: var(--space-s) var(--space-m);
+  border-top: 1px solid var(--line);
+}
+
+.source-dialog__licence {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+@media (max-width: 520px) {
+  .source-dialog__head {
+    padding-inline-start: var(--space-s);
+  }
+
+  .source-dialog__body,
+  .source-dialog__foot {
+    padding-inline: var(--space-s);
+  }
+
+  .source-dialog__foot .button {
+    inline-size: 100%;
+  }
+}
+
+/* Short screens (landscape phones, small windows): fixed header and footer would leave little
+   room, so the whole overlay scrolls as one instead. */
+@media (max-height: 640px) {
+  .source-dialog__inner {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .source-dialog__body {
+    flex: none;
+    overflow: visible;
+  }
+}
+
+/* The gov.uk section itself (sanitised in src/lib/govuk-excerpt.js). */
+.source-excerpt {
+  color: var(--white-a85);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.source-excerpt > :first-child {
+  margin-top: 0;
+}
+
+.source-excerpt :is(p, ul, ol, table, figure, blockquote) {
+  margin: 0 0 var(--space-xs);
+}
+
+.source-excerpt :is(ul, ol) {
+  padding-inline-start: 1.25rem;
+}
+
+.source-excerpt li + li {
+  margin-top: 0.25rem;
+}
+
+.source-excerpt :is(h3, h4, h5, h6) {
+  margin: var(--space-s) 0 var(--space-3xs);
+  color: var(--white);
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.source-excerpt a {
+  color: var(--link);
+  font-weight: 600;
+  text-underline-offset: 0.15em;
+}
+
+.source-excerpt a:hover {
+  color: var(--link-hover);
+}
+
+.source-excerpt img {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--radius-s);
+  background: var(--white);
+}
+
+.source-excerpt figcaption {
+  margin: calc(var(--space-2xs) - var(--space-xs)) 0 var(--space-s);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.source-excerpt table {
+  display: block;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.source-excerpt :is(th, td) {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+
+.source-excerpt blockquote {
+  padding-inline-start: var(--space-xs);
+  border-inline-start: 3px solid var(--line);
 }
 
 .plan-channel {
@@ -533,6 +1042,12 @@
 .plan-notes__hint {
   color: var(--white-a60);
   font-size: 0.85rem;
+}
+
+.plan-attribution {
+  margin: -0.75rem 0 1.5rem;
+  color: var(--white-a55);
+  font-size: 0.8rem;
 }
 
 .feedback-disclaimer {
@@ -593,6 +1108,9 @@
   .plan-item__looking strong,
   .plan-item__drills strong,
   .plan-notes__hint,
+  .plan-item__sources,
+  .plan-item__sources strong,
+  .plan-attribution,
   .feedback-disclaimer {
     color: var(--black);
   }
@@ -604,17 +1122,51 @@
     border-color: var(--gray-400b);
   }
 
-  .plan-item__video,
-  .plan-channel {
+  .plan-channel,
+  .plan-video__kicker,
+  .plan-video__title,
+  .plan-source__from {
     color: var(--black);
   }
 
-  .plan-item__video::after {
-    content: ' — ' attr(href);
-    font-weight: 400;
+  .plan-item__more {
+    border-color: var(--gray-400b);
   }
 
-  .plan-item__video-icon {
+  .plan-video__thumb {
+    display: none;
+  }
+
+  .plan-video,
+  .plan-video__text {
+    display: block;
+  }
+
+  .plan-video::after {
+    content: ' — ' attr(href);
+    color: var(--black);
+    font-size: var(--step--1);
+    overflow-wrap: anywhere;
+  }
+
+  .plan-source__link {
+    min-height: 0;
+    color: var(--black);
+  }
+
+  .plan-source__link::after {
+    content: ' — ' attr(data-href);
+    font-weight: 400;
+    overflow-wrap: anywhere;
+  }
+
+  .plan-attribution a::after {
+    content: ' — ' attr(href);
+    font-weight: 400;
+    overflow-wrap: anywhere;
+  }
+
+  .source-dialog {
     display: none;
   }
 
@@ -623,4 +1175,184 @@
 .report-row__none {
   justify-self: center;
   color: var(--white-a30);
+}
+
+/* ——— Signed-in progress (src/lib/pass-plan-progress.js) ——— */
+
+/* "Watched" under the video card, "Read" at the end of each guidance row: status, not controls.
+   Videos count once watched to the end in the on-site player, guidance once its excerpt is opened. */
+.plan-video-wrap {
+  display: grid;
+  gap: var(--space-3xs);
+  align-content: start;
+}
+
+.plan-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  justify-self: start;
+  color: var(--success-on-dark);
+  font-size: var(--step--1);
+  font-weight: 600;
+
+  & svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+    fill: currentColor;
+  }
+}
+
+.plan-done--partial {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+@container (min-width: 26rem) {
+  .plan-source:has(.plan-done) {
+    grid-template-columns: 11rem minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}
+
+/* How far into a video: a thin bar along the bottom of its thumbnail. */
+.plan-video__seen {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 4px;
+  background: var(--white-a30);
+
+  & > span {
+    display: block;
+    block-size: 100%;
+    background: var(--action);
+  }
+}
+
+/* The on-site player (PlanVideoDialog.jsx), in the guidance overlay's frame but wider. */
+.video-dialog {
+  inline-size: min(calc(100% - 1.5rem), 60rem);
+}
+
+.video-dialog__frame {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  margin-inline: var(--space-m);
+  overflow: hidden;
+  border-radius: var(--radius-m);
+  background: var(--black);
+
+  & iframe,
+  & > div {
+    inline-size: 100%;
+    block-size: 100%;
+    border: 0;
+  }
+}
+
+.video-dialog__progress,
+.video-dialog__failed {
+  margin: var(--space-s) var(--space-m) var(--space-m);
+  color: var(--text-muted);
+}
+
+.video-dialog__failed {
+  margin-block-end: 0;
+}
+
+.plan-progress__hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--step--1);
+}
+
+/* The totals line and bar at the top of a signed-in plan. */
+.plan-progress {
+  display: grid;
+  gap: var(--space-2xs);
+  margin-block: var(--space-s) var(--space-m);
+  padding: var(--space-s);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface-1);
+}
+
+.plan-progress__text {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3xs) var(--space-m);
+  margin: 0;
+}
+
+.plan-progress__bar {
+  inline-size: 100%;
+  block-size: 0.6rem;
+  appearance: none;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: var(--white-a12);
+  overflow: hidden;
+
+  &::-webkit-progress-bar {
+    border-radius: var(--radius-s);
+    background: var(--white-a12);
+  }
+
+  &::-webkit-progress-value {
+    border-radius: var(--radius-s);
+    background: var(--action);
+  }
+
+  &::-moz-progress-bar {
+    border-radius: var(--radius-s);
+    background: var(--action);
+  }
+}
+
+.plan-progress__sync {
+  min-block-size: 1lh;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.plan-progress__sync--error {
+  color: var(--danger-on-dark);
+}
+
+/* Signed out: the plan is ready, behind Sign up / Sign in. */
+.plan-gate {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-m);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface-1);
+}
+
+.plan-gate h2 {
+  margin: 0;
+}
+
+.plan-gate__lede {
+  max-inline-size: var(--measure);
+  margin: 0;
+}
+
+.plan-gate .results-actions {
+  margin-top: var(--space-2xs);
+}
+
+@media print {
+  .plan-check,
+  .plan-progress__sync {
+    display: none !important;
+  }
+}
+
+/* Areas are focused when the members area links to one (/pass-plan/#plan-<id>). */
+.plan-item:focus:not(:focus-visible) {
+  outline: none;
 }

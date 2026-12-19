@@ -54,6 +54,8 @@ type Endpoints interface {
 	ListContent(http.ResponseWriter, *http.Request)
 	GetContent(http.ResponseWriter, *http.Request)
 	PutProgress(http.ResponseWriter, *http.Request)
+	GetPassPlan(http.ResponseWriter, *http.Request)
+	PutPassPlan(http.ResponseWriter, *http.Request)
 	ScheduledCleanup(http.ResponseWriter, *http.Request)
 }
 
@@ -71,6 +73,10 @@ func Routes(e Endpoints) []Route {
 		{Method: "GET", Path: "/api/content", Access: Session, Handler: e.ListContent},
 		{Method: "GET", Path: "/api/content/{slug}", Access: Session, Example: "/api/content/roundabouts-101", Handler: e.GetContent},
 		{Method: "PUT", Path: "/api/progress/{slug}", Access: Session, Example: "/api/progress/roundabouts-101", Handler: e.PutProgress},
+
+		// The member's saved Pass Plan (/pass-plan/): planner state and ticked videos and guidance.
+		{Method: "GET", Path: "/api/pass-plan", Access: Session, Handler: e.GetPassPlan},
+		{Method: "PUT", Path: "/api/pass-plan", Access: Session, Handler: e.PutPassPlan},
 
 		// GET because that's what the scheduler sends without an Origin header; the bearer token,
 		// not the method, is what protects it.

@@ -4,7 +4,7 @@ import { useEffect, useRef, useSyncExternalStore } from 'react'
 import Image from 'next/image'
 import logo from '@/assets/logo.png'
 import { useSiteNav } from '@/hooks/useSiteNav'
-import { homeUrl, loginUrl, r1SeriesPageUrl, testPlanUrl } from '@/lib/site-urls'
+import { homeUrl, loginUrl, r1SeriesPageUrl, passPlanUrl } from '@/lib/site-urls'
 import { BOOK_LESSON_URL } from '@/lib/site-links'
 import AccountMenu from './AccountMenu'
 import NavGroup from './NavGroup'
@@ -29,7 +29,7 @@ const serverHint = () => false
  * group (NavGroup.jsx). Signed out, the last link is "Sign in";
  * signed in, an account badge at the right-hand end opens Members area, Account settings and Sign out.
  * @param {object} props
- * @param {'home' | 'project-r1' | 'test-plan' | 'members' | 'account' | 'login' | 'privacy' | 'terms'} props.currentPage sets aria-current on the matching link
+ * @param {'home' | 'project-r1' | 'pass-plan' | 'members' | 'account' | 'login' | 'privacy' | 'terms'} props.currentPage sets aria-current on the matching link
  * @param {'dark'} [props.theme] solid dark bar for pages without a hero; pair it with `<body data-nav-theme="dark">`
  * @param {boolean | null} [props.signedIn] set by member pages, which know the session on the server.
  *   Leave it out on static pages: the nav then reads the `deb_signed_in` hint cookie, with an inline
@@ -101,8 +101,8 @@ export default function SiteNav({ currentPage, theme, signedIn, user }) {
               links={[{ href: r1SeriesPageUrl, label: 'Project R1', current: currentPage === 'project-r1' }]}
             />
             <li>
-              <a href={testPlanUrl} aria-current={current('test-plan')}>
-                Test plan
+              <a href={passPlanUrl} aria-current={current('pass-plan')}>
+                Pass Plan
               </a>
             </li>
             <li className="site-nav__auth site-nav__auth--out">

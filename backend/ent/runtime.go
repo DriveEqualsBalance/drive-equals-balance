@@ -9,6 +9,7 @@ import (
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/entitlement"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/invite"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/member"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/passplan"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/progress"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/schema"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/webhookevent"
@@ -70,6 +71,12 @@ func init() {
 	memberDescID := memberFields[0].Descriptor()
 	// member.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	member.IDValidator = memberDescID.Validators[0].(func(string) error)
+	passplanFields := schema.PassPlan{}.Fields()
+	_ = passplanFields
+	// passplanDescID is the schema descriptor for id field.
+	passplanDescID := passplanFields[0].Descriptor()
+	// passplan.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	passplan.IDValidator = passplanDescID.Validators[0].(func(string) error)
 	progressFields := schema.Progress{}.Fields()
 	_ = progressFields
 	// progressDescUserID is the schema descriptor for user_id field.

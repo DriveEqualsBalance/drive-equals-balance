@@ -29,14 +29,14 @@ export default function TermsPage() {
 
         <h2>Riding safely: please read this</h2>
         <p>
-          Riding a motorcycle carries a real risk of serious injury. Our videos, lessons, guides and the test feedback
-          tool are general information to help you learn and practise. They’re not a substitute for training with a
+          Riding a motorcycle carries a real risk of serious injury. Our videos, lessons, guides and the Pass Plan are
+          general information to help you learn and practise. They’re not a substitute for training with a
           qualified, DVSA-approved instructor, and they can’t assess your own riding. Always follow the law and the
           Highway Code, wear the right protective gear, and ride within your ability and your licence.
         </p>
         <p>
-          The test feedback tool turns a test report into a practice list. It doesn’t predict whether you’ll pass; only
-          the examiner on the day decides that.
+          The Pass Plan turns a test report, or the skills you find hard, into a practice plan. It doesn’t predict
+          whether you’ll pass; only the examiner on the day decides that. You need a free account to see your plan.
         </p>
 
         <h2>Member accounts</h2>

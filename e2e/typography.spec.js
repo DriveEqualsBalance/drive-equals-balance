@@ -45,7 +45,7 @@ test('the display font swaps in without shifting the layout', async ({ page }) =
       for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.__cls += entry.value
     }).observe({ type: 'layout-shift', buffered: true })
   })
-  for (const path of ['/', '/r1-series/', '/test-plan/', '/login/', '/privacy/']) {
+  for (const path of ['/', '/r1-series/', '/pass-plan/', '/login/', '/privacy/']) {
     await openPage(page, path)
     expect(await page.evaluate(() => document.fonts.check('600 1em "Barlow Condensed"')), `${path}: font loaded`).toBe(true)
     expect(await page.evaluate(() => window.__cls), `${path}: CLS`).toBeLessThan(0.05)

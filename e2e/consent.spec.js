@@ -88,7 +88,7 @@ test('a choice over a year old is asked again', async ({ page }) => {
   expect(seen).toEqual([])
 })
 
-for (const path of ['/test-plan/', '/login/', '/privacy/']) {
+for (const path of ['/pass-plan/', '/login/', '/privacy/']) {
   test(`${path}: no analytics, so no banner and no Cookie settings`, async ({ page }) => {
     const seen = watchAnalytics(page)
     await openPage(page, path, { consent: 'ask' })

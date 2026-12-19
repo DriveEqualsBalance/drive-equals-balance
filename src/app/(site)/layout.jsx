@@ -10,7 +10,7 @@ export const metadata = sharedMetadata
 /**
  * Root layout for the marketing pages (`/` and `/r1-series.html`). Only these pages can load
  * Contentsquare and Google Analytics, and only after the visitor allows it in <ConsentBanner>.
- * /test-plan/ has its own root layout without them.
+ * /pass-plan/ has its own root layout without them.
  */
 export default function SiteLayout({ children }) {
   return (

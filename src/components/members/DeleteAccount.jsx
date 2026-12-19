@@ -14,7 +14,7 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH || ''
 const RETURN_PATH = `${accountUrl}?delete=1`
 
 const MESSAGES = {
-  retry: 'We couldn’t finish deleting your account. Your progress is already gone; press Try again to finish.',
+  retry: 'We couldn’t finish deleting your account. Your progress and Pass Plan are already gone; press Try again to finish.',
   // Go couldn't be reached, or the connection dropped after it finished: we can't tell which.
   error: 'We couldn’t confirm your account was deleted. Try again.',
   unavailable: 'Deleting accounts isn’t available right now. Please try again later.',
@@ -131,7 +131,7 @@ export default function DeleteAccount({ email, initiallyOpen = false }) {
       >
         <h2 id="delete-title">Delete your account?</h2>
         <p id="delete-desc">
-          This permanently deletes your account, your sign-in sessions and your progress. It can’t be undone.
+          This permanently deletes your account, your sign-in sessions, your progress and your Pass Plan. It can’t be undone.
         </p>
         {step === 'reauth' ? (
           <div className="member-form member-form--dialog">

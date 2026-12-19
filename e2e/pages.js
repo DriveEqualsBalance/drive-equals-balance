@@ -4,14 +4,14 @@ import fs from 'node:fs'
 export const pages = [
   { name: 'home', path: '/' },
   { name: 'r1-series', path: '/r1-series/' },
-  { name: 'test-plan', path: '/test-plan/' },
+  { name: 'pass-plan', path: '/pass-plan/' },
   { name: 'privacy', path: '/privacy/' },
   { name: 'terms', path: '/terms/' },
   { name: 'login', path: '/login/' },
 ]
 
 /**
- * Signed-in pages: the mock API (e2e/mock-api.mjs) serves a member with a fixed catalogue.
+ * Signed-in pages: the mock API (e2e/mock-api.mjs) serves a member with a fixed catalogue and no saved Pass Plan.
  * `open` runs after load, for states that need a click (the delete-account dialog).
  * `session` is the mock session tag to sign in with (signIn), e.g. `noname` for a member with no name yet.
  */

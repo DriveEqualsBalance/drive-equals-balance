@@ -14,7 +14,7 @@ export const homeUrl = assetBase
 
 export const r1SeriesPageUrl = `${assetBase}r1-series.html`
 
-export const testPlanUrl = `${assetBase}test-plan/`
+export const passPlanUrl = `${assetBase}pass-plan/`
 
 /* Member pages (src/app/(members)) and legal pages (src/app/(legal)). */
 /** The one sign-in page (emailed link or Google); signing in the first time creates the account. */

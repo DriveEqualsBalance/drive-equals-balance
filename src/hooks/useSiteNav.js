@@ -11,7 +11,7 @@ import { useCallback, useEffect, useState } from 'react'
  *   to the toggle; widening past the mobile breakpoint closes the menu.
  *
  * @param {import('react').RefObject<HTMLElement>} navRef the `<header class="site-nav">`
- * @param {boolean} solidDark pages without a hero (e.g. /test-plan/) keep a solid dark bar and skip the theme logic
+ * @param {boolean} solidDark pages without a hero (e.g. /pass-plan/) keep a solid dark bar and skip the theme logic
  */
 export function useSiteNav(navRef, solidDark) {
   const [menuOpen, setMenuOpen] = useState(false)

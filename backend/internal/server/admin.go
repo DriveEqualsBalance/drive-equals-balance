@@ -16,6 +16,7 @@ import (
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/entitlement"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/invite"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/member"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/passplan"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/progress"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/webhookevent"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/api"
@@ -123,7 +124,7 @@ const (
 )
 
 // deleteOrphans deletes the data of members whose Neon Auth user no longer exists (deleted in
-// Neon without DELETE /api/account/data finishing, say), as DeleteAccountData would: progress,
+// Neon without DELETE /api/account/data finishing, say), as DeleteAccountData would: progress, the saved Pass Plan,
 // entitlements and the member row go; audit rows stay, anonymised. Only members created more than
 // orphanGrace ago count. It runs in one transaction: the orphans are read once (and their member
 // rows locked) so every table sees the same set. Past the safety valve (orphanMaxShare,
@@ -178,6 +179,9 @@ func (s *Server) deleteOrphans(ctx context.Context, now time.Time) (int, error) 
 			return err
 		}
 		if _, err := tx.Progress.Delete().Where(progress.UserIDIn(ids...)).Exec(ctx); err != nil {
+			return err
+		}
+		if _, err := tx.PassPlan.Delete().Where(passplan.IDIn(ids...)).Exec(ctx); err != nil {
 			return err
 		}
 		if _, err := tx.Entitlement.Delete().Where(entitlement.UserIDIn(ids...)).Exec(ctx); err != nil {

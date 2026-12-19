@@ -81,6 +81,18 @@ func (f MemberFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, erro
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MemberMutation", m)
 }
 
+// The PassPlanFunc type is an adapter to allow the use of ordinary
+// function as PassPlan mutator.
+type PassPlanFunc func(context.Context, *ent.PassPlanMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PassPlanFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PassPlanMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PassPlanMutation", m)
+}
+
 // The ProgressFunc type is an adapter to allow the use of ordinary
 // function as Progress mutator.
 type ProgressFunc func(context.Context, *ent.ProgressMutation) (ent.Value, error)

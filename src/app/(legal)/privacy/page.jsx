@@ -59,6 +59,13 @@ export default function PrivacyPage() {
             <strong>Your progress</strong>: which lessons and guides you’ve marked as complete.
           </li>
           <li>
+            <strong>Your Pass Plan</strong>: once you’re signed in, the answers you gave in the Pass Plan (your test
+            module, the faults from your report or the skills you find hard, and your notes), the plan they make, and
+            your progress through it: how far into each of its videos you’ve watched, which videos you’ve watched to the
+            end, which guidance pages you’ve opened, and your test date if you add one. We save it so you can open your
+            plan on any device and carry on where you left off.
+          </li>
+          <li>
             <strong>What you can access</strong>: a record that you’re a member, and when that started.
           </li>
         </ul>
@@ -113,20 +120,25 @@ export default function PrivacyPage() {
           where a page is confusing. They load only if you choose “Allow”, and they set their own cookies. Our lawful
           basis is your consent, which you can withdraw at any time with “Cookie settings” at the bottom of those pages;
           we then remove their cookies from your browser. We ask again after 12 months. The members area, these legal
-          pages and the test feedback tool never load them.
+          pages and the Pass Plan never load them.
         </p>
 
         <h3>YouTube videos</h3>
         <p>
-          Our videos show a preview picture that your browser loads from YouTube (owned by Google), which means YouTube
+          Our videos, here and in the members area, show a preview picture that your browser loads from YouTube (owned by Google), which means YouTube
           can see your IP address. The YouTube player itself loads only when you press play, and it uses YouTube’s
-          privacy-enhanced mode. What happens after that is covered by Google’s privacy policy.
+          privacy-enhanced mode. In the Pass Plan, pressing play also loads YouTube’s player script, which lets the page
+          see how far through the video you are, so it can save your progress; we don’t send YouTube anything about
+          you. What happens after that is covered by Google’s privacy policy.
         </p>
 
-        <h3>The test feedback tool</h3>
+        <h3>The Pass Plan</h3>
         <p>
-          What you enter in the test feedback tool is saved only in your own browser. It’s never sent to us, and you can
-          clear it in the tool.
+          You can fill in the Pass Plan without an account; until you sign in, what you enter is saved only in your own
+          browser. To see your finished plan you sign up or sign in, and from then on your plan and your progress
+          through it are saved to your account as well (see “If you create a member account” above). The plan’s official guidance
+          links open a summary of the gov.uk page, which our server fetches from gov.uk, so gov.uk doesn’t see your
+          IP address. “Clear saved plan” in the tool clears both copies.
         </p>
 
         <h2>Cookies and browser storage</h2>
@@ -141,7 +153,7 @@ export default function PrivacyPage() {
             remembers whether you allowed analytics, for 12 months. Strictly necessary.
           </li>
           <li>
-            <strong>Test feedback tool</strong> (local storage): your answers, until you clear them.
+            <strong>Pass Plan</strong> (local storage): your answers and your progress through the plan, until you clear them.
           </li>
           <li>
             <strong>Analytics cookies</strong> (<code>_ga</code>, <code>_gid</code>, <code>_cs_</code>…): set by Google
@@ -156,7 +168,7 @@ export default function PrivacyPage() {
         </p>
         <ul>
           <li>
-            <strong>Neon</strong>: our database and sign-in service. It holds your account, sessions, progress and the
+            <strong>Neon</strong>: our database and sign-in service. It holds your account, sessions, progress, Pass Plan and the
             security log, on servers in London.
           </li>
           <li>
@@ -181,7 +193,7 @@ export default function PrivacyPage() {
 
         <h2>How long we keep it</h2>
         <ul>
-          <li>Your account, name and progress: until you delete your account.</li>
+          <li>Your account, name, progress and Pass Plan: until you delete your account.</li>
           <li>
             Security log: 12 months. If you delete your account sooner, we remove your user ID and browser details from
             your entries, so the entries that remain no longer identify you.
@@ -205,7 +217,7 @@ export default function PrivacyPage() {
         </ul>
         <p>
           You can delete your account yourself at any time from your <TextLink href={accountUrl}>account page</TextLink>
-          , which deletes your account, sessions and progress straight away. For anything else, email {mail}. We’ll
+          , which deletes your account, sessions, progress and Pass Plan straight away. For anything else, email {mail}. We’ll
           reply within one month (or tell you within that month if we need longer, as the law allows) and won’t charge
           you.
         </p>

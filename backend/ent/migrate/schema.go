@@ -121,6 +121,18 @@ var (
 		Columns:    MemberColumns,
 		PrimaryKey: []*schema.Column{MemberColumns[0]},
 	}
+	// PassPlansColumns holds the columns for the "pass_plans" table.
+	PassPlansColumns = []*schema.Column{
+		{Name: "user_id", Type: field.TypeString, Size: 2147483647},
+		{Name: "state", Type: field.TypeJSON, SchemaType: map[string]string{"postgres": "jsonb"}},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// PassPlansTable holds the schema information for the "pass_plans" table.
+	PassPlansTable = &schema.Table{
+		Name:       "pass_plans",
+		Columns:    PassPlansColumns,
+		PrimaryKey: []*schema.Column{PassPlansColumns[0]},
+	}
 	// ProgressColumns holds the columns for the "progress" table.
 	ProgressColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -177,6 +189,7 @@ var (
 		EntitlementsTable,
 		InvitesTable,
 		MemberTable,
+		PassPlansTable,
 		ProgressTable,
 		WebhookEventTable,
 	}
@@ -203,6 +216,9 @@ func init() {
 	}
 	MemberTable.Annotation = &entsql.Annotation{
 		Table: "member",
+	}
+	PassPlansTable.Annotation = &entsql.Annotation{
+		Table: "pass_plans",
 	}
 	ProgressTable.ForeignKeys[0].RefTable = ContentTable
 	ProgressTable.Annotation = &entsql.Annotation{

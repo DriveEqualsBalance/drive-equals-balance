@@ -1,6 +1,9 @@
 package api
 
-import "time"
+import (
+	"encoding/json"
+	"time"
+)
 
 // JSON shapes from members-api.md §2.
 
@@ -43,6 +46,16 @@ type Progress struct {
 	Completed bool   `json:"completed"`
 	UpdatedAt string `json:"updatedAt"`
 }
+
+// PassPlan is the response of GET and PUT /api/pass-plan. State is the planner's saved state,
+// stored as sent; State and UpdatedAt are null when the member has saved nothing yet.
+type PassPlan struct {
+	State     json.RawMessage `json:"state"`
+	UpdatedAt *string         `json:"updatedAt"`
+}
+
+// PassPlanMaxStateBytes caps a saved Pass Plan's state (the planner's own state is under 8 KB).
+const PassPlanMaxStateBytes = 12 << 10
 
 // Time formats t as RFC 3339 UTC (seconds precision).
 func Time(t time.Time) string { return t.UTC().Format(time.RFC3339) }

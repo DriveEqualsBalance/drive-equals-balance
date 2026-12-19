@@ -57,7 +57,7 @@ export default async function AccountPage({ searchParams }) {
       <section className="panel panel--danger member-section" aria-labelledby="delete-heading">
         <h2 id="delete-heading">Delete account</h2>
         <p className="panel__lede">
-          Permanently delete your account and your progress. If you signed in more than 10 minutes ago, we’ll ask you
+          Permanently delete your account, your progress and your Pass Plan. If you signed in more than 10 minutes ago, we’ll ask you
           to sign in again first.
         </p>
         <div className="member-form__actions">
