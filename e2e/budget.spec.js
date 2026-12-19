@@ -27,7 +27,7 @@ const INP_MS = 200
 const pages = [
   { path: '/', interact: [openMenu] },
   { path: '/r1-series.html', interact: [openMenu] },
-  { path: '/test-plan/', interact: [openMenu, useStepper] },
+  { path: '/pass-plan/', interact: [openMenu, useStepper] },
   { path: '/login/', interact: [openMenu] },
 ]
 
@@ -38,6 +38,7 @@ async function openMenu(page) {
 }
 
 async function useStepper(page) {
+  await page.getByRole('button', { name: /I’ve done a test before/ }).click()
   const more = page.getByRole('button', { name: 'More riding faults for Slalom' })
   for (let i = 0; i < 3; i++) await more.click()
   await page.getByRole('checkbox', { name: 'Serious fault for U-turn' }).check()

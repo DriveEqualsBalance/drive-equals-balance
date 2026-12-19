@@ -12,7 +12,7 @@ const ORIGIN = 'https://www.driveequalsbalance.com'
 const publicPages = [
   { path: '/', canonical: `${ORIGIN}/`, image: '/og/home.jpg', jsonLd: ['Organization', 'Person', 'WebSite'] },
   { path: '/r1-series.html', canonical: `${ORIGIN}/r1-series.html`, image: '/og/r1-series.jpg', jsonLd: ['CreativeWorkSeries'] },
-  { path: '/test-plan/', canonical: `${ORIGIN}/test-plan/`, image: '/og/home.jpg', jsonLd: [] },
+  { path: '/pass-plan/', canonical: `${ORIGIN}/pass-plan/`, image: '/og/home.jpg', jsonLd: [] },
 ]
 const otherPages = ['/login/', '/privacy/', '/terms/']
 

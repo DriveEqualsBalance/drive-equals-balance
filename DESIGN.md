@@ -20,7 +20,7 @@ This is the source of truth for how the site looks and is built **today**: the t
 |---|---|---|
 | `/` | `src/app/(site)/page.jsx` | Video hero ("Book a lesson", "Watch free lessons", pause button, social icons). **Project R1 teaser** (`#project-r1`). **My mission** (`#mission`) with an embedded video. **Lessons** (`#lessons`): lede, value bullets, a "Watch all videos on YouTube" button, a featured video, and two horizontal galleries, "More lessons" (4 videos) and "Test routes" (3 videos plus a "Watch more on YouTube" tile). Then **Partner** and the footer. |
 | `/r1-series.html` (rewrite to `/r1-series/`) | `src/app/(site)/r1-series/page.jsx` | Photo hero ("Where to watch", "More free lessons"). **What is Project R1?** (`#overview`) with a fact card. **Collaboration** (`#collab`) with an intro video. **Where to watch** (`#watch`). **Sponsors** (`#sponsors`). Then Partner and the footer. |
-| `/test-plan/` | `src/app/(tools)/test-plan/page.jsx`, `src/components/TestPlanner.jsx` | **Test feedback** tool (beta, `noindex`, no analytics) on a dark page. Pick Mod 1 or Mod 2, optionally add a photo of the DVSA report (previewed locally only), step riding faults and flag S/D per item, add a note, and get a practice plan sorted by severity with drills and a video per item. Saved in `localStorage`. |
+| `/pass-plan/` | `src/app/(tools)/pass-plan/page.jsx`, `src/components/TestPlanner.jsx` | **Pass Plan** tool (beta, `noindex`, no analytics) on a dark page. Opens on a start choice (two `path-card` buttons): **I'm getting ready for my first test** or **I've done a test before**; the choice is saved, a quiet **Change** button on the path bar switches, and each path keeps its own entries (old saved plans open on the retest path). Retest path: pick Mod 1 or Mod 2, step riding faults and flag S/D per item, add a note. First-test path: pick the module, then mark each skill (plain-English label, report label beneath) Fine / A bit unsure / Really struggling with a native radio group, add a note. Either way you get a practice plan (retest: sorted by severity; first test: Struggling then Unsure, with a Struggling/Unsure badge) with drills, a video card (left) and official guidance links (right: the MC-Mod2 report box, DT1, test result guide, Highway Code, national standard; OGL v3.0 note) per item. Each guidance link opens an overlay with that gov.uk section, read through gov.uk's Content API by `/pass-plan/excerpt/` (`src/lib/govuk-excerpt.js`, sanitised, cached a day) because gov.uk can't be framed; the overlay's button opens the full page or PDF in a new tab. Saved in `localStorage`. |
 | `/login/`, `/members/`, `/members/[slug]/`, `/account/` | `src/app/(members)/` | Members area on a dark page, rendered per request, `noindex`, no analytics. `/login/` is the one sign-in page: an emailed sign-in link or Google (Neon Auth), then "check your email"; it signs up new members too. The old `/signup/`, `/verify-email/`, `/forgot-password/` and `/reset-password/` redirect to `/login/` (`next.config.mjs`). See §6.5. |
 | `/auth/*` | `src/app/auth/[...path]/route.js` | Neon Auth's handler (sends links, Google callback, session, sign-out). No page. |
 | `/privacy/`, `/terms/` | `src/app/(legal)/` | Placeholder legal pages, same dark styling. |
@@ -146,7 +146,7 @@ Line heights: `--leading-body` 1.55, `--leading-ui` 1.3, `--leading-display` 1.1
 
 | Width | Effect |
 |---|---|
-| ≤600px | Tighter dark-page padding, shorter upload box |
+| ≤600px | Tighter dark-page padding |
 | ≥640px | Galleries show 2 items per view |
 | ≤768px / ≥769px | Nav switches between menu button and inline links; bar 56px / 64px (`--nav-h`), logo 44px / 48px; hero social icons hidden on mobile |
 | Section ≤860px (window ≤900px) | Split layouts stack (container query); the R1 caption centres (still a window query) |
@@ -176,7 +176,7 @@ Line heights: `--leading-body` 1.55, `--leading-ui` 1.3, `--leading-display` 1.1
 
 ### 2.8 Focus and motion
 
-- **Focus**: one rule in `base/base.css`, `:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px }`. `--focus-ring` is `--chalk` everywhere except the light strip (`.section--light`), where it is `--tarmac`. Components may only change the offset (3px on buttons and tiles, 4px on galleries and focused headings, inset on stepper inputs). Two wrappers draw the ring themselves because the focused element can't: `.upload-box:has(input:focus-visible)` (the file input is invisible) and the members content card's stretched link (`::after`). `main:focus` has no ring.
+- **Focus**: one rule in `base/base.css`, `:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px }`. `--focus-ring` is `--chalk` everywhere except the light strip (`.section--light`), where it is `--tarmac`. Components may only change the offset (3px on buttons and tiles, 4px on galleries and focused headings, inset on stepper inputs). Two wrappers draw the ring themselves because the focused element can't: `.struggle__option:has(input:focus-visible)` (the Pass Plan's segmented radios are invisible) and the members content card's stretched link (`::after`). `main:focus` has no ring.
 - **Reduced motion** turns off smooth scrolling and the nav transition, and keeps the hero video on its poster until the visitor presses play.
 - **Transitions**: 0.15–0.2s `ease` on hover and focus.
 
@@ -198,7 +198,7 @@ Every style is in a component, layout, page or base file (§2.2). The entries be
 - First focusable element on every page; hidden until focused; jumps to `<main id="main" tabIndex={-1}>`, which every page must have.
 
 **Site nav** (`src/components/SiteNav.jsx`, `src/hooks/useSiteNav.js`, `src/styles/components/nav.css`, `.site-nav`)
-- Fixed header: logo, menu button (≤768px), links Mission, Lessons, **Projects** (a group: Project R1), Test plan, **Sign in** (signed out only), and **Book a lesson** as the one orange button (`.site-nav__link--cta`, 8px corners; it opens `BOOK_LESSON_URL`, the Pass Masters course page, in a new tab, with a visually hidden "(opens in new tab)"). The current page has `aria-current="page"`.
+- Fixed header: logo, menu button (≤768px), links Mission, Lessons, **Projects** (a group: Project R1), Pass Plan, **Sign in** (signed out only), and **Book a lesson** as the one orange button (`.site-nav__link--cta`, 8px corners; it opens `BOOK_LESSON_URL`, the Pass Masters course page, in a new tab, with a visually hidden "(opens in new tab)"). The current page has `aria-current="page"`.
 - Projects (`src/components/NavGroup.jsx`, `.site-nav__group`): a disclosure button styled like the links, with a chevron that flips when open; not an ARIA menu. On wide screens its links drop down in a `--surface-0` panel like the account menu's; in the phone menu sheet they open in place, indented. Escape (focus back to the button, and on phones the menu sheet stays open), a click outside or tabbing away closes it, and so does closing the menu sheet. When the current page is inside the group, the button takes the current-link colour. To add a project, add a link to its `links` in `SiteNav.jsx`.
 - Wording: the site says **log in** / **log out** everywhere (nav, forms, buttons, notices); "sign up" stays for creating an account.
 - Account badge (`src/components/AccountMenu.jsx`, `.account-menu`), signed in only: a 36px disc with a person glyph in a 44px button at the right-hand end of the bar, on every width (on phones it sits after the menu button, outside the drop-down). It's a disclosure button, not an ARIA menu: it opens a `--surface-0` panel with the member's name and email (member pages only; static pages don't know them), **Members area**, **Account settings** and **Sign out**. Escape (focus back to the badge), a click outside or tabbing away closes it, and opening it closes the mobile menu. On Members area and Account settings the disc gets a 2px `--signal` ring, the badge's version of the current nav item. "Sign in" and the badge are both in the markup on static pages; `<header data-auth>`, set from the `deb_signed_in` hint before first paint, shows one. The same script copies the state to `<html data-auth>` (static root layouts carry `suppressHydrationWarning` for it), so page content can switch too: mark each variant `data-show-when="in"` or `"out"` (`utilities/auth.css`). The home page uses it for the hero's second button (Watch free lessons / Members area) and the Members section (sign-up pitch / Go to the members area).
@@ -266,14 +266,14 @@ Every style is in a component, layout, page or base file (§2.2). The entries be
 - The one polite live region per form: `<p class="status" role="status" aria-live="polite">`. Always in the page, so changes are announced; no space while empty, unless `--reserve` (test plan: the buttons below don't move when a message appears). `--error` coral, `--success` green, both bold.
 
 **Badge** (`src/styles/components/badge.css`)
-- A short status label (4px corners) on dark surfaces: `<span class="badge badge--danger">Dangerous</span>`. Colours: default faint white, `--serious` (`--signal-ink`, white 5.5:1), `--danger` (`--lplate`, white 5.9:1), `--muted` (locked), `--success` (done), `--beta` (signal, uppercase: the site's only uppercase label). `--small` is the 0.75rem size used inline (Beta tag, content-card states). Prints as a black outline.
+- A short status label (4px corners) on dark surfaces: `<span class="badge badge--danger">Dangerous</span>`. Colours: default faint white, `--serious` (`--signal-ink`, white 5.5:1), `--danger` (`--lplate`, white 5.9:1), `--muted` (locked), `--success` (done), `--struggling` (chalk fill, tarmac text 16.0:1; the Pass Plan's "Struggling" level, deliberately not red or orange because these aren't faults), `--beta` (signal, uppercase: the site's only uppercase label). `--small` is the 0.75rem size used inline (Beta tag, content-card states). Prints as a black outline.
 
 **Choices** (`src/styles/components/choices.css`): a fieldset of radio chips (8px), `.choices` > `.choices__legend` + `label.choice` (test plan: Module 1 / Module 2). The checked chip gets a chalk border and a faint fill (selection isn't an action, so no orange).
 
 **Stepper** (`src/styles/components/stepper.css`): − [n] + for riding faults; 40px buttons and a 2.75rem input sharing one border, focus rings drawn inside.
 
 **Page-specific styles** (`src/styles/pages/`)
-- `test-plan.css`: `.feedback-panel`, `.upload-box`, `.report-checklist` and `.report-row`, `.skill-results` and `.plan-item`, the print view (`src/components/TestPlanner.jsx`).
+- `test-plan.css`: `.feedback-panel`, `.report-checklist` and `.report-row`, the first-test path (`.path-start`/`.path-card`, `.path-bar`, `.struggle-row`/`.struggle`, `.plan-item--struggling`), `.skill-results` and `.plan-item`, the print view (`src/components/TestPlanner.jsx`).
 - `members.css`: `.member-page`, `.member-hero`, `.member-form` spacing, the catalogue grid, `.member-article__body` and `.legal-body` prose; React in `src/components/members/`.
 - `home.css`: copy blocks and spacing on home and Project R1 (`.mission__body`, `.partner__*`, `#lessons` bullets).
 
@@ -361,7 +361,7 @@ Baselines are in `e2e/__screenshots__/` and are recorded on macOS (`-darwin.png`
 | `npm run test:e2e`, `test:e2e:update`, `test:budget`, `lint:css`, `check:members` | §5.1, §5.2 |
 
 - `next.config.mjs`: `trailingSlash: true` with `skipTrailingSlashRedirect` so `/api/*` reaches Go untouched (`src/proxy.js` adds the page redirect back); a `beforeFiles` rewrite serves `/r1-series.html`; an `afterFiles` rewrite proxies `/api/:path*` to `API_ORIGIN` (default `http://localhost:8080`); `basePath` from `NEXT_PUBLIC_BASE_PATH` (set it for both build and start).
-- `src/lib/site-urls.js` derives `assetBase`, `homeUrl`, `r1SeriesPageUrl`, `testPlanUrl` and the member URLs from the base path. Hand-written `<a href>` and `public/` paths always come from there.
+- `src/lib/site-urls.js` derives `assetBase`, `homeUrl`, `r1SeriesPageUrl`, `passPlanUrl` and the member URLs from the base path. Hand-written `<a href>` and `public/` paths always come from there.
 - Images imported from `src/assets/` are hashed; components use plain `<img src={asset.src}>`. Use lower-case file extensions (Turbopack ignores `.JPG`).
 - Hosting is Vercel (members spec §2); the Go server needs its own host.
 
@@ -373,7 +373,7 @@ src/app/
   (site)/page.jsx              /
   (site)/r1-series/page.jsx    /r1-series/ (served as /r1-series.html)
   (tools)/layout.jsx           <body data-nav-theme="dark">, no analytics; styles/site.css
-  (tools)/test-plan/page.jsx   /test-plan/
+  (tools)/pass-plan/page.jsx   /pass-plan/
   (members)/layout.jsx         dark, noindex, per-request, nonce CSP; styles/members.css
   (legal)/layout.jsx           dark, static; styles/members.css
 ```

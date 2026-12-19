@@ -102,7 +102,7 @@ test.describe('Projects in the nav', () => {
 
 test.describe('account in the nav', () => {
   test('signed out: the nav offers "Sign in" and no account badge', async ({ page }) => {
-    await openPage(page, '/test-plan/')
+    await openPage(page, '/pass-plan/')
     const header = page.locator('header.site-nav')
     // Below 769px the link sits in the closed drop-down, out of role queries; find it by its href.
     await expect(header.locator('a[href="/login/"]')).toHaveText('Sign in')

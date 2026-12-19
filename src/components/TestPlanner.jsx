@@ -1,8 +1,8 @@
 'use client'
 
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { PARTNER_EMAIL } from '@/lib/site-constants'
-import { iconHref, testPlanUrl } from '@/lib/site-urls'
+import { passPlanUrl } from '@/lib/site-urls'
 import {
   CHANNEL_URL,
   fullLabel,
@@ -12,21 +12,46 @@ import {
   reportItems,
   videoFor,
 } from '@/lib/test-feedback-data'
+import { itemRefs, sources } from '@/lib/test-feedback-sources'
 import TextLink from '@/components/TextLink'
+import Dialog from '@/components/members/Dialog'
+
+const OGL_URL = 'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/'
+const OGL_TEXT = 'Contains public sector information licensed under the Open Government Licence v3.0. © Crown copyright.'
 
 const STORAGE_KEY = 'deb.testFeedback.v1'
-const MAX_PHOTO_BYTES = 12 * 1024 * 1024
 const MAX_RIDING = 20
-const UPLOAD_TITLE = 'Add a photo of your report'
 
 /* ——— State ——— */
 
 /** @typedef {{ riding: number, serious: boolean, dangerous: boolean }} Entry */
-/** @typedef {{ module: 'mod1' | 'mod2', entries: { mod1: Record<string, Entry>, mod2: Record<string, Entry> }, notes: string, showAll: boolean }} State */
+/** @typedef {'unsure' | 'struggling'} Level  ("Fine" is stored as no entry) */
+/**
+ * @typedef {object} State
+ * @property {null | 'first' | 'retest'} path `null` until the rider chooses ("first" = getting ready for a first test)
+ * @property {'mod1' | 'mod2'} module
+ * @property {{ mod1: Record<string, Entry>, mod2: Record<string, Entry> }} entries retest path: faults from the report
+ * @property {{ mod1: Record<string, Level>, mod2: Record<string, Level> }} struggles first path: levels per item
+ * @property {string} notes retest path notes (the key old saved plans already use)
+ * @property {string} firstNotes first path notes
+ * @property {boolean} showAll
+ */
+
+const MODULES = ['mod1', 'mod2']
+const LEVELS = ['unsure', 'struggling']
+const LEVEL_RANK = { struggling: 2, unsure: 1 }
 
 /** @returns {State} */
 function emptyState() {
-  return { module: 'mod1', entries: { mod1: {}, mod2: {} }, notes: '', showAll: false }
+  return {
+    path: null,
+    module: 'mod1',
+    entries: { mod1: {}, mod2: {} },
+    struggles: { mod1: {}, mod2: {} },
+    notes: '',
+    firstNotes: '',
+    showAll: false,
+  }
 }
 
 const isMarked = (entry) => Boolean(entry && (entry.riding > 0 || entry.serious || entry.dangerous))
@@ -51,7 +76,7 @@ function loadState() {
     if (!saved || typeof saved !== 'object') return emptyState()
     const state = emptyState()
     if (saved.module === 'mod1' || saved.module === 'mod2') state.module = saved.module
-    for (const mod of ['mod1', 'mod2']) {
+    for (const mod of MODULES) {
       const itemsById = new Map(reportItems[mod].map((item) => [item.id, item]))
       for (const [id, entry] of Object.entries(saved.entries?.[mod] || {})) {
         const item = itemsById.get(id)
@@ -59,9 +84,16 @@ function loadState() {
         const next = normaliseEntry(entry, item)
         if (isMarked(next)) state.entries[mod][id] = next
       }
+      for (const [id, level] of Object.entries(saved.struggles?.[mod] || {})) {
+        if (itemsById.has(id) && LEVELS.includes(level)) state.struggles[mod][id] = level
+      }
     }
     if (typeof saved.notes === 'string') state.notes = saved.notes.slice(0, 500)
+    if (typeof saved.firstNotes === 'string') state.firstNotes = saved.firstNotes.slice(0, 500)
     state.showAll = Boolean(saved.showAll)
+    // Only a path the rider chose is remembered. A plan saved before the start question existed
+    // has no path: it shows the question too, and its answers are waiting under "done a test before".
+    if (saved.path === 'first' || saved.path === 'retest') state.path = saved.path
     return state
   } catch {
     return emptyState()
@@ -82,8 +114,15 @@ function saveState(state) {
  */
 function revealedIds(state) {
   return new Set(
-    reportItems[state.module].filter((item) => isMarked(state.entries[state.module][item.id])).map((item) => item.id)
+    reportItems[state.module].filter((item) => isItemMarked(state, item)).map((item) => item.id)
   )
+}
+
+/** Has the rider marked this item on the current path (faults on retest, a level on first)? */
+function isItemMarked(state, item) {
+  return state.path === 'first'
+    ? Boolean(state.struggles[state.module][item.id])
+    : isMarked(state.entries[state.module][item.id])
 }
 
 /* ——— Helpers ——— */
@@ -95,6 +134,9 @@ function scrollToEl(el, block = 'start') {
 }
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
+
+/** Official guidance refs for an item; unknown sources are skipped. @returns {import('@/lib/test-feedback-sources').SourceRef[]} */
+const refsFor = (item) => (itemRefs[item.id] ?? []).filter((ref) => ref && sources[ref.source])
 
 const severityRank = (entry) => (entry.dangerous ? 2 : entry.serious ? 1 : 0)
 
@@ -120,29 +162,81 @@ function totals(items) {
   )
 }
 
+/** First path: really struggling first, then a bit unsure, each in report order. */
+function struggleItems(state) {
+  const levels = state.struggles[state.module]
+  return reportItems[state.module]
+    .map((item, index) => ({ item, index, level: levels[item.id] }))
+    .filter(({ level }) => level)
+    .sort((a, b) => LEVEL_RANK[b.level] - LEVEL_RANK[a.level] || a.index - b.index)
+}
+
+/** The "You picked 3 areas you're really struggling with and 2 you're unsure about." sentence, as parts. */
+function struggleSummary(items) {
+  const s = items.filter(({ level }) => level === 'struggling').length
+  const u = items.length - s
+  if (s && u) {
+    return [
+      ['You picked ', false],
+      [`${plural(s, 'area')} you’re really struggling with`, true],
+      [' and ', false],
+      [`${u} you’re unsure about`, true],
+      ['.', false],
+    ]
+  }
+  if (s) return [['You picked ', false], [`${plural(s, 'area')} you’re really struggling with`, true], ['.', false]]
+  if (u) return [['You picked ', false], [`${plural(u, 'area')} you’re unsure about`, true], ['.', false]]
+  return [['You didn’t pick any areas, so your plan is built from your notes.', false]]
+}
+
+const LEVEL_NAMES = { struggling: 'Struggling', unsure: 'Unsure' }
+
 function planAsText(state) {
-  const items = markedItems(state)
-  const sum = totals(items)
-  const lines = [
-    `My ${moduleNames[state.module]} practice plan`,
-    `${plural(sum.riding, 'riding fault')}, ${plural(sum.serious, 'serious fault')}, ${plural(sum.dangerous, 'dangerous fault')}`,
-    '',
-  ]
-  items.forEach(({ item, entry }, i) => {
-    const tags = [
-      entry.dangerous && 'Dangerous',
-      entry.serious && 'Serious',
-      entry.riding && plural(entry.riding, 'riding fault'),
-    ].filter(Boolean)
-    lines.push(`${i + 1}. ${fullLabel(item)} (${tags.join(', ')})`)
+  const first = state.path === 'first'
+  const items = first ? struggleItems(state) : markedItems(state)
+  const notes = (first ? state.firstNotes : state.notes).trim()
+  const lines = [`My ${moduleNames[state.module]} practice plan`]
+  if (first) {
+    lines.push(
+      struggleSummary(items)
+        .map(([text]) => text)
+        .join('')
+    )
+  } else {
+    const sum = totals(items)
+    lines.push(
+      `${plural(sum.riding, 'riding fault')}, ${plural(sum.serious, 'serious fault')}, ${plural(sum.dangerous, 'dangerous fault')}`
+    )
+  }
+  lines.push('')
+  items.forEach(({ item, entry, level }, i) => {
+    if (first) {
+      lines.push(`${i + 1}. ${fullLabel(item)} (${LEVEL_NAMES[level]})`)
+      lines.push(`   ${item.plain || item.label}`)
+    } else {
+      const tags = [
+        entry.dangerous && 'Dangerous',
+        entry.serious && 'Serious',
+        entry.riding && plural(entry.riding, 'riding fault'),
+      ].filter(Boolean)
+      lines.push(`${i + 1}. ${fullLabel(item)} (${tags.join(', ')})`)
+    }
     lines.push(`   Looking for: ${item.lookingFor}`)
     item.drills.forEach((drill) => lines.push(`   - ${drill}`))
     const video = videoFor(item, state.module)
     lines.push(`   Video: ${video.title} ${video.url}`)
+    const refs = refsFor(item)
+    if (refs.length) {
+      lines.push('   Official guidance:')
+      refs.forEach((ref) => lines.push(`   - ${sources[ref.source].shortName}: ${ref.label} ${ref.url}`))
+    }
     lines.push('')
   })
-  if (state.notes.trim()) lines.push('My notes:', state.notes.trim(), '')
-  lines.push(`Made with ${window.location.origin}${testPlanUrl}`)
+  if (notes) lines.push('My notes:', notes, '')
+  if (items.some(({ item }) => refsFor(item).length)) {
+    lines.push(`Official guidance links go to gov.uk. ${OGL_TEXT} (${OGL_URL})`, '')
+  }
+  lines.push(`Made with ${window.location.origin}${passPlanUrl}`)
   return lines.join('\n')
 }
 
@@ -247,6 +341,91 @@ function ReportRow({ item, entry, hidden, draft, onUpdate, onDraft, onDraftDone 
   )
 }
 
+const STRUGGLE_OPTIONS = [
+  { value: 'fine', label: 'Fine' },
+  { value: 'unsure', label: 'A bit unsure' },
+  { value: 'struggling', label: 'Really struggling' },
+]
+
+/** First path: one native radio group per item (one Tab stop, arrow keys change level). "Fine" is stored as no entry. */
+function StruggleRow({ item, module, level, hidden, onChange }) {
+  const name = `struggle-${module}-${item.id}`
+  return (
+    <fieldset className={`struggle-row${level ? ' struggle-row--marked' : ''}`} data-item={item.id} hidden={hidden}>
+      <legend className="struggle-row__label">
+        <span className="struggle-row__plain">{item.plain || item.label}</span>
+        <span className="struggle-row__report">{item.label}</span>
+      </legend>
+      <div className="struggle">
+        {STRUGGLE_OPTIONS.map((option) => (
+          <label className={`struggle__option struggle__option--${option.value}`} key={option.value}>
+            <input
+              type="radio"
+              name={name}
+              value={option.value}
+              checked={(level || 'fine') === option.value}
+              onChange={() => onChange(item, option.value)}
+            />{' '}
+            {option.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
+const PATH_CARDS = [
+  {
+    path: 'first',
+    title: 'I’m getting ready for my first test',
+    text: 'Pick the skills you find hard. You don’t need a test report.',
+  },
+  { path: 'retest', title: 'I’ve done a test before', text: 'Copy the faults from your test report.' },
+]
+
+const PATH_BAR_TEXT = {
+  first: 'You’re preparing for your first test',
+  retest: 'You’ve done a test before',
+}
+
+const LEDES = {
+  none: 'Tell us where you’re up to and get a plan of what to practise for Module 1 or Module 2.',
+  first: 'Pick the skills you find hard and get a plan of what to practise before your Module 1 or Module 2 test.',
+  retest:
+    'Copy the faults from your Module 1 or Module 2 report and get a practice plan that tackles the serious ones first.',
+}
+
+/** The two start cards. Buttons, not radios: choosing is an action that reveals the form. */
+function PathStart({ current, cardsRef, onChoose, notice }) {
+  return (
+    <div className="path-start" id="path-start" role="group" aria-labelledby="path-title" ref={cardsRef}>
+      {/* Polite live region, always present so "cleared" is announced when it appears. */}
+      <p className="status path-start__notice" role="status" aria-live="polite">
+        {notice}
+      </p>
+      <h2 id="path-title" className="path-start__title" tabIndex={-1}>
+        Where are you up to?
+      </h2>
+      <ul className="path-start__cards">
+        {PATH_CARDS.map((card) => (
+          <li key={card.path}>
+            <button
+              type="button"
+              className="path-card"
+              data-path={card.path}
+              aria-current={current === card.path ? 'true' : undefined}
+              onClick={() => onChoose(card.path)}
+            >
+              <span className="path-card__title">{card.title}</span>
+              <span className="path-card__text">{card.text}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 function FaultBadges({ entry }) {
   return (
     <>
@@ -257,19 +436,171 @@ function FaultBadges({ entry }) {
   )
 }
 
-function VideoLink({ item, module }) {
+/** The item's best channel video as a thumbnail card (left column of .plan-item__more). */
+function VideoCard({ item, module }) {
   const video = videoFor(item, module)
-  const lead = video.specific ? 'Watch' : `More ${moduleNames[module]} advice`
+  const kicker = video.specific ? 'Watch on YouTube' : `More ${moduleNames[module]} advice on YouTube`
   return (
-    <a className="plan-item__video" href={video.url} target="_blank" rel="noopener">
-      <svg className="plan-item__video-icon" aria-hidden="true">
-        <use href={iconHref('youtube-icon')}></use>
-      </svg>
-      <span>
-        {lead}: {video.title}
-        <span className="visually-hidden"> (YouTube, opens in a new tab)</span>
+    <a className="plan-video" href={video.url} target="_blank" rel="noopener noreferrer">
+      <span className="plan-video__thumb">
+        {/* mqdefault is 16:9 and exists for every video; if it fails the dark frame and play button stay. */}
+        <img
+          src={`https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`}
+          alt=""
+          width="320"
+          height="180"
+          loading="lazy"
+          decoding="async"
+          onError={(event) => {
+            event.currentTarget.hidden = true
+          }}
+        />
+        <span className="plan-video__play" aria-hidden="true"></span>
       </span>
+      <span className="plan-video__text">
+        <span className="plan-video__kicker">{kicker}</span>
+        <span className="plan-video__title">{video.title}</span>
+      </span>
+      <span className="visually-hidden"> (opens in new tab)</span>
     </a>
+  )
+}
+
+/** Official guidance links, each labelled with the document it comes from (right column).
+ *  Each opens the overlay (SourceDialog); the overlay has the button to the full page. */
+function SourceLinks({ item, onOpen }) {
+  const refs = (itemRefs[item.id] ?? []).map((ref, index) => ({ ref, index })).filter(({ ref }) => ref && sources[ref.source])
+  if (!refs.length) return null
+  const headingId = `src-${item.id}`
+  return (
+    <div className="plan-item__sources">
+      <strong id={headingId} className="plan-item__sources-title">
+        Official guidance
+      </strong>
+      <ul aria-labelledby={headingId}>
+        {refs.map(({ ref, index }) => (
+          <li key={`${ref.source}-${ref.label}-${ref.url}`} className="plan-source">
+            <span className="plan-source__from" aria-hidden="true">
+              {sources[ref.source].shortName}
+            </span>
+            <button
+              type="button"
+              className="link plan-source__link"
+              aria-haspopup="dialog"
+              data-href={ref.url}
+              onClick={() => onOpen({ itemId: item.id, index })}
+            >
+              <span className="visually-hidden">{sources[ref.source].shortName}: </span>
+              {ref.label}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+const isPdf = (url) => new URL(url).pathname.endsWith('.pdf')
+
+/** What to say about a PDF ref, which has no section to show. */
+function pdfNote(ref) {
+  const page = new URL(ref.url).hash.match(/page=(\d+)/)?.[1]
+  if (ref.source === 'report') {
+    return `This fault is marked in the “${ref.label}” box of the DVSA motorcycle Module 2 test report (form MC-Mod2). The form is a two-page PDF, so it opens in its own tab.`
+  }
+  return `${ref.label} in the National standard for riding mopeds and motorcycles, which sets out what a safe rider must be able to do and understand. The standard is a PDF, so it opens in its own tab${page ? ` at page ${page}` : ''}.`
+}
+
+/** Excerpts already loaded this visit, by "itemId:index". */
+const excerptCache = new Map()
+
+/** The overlay for one "Official guidance" link: the gov.uk section, or a note for PDFs. */
+function SourceDialog({ target, onClose }) {
+  const ref = target ? itemRefs[target.itemId]?.[target.index] : null
+  const key = target ? `${target.itemId}:${target.index}` : ''
+  const [loaded, setLoaded] = useState({ key: '', excerpt: null, failed: false })
+
+  useEffect(() => {
+    if (!ref || isPdf(ref.url) || excerptCache.has(key)) return undefined
+    const controller = new AbortController()
+    const url = `${passPlanUrl}excerpt/?item=${encodeURIComponent(target.itemId)}&ref=${target.index}`
+    fetch(url, { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
+      .then((excerpt) => {
+        excerptCache.set(key, excerpt)
+        setLoaded({ key, excerpt, failed: false })
+      })
+      .catch((error) => {
+        if (error.name !== 'AbortError') setLoaded({ key, excerpt: null, failed: true })
+      })
+    return () => controller.abort()
+  }, [ref, key, target])
+
+  const source = ref ? sources[ref.source] : null
+  const pdf = ref ? isPdf(ref.url) : false
+  const excerpt = excerptCache.get(key) ?? (loaded.key === key ? loaded.excerpt : null)
+  const failed = loaded.key === key && loaded.failed
+  const loading = Boolean(ref) && !pdf && !excerpt && !failed
+
+  return (
+    <Dialog
+      open={Boolean(ref)}
+      onClose={onClose}
+      labelledBy="source-dialog-title"
+      initialFocusId="source-dialog-close"
+      className="source-dialog"
+      closeOnBackdrop
+    >
+      {ref ? (
+        <div className="source-dialog__inner">
+          <header className="source-dialog__head">
+            <div>
+              <p className="source-dialog__from">{source.name}</p>
+              <h2 id="source-dialog-title">{ref.label}</h2>
+              {excerpt?.pageTitle ? <p className="source-dialog__page">From “{excerpt.pageTitle}” on gov.uk</p> : null}
+            </div>
+            <button type="button" id="source-dialog-close" className="source-dialog__close" onClick={onClose}>
+              <span aria-hidden="true">×</span>
+              <span className="visually-hidden">Close</span>
+            </button>
+          </header>
+
+          <div className="source-dialog__body" tabIndex={0} aria-busy={loading} aria-label={`${ref.label}, excerpt`}>
+            {pdf ? <p>{pdfNote(ref)}</p> : null}
+            {loading ? <p className="source-dialog__status">Loading this section from gov.uk…</p> : null}
+            {failed ? (
+              <p className="source-dialog__status">
+                We couldn’t load this section from gov.uk just now. You can still read it on gov.uk.
+              </p>
+            ) : null}
+            {excerpt ? (
+              <>
+                <div className="source-excerpt" dangerouslySetInnerHTML={{ __html: excerpt.html }} />
+                {excerpt.truncated ? (
+                  <p className="source-dialog__status">This section continues on gov.uk.</p>
+                ) : null}
+              </>
+            ) : null}
+          </div>
+
+          <footer className="source-dialog__foot">
+            <a className="button button--primary" href={ref.url} target="_blank" rel="noopener noreferrer">
+              {pdf ? 'Open the PDF' : 'Open on gov.uk'}
+              <span aria-hidden="true"> ↗</span>
+              <span className="visually-hidden"> (opens in new tab)</span>
+            </a>
+            <p className="source-dialog__licence">
+              {pdf ? '' : 'Excerpt from gov.uk, which has the latest version. '}Contains public sector information
+              licensed under the{' '}
+              <TextLink href={OGL_URL} external>
+                Open Government Licence v3.0
+              </TextLink>
+              .
+            </p>
+          </footer>
+        </div>
+      ) : null}
+    </Dialog>
   )
 }
 
@@ -277,26 +608,33 @@ function VideoLink({ item, module }) {
 
 const EMPTY_ENTRY = { riding: 0, serious: false, dangerous: false }
 
-/** The /test-plan/ "Test feedback" tool. State lives in this browser's localStorage only. */
+/** The /pass-plan/ "Pass Plan" tool. State lives in this browser's localStorage only. */
 export default function TestPlanner() {
   const [state, setState] = useState(emptyState)
   const [revealed, setRevealed] = useState(() => new Set())
   const [drafts, setDrafts] = useState({})
   const [status, setStatusState] = useState({ message: '', kind: 'info' })
   const [severityOpen, setSeverityOpen] = useState(false)
-  const [photo, setPhoto] = useState(null) // { url, name, failed }
   const [plan, setPlan] = useState(null) // snapshot taken on submit
+  const [openSource, setOpenSource] = useState(null) // { itemId, index } shown in SourceDialog
+  const closeSource = useCallback(() => setOpenSource(null), [])
   const [resultsStale, setResultsStale] = useState(false)
   const [focusRequest, setFocusRequest] = useState(null)
+  const [ready, setReady] = useState(false) // saved state has been read
+  const [picking, setPicking] = useState(false) // "Change" pressed: the start cards are showing
+  const [startNotice, setStartNotice] = useState('') // shown above the start cards, e.g. after clearing
 
   const checklistRef = useRef(null)
   const rowsRef = useRef(null)
   const toggleAllRef = useRef(null)
-  const imageInputRef = useRef(null)
   const resultsHeadingRef = useRef(null)
-  const photoUrlRef = useRef('')
+  const pathBarRef = useRef(null)
+  const cardsRef = useRef(null)
 
+  const first = state.path === 'first'
   const entries = state.entries[state.module]
+  const levels = state.struggles[state.module]
+  const notes = first ? state.firstNotes : state.notes
   const isError = status.kind === 'error' && Boolean(status.message)
 
   // Saved state can only be read in the browser, after the server-rendered empty checklist.
@@ -304,9 +642,8 @@ export default function TestPlanner() {
     const saved = loadState()
     setState(saved)
     setRevealed(revealedIds(saved))
+    setReady(true)
   }, [])
-
-  useEffect(() => () => photoUrlRef.current && URL.revokeObjectURL(photoUrlRef.current), [])
 
   // Focus and scroll after the DOM reflects the change that asked for it.
   useEffect(() => {
@@ -318,9 +655,19 @@ export default function TestPlanner() {
       scrollToEl(heading)
       heading.focus({ preventScroll: true })
     } else if (focusRequest === 'first-row') {
-      const first = rowsRef.current?.querySelector('.report-row:not([hidden]) input')
-      first?.focus({ preventScroll: true })
-      if (first) scrollToEl(first, 'center')
+      const row = rowsRef.current?.querySelector(
+        '.report-row:not([hidden]) input, .struggle-row:not([hidden]) input:checked'
+      )
+      row?.focus({ preventScroll: true })
+      if (row) scrollToEl(row, 'center')
+    } else if (focusRequest === 'path-bar') {
+      pathBarRef.current?.focus()
+    } else if (focusRequest === 'path-title') {
+      const title = document.getElementById('path-title')
+      title?.focus({ preventScroll: true })
+      if (title) scrollToEl(title, 'center')
+    } else if (focusRequest === 'path-card') {
+      cardsRef.current?.querySelector('.path-card[aria-current="true"]')?.focus()
     } else if (focusRequest === 'toggle-all') {
       toggleAllRef.current?.focus()
     }
@@ -344,7 +691,9 @@ export default function TestPlanner() {
     if (isError) setStatus('')
     if (plan && !resultsStale) {
       setResultsStale(true)
-      setStatus('You’ve changed your entries. Select “Build my practice plan” to update the plan below.')
+      setStatus(
+        `You’ve changed your ${first ? 'answers' : 'entries'}. Select “Build my practice plan” to update the plan below.`
+      )
     }
   }
 
@@ -372,13 +721,52 @@ export default function TestPlanner() {
     })
   }
 
+  function updateStruggle(item, value) {
+    const moduleLevels = { ...levels }
+    if (value === 'fine') delete moduleLevels[item.id]
+    else moduleLevels[item.id] = value
+    commit({ ...state, struggles: { ...state.struggles, [state.module]: moduleLevels } })
+    afterEdit()
+  }
+
   function changeModule(module) {
     const next = { ...state, module }
     commit(next)
     setRevealed(revealedIds(next))
     setDrafts({})
     hideResults()
-    setStatus(`Showing the ${moduleNames[module]} report items. Your entries for each module are kept separately.`)
+    setStatus(
+      first
+        ? `Showing the ${moduleNames[module]} skills. Your answers for each module are kept separately.`
+        : `Showing the ${moduleNames[module]} report items. Your entries for each module are kept separately.`
+    )
+  }
+
+  function choosePath(path) {
+    setPicking(false)
+    setStartNotice('')
+    setFocusRequest('path-bar')
+    if (path === state.path) return
+    const next = { ...state, path }
+    commit(next)
+    setRevealed(revealedIds(next))
+    setDrafts({})
+    hideResults()
+    // The first choice reads back through the focused bar; only a switch needs saying.
+    if (state.path) {
+      setStatus(
+        path === 'first'
+          ? 'Showing the first-test checklist. Your answers for each path are kept separately.'
+          : 'Showing the test report checklist. Your entries for each path are kept separately.'
+      )
+    } else {
+      setStatus('')
+    }
+  }
+
+  function showPathCards() {
+    setPicking(true)
+    setFocusRequest('path-card')
   }
 
   function toggleShowAll() {
@@ -388,48 +776,30 @@ export default function TestPlanner() {
     setFocusRequest('toggle-all')
   }
 
-  function changeNotes(notes) {
-    commit({ ...state, notes })
+  function changeNotes(value) {
+    commit({ ...state, [first ? 'firstNotes' : 'notes']: value })
     afterEdit()
-  }
-
-  /* ——— Photo (reference only, never uploaded or saved) ——— */
-
-  function clearPhoto() {
-    if (photoUrlRef.current) URL.revokeObjectURL(photoUrlRef.current)
-    photoUrlRef.current = ''
-    if (imageInputRef.current) imageInputRef.current.value = ''
-    setPhoto(null)
-  }
-
-  function choosePhoto(event) {
-    const file = event.target.files?.[0]
-    if (!file) return
-    if (file.size > MAX_PHOTO_BYTES) {
-      clearPhoto()
-      setStatus('That photo is larger than 12 MB. Try a smaller one, or carry on without it.', 'info')
-      return
-    }
-    if (photoUrlRef.current) URL.revokeObjectURL(photoUrlRef.current)
-    photoUrlRef.current = URL.createObjectURL(file)
-    setPhoto({ url: photoUrlRef.current, name: file.name, failed: false })
-    setStatus('')
   }
 
   /* ——— Results ——— */
 
   function submit(event) {
     event.preventDefault()
-    const marked = Object.values(entries).some(isMarked)
-    if (!marked && !state.notes.trim()) {
+    const marked = first ? Object.keys(levels).length > 0 : Object.values(entries).some(isMarked)
+    if (!marked && !notes.trim()) {
       hideResults()
-      setStatus('Enter at least one fault from your report, or add a note.', 'error')
+      setStatus(
+        first
+          ? 'Pick at least one area you find hard, or add a note.'
+          : 'Enter at least one fault from your report, or add a note.',
+        'error'
+      )
       setFocusRequest('first-row')
       return
     }
-    const items = markedItems(state)
-    const note = state.notes.trim()
-    setPlan({ module: state.module, items, sum: totals(items), note })
+    const items = first ? struggleItems(state) : markedItems(state)
+    const note = notes.trim()
+    setPlan({ path: state.path, module: state.module, items, sum: first ? null : totals(items), note })
     setResultsStale(false)
     setStatus(`Practice plan ready: ${plural(items.length + (note ? 1 : 0), 'area')}.`)
     setFocusRequest('results')
@@ -447,23 +817,29 @@ export default function TestPlanner() {
   function editPlan() {
     const checklist = checklistRef.current
     scrollToEl(checklist)
-    checklist.querySelector('input, button')?.focus({ preventScroll: true })
+    const target = first
+      ? checklist.querySelector('.struggle-row:not([hidden]) input:checked')
+      : checklist.querySelector('input, button')
+    target?.focus({ preventScroll: true })
   }
 
+  /** Wipe everything this page saved (both paths, both modules, the chosen path) and start over. */
   function clearSaved() {
-    if (!window.confirm('Clear all saved faults and notes for both modules?')) return
-    const next = { ...emptyState(), module: state.module }
+    if (!window.confirm('Clear everything saved here? This removes your answers for both tests and both paths.')) return
+    const next = emptyState()
     setState(next)
     try {
       localStorage.removeItem(STORAGE_KEY)
     } catch {
-      /* ignore */
+      /* Storage unavailable: nothing was saved. */
     }
     setRevealed(revealedIds(next))
     setDrafts({})
-    clearPhoto()
     hideResults()
-    setStatus('Saved plan cleared.')
+    setPicking(false)
+    setStatus('')
+    setStartNotice('Your saved plan has been cleared.')
+    setFocusRequest('path-title')
   }
 
   /* ——— Checklist layout ——— */
@@ -472,21 +848,120 @@ export default function TestPlanner() {
   const hiddenCount = reportItems[state.module].filter(isRowHidden).length
   const segments = groupItems(reportItems[state.module])
 
-  const renderRow = (item) => (
-    <ReportRow
-      key={item.id}
-      item={item}
-      entry={entries[item.id] || EMPTY_ENTRY}
-      hidden={isRowHidden(item)}
-      draft={drafts[item.id]}
-      onUpdate={updateEntry}
-      onDraft={setDraft}
-      onDraftDone={clearDraft}
-    />
+  const renderRow = (item) =>
+    first ? (
+      <StruggleRow
+        key={item.id}
+        item={item}
+        module={state.module}
+        level={levels[item.id]}
+        hidden={isRowHidden(item)}
+        onChange={updateStruggle}
+      />
+    ) : (
+      <ReportRow
+        key={item.id}
+        item={item}
+        entry={entries[item.id] || EMPTY_ENTRY}
+        hidden={isRowHidden(item)}
+        draft={drafts[item.id]}
+        onUpdate={updateEntry}
+        onDraft={setDraft}
+        onDraftDone={clearDraft}
+      />
+    )
+
+  const checklist = (
+    <fieldset
+      className="report-checklist"
+      id="report-checklist"
+      ref={checklistRef}
+      aria-describedby={isError ? 'checklist-hint feedback-status' : 'checklist-hint'}
+      aria-invalid={isError ? 'true' : undefined}
+    >
+      <legend id="checklist-title">{first ? 'Pick what you find hard' : 'Copy the faults from your report'}</legend>
+      <p className="report-checklist__hint" id="checklist-hint">
+        {first
+          ? 'Leave anything you’re happy with on “Fine”. The smaller text is how each skill is written on the test report.'
+          : 'For each item marked on your report, enter the number of riding faults and tick S (serious) or D (dangerous) if marked.'}
+      </p>
+      {first ? null : (
+        <>
+          <div className="report-checklist__head">
+            <span className="report-checklist__head-item">
+              <span aria-hidden="true">Item</span>
+              <button
+                type="button"
+                className="severity-help"
+                id="severity-help"
+                aria-expanded={severityOpen}
+                aria-controls="severity-key"
+                onClick={() => setSeverityOpen((open) => !open)}
+              >
+                What do S and D mean?
+              </button>
+            </span>
+            <span aria-hidden="true">Riding faults</span>
+            <span aria-hidden="true">
+              <span className="head-full">Serious</span>
+              <span className="head-short">S</span>
+            </span>
+            <span aria-hidden="true">
+              <span className="head-full">Dangerous</span>
+              <span className="head-short">D</span>
+            </span>
+          </div>
+          <p className="severity-key" id="severity-key" hidden={!severityOpen}>
+            <strong>S</strong> = serious fault, <strong>D</strong> = dangerous fault. Either one means the test was
+            failed.
+          </p>
+        </>
+      )}
+      <div id="checklist-rows" ref={rowsRef}>
+        {segments.map((segment, index) =>
+          segment.group ? (
+            <div
+              key={`${segment.group}-${index}`}
+              className="report-group"
+              role="group"
+              aria-label={segment.group}
+              // Hide a group heading when every row in it is hidden.
+              hidden={segment.items.every(isRowHidden)}
+            >
+              <p className="report-group__title" aria-hidden="true">
+                {segment.group}
+              </p>
+              {segment.items.map(renderRow)}
+            </div>
+          ) : (
+            <Fragment key={`ungrouped-${index}`}>{segment.items.map(renderRow)}</Fragment>
+          )
+        )}
+      </div>
+      <button
+        type="button"
+        className="button button--quiet report-checklist__toggle"
+        id="toggle-all"
+        ref={toggleAllRef}
+        aria-controls="checklist-rows"
+        aria-expanded={state.showAll}
+        hidden={!state.showAll && hiddenCount === 0}
+        onClick={toggleShowAll}
+      >
+        {first
+          ? state.showAll
+            ? 'Show the most common areas only'
+            : `Show all areas (${hiddenCount} more)`
+          : state.showAll
+            ? 'Show common items only'
+            : `Show all items (${hiddenCount} more)`}
+      </button>
+    </fieldset>
   )
 
   const planRule = plan ? passRules[plan.module] : null
   const planModuleName = plan ? moduleNames[plan.module] : ''
+  const planFirst = plan?.path === 'first'
 
   return (
     <main className="feedback-page" id="main" tabIndex={-1}>
@@ -494,18 +969,15 @@ export default function TestPlanner() {
         <p className="feedback-hero__tag">
           <span className="badge badge--small badge--beta">Beta</span>
         </p>
-        <h1 id="feedback-title">Turn your test result into a practice plan</h1>
-        <p className="feedback-hero__lede">
-          Copy the faults from your Module 1 or Module 2 report and get a practice plan that tackles the serious ones
-          first.
-        </p>
+        <h1 id="feedback-title">Get a practice plan for your bike test</h1>
+        <p className="feedback-hero__lede">{LEDES[state.path ?? 'none']}</p>
         <p className="feedback-beta-note">
           This tool is in beta, so it may change as we improve it.
           {PARTNER_EMAIL ? (
             <>
               {' '}
               Spotted something wrong?{' '}
-              <TextLink href={`mailto:${PARTNER_EMAIL}?subject=${encodeURIComponent('Test feedback tool (beta)')}`}>
+              <TextLink href={`mailto:${PARTNER_EMAIL}?subject=${encodeURIComponent('Pass Plan (beta)')}`}>
                 Let us know
               </TextLink>
               .
@@ -514,10 +986,30 @@ export default function TestPlanner() {
         </p>
       </section>
 
-      <section className="feedback-panel" aria-label="Test report practice planner">
+      <section className="feedback-panel" aria-label="Pass Plan practice planner">
+        {/* Saved state can't be read on the server. Holding the space (not rendering the form first and
+            collapsing it) keeps a returning rider from seeing the page jump. */}
+        {!ready ? <div className="path-pending" aria-hidden="true" /> : null}
+
+        {ready && (picking || !state.path) ? (
+          <PathStart current={picking ? state.path : null} cardsRef={cardsRef} onChoose={choosePath} notice={startNotice} />
+        ) : null}
+
+        {ready && state.path && !picking ? (
+          <div className="path-bar">
+            <p className="path-bar__text" id="path-bar-text" tabIndex={-1} ref={pathBarRef}>
+              {PATH_BAR_TEXT[state.path]}
+            </p>
+            <button type="button" className="button button--quiet" onClick={showPathCards}>
+              Change<span className="visually-hidden"> where you’re up to</span>
+            </button>
+          </div>
+        ) : null}
+
+        {ready && state.path ? (
         <form id="report-form" noValidate onSubmit={submit}>
           <fieldset className="choices module-choice">
-            <legend className="choices__legend">Which test did you take?</legend>
+            <legend className="choices__legend">{first ? 'Which test are you getting ready for?' : 'Which test did you take?'}</legend>
             {['mod1', 'mod2'].map((module) => (
               <label className="choice" key={module}>
                 <input
@@ -532,149 +1024,27 @@ export default function TestPlanner() {
             ))}
           </fieldset>
 
-          <div className="feedback-layout">
-            <aside className="feedback-photo" aria-labelledby="photo-title">
-              <h2 id="photo-title" className="feedback-photo__title">
-                Your report <span>(optional)</span>
-              </h2>
-              <label className="upload-box" htmlFor="report-image">
-                <span className="upload-box__icon" aria-hidden="true">
-                  ＋
-                </span>
-                <strong id="upload-title">{photo ? photo.name : UPLOAD_TITLE}</strong>
-                <span className="upload-box__hint">Keep it beside you while you fill in the list · up to 12 MB</span>
-                <input
-                  id="report-image"
-                  ref={imageInputRef}
-                  type="file"
-                  accept="image/*"
-                  aria-describedby="upload-note"
-                  onChange={choosePhoto}
-                />
-              </label>
-              <div id="image-preview" className="image-preview" hidden={!photo}>
-                <a
-                  id="preview-link"
-                  href={photo?.url || '#'}
-                  target="_blank"
-                  rel="noopener"
-                  className="image-preview__link"
-                  hidden={Boolean(photo?.failed)}
-                >
-                  <img
-                    id="preview-image"
-                    src={photo?.url || undefined}
-                    alt="Your test report photo. Opens full size in a new tab."
-                    onError={() => photo && setPhoto({ ...photo, failed: true })}
-                  />
-                </a>
-                <p id="preview-fallback" className="image-preview__fallback" hidden={!photo?.failed}>
-                  Preview not available for this file type. Keep your paper report handy instead.
-                </p>
-                <button
-                  type="button"
-                  className="button button--quiet"
-                  id="remove-image"
-                  onClick={() => {
-                    clearPhoto()
-                    imageInputRef.current?.focus()
-                  }}
-                >
-                  Remove photo
-                </button>
-              </div>
-              <p className="upload-note" id="upload-note">
-                Your photo never leaves this device and isn’t saved.
-              </p>
-            </aside>
-
-            <fieldset
-              className="report-checklist"
-              id="report-checklist"
-              ref={checklistRef}
-              aria-describedby={isError ? 'checklist-hint feedback-status' : 'checklist-hint'}
-              aria-invalid={isError ? 'true' : undefined}
-            >
-              <legend id="checklist-title">Copy the faults from your report</legend>
-              <p className="report-checklist__hint" id="checklist-hint">
-                For each item marked on your report, enter the number of riding faults and tick S (serious) or D
-                (dangerous) if marked.
-              </p>
-              <div className="report-checklist__head">
-                <span className="report-checklist__head-item">
-                  <span aria-hidden="true">Item</span>
-                  <button
-                    type="button"
-                    className="severity-help"
-                    id="severity-help"
-                    aria-expanded={severityOpen}
-                    aria-controls="severity-key"
-                    onClick={() => setSeverityOpen((open) => !open)}
-                  >
-                    What do S and D mean?
-                  </button>
-                </span>
-                <span aria-hidden="true">Riding faults</span>
-                <span aria-hidden="true">
-                  <span className="head-full">Serious</span>
-                  <span className="head-short">S</span>
-                </span>
-                <span aria-hidden="true">
-                  <span className="head-full">Dangerous</span>
-                  <span className="head-short">D</span>
-                </span>
-              </div>
-              <p className="severity-key" id="severity-key" hidden={!severityOpen}>
-                <strong>S</strong> = serious fault, <strong>D</strong> = dangerous fault. Either one means the test
-                was failed.
-              </p>
-              <div id="checklist-rows" ref={rowsRef}>
-                {segments.map((segment, index) =>
-                  segment.group ? (
-                    <div
-                      key={`${segment.group}-${index}`}
-                      className="report-group"
-                      role="group"
-                      aria-label={segment.group}
-                      // Hide a group heading when every row in it is hidden.
-                      hidden={segment.items.every(isRowHidden)}
-                    >
-                      <p className="report-group__title" aria-hidden="true">
-                        {segment.group}
-                      </p>
-                      {segment.items.map(renderRow)}
-                    </div>
-                  ) : (
-                    <Fragment key={`ungrouped-${index}`}>{segment.items.map(renderRow)}</Fragment>
-                  )
-                )}
-              </div>
-              <button
-                type="button"
-                className="button button--quiet report-checklist__toggle"
-                id="toggle-all"
-                ref={toggleAllRef}
-                aria-controls="checklist-rows"
-                aria-expanded={state.showAll}
-                hidden={!state.showAll && hiddenCount === 0}
-                onClick={toggleShowAll}
-              >
-                {state.showAll ? 'Show common items only' : `Show all items (${hiddenCount} more)`}
-              </button>
-            </fieldset>
-          </div>
+          {checklist}
 
           <div className="field custom-notes">
           <label className="field__label" htmlFor="custom-notes">
-            Examiner’s fault descriptions or other notes <span>(optional; on the back of your report)</span>
+            {first ? (
+              <>
+                Anything else you’re worried about? <span>(optional)</span>
+              </>
+            ) : (
+              <>
+                Examiner’s fault descriptions or other notes <span>(optional; on the back of your report)</span>
+              </>
+            )}
           </label>
           <textarea
             id="custom-notes"
             className="input"
             maxLength={500}
             rows={3}
-            placeholder="For example: “Hesitant at roundabouts”"
-            value={state.notes}
+            placeholder={first ? 'For example: “Nervous at big roundabouts”' : 'For example: “Hesitant at roundabouts”'}
+            value={notes}
             onChange={(event) => changeNotes(event.target.value)}
           ></textarea>
           </div>
@@ -696,6 +1066,7 @@ export default function TestPlanner() {
             </button>
           </div>
         </form>
+        ) : null}
 
         <section
           id="skill-results"
@@ -708,26 +1079,61 @@ export default function TestPlanner() {
               <h2 id="results-title" tabIndex={-1} ref={resultsHeadingRef}>
                 Your {planModuleName} practice plan
               </h2>
-              <p className="skill-results__totals">
-                You recorded <strong>{plural(plan.sum.riding, 'riding fault')}</strong>,{' '}
-                <strong>{plural(plan.sum.serious, 'serious fault')}</strong> and{' '}
-                <strong>{plural(plan.sum.dangerous, 'dangerous fault')}</strong>.
-              </p>
-              <p className="skill-results__intro">
-                {plan.items.length
-                  ? 'Serious and dangerous faults come first, then the items with the most riding faults. '
-                  : ''}
-                {planModuleName}: a pass allows up to {planRule.maxRiding} riding faults and no serious or dangerous
-                faults.
-              </p>
+              {planFirst ? (
+                <>
+                  <p className="skill-results__totals">
+                    {struggleSummary(plan.items).map(([text, bold], i) =>
+                      bold ? <strong key={i}>{text}</strong> : <Fragment key={i}>{text}</Fragment>
+                    )}
+                  </p>
+                  <p className="skill-results__intro">
+                    {plan.items.some(({ level }) => level === 'struggling')
+                      ? 'The areas you’re struggling with come first. '
+                      : ''}
+                    On the day, a {planModuleName} pass allows up to {planRule.maxRiding} riding faults and no serious
+                    or dangerous faults.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="skill-results__totals">
+                    You recorded <strong>{plural(plan.sum.riding, 'riding fault')}</strong>,{' '}
+                    <strong>{plural(plan.sum.serious, 'serious fault')}</strong> and{' '}
+                    <strong>{plural(plan.sum.dangerous, 'dangerous fault')}</strong>.
+                  </p>
+                  <p className="skill-results__intro">
+                    {plan.items.length
+                      ? 'Serious and dangerous faults come first, then the items with the most riding faults. '
+                      : ''}
+                    {planModuleName}: a pass allows up to {planRule.maxRiding} riding faults and no serious or
+                    dangerous faults.
+                  </p>
+                </>
+              )}
               {plan.items.length ? (
                 <ol className="plan-list">
-                  {plan.items.map(({ item, entry }) => (
-                    <li className="plan-item" key={item.id}>
+                  {plan.items.map(({ item, entry, level }) => (
+                    <li
+                      className={`plan-item${planFirst && level === 'struggling' ? ' plan-item--struggling' : ''}`}
+                      key={item.id}
+                    >
                       <div className="plan-item__head">
-                        <h3>{fullLabel(item)}</h3>
+                        {planFirst ? (
+                          <div>
+                            <h3>{fullLabel(item)}</h3>
+                            <p className="plan-item__plain">{item.plain || item.label}</p>
+                          </div>
+                        ) : (
+                          <h3>{fullLabel(item)}</h3>
+                        )}
                         <div className="plan-item__badges">
-                          <FaultBadges entry={entry} />
+                          {planFirst ? (
+                            <span className={`badge${level === 'struggling' ? ' badge--struggling' : ''}`}>
+                              {LEVEL_NAMES[level]}
+                            </span>
+                          ) : (
+                            <FaultBadges entry={entry} />
+                          )}
                         </div>
                       </div>
                       <p className="plan-item__looking">
@@ -741,11 +1147,15 @@ export default function TestPlanner() {
                           ))}
                         </ul>
                       </div>
-                      <VideoLink item={item} module={plan.module} />
+                      <div className="plan-item__more">
+                        <VideoCard item={item} module={plan.module} />
+                        <SourceLinks item={item} onOpen={setOpenSource} />
+                      </div>
                     </li>
                   ))}
                 </ol>
               ) : null}
+              <SourceDialog target={openSource} onClose={closeSource} />
               <p className="plan-channel">
                 More practice videos on the{' '}
                 <TextLink href={CHANNEL_URL} external>
@@ -753,6 +1163,15 @@ export default function TestPlanner() {
                 </TextLink>
                 .
               </p>
+              {plan.items.some(({ item }) => refsFor(item).length) ? (
+                <p className="plan-attribution">
+                  Official guidance links go to gov.uk. Contains public sector information licensed under the{' '}
+                  <TextLink href={OGL_URL} external>
+                    Open Government Licence v3.0
+                  </TextLink>
+                  . © Crown copyright.
+                </p>
+              ) : null}
               {plan.note ? (
                 <div className="plan-notes">
                   <h3>Your notes</h3>
@@ -773,15 +1192,16 @@ export default function TestPlanner() {
                   Copy as text
                 </button>
                 <button type="button" className="button button--quiet" id="edit-plan" onClick={editPlan}>
-                  Edit my faults
+                  {planFirst ? 'Change my answers' : 'Edit my faults'}
                 </button>
               </div>
             </>
           ) : null}
         </section>
         <p className="feedback-disclaimer">
-          Use this as a practice aid and check the faults against your report. It doesn’t replace advice from your
-          instructor or the DVSA. Your entries are saved in this browser only.
+          {state.path === 'retest'
+            ? 'Use this as a practice aid and check the faults against your report. It doesn’t replace advice from your instructor or the DVSA. Your entries are saved in this browser only.'
+            : 'Use this as a practice aid alongside lessons with your instructor. It doesn’t replace their advice or the DVSA’s. Your answers are saved in this browser only.'}
         </p>
       </section>
     </main>

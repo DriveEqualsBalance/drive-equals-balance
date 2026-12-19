@@ -11,8 +11,10 @@ import { useEffect, useRef } from 'react'
  * @param {string} props.labelledBy id of the dialog's heading
  * @param {string} [props.describedBy]
  * @param {string} [props.initialFocusId]
+ * @param {string} [props.className] replaces the default "dialog" class (e.g. a page's own overlay style)
+ * @param {boolean} [props.closeOnBackdrop] a click on the backdrop closes it (the dialog must have no padding of its own)
  */
-export default function Dialog({ open, onClose, labelledBy, describedBy, initialFocusId, children }) {
+export default function Dialog({ open, onClose, labelledBy, describedBy, initialFocusId, className = 'dialog', closeOnBackdrop = false, children }) {
   const ref = useRef(null)
   const returnFocusRef = useRef(null)
 
@@ -43,7 +45,13 @@ export default function Dialog({ open, onClose, labelledBy, describedBy, initial
   }, [onClose])
 
   return (
-    <dialog ref={ref} className="dialog" aria-labelledby={labelledBy} aria-describedby={describedBy}>
+    <dialog
+      ref={ref}
+      className={className}
+      aria-labelledby={labelledBy}
+      aria-describedby={describedBy}
+      onClick={closeOnBackdrop ? (event) => event.target === event.currentTarget && ref.current?.close() : undefined}
+    >
       {open ? children : null}
     </dialog>
   )

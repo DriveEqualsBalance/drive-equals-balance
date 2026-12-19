@@ -4,19 +4,19 @@ import TestPlanner from '@/components/TestPlanner'
 import { pageMetadata } from '@/lib/page-metadata'
 
 export const metadata = pageMetadata({
-  title: 'Test feedback — Drive Equals Balance',
+  title: 'Pass Plan — Drive Equals Balance',
   description: 'Turn your UK motorcycle Mod 1 or Mod 2 test report into a focused practice list.',
-  path: 'test-plan/',
+  path: 'pass-plan/',
   // Beta: reachable by direct link and the nav. Remove noindex when it launches.
   robots: { index: false },
 })
 
-export default function TestPlanPage() {
+export default function PassPlanPage() {
   return (
     <>
-      <SiteNav currentPage="test-plan" theme="dark" />
+      <SiteNav currentPage="pass-plan" theme="dark" />
       <TestPlanner />
-      <SiteFooter currentPage="test-plan" />
+      <SiteFooter currentPage="pass-plan" />
     </>
   )
 }

@@ -1,10 +1,10 @@
-# Pass plan: a path for riders before their first test
+# Pass Plan: a path for riders before their first test
 
 Status: approved 2026-12-14 · Page: `/pass-plan/` (`src/components/TestPlanner.jsx`)
 
 ## Why
 
-The Pass plan only helps riders who already have a test report to copy. Riders getting ready for their first Mod 1 or Mod 2 test should get a practice plan too. They don't have fault counts, but they do know what they find hard.
+The Pass Plan only helps riders who already have a test report to copy. Riders getting ready for their first Mod 1 or Mod 2 test should get a practice plan too. They don't have fault counts, but they do know what they find hard.
 
 ## What the rider sees
 

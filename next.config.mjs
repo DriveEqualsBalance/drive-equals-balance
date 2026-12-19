@@ -14,7 +14,7 @@ const apiOrigin = process.env.API_ORIGIN || 'http://localhost:8080'
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   basePath,
-  // Page URLs end in `/` (`/test-plan/`), as the Vite build's folder pages did. Next's automatic
+  // Page URLs end in `/` (`/pass-plan/`), as the Vite build's folder pages did. Next's automatic
   // slash redirect is off so /api/* reaches the Go server untouched; src/proxy.js adds the slash for pages.
   trailingSlash: true,
   skipTrailingSlashRedirect: true,
@@ -24,10 +24,14 @@ const nextConfig = {
     formats: ['image/avif', 'image/webp'],
     qualities: [75],
   },
-  // The old password pages: signing in by link or Google replaced them all. Query strings,
-  // `?next=` included, pass through to the destination unchanged.
   async redirects() {
     return [
+      // /test-plan/ was the Pass plan's first address; keep old links and bookmarks working.
+      { source: '/test-plan', destination: '/pass-plan/', permanent: true },
+      { source: '/test-plan/', destination: '/pass-plan/', permanent: true },
+      { source: '/test-plan/:path+', destination: '/pass-plan/:path+/', permanent: true },
+      // The old password pages: signing in by link or Google replaced them all. Query strings,
+      // `?next=` included, pass through to the destination unchanged.
       {
         source: '/:page(signup|forgot-password|reset-password|verify-email)/',
         destination: '/login/',

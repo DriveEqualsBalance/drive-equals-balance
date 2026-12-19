@@ -4,7 +4,7 @@ import fs from 'node:fs'
 export const pages = [
   { name: 'home', path: '/' },
   { name: 'r1-series', path: '/r1-series/' },
-  { name: 'test-plan', path: '/test-plan/' },
+  { name: 'pass-plan', path: '/pass-plan/' },
   { name: 'privacy', path: '/privacy/' },
   { name: 'terms', path: '/terms/' },
   { name: 'login', path: '/login/' },

@@ -101,7 +101,7 @@ function syncHint(request, response, https) {
 }
 
 /**
- * 1. Page URLs end in a slash: `/test-plan` → 308 `/test-plan/`, as the Vite build's folder pages did.
+ * 1. Page URLs end in a slash: `/pass-plan` → 308 `/pass-plan/`, as the Vite build's folder pages did.
  *    next.config.mjs sets `skipTrailingSlashRedirect` so /api/* is proxied to the Go server unchanged;
  *    this adds the redirect back for pages only (the matcher skips /api, Neon Auth's /auth,
  *    /_next and files like /r1-series.html).
