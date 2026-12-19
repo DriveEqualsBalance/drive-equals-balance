@@ -1,0 +1,85 @@
+/*
+ * Content card: one item in the members catalogue (src/components/members/ContentCard.jsx).
+ *
+ *   <article class="content-card" aria-labelledby="content-x">
+ *     <p class="content-card__meta"><span class="content-card__kind">Video</span> <span class="badge …"></p>
+ *     <h3 id="content-x" class="content-card__title"><a href="…">Title</a></h3>
+ *     <p class="content-card__summary">…</p>
+ *   </article>
+ *
+ * The title link stretches over the whole card (its ::after), and carries the focus ring there.
+ * Variant: --locked (a dashed outline, a plain title and a .content-card__note instead of a link;
+ * not faded, which would take the grey text under 4.5:1).
+ */
+.content-card {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  padding: 1.2rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface-1);
+  transition:
+    border-color var(--dur-fast) ease,
+    background var(--dur-fast) ease;
+}
+
+.content-card:not(.content-card--locked):hover,
+.content-card:not(.content-card--locked):focus-within {
+  border-color: var(--kerb);
+}
+
+.content-card--locked {
+  border-style: dashed;
+  background: transparent;
+}
+
+.content-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.content-card__title {
+  margin: 0;
+  font-size: var(--step-1);
+  line-height: var(--leading-ui);
+}
+
+.content-card__title a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.content-card__title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-m);
+}
+
+.content-card__title a:focus-visible {
+  outline: none;
+}
+
+.content-card__title a:focus-visible::after {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.content-card__summary,
+.content-card__note {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.content-card__note {
+  font-style: italic;
+}

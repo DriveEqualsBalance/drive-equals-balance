@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="supported-color-schemes" content="dark">
+<title>{{.M.Subject}}</title>
+<style>
+  :root { color-scheme: dark; supported-color-schemes: dark; }
+  a { color: #ff6a13; }
+  @media (max-width: 620px) {
+    .card { padding: 28px 20px !important; }
+    .code { font-size: 30px !important; letter-spacing: 6px !important; }
+  }
+</style>
+</head>
+<body style="margin:0;padding:0;background-color:#16181b;">
+{{/* Preheader: the inbox preview line. Hidden in the email itself. */}}
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#16181b;">{{.Preheader}}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#16181b;">
+<tr><td align="center" style="padding:32px 12px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+    <tr><td style="padding:0 4px 20px;">
+      <a href="{{.Origin}}/" style="text-decoration:none;">
+        <img src="{{.AssetOrigin}}/apple-touch-icon.png" width="48" height="48" alt="Drive Equals Balance" style="display:inline-block;vertical-align:middle;border:0;border-radius:10px;">
+        <span style="display:inline-block;vertical-align:middle;margin-left:12px;font-family:'Barlow Condensed','Arial Narrow','Roboto Condensed',Arial,sans-serif;font-weight:600;font-size:20px;line-height:1;color:#f2f3f4;">Drive Equals Balance</span>
+      </a>
+    </td></tr>
+    <tr><td class="card" style="background-color:#24272b;border:1px solid #3a3e43;border-radius:12px;padding:36px 32px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:16px;line-height:1.55;color:#f2f3f4;">
+      <h1 style="margin:0 0 16px;font-family:'Barlow Condensed','Arial Narrow','Roboto Condensed',Arial,sans-serif;font-weight:600;font-size:30px;line-height:1.1;color:#f2f3f4;">{{.M.Heading}}</h1>
+      {{range .M.Paras}}<p style="margin:0 0 16px;">{{.}}</p>
+      {{end}}
+      {{with .M.Code}}<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px;">
+        <tr><td class="code" style="background-color:#16181b;border:1px solid #3a3e43;border-radius:10px;padding:16px 24px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:36px;font-weight:600;letter-spacing:10px;color:#f2f3f4;">{{.}}</td></tr>
+      </table>
+      {{end}}
+      {{if .M.Link}}<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px;">
+        <tr><td style="background-color:#ff6a13;border-radius:8px;">
+          <a href="{{.M.Link}}" style="display:inline-block;padding:14px 24px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:16px;font-weight:600;line-height:1.3;color:#16181b;text-decoration:none;border-radius:8px;">{{.M.Button}}</a>
+        </td></tr>
+      </table>
+      {{end}}
+      {{range .M.Links}}<p style="margin:0 0 16px;"><a href="{{.URL}}" style="color:#ff6a13;font-weight:600;">{{.Text}}</a></p>
+      {{end}}
+      {{with .M.Note}}<p style="margin:24px 0 0;padding-top:16px;border-top:1px solid #3a3e43;font-size:14px;line-height:1.5;color:#a3a9b0;">{{.}}</p>{{end}}
+    </td></tr>
+    <tr><td style="padding:20px 4px 0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:13px;line-height:1.5;color:#a3a9b0;">
+      You’re getting this because this address was used on <a href="{{.Origin}}/" style="color:#a3a9b0;">Drive Equals Balance</a>. It’s an account email, so there’s nothing to unsubscribe from.
+    </td></tr>
+  </table>
+</td></tr>
+</table>
+</body>
+</html>

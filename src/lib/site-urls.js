@@ -1,0 +1,36 @@
+/**
+ * Site URLs, built from the optional NEXT_PUBLIC_BASE_PATH (see next.config.mjs).
+ * This replaces the `import.meta.env.BASE_URL` boilerplate each Vite page module used to repeat.
+ * Next adds basePath to its own routing and to imported images, but not to plain
+ * `<a href>` or `public/` paths, so hand-written URLs come from here.
+ */
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || ''
+
+/** Prefix for files in public/, e.g. `${assetBase}icons.svg`. Always ends with `/`. */
+export const assetBase = `${basePath}/`
+
+/** Home page, trailing slash. */
+export const homeUrl = assetBase
+
+export const r1SeriesPageUrl = `${assetBase}r1-series.html`
+
+export const testPlanUrl = `${assetBase}test-plan/`
+
+/* Member pages (src/app/(members)) and legal pages (src/app/(legal)). */
+/** The one sign-in page (emailed link or Google); signing in the first time creates the account. */
+export const loginUrl = `${assetBase}login/`
+export const membersUrl = `${assetBase}members/`
+export const accountUrl = `${assetBase}account/`
+/** Asks a member with no name on file for their first name, then goes on to `?next=`. */
+export const welcomeUrl = `${assetBase}welcome/`
+export const privacyUrl = `${assetBase}privacy/`
+export const termsUrl = `${assetBase}terms/`
+
+/** `/members/<slug>/` for one piece of content. */
+export const contentUrl = (slug) => `${membersUrl}${encodeURIComponent(slug)}/`
+
+/** Same-origin Go API path, e.g. `apiUrl('/api/me')`. No trailing slash (members-api.md §1). */
+export const apiUrl = (path) => `${basePath}${path}`
+
+/** `<use href>` for a symbol in public/icons.svg. */
+export const iconHref = (name) => `${assetBase}icons.svg#${name}`

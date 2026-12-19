@@ -1,0 +1,47 @@
+/*
+ * Choices: a fieldset of radio buttons shown as pills (test plan: Mod 1 / Mod 2).
+ *
+ *   <fieldset class="choices">
+ *     <legend class="choices__legend">Which test did you take?</legend>
+ *     <label class="choice"><input type="radio" name="module" value="mod1"> Module 1</label>
+ *   </fieldset>
+ */
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-inline: 0; /* block margins are the page's to set */
+  padding: 0;
+  border: 0;
+}
+
+.choices__legend {
+  inline-size: 100%;
+  margin-bottom: 0.65rem;
+  padding: 0;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: var(--target-m);
+  padding: 0.25rem 0.9rem;
+  border: 1px solid var(--white-a20);
+  border-radius: var(--radius-m);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) ease,
+    background var(--dur-fast) ease;
+}
+
+.choice:has(input:checked) {
+  border-color: var(--text);
+  background: var(--white-a10);
+}
+
+.choice input {
+  accent-color: var(--chalk);
+}

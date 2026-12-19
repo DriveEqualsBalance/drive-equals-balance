@@ -1,0 +1,230 @@
+/*
+ * Hero: the dark band at the top of home and Project R1, with a video or photo behind the copy.
+ *
+ *   <section id="center" class="hero">          (id="center": useSiteNav.js watches it)
+ *     <div class="hero__bg" aria-hidden="true">
+ *       <video|img class="hero__media"> <div class="hero__scrim">
+ *     </div>
+ *     <div class="hero__content"> h1.hero__title, .hero__lede </div>
+ *     <ul class="hero__actions"> buttons </ul>
+ *     <nav class="hero__social"> (HeroSocial.jsx)   <button class="hero__video-toggle"> (HeroVideo.jsx)
+ *   </section>
+ *
+ * Copy sits bottom left on the content edge, over a scrim that darkens the bottom of the frame.
+ * Variant: --photo (a still image and a shorter band, with a step-4 headline).
+ */
+.hero {
+  --hero-corner: clamp(16px, 3vw, 28px);
+  --hero-corner-bottom: 22px;
+  --hero-chip: 40px;
+
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: var(--space-m);
+  box-sizing: border-box;
+  min-block-size: min(86svh, 780px);
+  padding: calc(var(--site-nav-offset) + var(--space-xl)) max(var(--gutter), (100% - var(--wrap)) / 2)
+    calc(var(--space-xl) + var(--hero-chip));
+  background: var(--surface-0);
+  text-align: start;
+
+  @media (max-width: 1024px) {
+    --hero-chip: 38px;
+  }
+}
+
+.hero--photo {
+  min-block-size: min(70svh, 620px);
+}
+
+/*
+ * Mobile crop. A portrait screen shows a narrow slice of a landscape frame, so each hero picks
+ * where its subject is: the video's rider is centred; on the R1 photo Dan stands left of centre,
+ * Francis right, and the slice keeps Dan (and the L plate beside him) in view.
+ */
+.hero--photo .hero__media {
+  @media (max-width: 768px) {
+    object-position: 30% center;
+  }
+}
+
+/* Background layers use non-negative z-index so the video isn't composited behind the page in some browsers. */
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hero__media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: center center;
+  /* Shows only while the video or image is loading or missing. */
+  background: var(--surface-0);
+}
+
+/* Darkens the bottom, where the headline sits. The nav adds its own band at the top. */
+.hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--scrim);
+
+  @media (max-width: 1024px) {
+    background: var(--scrim-narrow);
+  }
+}
+
+/* ——— Copy and buttons, bottom left ——— */
+.hero__content,
+.hero__actions {
+  position: relative;
+  z-index: 2;
+}
+
+.hero__content {
+  max-inline-size: 44rem;
+}
+
+/* The one big statement on the site, with a short thin chalk rule under it. */
+.hero__title {
+  margin: 0;
+  font-size: var(--step-5);
+  line-height: var(--leading-display);
+
+  &::after {
+    content: '';
+    display: block;
+    inline-size: 4rem;
+    margin-block-start: var(--space-s);
+    border-block-start: 2px solid var(--chalk);
+  }
+}
+
+.hero--photo .hero__title {
+  font-size: var(--step-4);
+}
+
+.hero__lede {
+  max-inline-size: 34rem;
+  margin: var(--space-s) 0 0;
+  font-size: var(--step-1);
+  line-height: 1.45;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ——— Corner chips, bottom right: social links, then the video toggle in the corner ——— */
+.hero__social,
+.hero__video-toggle {
+  position: absolute;
+  inset-block-end: var(--hero-corner-bottom);
+  z-index: 3;
+}
+
+.hero__social {
+  inset-inline-end: calc(var(--hero-corner) + var(--hero-chip) + 4px);
+  margin: 0;
+
+  @media (max-width: 768px) {
+    display: none;
+  }
+}
+
+.hero__social ul {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero__social li {
+  margin: 0;
+}
+
+.hero__social a,
+.hero__video-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--hero-chip);
+  block-size: var(--hero-chip);
+  border-radius: var(--radius-m);
+  background: var(--black-a45);
+  transition:
+    background var(--dur-base) ease,
+    transform var(--dur-fast) ease;
+}
+
+.hero__social a:hover,
+.hero__social a:focus-visible,
+.hero__video-toggle:hover,
+.hero__video-toggle:focus-visible {
+  background: var(--black-a70);
+}
+
+.hero__social a:active {
+  transform: scale(0.94);
+}
+
+.hero__social-icon {
+  flex-shrink: 0;
+  inline-size: 19px;
+  block-size: 19px;
+  filter: brightness(0) invert(1);
+  opacity: 0.92;
+}
+
+.hero__video-toggle {
+  inset-inline-end: var(--hero-corner);
+  padding: 0;
+  border: 0;
+  color: var(--white);
+  cursor: pointer;
+}
+
+@media (max-width: 1024px) {
+  .hero {
+    --hero-corner-bottom: 16px;
+  }
+
+  .hero__social {
+    inset-inline-end: calc(14px + var(--hero-chip) + 4px);
+  }
+
+  .hero__video-toggle {
+    inset-inline-end: 14px;
+  }
+
+  .hero__social-icon {
+    inline-size: 18px;
+    block-size: 18px;
+  }
+}
+
+/* No video toggle (Project R1's photo): the social links take the corner. */
+.hero:not(:has(.hero__video-toggle)) .hero__social {
+  inset-inline-end: var(--hero-corner);
+}

@@ -1,0 +1,33 @@
+/*
+ * Status: the one polite live region per form (role="status" aria-live="polite"). Always in the
+ * page, so screen readers hear changes to its text; it takes no space while empty.
+ * React: src/components/members/FormStatus.jsx.
+ *
+ *   <p class="status status--error" role="status" aria-live="polite">We couldn’t send the email.</p>
+ *
+ * Variants: --error (coral, bold), --success (green, bold). Plain is info. --reserve keeps its
+ * line while empty, so a message appearing doesn't push the buttons below it down (test plan).
+ */
+.status {
+  min-block-size: 1.4em;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.status:empty {
+  min-block-size: 0;
+}
+
+.status--reserve:empty {
+  min-block-size: 1.4em;
+}
+
+.status--error {
+  color: var(--danger-on-dark);
+  font-weight: 600;
+}
+
+.status--success {
+  color: var(--success-on-dark);
+  font-weight: 600;
+}

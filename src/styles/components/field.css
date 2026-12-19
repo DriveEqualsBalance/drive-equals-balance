@@ -1,0 +1,84 @@
+/*
+ * Field: a labelled form control on a dark page (member forms, the test-plan notes).
+ * React: src/components/members/TextField.jsx renders it.
+ *
+ *   <div class="field">
+ *     <label class="field__label" for="email">Email</label>
+ *     <p class="field__hint" id="email-hint">…</p>                    optional
+ *     <input class="input" id="email" aria-describedby="email-hint email-error" aria-invalid="true">
+ *     <p class="field__error" id="email-error">Enter your email.</p>   only when invalid
+ *   </div>
+ *
+ * Invalid: set aria-invalid="true" on the control and link the error with aria-describedby;
+ * the border turns coral (--danger-border-on-dark) and the message is coral, bold.
+ * Variants: .field--code (a short one-time code), textarea.input (multi-line notes).
+ */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.field__label {
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+/* "(optional)" and similar asides inside a label. */
+.field__label > span {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.field__hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.field__error {
+  margin: 0;
+  color: var(--danger-on-dark);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.input {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: var(--target-l);
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--kerb);
+  border-radius: var(--radius-s);
+  background: var(--surface-0);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem; /* ≥16px: no zoom on iOS focus */
+}
+
+.input:focus-visible {
+  border-color: var(--chalk);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--danger-border-on-dark);
+}
+
+.input[readonly] {
+  color: var(--text-muted);
+}
+
+textarea.input {
+  display: block;
+  min-block-size: 90px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.field--code .input {
+  max-inline-size: 12rem;
+  font-family: var(--mono);
+  font-size: 1.35rem;
+  letter-spacing: 0.3em;
+}

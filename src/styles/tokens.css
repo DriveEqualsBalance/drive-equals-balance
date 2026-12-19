@@ -1,0 +1,158 @@
+/*
+ * Design tokens. The only file with raw colour values; everything else uses var(--…).
+ *
+ * v2 theme (docs/design-system-plan.md §4): one dark theme, six core colours and one derived.
+ * Write new CSS against the role tokens (--surface-*, --text*, --link, --action*, --line).
+ * The supporting palette further down holds the few other raw colours: brand stripes, form
+ * error and success tints, and translucent white and black for hover fills and overlays.
+ * Use a role first; alpha tokens are named base-aNN (--white-a12 is white at 12%).
+ */
+:root {
+  color-scheme: dark;
+
+  /* Core colours. Contrast (computed): chalk/tarmac 16.0, kerb/tarmac 7.5, kerb/asphalt 6.3,
+     signal/tarmac 6.2, signal/asphalt 5.2, tarmac/signal 6.2, white/lplate 5.9,
+     signal-ink/white 5.5, signal-ink/chalk 5.0. */
+  --tarmac: #16181b;
+  --asphalt: #24272b;
+  --chalk: #f2f3f4;
+  --kerb: #a3a9b0;
+  --signal: #ff6a13;
+  --lplate: #c8102e;
+  --signal-ink: #b34700; /* orange text on the light strip only */
+
+  /* Roles */
+  --surface-0: var(--tarmac);
+  --surface-1: var(--asphalt);
+  --surface-light: var(--chalk);
+  --text: var(--chalk);
+  --text-muted: var(--kerb);
+  --text-on-signal: var(--tarmac);
+  --link: var(--signal);
+  --link-hover: var(--action-hover);
+  --line: color-mix(in oklch, var(--kerb) 30%, transparent);
+  --focus-ring: var(--chalk);
+  --action: var(--signal);
+  --action-hover: color-mix(in oklch, var(--signal), var(--chalk) 15%);
+  --action-pressed: color-mix(in oklch, var(--signal), var(--tarmac) 15%);
+  --danger: var(--lplate);
+  /* Hero: darkest toward the bottom left, where the copy sits; e2e/hero.spec.js holds the h1 at ≥4.5:1 over sampled frames. The nav adds a band at the top. */
+  --scrim: linear-gradient(to top right, rgb(22 24 27 / 0.8), rgb(22 24 27 / 0.5) 50%, rgb(22 24 27 / 0) 90%);
+  /* Narrow and portrait heroes: the headline spans the width and sits higher, so the scrim runs straight
+     up, holding its strength to just above the headline and clearing over the rider. */
+  --scrim-narrow: linear-gradient(to top, rgb(22 24 27 / 0.7), rgb(22 24 27 / 0.65) 68%, rgb(22 24 27 / 0) 90%);
+  --scrim-top: linear-gradient(to bottom, rgb(22 24 27 / 0.7), rgb(22 24 27 / 0));
+
+  /* Type. --font-barlow comes from next/font (src/lib/fonts.js) on <html>, with its own metric-matched fallback. */
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: var(--font-barlow, var(--font-body));
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --step--1: clamp(0.83rem, 0.8rem + 0.15vw, 0.9rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --step-1: clamp(1.2rem, 1.13rem + 0.35vw, 1.4rem);
+  --step-2: clamp(1.44rem, 1.31rem + 0.6vw, 1.75rem);
+  --step-3: clamp(1.73rem, 1.5rem + 1.1vw, 2.25rem);
+  --step-4: clamp(2.07rem, 1.7rem + 1.9vw, 3.1rem);
+  --step-5: clamp(2.5rem, 1.9rem + 3vw, 4.5rem);
+  --leading-body: 1.55;
+  --leading-ui: 1.3;
+  --leading-display: 1.1;
+  --measure: 65ch;
+
+  /* Space */
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-s: 1rem;
+  --space-m: 1.5rem;
+  --space-l: 2rem;
+  --space-xl: 3rem;
+  --space-2xl: 4rem;
+  --space-section: clamp(3rem, 2rem + 5vw, 6rem);
+  --gutter: clamp(1rem, 0.5rem + 2.5vw, 2rem);
+  --shadow-overlay: 0 12px 32px rgb(0 0 0 / 0.45);
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-slow: 320ms;
+
+  /* Supporting palette */
+  --black: #000000;
+  --coral-200: #ffb4a1;
+  --coral-400: #ff8f70;
+  --coral-400b: #ff8f7a;
+  --gray-400b: #999999;
+  --green-100: #c9f2d4;
+  --green-200: #9be3b0;
+  --green-400: #57c27a;
+  --green-900: #1f4d2e;
+  --instagram: #c13584;
+  --red-600: #cc0000;
+  --white: #ffffff;
+
+  /* Translucent palette */
+  --black-a04: rgba(0, 0, 0, 0.04);
+  --black-a35: rgba(0, 0, 0, 0.35);
+  --black-a40: rgba(0, 0, 0, 0.4);
+  --black-a45: rgba(0, 0, 0, 0.45);
+  --black-a70: rgba(0, 0, 0, 0.7);
+  --green-400-a20: rgba(87, 194, 122, 0.2);
+  --white-a04: rgba(255, 255, 255, 0.04);
+  --white-a06: rgba(255, 255, 255, 0.06);
+  --white-a07: rgba(255, 255, 255, 0.07);
+  --white-a08: rgba(255, 255, 255, 0.08);
+  --white-a10: rgba(255, 255, 255, 0.1);
+  --white-a12: rgba(255, 255, 255, 0.12);
+  --white-a14: rgba(255, 255, 255, 0.14);
+  --white-a16: rgba(255, 255, 255, 0.16);
+  --white-a20: rgba(255, 255, 255, 0.2);
+  --white-a22: rgba(255, 255, 255, 0.22);
+  --white-a25: rgba(255, 255, 255, 0.25);
+  --white-a28: rgba(255, 255, 255, 0.28);
+  --white-a30: rgba(255, 255, 255, 0.3);
+  --white-a55: rgba(255, 255, 255, 0.55);
+  --white-a60: rgba(255, 255, 255, 0.6);
+  --white-a68: rgba(255, 255, 255, 0.68);
+  --white-a70: rgba(255, 255, 255, 0.7);
+  --white-a75: rgba(255, 255, 255, 0.75);
+  --white-a80: rgba(255, 255, 255, 0.8);
+  --white-a85: rgba(255, 255, 255, 0.85);
+  --white-a88: rgba(255, 255, 255, 0.88);
+  --white-a90: rgba(255, 255, 255, 0.9);
+
+  /* Error and success text and invalid borders: coral text 10.4:1 and border 8.0:1, green text 11.9:1 on --tarmac. */
+  --danger-on-dark: var(--coral-200);
+  --danger-border-on-dark: var(--coral-400b);
+  --success-on-dark: var(--green-200);
+  --danger-hover: color-mix(in oklch, var(--lplate), var(--tarmac) 15%);
+  --success-bg: var(--green-900);
+  --success-text: var(--green-100);
+  --success-border: var(--green-400);
+
+  /* Shape, size and motion */
+  --radius-s: 4px;
+  --radius-m: 8px;
+  /* Minimum height for buttons; 48px clears WCAG 2.5.8 with room for gloves and bright sun. */
+  --target-l: 48px;
+  /* Content column: sections run full width with their content kept to this. */
+  --wrap: 72rem;
+  --target-m: 44px;
+  /* Fixed site nav: the bar's height, and the space content leaves for it (bar + notch inset). */
+  --nav-h: 56px;
+  --site-nav-offset: calc(var(--nav-h) + env(safe-area-inset-top, 0px));
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+}
+
+@media (min-width: 769px) {
+  :root {
+    --nav-h: 64px;
+  }
+}
+
+/* No movement for people who ask for less of it. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+  }
+}

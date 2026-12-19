@@ -1,6 +1,6 @@
 # Spec: Drive Equals Balance Members Platform
 
-Status: Draft v0.3 · 2026-12-06
+Status: Draft v0.3 · 2026-12-06. **Superseded for v1** by `docs/specs/members-api.md` (2026-12-10): the site is now Next.js + Go, Go owns all of `/api`, and v1 sign-in is email + password. Passkeys, email codes, Google and the Cloudflare hosting plan remain the direction for later phases.
 Owner: Craig
 
 ## 1. Summary

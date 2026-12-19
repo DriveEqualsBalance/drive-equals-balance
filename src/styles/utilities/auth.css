@@ -1,0 +1,9 @@
+/*
+ * Signed-in and signed-out variants of page content. SiteNav sets <html data-auth="in"> from the
+ * deb_signed_in hint before first paint (static pages) or from the session (member pages).
+ * Mark each variant with data-show-when="in" or "out"; both stay in the markup, one is shown.
+ */
+:root[data-auth='in'] [data-show-when='out'],
+:root:not([data-auth='in']) [data-show-when='in'] {
+  display: none;
+}

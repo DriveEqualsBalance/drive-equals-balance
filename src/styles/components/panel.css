@@ -1,0 +1,29 @@
+/*
+ * Panel: the translucent card that holds a form on the dark member pages (the sign-in box,
+ * each section of /account/).
+ *
+ *   <section class="panel" aria-labelledby="profile-heading">
+ *     <h2 id="profile-heading">Profile</h2>
+ *     <p class="panel__lede">…</p>
+ *     …form…
+ *   </section>
+ *
+ * Variant: --danger (a coral border, for "Delete account"). Spacing between panels is the page's.
+ */
+.panel {
+  box-sizing: border-box;
+  padding: clamp(1.1rem, 4vw, 1.9rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface-1);
+}
+
+.panel--danger {
+  border-color: var(--lplate);
+}
+
+.panel__lede {
+  margin: -0.25rem 0 1rem;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}

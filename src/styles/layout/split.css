@@ -1,0 +1,60 @@
+/*
+ * Split: two columns side by side that stack when their section is narrow. It responds to the
+ * section's width (container query), not the window's, so it works wherever it is placed.
+ *
+ *   <div class="split">
+ *     <div class="split__text">…</div>
+ *     <div class="split__media">…</div>
+ *   </div>
+ *
+ * Variants: --reverse (the second child shows first when side by side; reading order and the
+ * stacked order stay as written), --aside (wider text column, top-aligned: Partner).
+ * Stacks at a section width of 860px or less, which is where the old 900px-window rule switched.
+ */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: clamp(2rem, 5vw, 3rem);
+  align-items: center;
+}
+
+.split--aside {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(1.75rem, 4vw, 3rem);
+  align-items: start;
+}
+
+.split--reverse > :first-child {
+  order: 2;
+}
+
+.split__text {
+  min-inline-size: 0;
+  max-inline-size: 38rem;
+}
+
+.split__media {
+  min-inline-size: 0;
+}
+
+@container section (max-width: 860px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.75rem;
+    align-items: stretch;
+  }
+
+  .split--aside {
+    gap: 2rem;
+  }
+
+  .split--reverse > :first-child {
+    order: 0;
+  }
+
+  .split__media {
+    inline-size: 100%;
+    max-inline-size: 36rem;
+    margin-inline: auto;
+  }
+}

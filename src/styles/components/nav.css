@@ -1,0 +1,513 @@
+/*
+ * Site nav (src/components/SiteNav.jsx): a fixed bar, --nav-h tall (56px, 64px from 769px).
+ * Two looks: over the hero, transparent with a scrim band so the links stay legible on video;
+ * solid --surface-0 once the hero has scrolled away (--on-light, set by useSiteNav.js; the name
+ * is from the old white bar) and on pages without a hero (--solid-dark).
+ * Below 769px the links fold into a drop-down menu behind the toggle.
+ * Signed in, an account badge sits at the right-hand end of the bar on every width (AccountMenu.jsx).
+ */
+
+/* In-page links (#mission, #lessons…) land with the target clear of the bar. */
+html {
+  scroll-padding-top: calc(var(--site-nav-offset) + 1rem);
+}
+
+.site-nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 200;
+  text-align: start;
+}
+
+.site-nav__bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  box-sizing: border-box;
+  block-size: var(--site-nav-offset);
+  padding: env(safe-area-inset-top, 0px) clamp(16px, 3vw, 28px) 0;
+  border-bottom: 1px solid transparent;
+  background: var(--scrim-top);
+  /* Size the gradient to the border box. Otherwise it repeats under the transparent border and
+     its dark top edge shows as a 1px line under the bar. */
+  background-origin: border-box;
+  transition:
+    background var(--dur-base) ease,
+    border-color var(--dur-base) ease;
+}
+
+.site-nav__brand {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin: 0 0 0 -0.35rem;
+  padding: 0.2rem 0.35rem 0.2rem 0;
+  border-radius: var(--radius-m);
+  transition: background var(--dur-fast) ease;
+}
+
+.site-nav__brand:hover,
+.site-nav__brand:focus-visible {
+  background: var(--white-a08);
+}
+
+.site-nav__brand img {
+  display: block;
+  inline-size: 44px;
+  block-size: 44px;
+  object-fit: contain;
+}
+
+.site-nav__toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  inline-size: var(--target-m);
+  block-size: var(--target-m);
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-m);
+  background: var(--white-a06);
+  color: var(--text);
+  cursor: pointer;
+  transition: background var(--dur-fast) ease;
+}
+
+.site-nav__toggle:hover {
+  background: var(--white-a12);
+}
+
+.site-nav__toggle-bars {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  inline-size: 20px;
+}
+
+.site-nav__toggle-bar {
+  display: block;
+  block-size: 2px;
+  inline-size: 100%;
+  border-radius: 1px;
+  background: currentColor;
+  transition:
+    transform var(--dur-base) ease,
+    opacity var(--dur-base) ease;
+}
+
+.site-nav--menu-open .site-nav__toggle-bar:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.site-nav--menu-open .site-nav__toggle-bar:nth-child(2) {
+  opacity: 0;
+}
+
+.site-nav--menu-open .site-nav__toggle-bar:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+.site-nav__menu {
+  flex: 1;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.site-nav__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.15rem 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-nav__list a {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-m);
+  color: var(--text);
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition:
+    color var(--dur-fast) ease,
+    background var(--dur-fast) ease;
+}
+
+.site-nav__list a:hover,
+.site-nav__list a:focus-visible {
+  background: var(--white-a12);
+}
+
+.site-nav__list a[aria-current='page'] {
+  color: var(--signal);
+  font-weight: 600;
+}
+
+/* Book a lesson: the one call to action in the bar. */
+.site-nav__list a.site-nav__link--cta,
+.site-nav__list a.site-nav__link--cta:visited {
+  padding: 0.5rem 1.05rem;
+  border-radius: var(--radius-m);
+  background: var(--action);
+  color: var(--text-on-signal);
+  font-weight: 600;
+}
+
+.site-nav__list a.site-nav__link--cta:hover,
+.site-nav__list a.site-nav__link--cta:focus-visible {
+  background: var(--action-hover);
+}
+
+.site-nav__list a.site-nav__link--cta:active {
+  background: var(--action-pressed);
+}
+
+/* ——— A group of links behind one button: "Projects" (NavGroup.jsx) ——— */
+.site-nav__group {
+  position: relative;
+}
+
+/* Looks like the links beside it; a current page inside the group colours it like a current link. */
+.site-nav__group-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0.5rem 0.6rem 0.5rem 0.75rem;
+  border: none;
+  border-radius: var(--radius-m);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition:
+    color var(--dur-fast) ease,
+    background var(--dur-fast) ease;
+}
+
+.site-nav__group-toggle:hover,
+.site-nav__group-toggle:focus-visible,
+.site-nav__group-toggle[aria-expanded='true'] {
+  background: var(--white-a12);
+}
+
+.site-nav__group-toggle--current {
+  color: var(--signal);
+  font-weight: 600;
+}
+
+.site-nav__chevron {
+  inline-size: 0.85em;
+  block-size: 0.85em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--dur-fast) ease;
+}
+
+.site-nav__group-toggle[aria-expanded='true'] .site-nav__chevron {
+  transform: rotate(180deg);
+}
+
+/* Wide screens: a panel under the button, like the account menu's. */
+.site-nav__sub {
+  position: absolute;
+  inset-block-start: calc(100% + 0.5rem);
+  inset-inline-start: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  min-inline-size: 12rem;
+  margin: 0;
+  padding: 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface-0);
+  box-shadow: var(--shadow-overlay);
+  list-style: none;
+}
+
+.site-nav__sub[hidden] {
+  display: none;
+}
+
+.site-nav__list .site-nav__sub a {
+  padding: 0.6rem 0.75rem;
+  border-radius: calc(var(--radius-m) - 2px);
+}
+
+/* ——— Account badge and its menu (AccountMenu.jsx) ——— */
+.account-menu {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.account-menu__badge {
+  display: grid;
+  place-items: center;
+  inline-size: var(--target-m);
+  block-size: var(--target-m);
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+
+/* The visible disc is 36px; the button around it stays a 44px target. */
+.account-menu__badge::before {
+  content: '';
+  grid-area: 1 / 1;
+  inline-size: 36px;
+  block-size: 36px;
+  border: 1px solid var(--white-a30);
+  border-radius: 50%;
+  background: var(--white-a12);
+  transition:
+    background var(--dur-fast) ease,
+    border-color var(--dur-fast) ease;
+}
+
+.account-menu__badge:hover::before,
+.account-menu__badge[aria-expanded='true']::before {
+  border-color: var(--white-a55);
+  background: var(--white-a22);
+}
+
+/* On Members area or Account settings: the badge takes the signal colour, like a current link. */
+.account-menu__badge.account-menu__badge--current::before {
+  border: 2px solid var(--signal);
+}
+
+.account-menu__icon {
+  grid-area: 1 / 1;
+  inline-size: 22px;
+  block-size: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+
+.account-menu__panel {
+  position: absolute;
+  inset-block-start: calc(100% + 0.5rem);
+  inset-inline-end: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  min-inline-size: 15rem;
+  padding: 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface-0);
+  box-shadow: var(--shadow-overlay);
+}
+
+.account-menu__panel[hidden] {
+  display: none;
+}
+
+.account-menu__who {
+  display: grid;
+  gap: 0.1rem;
+  margin: 0 0 0.35rem;
+  padding: 0.5rem 0.75rem 0.65rem;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.account-menu__name {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.account-menu__email {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.account-menu__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.account-menu__list a,
+.account-menu__list button {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border: none;
+  border-radius: calc(var(--radius-m) - 2px);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.account-menu__list a:hover,
+.account-menu__list a:focus-visible,
+.account-menu__list button:hover,
+.account-menu__list button:focus-visible {
+  background: var(--white-a12);
+}
+
+.account-menu__list a[aria-current='page'] {
+  color: var(--signal);
+  font-weight: 600;
+}
+
+.account-menu__divider {
+  margin-block-start: 0.35rem;
+  padding-block-start: 0.35rem;
+  border-top: 1px solid var(--line);
+}
+
+.account-menu__error {
+  margin: 0;
+  padding: 0 0.75rem;
+  color: var(--danger-on-dark);
+  font-size: 0.875rem;
+}
+
+.account-menu__error:not(:empty) {
+  padding-block: 0.25rem 0.5rem;
+}
+
+/* "Log in" vs the account badge: both are in the markup; <header data-auth> picks one (SiteNav.jsx). */
+.site-nav[data-auth='in'] .site-nav__auth--out,
+.site-nav:not([data-auth='in']) .site-nav__auth--in {
+  display: none;
+}
+
+@media (min-width: 769px) {
+  .site-nav__brand:hover,
+  .site-nav__brand:focus-visible {
+    background: var(--white-a12);
+  }
+
+  .site-nav__brand img {
+    inline-size: 48px;
+    block-size: 48px;
+  }
+}
+
+@media (max-width: 768px) {
+  .site-nav__toggle {
+    display: flex;
+    /* Pushes the toggle (and the account badge after it) to the right-hand end. */
+    margin-inline-start: auto;
+  }
+
+  .site-nav__bar {
+    gap: 0.25rem;
+  }
+
+  .site-nav__menu {
+    position: absolute;
+    inset: 100% 0 auto;
+    flex: none;
+    max-block-size: 0;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      max-height 0.28s ease,
+      opacity var(--dur-base) ease,
+      visibility var(--dur-base) ease;
+  }
+
+  .site-nav--menu-open .site-nav__menu {
+    max-block-size: 32rem;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .site-nav__list {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    box-sizing: border-box;
+    inline-size: 100%;
+    gap: 0;
+    padding: 0.5rem 0 1rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-0);
+    box-shadow: var(--shadow-overlay);
+  }
+
+  .site-nav__list a {
+    padding: 0.75rem clamp(16px, 3vw, 28px);
+    border-radius: 0;
+    font-size: 1rem;
+  }
+
+  .site-nav__list a:hover,
+  .site-nav__list a:focus-visible {
+    background: var(--white-a08);
+  }
+
+  /* In the menu sheet the group opens in place: a full-width row, its links indented under it. */
+  .site-nav__group-toggle {
+    justify-content: space-between;
+    box-sizing: border-box;
+    inline-size: 100%;
+    padding: 0.75rem clamp(16px, 3vw, 28px);
+    border-radius: 0;
+    font-size: 1rem;
+    text-align: start;
+  }
+
+  .site-nav__group-toggle:hover,
+  .site-nav__group-toggle:focus-visible,
+  .site-nav__group-toggle[aria-expanded='true'] {
+    background: var(--white-a08);
+  }
+
+  .site-nav__sub {
+    position: static;
+    min-inline-size: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .site-nav__list .site-nav__sub a {
+    padding: 0.75rem clamp(16px, 3vw, 28px) 0.75rem calc(clamp(16px, 3vw, 28px) + 1rem);
+    border-radius: 0;
+  }
+
+  .site-nav__list a.site-nav__link--cta {
+    margin: 0.35rem clamp(16px, 3vw, 28px) 0.5rem;
+    padding: 0.65rem 1.15rem;
+    text-align: center;
+  }
+}
+
+/* ——— Past the hero, and on pages without one (pair with <body data-nav-theme="dark">): solid bar ——— */
+.site-nav--on-light .site-nav__bar,
+.site-nav--solid-dark .site-nav__bar {
+  border-bottom-color: var(--line);
+  background: var(--surface-0);
+}

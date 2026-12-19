@@ -1,0 +1,29 @@
+/*
+ * Stylesheet entry for the marketing and tool pages ((site) and (tools) layouts).
+ * Layers, lowest first: tokens, base, layout, components, pages, utilities (order.css).
+ * A later layer wins whatever the specificity, so pages can place components.
+ */
+@import './order.css';
+@import './tokens.css' layer(tokens);
+@import './base/base.css' layer(base);
+@import './layout/section.css' layer(layout);
+@import './layout/split.css' layer(layout);
+@import './components/button.css' layer(components);
+@import './components/link.css' layer(components);
+@import './components/media.css' layer(components);
+@import './components/nav.css' layer(components);
+@import './components/hero.css' layer(components);
+@import './components/footer.css' layer(components);
+@import './components/field.css' layer(components);
+@import './components/status.css' layer(components);
+@import './components/badge.css' layer(components);
+@import './components/choices.css' layer(components);
+@import './components/stepper.css' layer(components);
+@import './components/gallery.css' layer(components);
+@import './components/tile.css' layer(components);
+@import './components/logo-strip.css' layer(components);
+@import './components/consent.css' layer(components);
+@import './pages/home.css' layer(pages);
+@import './pages/test-plan.css' layer(pages);
+@import './utilities/visually-hidden.css' layer(utilities);
+@import './utilities/auth.css' layer(utilities);

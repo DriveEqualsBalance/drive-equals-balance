@@ -10,6 +10,15 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+
+# Next.js
+.next
+next-env.d.ts
+
+# Go backend
+backend/bin
+# backend/data/ held the old local SQLite file (dev.db); keep it ignored while copies linger
+backend/data/
 *.local
 
 # Editor directories and files
@@ -22,3 +31,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Playwright
+test-results/
+playwright-report/

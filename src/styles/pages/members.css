@@ -1,0 +1,245 @@
+/*
+ * Member, auth and legal pages (src/app/(members), src/app/(legal)): page frame, headings,
+ * form spacing, the catalogue grid and article and legal prose.
+ * No inline styles anywhere: the member pages' CSP is style-src 'self'.
+ */
+
+.member-page {
+  flex: 1;
+  padding: calc(var(--site-nav-offset) + 2.5rem) 20px 4.5rem;
+  color: var(--text);
+  background: var(--surface-0);
+  text-align: left;
+}
+
+.member-page__inner {
+  box-sizing: border-box;
+  margin-inline: auto;
+}
+
+.member-page__inner--narrow {
+  width: min(100%, 560px);
+}
+
+.member-page__inner--wide {
+  width: min(100%, 1040px);
+}
+
+.member-page [hidden] {
+  display: none !important;
+}
+
+/* Heading block */
+.member-hero {
+  margin: 0 auto 1.75rem;
+  text-align: center;
+}
+
+.member-hero--left {
+  text-align: left;
+}
+
+.member-page h1 {
+  margin: 0 0 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+/* Section headings; a dialog's heading keeps its own style (dialog.css). */
+.member-page h2:where(:not(.dialog *)) {
+  margin: 0 0 0.75rem;
+  font-size: var(--step-2);
+  line-height: 1.25;
+}
+
+.member-page h2:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.member-page h2:focus-visible {
+  outline-offset: 4px;
+  border-radius: var(--radius-s);
+}
+
+.member-hero__lede {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--step-1);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.member-hero__actions {
+  margin-top: 1rem;
+}
+
+.member-back {
+  margin: 0 0 1.25rem;
+  font-size: 0.92rem;
+}
+
+/* Content page: the media placeholder above the body */
+.member-media {
+  margin: 0 0 1.5rem;
+}
+
+.member-section + .member-section {
+  margin-top: 1.25rem;
+}
+
+/* Forms */
+.member-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.member-form--dialog {
+  gap: 0.9rem;
+}
+
+.member-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.member-form__actions--center {
+  justify-content: center;
+}
+
+.member-form__small,
+.member-form__alt,
+.member-form__link-row {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.member-form__link-row {
+  margin-top: -0.4rem;
+}
+
+.member-form__alt {
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+
+/* "or" between the emailed link and Google on /login/ */
+.member-form__divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    border-top: 1px solid var(--line);
+  }
+}
+
+.member-confirm h2 {
+  margin-bottom: 0;
+}
+
+.member-confirm p {
+  margin: 0;
+}
+
+.sign-out {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.sign-out__error:empty {
+  display: none;
+}
+
+/* Catalogue */
+.member-catalogue__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.member-catalogue__list > li {
+  display: flex;
+}
+
+/* Content page */
+.member-article__body {
+  margin: 0 0 2rem;
+  color: var(--white-a88);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.member-article__body h2,
+.member-article__body h3 {
+  margin: 1.8rem 0 0.6rem;
+  color: var(--white);
+}
+
+.member-article__body img {
+  max-width: 100%;
+  height: auto;
+}
+
+.member-article__body pre,
+.member-article__body code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+.member-article__body pre {
+  overflow-x: auto;
+  padding: 1rem;
+  border-radius: var(--radius-m);
+  background: var(--black-a40);
+}
+
+.progress-toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+/* Legal placeholders */
+.legal-body {
+  line-height: 1.6;
+}
+
+.legal-body h2 {
+  margin-top: 1.75rem;
+}
+
+.legal-body ul {
+  padding-left: 1.2rem;
+}
+
+@media (max-width: 480px) {
+  .member-page {
+    padding-top: calc(var(--site-nav-offset) + 1.75rem);
+  }
+
+  .member-form__actions > .button {
+    flex: 1 1 100%;
+  }
+
+  .member-hero__line {
+    display: block;
+  }
+}
+

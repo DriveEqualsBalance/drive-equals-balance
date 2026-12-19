@@ -1,0 +1,121 @@
+/*
+ * Gallery: a titled row of videos that scrolls sideways, snapping to each item (home: "More
+ * lessons", "Test routes").
+ *
+ *   <section class="gallery" aria-labelledby="x">
+ *     <h3 id="x" class="gallery__title">…</h3>
+ *     <div class="gallery__track" tabindex="0" role="list" aria-label="… scroll horizontally">
+ *       <div class="gallery__item" role="listitem"><YouTubeEmbed …/></div>
+ *       <div class="gallery__item" role="listitem"><a class="gallery__more">…</a></div>
+ *     </div>
+ *   </section>
+ *
+ * The gallery is a size container: items per view follow its own width, not the window's.
+ *   under 560px: one item, with the next peeking in; 560px: 2; 760px: 3; 960px: 4.
+ */
+.gallery {
+  --gallery-gap: 1rem;
+  --gallery-per-view: 1;
+
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+  container: gallery / inline-size;
+}
+
+.gallery__title {
+  margin: 0 0 1.1rem;
+  font-size: var(--step-2);
+  line-height: 1.2;
+}
+
+/* The 2px inset keeps item shadows and focus rings from being clipped by the scroll box. */
+.gallery__track {
+  display: flex;
+  gap: var(--gallery-gap);
+  margin: 0 -2px;
+  padding: 4px 2px 10px;
+  overflow: auto hidden;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 2px;
+  scrollbar-color: var(--kerb) transparent;
+  scrollbar-width: thin;
+}
+
+.gallery__track:focus-visible {
+  outline-offset: 4px;
+}
+
+.gallery__item {
+  flex: 0 0 calc((100% - (var(--gallery-per-view) - 1) * var(--gallery-gap)) / var(--gallery-per-view));
+  min-inline-size: 0;
+  scroll-snap-align: start;
+}
+
+@container gallery (max-width: 559px) {
+  .gallery__item {
+    flex-basis: min(320px, 85%);
+  }
+}
+
+@container gallery (min-width: 560px) {
+  .gallery__track {
+    --gallery-per-view: 2;
+  }
+}
+
+@container gallery (min-width: 760px) {
+  .gallery__track {
+    --gallery-per-view: 3;
+  }
+}
+
+@container gallery (min-width: 960px) {
+  .gallery__track {
+    --gallery-per-view: 4;
+  }
+}
+
+/* "Watch more on YouTube": a raised tile the same 16:9 size as the videos beside it. */
+.gallery__more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  box-sizing: border-box;
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface-1);
+  color: var(--text);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    background var(--dur-base) ease,
+    border-color var(--dur-base) ease;
+}
+
+.gallery__more:hover {
+  border-color: var(--kerb);
+  background: var(--white-a06);
+}
+
+.gallery__more:focus-visible {
+  outline-offset: 3px;
+}
+
+.gallery__more-icon {
+  flex-shrink: 0;
+  inline-size: 36px;
+  block-size: 36px;
+  filter: brightness(0);
+}
+
+.gallery__more-label {
+  max-inline-size: 11rem;
+}

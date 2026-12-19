@@ -1,0 +1,88 @@
+/*
+ * Media: a 16:9 frame for videos and images. One fixed aspect ratio, so nothing shifts as it loads.
+ *
+ *   <YouTubeEmbed id="…" title="…" />             → .media.media--video (src/components/YouTubeEmbed.jsx)
+ *   <a class="media media--link" href="…"><img class="media__frame" …></a>   → an image that links
+ *
+ * The frame itself doesn't clip (no overflow: hidden), so focus rings drawn outside its children
+ * stay visible; each child rounds its own corners instead.
+ * Layout (width, margins) belongs to the parent.
+ */
+.media {
+  display: block;
+  position: relative;
+  inline-size: 100%;
+  border-radius: var(--radius-m);
+}
+
+.media__frame {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+/* Video placeholder: dark until the thumbnail arrives (or if it never does). */
+.media--video {
+  background: var(--surface-1);
+}
+
+.media__facade {
+  display: block;
+  position: relative;
+  border-radius: inherit;
+  color: var(--white);
+
+  &:focus-visible {
+    outline-offset: 3px;
+  }
+}
+
+/* The play button: a dark square with a white triangle; signal orange on hover and focus. */
+.media__play {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 64px;
+  block-size: 64px;
+  translate: -50% -50%;
+  border-radius: var(--radius-m);
+  background: var(--black-a70);
+  transition: background-color var(--dur-fast) ease;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    inline-size: 22px;
+    block-size: 24px;
+    translate: 3px 0;
+    background: var(--white);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+}
+
+.media__facade:is(:hover, :focus-visible) .media__play {
+  background: var(--action);
+
+  &::before {
+    background: var(--text-on-signal);
+  }
+}
+
+/* An image that is a link (the Project R1 teaser). */
+.media--link {
+  transition: filter var(--dur-base) ease;
+
+  &:hover {
+    filter: brightness(1.12);
+  }
+
+  &:focus-visible {
+    outline-offset: 3px;
+  }
+}
