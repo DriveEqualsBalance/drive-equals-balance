@@ -11,8 +11,8 @@ export const RESEND_WAIT_SECONDS = 60
 export const LEGAL_UPDATED = '19 December 2026'
 
 /**
- * Who runs the site, as /privacy/ and /terms/ state it (UK GDPR Art. 13; E-Commerce Regulations 2002
- * need a name and a geographic postal address, not a PO box). While `address` is null both pages
- * show a draft notice and ask search engines not to index them.
+ * Who runs the site, as /privacy/ and /terms/ state it (UK GDPR Art. 13). `address` is shown on both
+ * pages when set. It's null by choice for now: the E-Commerce Regulations 2002 ask for a geographic
+ * postal address (not a PO box), so add one, such as a business address service, when there is one.
  */
 export const OPERATOR = { name: 'Dan Norford', address: null }

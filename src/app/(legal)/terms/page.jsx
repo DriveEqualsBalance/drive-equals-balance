@@ -6,8 +6,6 @@ import { accountUrl, privacyUrl } from '@/lib/site-urls'
 export const metadata = {
   title: 'Terms — Drive Equals Balance',
   description: 'Terms of use for the Drive Equals Balance website and member accounts.',
-  // A draft until the postal address is filled in: keep it out of search results until then.
-  robots: OPERATOR.address ? undefined : { index: false },
 }
 
 const mail = <TextLink href={`mailto:${PARTNER_EMAIL}`}>{PARTNER_EMAIL}</TextLink>
@@ -18,9 +16,6 @@ export default function TermsPage() {
     <PageShell currentPage="terms" width="narrow" labelledBy="terms-title">
       <h1 id="terms-title">Terms of use</h1>
       <div className="legal-body">
-        {OPERATOR.address ? null : (
-          <p className="notice">Draft for review. Before it’s final we’ll add our postal address.</p>
-        )}
         <p>Last updated {LEGAL_UPDATED}.</p>
 
         <h2>About these terms</h2>

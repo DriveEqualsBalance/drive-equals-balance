@@ -6,8 +6,6 @@ import { accountUrl, termsUrl } from '@/lib/site-urls'
 export const metadata = {
   title: 'Privacy — Drive Equals Balance',
   description: 'How Drive Equals Balance handles your personal data.',
-  // A draft until the postal address is filled in: keep it out of search results until then.
-  robots: OPERATOR.address ? undefined : { index: false },
 }
 
 const mail = <TextLink href={`mailto:${PARTNER_EMAIL}`}>{PARTNER_EMAIL}</TextLink>
@@ -23,9 +21,6 @@ export default function PrivacyPage() {
     <PageShell currentPage="privacy" width="narrow" labelledBy="privacy-title">
       <h1 id="privacy-title">Privacy policy</h1>
       <div className="legal-body">
-        {OPERATOR.address ? null : (
-          <p className="notice">Draft for review. Before it’s final we’ll add our postal address.</p>
-        )}
         <p>Last updated {LEGAL_UPDATED}.</p>
 
         <h2>Who we are</h2>
