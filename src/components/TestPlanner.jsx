@@ -29,15 +29,11 @@ import {
   emptyState,
   hasAnswers,
   isMarked,
-  markedItems,
   normaliseEntry,
   normaliseSaved,
-  struggleItems,
-  totals,
 } from '@/lib/pass-plan'
 
 const OGL_URL = 'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/'
-const OGL_TEXT = 'Contains public sector information licensed under the Open Government Licence v3.0. © Crown copyright.'
 
 const STORAGE_KEY = 'deb.testFeedback.v1'
 /** @returns {State} */
@@ -107,55 +103,6 @@ function struggleSummary(items) {
 }
 
 const LEVEL_NAMES = { struggling: 'Struggling', unsure: 'Unsure' }
-
-function planAsText(state) {
-  const first = state.path === 'first'
-  const items = first ? struggleItems(state) : markedItems(state)
-  const notes = (first ? state.firstNotes : state.notes).trim()
-  const lines = [`My ${moduleNames[state.module]} pass plan`]
-  if (first) {
-    lines.push(
-      struggleSummary(items)
-        .map(([text]) => text)
-        .join('')
-    )
-  } else {
-    const sum = totals(items)
-    lines.push(
-      `${plural(sum.riding, 'riding fault')}, ${plural(sum.serious, 'serious fault')}, ${plural(sum.dangerous, 'dangerous fault')}`
-    )
-  }
-  lines.push('')
-  items.forEach(({ item, entry, level }, i) => {
-    if (first) {
-      lines.push(`${i + 1}. ${fullLabel(item)} (${LEVEL_NAMES[level]})`)
-      lines.push(`   ${item.plain || item.label}`)
-    } else {
-      const tags = [
-        entry.dangerous && 'Dangerous',
-        entry.serious && 'Serious',
-        entry.riding && plural(entry.riding, 'riding fault'),
-      ].filter(Boolean)
-      lines.push(`${i + 1}. ${fullLabel(item)} (${tags.join(', ')})`)
-    }
-    lines.push(`   Looking for: ${item.lookingFor}`)
-    item.drills.forEach((drill) => lines.push(`   - ${drill}`))
-    const video = videoFor(item, state.module)
-    lines.push(`   Video: ${video.title} ${video.url}`)
-    const refs = refsFor(item)
-    if (refs.length) {
-      lines.push('   Official guidance:')
-      refs.forEach((ref) => lines.push(`   - ${sources[ref.source].shortName}: ${ref.label} ${ref.url}`))
-    }
-    lines.push('')
-  })
-  if (notes) lines.push('My notes:', notes, '')
-  if (items.some(({ item }) => refsFor(item).length)) {
-    lines.push(`Official guidance links go to gov.uk. ${OGL_TEXT} (${OGL_URL})`, '')
-  }
-  lines.push(`Made with ${window.location.origin}${passPlanUrl}`)
-  return lines.join('\n')
-}
 
 /** Consecutive items with the same `group` share a labelled wrapper. */
 function groupItems(items) {
@@ -963,15 +910,6 @@ export default function TestPlanner() {
     setFocusRequest('results')
   }
 
-  async function copyPlan() {
-    try {
-      await navigator.clipboard.writeText(planAsText(state))
-      setStatus('Plan copied. Paste it into a message to your instructor.')
-    } catch {
-      setStatus('Couldn’t copy automatically. Use “Print or save as PDF” instead.', 'error')
-    }
-  }
-
   function editPlan() {
     const checklist = checklistRef.current
     scrollToEl(checklist)
@@ -1352,17 +1290,6 @@ export default function TestPlanner() {
                 </div>
               ) : null}
               <div className="results-actions">
-                <button
-                  type="button"
-                  className="button button--primary"
-                  id="print-plan"
-                  onClick={() => window.print()}
-                >
-                  Print or save as PDF
-                </button>
-                <button type="button" className="button button--secondary" id="copy-plan" onClick={copyPlan}>
-                  Copy as text
-                </button>
                 <button type="button" className="button button--quiet" id="edit-plan" onClick={editPlan}>
                   {planFirst ? 'Change my answers' : 'Edit my faults'}
                 </button>
