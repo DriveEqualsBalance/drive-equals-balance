@@ -31,6 +31,7 @@ func TestStubServesTheWholeContract(t *testing.T) {
 	h := s.Handler("http://localhost:3000")
 	bodies := map[string]string{
 		"PUT /api/progress/{slug}": `{"completed":true}`,
+		"PUT /api/pass-plan":       `{"state":{"path":"first"}}`,
 	}
 	for _, rt := range api.Routes(s) {
 		target := rt.Path

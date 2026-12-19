@@ -21,6 +21,7 @@ import (
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/entitlement"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/invite"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/member"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/passplan"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/progress"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/webhookevent"
 
@@ -44,6 +45,8 @@ type Client struct {
 	Invite *InviteClient
 	// Member is the client for interacting with the Member builders.
 	Member *MemberClient
+	// PassPlan is the client for interacting with the PassPlan builders.
+	PassPlan *PassPlanClient
 	// Progress is the client for interacting with the Progress builders.
 	Progress *ProgressClient
 	// WebhookEvent is the client for interacting with the WebhookEvent builders.
@@ -65,6 +68,7 @@ func (c *Client) init() {
 	c.Entitlement = NewEntitlementClient(c.config)
 	c.Invite = NewInviteClient(c.config)
 	c.Member = NewMemberClient(c.config)
+	c.PassPlan = NewPassPlanClient(c.config)
 	c.Progress = NewProgressClient(c.config)
 	c.WebhookEvent = NewWebhookEventClient(c.config)
 }
@@ -165,6 +169,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Entitlement:  NewEntitlementClient(cfg),
 		Invite:       NewInviteClient(cfg),
 		Member:       NewMemberClient(cfg),
+		PassPlan:     NewPassPlanClient(cfg),
 		Progress:     NewProgressClient(cfg),
 		WebhookEvent: NewWebhookEventClient(cfg),
 	}, nil
@@ -192,6 +197,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Entitlement:  NewEntitlementClient(cfg),
 		Invite:       NewInviteClient(cfg),
 		Member:       NewMemberClient(cfg),
+		PassPlan:     NewPassPlanClient(cfg),
 		Progress:     NewProgressClient(cfg),
 		WebhookEvent: NewWebhookEventClient(cfg),
 	}, nil
@@ -224,7 +230,7 @@ func (c *Client) Close() error {
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.AuditLog, c.Content, c.EmailSend, c.Entitlement, c.Invite, c.Member,
-		c.Progress, c.WebhookEvent,
+		c.PassPlan, c.Progress, c.WebhookEvent,
 	} {
 		n.Use(hooks...)
 	}
@@ -235,7 +241,7 @@ func (c *Client) Use(hooks ...Hook) {
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.AuditLog, c.Content, c.EmailSend, c.Entitlement, c.Invite, c.Member,
-		c.Progress, c.WebhookEvent,
+		c.PassPlan, c.Progress, c.WebhookEvent,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -256,6 +262,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Invite.mutate(ctx, m)
 	case *MemberMutation:
 		return c.Member.mutate(ctx, m)
+	case *PassPlanMutation:
+		return c.PassPlan.mutate(ctx, m)
 	case *ProgressMutation:
 		return c.Progress.mutate(ctx, m)
 	case *WebhookEventMutation:
@@ -1079,6 +1087,139 @@ func (c *MemberClient) mutate(ctx context.Context, m *MemberMutation) (Value, er
 	}
 }
 
+// PassPlanClient is a client for the PassPlan schema.
+type PassPlanClient struct {
+	config
+}
+
+// NewPassPlanClient returns a client for the PassPlan from the given config.
+func NewPassPlanClient(c config) *PassPlanClient {
+	return &PassPlanClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `passplan.Hooks(f(g(h())))`.
+func (c *PassPlanClient) Use(hooks ...Hook) {
+	c.hooks.PassPlan = append(c.hooks.PassPlan, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `passplan.Intercept(f(g(h())))`.
+func (c *PassPlanClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PassPlan = append(c.inters.PassPlan, interceptors...)
+}
+
+// Create returns a builder for creating a PassPlan entity.
+func (c *PassPlanClient) Create() *PassPlanCreate {
+	mutation := newPassPlanMutation(c.config, OpCreate)
+	return &PassPlanCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PassPlan entities.
+func (c *PassPlanClient) CreateBulk(builders ...*PassPlanCreate) *PassPlanCreateBulk {
+	return &PassPlanCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PassPlanClient) MapCreateBulk(slice any, setFunc func(*PassPlanCreate, int)) *PassPlanCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PassPlanCreateBulk{err: fmt.Errorf("calling to PassPlanClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PassPlanCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PassPlanCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PassPlan.
+func (c *PassPlanClient) Update() *PassPlanUpdate {
+	mutation := newPassPlanMutation(c.config, OpUpdate)
+	return &PassPlanUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PassPlanClient) UpdateOne(_m *PassPlan) *PassPlanUpdateOne {
+	mutation := newPassPlanMutation(c.config, OpUpdateOne, withPassPlan(_m))
+	return &PassPlanUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PassPlanClient) UpdateOneID(id string) *PassPlanUpdateOne {
+	mutation := newPassPlanMutation(c.config, OpUpdateOne, withPassPlanID(id))
+	return &PassPlanUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PassPlan.
+func (c *PassPlanClient) Delete() *PassPlanDelete {
+	mutation := newPassPlanMutation(c.config, OpDelete)
+	return &PassPlanDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PassPlanClient) DeleteOne(_m *PassPlan) *PassPlanDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PassPlanClient) DeleteOneID(id string) *PassPlanDeleteOne {
+	builder := c.Delete().Where(passplan.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PassPlanDeleteOne{builder}
+}
+
+// Query returns a query builder for PassPlan.
+func (c *PassPlanClient) Query() *PassPlanQuery {
+	return &PassPlanQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePassPlan},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PassPlan entity by its id.
+func (c *PassPlanClient) Get(ctx context.Context, id string) (*PassPlan, error) {
+	return c.Query().Where(passplan.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PassPlanClient) GetX(ctx context.Context, id string) *PassPlan {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PassPlanClient) Hooks() []Hook {
+	return c.hooks.PassPlan
+}
+
+// Interceptors returns the client interceptors.
+func (c *PassPlanClient) Interceptors() []Interceptor {
+	return c.inters.PassPlan
+}
+
+func (c *PassPlanClient) mutate(ctx context.Context, m *PassPlanMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PassPlanCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PassPlanUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PassPlanUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PassPlanDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PassPlan mutation op: %q", m.Op())
+	}
+}
+
 // ProgressClient is a client for the Progress schema.
 type ProgressClient struct {
 	config
@@ -1364,11 +1505,11 @@ func (c *WebhookEventClient) mutate(ctx context.Context, m *WebhookEventMutation
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		AuditLog, Content, EmailSend, Entitlement, Invite, Member, Progress,
+		AuditLog, Content, EmailSend, Entitlement, Invite, Member, PassPlan, Progress,
 		WebhookEvent []ent.Hook
 	}
 	inters struct {
-		AuditLog, Content, EmailSend, Entitlement, Invite, Member, Progress,
+		AuditLog, Content, EmailSend, Entitlement, Invite, Member, PassPlan, Progress,
 		WebhookEvent []ent.Interceptor
 	}
 )

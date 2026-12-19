@@ -47,7 +47,7 @@ func AccountDeleted(to string) Message {
 	return Message{To: to, Kind: KindAccountDeleted, Subject: "Your account was deleted",
 		Heading: "Your account was deleted",
 		Paras: []string{
-			"Your Drive Equals Balance account and its data, including your progress, have been deleted.",
+			"Your Drive Equals Balance account and its data, including your progress and Pass Plan, have been deleted.",
 			"You’re welcome back any time: the free lessons on the site and YouTube are still there.",
 		}}
 }

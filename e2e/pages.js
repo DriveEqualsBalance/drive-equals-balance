@@ -11,7 +11,7 @@ export const pages = [
 ]
 
 /**
- * Signed-in pages: the mock API (e2e/mock-api.mjs) serves a member with a fixed catalogue.
+ * Signed-in pages: the mock API (e2e/mock-api.mjs) serves a member with a fixed catalogue and no saved Pass Plan.
  * `open` runs after load, for states that need a click (the delete-account dialog).
  * `session` is the mock session tag to sign in with (signIn), e.g. `noname` for a member with no name yet.
  */

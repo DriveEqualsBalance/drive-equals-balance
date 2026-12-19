@@ -23,6 +23,8 @@
  * Drive Equals Balance YouTube videos used by the plan (youtube.com/@driveequalsbalance).
  * Titles are tidied versions of the YouTube titles. Add new videos here, then point items at them.
  * An optional `start` (seconds) links to a chapter; use a separate key for each timestamped use.
+ * An optional `end` (seconds) says where that chapter stops, for counting it watched; without one it
+ * runs to the next chapter listed here for the same video, or to the end of the video.
  */
 export const videos = {
   // Mod 1
@@ -248,13 +250,25 @@ export const moduleNames = { mod1: 'Module 1', mod2: 'Module 2' }
 /**
  * @param {ReportItem} item
  * @param {'mod1' | 'mod2'} module
- * @returns {{ id: string, title: string, start?: number, url: string, specific: boolean }} url starts at `start` when set
+ * @returns {{ id: string, title: string, start?: number, end?: number, url: string, specific: boolean }} url starts at
+ *   `start` when set. `end` (seconds) is where a chapter stops: its own `end` if set, else where the next
+ *   chapter of the same video listed here starts; none for a whole video or the last chapter (it runs to the end).
  */
 export function videoFor(item, module) {
   const key = item.video && videos[item.video] ? item.video : defaultVideo[module]
   const video = videos[key]
   const time = video.start ? `&t=${video.start}s` : ''
-  return { ...video, url: `https://www.youtube.com/watch?v=${video.id}${time}`, specific: key === item.video }
+  return { ...video, end: chapterEnd(video), url: `https://www.youtube.com/watch?v=${video.id}${time}`, specific: key === item.video }
+}
+
+/** Where a chapter ends (see videoFor), or undefined. */
+function chapterEnd(video) {
+  if (video.end) return video.end
+  if (!video.start) return undefined
+  const later = Object.values(videos)
+    .filter((other) => other.id === video.id && (other.start || 0) > video.start)
+    .map((other) => other.start)
+  return later.length ? Math.min(...later) : undefined
 }
 
 /** @param {ReportItem} item */

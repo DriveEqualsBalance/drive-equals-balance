@@ -27,6 +27,7 @@
  *   JWT from /neon-auth/token: the opaque session token is refused. Without one /api/me says
  *   signed out, so pages render exactly as with no API at all. With it, a verified member
  *   with a fixed catalogue: one completed lesson, one open lesson with a body, one locked item.
+ * - GET/PUT /api/pass-plan: the session's saved Pass Plan, kept in memory (PUT bodies recorded as `passPlan`).
  * - Anything else answers 404, so a page that calls an unexpected endpoint fails visibly.
  *
  * Fixed dates and names keep screenshots stable.
@@ -153,6 +154,9 @@ function send(response, status, body) {
   response.end(JSON.stringify(body))
 }
 
+/** Saved Pass Plans (GET/PUT /api/pass-plan), per session token. */
+const passPlans = new Map()
+
 /** Names set with update-user, per session token. */
 const names = new Map()
 
@@ -269,6 +273,20 @@ const server = http.createServer(async (request, response) => {
     if (member.includes('retry') && count === 1) return send(response, 502, { reason: 'retry' })
     response.writeHead(204)
     return response.end()
+  }
+  if (pathname === '/api/pass-plan' && request.method === 'GET') {
+    const saved = passPlans.get(member)
+    return send(response, 200, saved ?? { state: null, updatedAt: null })
+  }
+  if (pathname === '/api/pass-plan' && request.method === 'PUT') {
+    const body = await readBody(request)
+    record(member, 'passPlan', body)
+    if (!body?.state || typeof body.state !== 'object' || Array.isArray(body.state)) {
+      return send(response, 400, { error: 'invalid_request' })
+    }
+    const saved = { state: body.state, updatedAt: new Date().toISOString().replace(/\.\d+Z$/, 'Z') }
+    passPlans.set(member, saved)
+    return send(response, 200, saved)
   }
   const progress = pathname.match(/^\/api\/progress\/([^/]+)$/)
   if (request.method === 'PUT' && progress) {

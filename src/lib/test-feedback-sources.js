@@ -41,6 +41,9 @@ const REPORT_M2 = 'https://assets.publishing.service.gov.uk/media/62a743928fa8f5
 const NS = 'https://assets.publishing.service.gov.uk/media/5a7d8f4540f0b64fe6c246fb/national-standard-for-riding-mopeds-and-motorcycles.pdf'
 
 /** @type {Record<SourceKey, { name: string, shortName: string, url: string }>} */
+/** The gov.uk result guide for each module, for "what a pass needs" links. */
+export const resultGuideUrls = { mod1: RESULT_M1, mod2: RESULT_M2 }
+
 export const sources = {
   report: { name: 'Motorcycle module 2 test report (MC-Mod2)', shortName: 'Your test report', url: REPORT_M2 },
   dt1: { name: 'Carrying out driving tests: examiner guidance (DT1)', shortName: 'DT1 examiner guidance', url: DT1 },

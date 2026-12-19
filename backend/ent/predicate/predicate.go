@@ -24,6 +24,9 @@ type Invite func(*sql.Selector)
 // Member is the predicate function for member builders.
 type Member func(*sql.Selector)
 
+// PassPlan is the predicate function for passplan builders.
+type PassPlan func(*sql.Selector)
+
 // Progress is the predicate function for progress builders.
 type Progress func(*sql.Selector)
 

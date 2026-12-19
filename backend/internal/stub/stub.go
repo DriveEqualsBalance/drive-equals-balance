@@ -9,6 +9,8 @@
 package stub
 
 import (
+	"bytes"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"strings"
@@ -56,6 +58,8 @@ type Server struct {
 	email    string
 	name     *string
 	progress map[string]time.Time // slug -> completed at
+	passPlan json.RawMessage      // nil until saved
+	planAt   time.Time
 }
 
 // New returns a stub server.
@@ -73,6 +77,8 @@ func (s *Server) reset() {
 	s.email = "rider@example.com"
 	s.name = &name
 	s.progress = map[string]time.Time{}
+	s.passPlan = nil
+	s.planAt = time.Time{}
 }
 
 // Handler returns the full /api handler.
@@ -249,4 +255,41 @@ func (s *Server) PutProgress(w http.ResponseWriter, r *http.Request) {
 	}
 	s.mu.Unlock()
 	api.WriteJSON(w, http.StatusOK, api.Progress{Slug: it.Slug, Completed: *in.Completed, UpdatedAt: api.Time(now)})
+}
+
+// GetPassPlan returns the demo member's saved Pass Plan (nulls until one is saved).
+func (s *Server) GetPassPlan(w http.ResponseWriter, r *http.Request) {
+	if scenario(w, r) {
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.passPlan == nil {
+		api.WriteJSON(w, http.StatusOK, api.PassPlan{State: json.RawMessage("null")})
+		return
+	}
+	api.WriteJSON(w, http.StatusOK, api.PassPlan{State: s.passPlan, UpdatedAt: api.TimePtr(s.planAt)})
+}
+
+// PutPassPlan keeps the demo member's Pass Plan in memory, with the real server's checks.
+func (s *Server) PutPassPlan(w http.ResponseWriter, r *http.Request) {
+	if scenario(w, r) {
+		return
+	}
+	var in struct {
+		State json.RawMessage `json:"state"`
+	}
+	if !api.DecodeJSON(w, r, &in) {
+		return
+	}
+	state := bytes.TrimSpace(in.State)
+	if len(state) == 0 || state[0] != '{' || len(state) > api.PassPlanMaxStateBytes {
+		api.InvalidRequest(w)
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.passPlan = append(json.RawMessage(nil), state...)
+	s.planAt = s.now()
+	api.WriteJSON(w, http.StatusOK, api.PassPlan{State: s.passPlan, UpdatedAt: api.TimePtr(s.planAt)})
 }

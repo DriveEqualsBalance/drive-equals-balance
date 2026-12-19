@@ -68,14 +68,16 @@ const under = (path, prefixes) => prefixes.some((prefix) => path === prefix || p
 /**
  * Strict CSP for member pages (spec §8.1, adapted for Next: its inline bootstrap and RSC payload
  * scripts carry this nonce automatically, see node_modules/next/dist/docs/app/guides/content-security-policy.md).
- * No third-party origins: no analytics, no Google, no Turnstile, no Stream in v1.
+ * No third-party scripts, frames or connections: no analytics, no Google, no Turnstile, no Stream in v1.
+ * The one outside origin is i.ytimg.com, for YouTube thumbnail images.
  */
 function contentSecurityPolicy(nonce, https) {
   return [
     `default-src 'self'`,
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ''}`,
     `style-src 'self'${isDev ? " 'unsafe-inline'" : ''}`,
-    `img-src 'self' data:`,
+    // YouTube's video thumbnails (the Pass Plan's next video and "more videos"); images only.
+    `img-src 'self' data: https://i.ytimg.com`,
     `font-src 'self'`,
     // Dev only: the HMR websocket (ws://localhost:3000/_next/hmr) isn't matched by 'self' in every browser.
     `connect-src 'self'${isDev ? ' ws:' : ''}`,

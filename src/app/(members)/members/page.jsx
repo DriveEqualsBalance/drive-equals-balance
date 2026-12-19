@@ -1,18 +1,24 @@
-import ContentCard from '@/components/members/ContentCard'
 import PageShell from '@/components/members/PageShell'
+import PassPlanSummary from '@/components/members/PassPlanSummary'
 import { getForMember, requireMember } from '../_lib/server-api'
 
 export const metadata = { title: 'Members — Drive Equals Balance' }
 
 const PATH = '/members/'
 
+/**
+ * The members area's home: the member's Pass Plan (GET /api/pass-plan), as a progress doughnut
+ * and the next thing to do, its areas, the test countdown and more; or the invitation to build
+ * one. The member lessons (GET /api/content) follow, smaller.
+ */
 export default async function MembersPage({ searchParams }) {
   const { user } = await requireMember(PATH)
-  const { data } = await getForMember('/api/content', PATH)
-  const items = Array.isArray(data?.items) ? data.items : []
-  // Progress counts only what this member can open: locked items aren't theirs to finish.
-  const open = items.filter((item) => !item.locked)
-  const done = open.filter((item) => item.completed).length
+  const [{ data }, { data: content }] = await Promise.all([
+    getForMember('/api/pass-plan', PATH),
+    getForMember('/api/content', PATH),
+  ])
+  const savedState = data?.state && typeof data.state === 'object' ? data.state : null
+  const lessons = Array.isArray(content?.items) ? content.items : []
   // A first-visit greeting: the welcome step (/welcome/) comes here with `?welcome=1`.
   const isNew = (await searchParams)?.welcome === '1'
   const greeting = isNew ? 'Welcome' : 'Welcome back'
@@ -21,31 +27,9 @@ export default async function MembersPage({ searchParams }) {
     <PageShell currentPage="members" signedIn user={user} width="wide" labelledBy="members-title">
       <header className="member-hero">
         <h1 id="members-title">{user.name ? `${greeting}, ${user.name}` : greeting}</h1>
-        <p className="member-hero__lede">
-          Lessons, test-route breakdowns and guides for members.
-          {isNew
-            ? ' Mark each one as complete when you’ve finished it, and your progress shows here.'
-            : open.length
-              ? ` You’ve completed ${done} of ${open.length}.`
-              : ''}
-        </p>
+        <p className="member-hero__lede">Your pass plan, how far through it you are, and what to do next.</p>
       </header>
-      <section className="member-catalogue" aria-labelledby="catalogue-title">
-        <h2 id="catalogue-title" className="visually-hidden">
-          Member content
-        </h2>
-        {items.length ? (
-          <ul className="member-catalogue__list">
-            {items.map((item) => (
-              <li key={item.slug}>
-                <ContentCard item={item} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="placeholder">New lessons are on the way. Check back soon.</p>
-        )}
-      </section>
+      <PassPlanSummary savedState={savedState} lessons={lessons} />
     </PageShell>
   )
 }

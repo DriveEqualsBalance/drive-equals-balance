@@ -15,90 +15,40 @@ import {
 import { itemRefs, sources } from '@/lib/test-feedback-sources'
 import TextLink from '@/components/TextLink'
 import Dialog from '@/components/members/Dialog'
+import { loginRedirectUrl } from '@/lib/api'
+import { fetchSavedPlan, passPlanToken, savePlan } from '@/lib/pass-plan-account'
+import { clock, guideKey, isFinished, planProgress, videoKey } from '@/lib/pass-plan-progress'
+import PlanVideoDialog from '@/components/PlanVideoDialog'
+import {
+  LEVEL_RANK,
+  LEVELS,
+  MAX_RIDING,
+  MODULES,
+  buildPlan,
+  builtPlan,
+  emptyState,
+  hasAnswers,
+  isMarked,
+  markedItems,
+  normaliseEntry,
+  normaliseSaved,
+  struggleItems,
+  totals,
+} from '@/lib/pass-plan'
 
 const OGL_URL = 'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/'
 const OGL_TEXT = 'Contains public sector information licensed under the Open Government Licence v3.0. © Crown copyright.'
 
 const STORAGE_KEY = 'deb.testFeedback.v1'
-const MAX_RIDING = 20
-
-/* ——— State ——— */
-
-/** @typedef {{ riding: number, serious: boolean, dangerous: boolean }} Entry */
-/** @typedef {'unsure' | 'struggling'} Level  ("Fine" is stored as no entry) */
-/**
- * @typedef {object} State
- * @property {null | 'first' | 'retest'} path `null` until the rider chooses ("first" = getting ready for a first test)
- * @property {'mod1' | 'mod2'} module
- * @property {{ mod1: Record<string, Entry>, mod2: Record<string, Entry> }} entries retest path: faults from the report
- * @property {{ mod1: Record<string, Level>, mod2: Record<string, Level> }} struggles first path: levels per item
- * @property {string} notes retest path notes (the key old saved plans already use)
- * @property {string} firstNotes first path notes
- * @property {boolean} showAll
- */
-
-const MODULES = ['mod1', 'mod2']
-const LEVELS = ['unsure', 'struggling']
-const LEVEL_RANK = { struggling: 2, unsure: 1 }
-
-/** @returns {State} */
-function emptyState() {
-  return {
-    path: null,
-    module: 'mod1',
-    entries: { mod1: {}, mod2: {} },
-    struggles: { mod1: {}, mod2: {} },
-    notes: '',
-    firstNotes: '',
-    showAll: false,
-  }
-}
-
-const isMarked = (entry) => Boolean(entry && (entry.riding > 0 || entry.serious || entry.dangerous))
-
-/** Clamp values and drop any mark the report doesn't have for this item (e.g. Eyesight is S only). @returns {Entry} */
-function normaliseEntry(entry, item) {
-  const marks = marksFor(item)
-  const riding = marks.includes('riding')
-    ? Math.max(0, Math.min(MAX_RIDING, Math.floor(Number(entry?.riding) || 0)))
-    : 0
-  return {
-    riding,
-    serious: marks.includes('serious') && Boolean(entry?.serious),
-    dangerous: marks.includes('dangerous') && Boolean(entry?.dangerous),
-  }
-}
-
 /** @returns {State} */
 function loadState() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')
-    if (!saved || typeof saved !== 'object') return emptyState()
-    const state = emptyState()
-    if (saved.module === 'mod1' || saved.module === 'mod2') state.module = saved.module
-    for (const mod of MODULES) {
-      const itemsById = new Map(reportItems[mod].map((item) => [item.id, item]))
-      for (const [id, entry] of Object.entries(saved.entries?.[mod] || {})) {
-        const item = itemsById.get(id)
-        if (!item) continue
-        const next = normaliseEntry(entry, item)
-        if (isMarked(next)) state.entries[mod][id] = next
-      }
-      for (const [id, level] of Object.entries(saved.struggles?.[mod] || {})) {
-        if (itemsById.has(id) && LEVELS.includes(level)) state.struggles[mod][id] = level
-      }
-    }
-    if (typeof saved.notes === 'string') state.notes = saved.notes.slice(0, 500)
-    if (typeof saved.firstNotes === 'string') state.firstNotes = saved.firstNotes.slice(0, 500)
-    state.showAll = Boolean(saved.showAll)
-    // Only a path the rider chose is remembered. A plan saved before the start question existed
-    // has no path: it shows the question too, and its answers are waiting under "done a test before".
-    if (saved.path === 'first' || saved.path === 'retest') state.path = saved.path
-    return state
+    return normaliseSaved(JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'))
   } catch {
     return emptyState()
   }
 }
+
 
 function saveState(state) {
   try {
@@ -138,39 +88,6 @@ const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 /** Official guidance refs for an item; unknown sources are skipped. @returns {import('@/lib/test-feedback-sources').SourceRef[]} */
 const refsFor = (item) => (itemRefs[item.id] ?? []).filter((ref) => ref && sources[ref.source])
 
-const severityRank = (entry) => (entry.dangerous ? 2 : entry.serious ? 1 : 0)
-
-function markedItems(state) {
-  const entries = state.entries[state.module]
-  return reportItems[state.module]
-    .map((item, index) => ({ item, index, entry: entries[item.id] }))
-    .filter(({ entry }) => isMarked(entry))
-    .sort(
-      (a, b) =>
-        severityRank(b.entry) - severityRank(a.entry) || b.entry.riding - a.entry.riding || a.index - b.index
-    )
-}
-
-function totals(items) {
-  return items.reduce(
-    (sum, { entry }) => ({
-      riding: sum.riding + entry.riding,
-      serious: sum.serious + (entry.serious ? 1 : 0),
-      dangerous: sum.dangerous + (entry.dangerous ? 1 : 0),
-    }),
-    { riding: 0, serious: 0, dangerous: 0 }
-  )
-}
-
-/** First path: really struggling first, then a bit unsure, each in report order. */
-function struggleItems(state) {
-  const levels = state.struggles[state.module]
-  return reportItems[state.module]
-    .map((item, index) => ({ item, index, level: levels[item.id] }))
-    .filter(({ level }) => level)
-    .sort((a, b) => LEVEL_RANK[b.level] - LEVEL_RANK[a.level] || a.index - b.index)
-}
-
 /** The "You picked 3 areas you're really struggling with and 2 you're unsure about." sentence, as parts. */
 function struggleSummary(items) {
   const s = items.filter(({ level }) => level === 'struggling').length
@@ -195,7 +112,7 @@ function planAsText(state) {
   const first = state.path === 'first'
   const items = first ? struggleItems(state) : markedItems(state)
   const notes = (first ? state.firstNotes : state.notes).trim()
-  const lines = [`My ${moduleNames[state.module]} practice plan`]
+  const lines = [`My ${moduleNames[state.module]} pass plan`]
   if (first) {
     lines.push(
       struggleSummary(items)
@@ -437,38 +354,67 @@ function FaultBadges({ entry }) {
 }
 
 /** The item's best channel video as a thumbnail card (left column of .plan-item__more). */
-function VideoCard({ item, module }) {
-  const video = videoFor(item, module)
-  const kicker = video.specific ? 'Watch on YouTube' : `More ${moduleNames[module]} advice on YouTube`
+/** "Watched" or "Read" with a tick, once it counts: shown, not a control (ticks come from watching and reading). */
+function DoneMark({ label }) {
   return (
-    <a className="plan-video" href={video.url} target="_blank" rel="noopener noreferrer">
-      <span className="plan-video__thumb">
-        {/* mqdefault is 16:9 and exists for every video; if it fails the dark frame and play button stay. */}
-        <img
-          src={`https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`}
-          alt=""
-          width="320"
-          height="180"
-          loading="lazy"
-          decoding="async"
-          onError={(event) => {
-            event.currentTarget.hidden = true
-          }}
-        />
-        <span className="plan-video__play" aria-hidden="true"></span>
-      </span>
-      <span className="plan-video__text">
-        <span className="plan-video__kicker">{kicker}</span>
-        <span className="plan-video__title">{video.title}</span>
-      </span>
-      <span className="visually-hidden"> (opens in new tab)</span>
-    </a>
+    <span className="plan-done">
+      <svg aria-hidden="true" viewBox="0 0 16 16" focusable="false">
+        <path d="M6.2 11.4 2.9 8.1l-1 1 4.3 4.3 8-8-1-1z" />
+      </svg>
+      {label}
+    </span>
+  )
+}
+
+/** The item's video: opens it in the on-site player; under it, how much has been watched. */
+function VideoCard({ item, module, done, watch, onPlay }) {
+  const video = videoFor(item, module)
+  const key = videoKey(video)
+  const kicker = video.specific ? 'Watch the video' : `More ${moduleNames[module]} advice`
+  const progress = watch[key]
+  const watched = done.has(key)
+  return (
+    <div className="plan-video-wrap">
+      <button type="button" className="plan-video" aria-haspopup="dialog" onClick={() => onPlay({ ...video, key })}>
+        <span className="plan-video__thumb">
+          {/* mqdefault is 16:9 and exists for every video; if it fails the dark frame and play button stay. */}
+          <img
+            src={`https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`}
+            alt=""
+            width="320"
+            height="180"
+            loading="lazy"
+            decoding="async"
+            onError={(event) => {
+              event.currentTarget.hidden = true
+            }}
+          />
+          <span className="plan-video__play" aria-hidden="true"></span>
+          {progress && !watched ? (
+            <span className="plan-video__seen" aria-hidden="true">
+              <span style={{ inlineSize: `${Math.min(100, (progress.at / progress.len) * 100)}%` }}></span>
+            </span>
+          ) : null}
+        </span>
+        <span className="plan-video__text">
+          <span className="plan-video__kicker">{kicker}</span>
+          <span className="plan-video__title">{video.title}</span>
+        </span>
+      </button>
+      {watched ? (
+        <DoneMark label="Watched" />
+      ) : progress?.at ? (
+        <span className="plan-done plan-done--partial">
+          Watched {clock(progress.at)} of {clock(progress.len)}
+        </span>
+      ) : null}
+    </div>
   )
 }
 
 /** Official guidance links, each labelled with the document it comes from (right column).
  *  Each opens the overlay (SourceDialog); the overlay has the button to the full page. */
-function SourceLinks({ item, onOpen }) {
+function SourceLinks({ item, onOpen, done }) {
   const refs = (itemRefs[item.id] ?? []).map((ref, index) => ({ ref, index })).filter(({ ref }) => ref && sources[ref.source])
   if (!refs.length) return null
   const headingId = `src-${item.id}`
@@ -493,6 +439,7 @@ function SourceLinks({ item, onOpen }) {
               <span className="visually-hidden">{sources[ref.source].shortName}: </span>
               {ref.label}
             </button>
+            {done.has(guideKey(ref)) ? <DoneMark label="Read" /> : null}
           </li>
         ))}
       </ul>
@@ -609,6 +556,74 @@ function SourceDialog({ target, onClose }) {
 const EMPTY_ENTRY = { riding: 0, serious: false, dangerous: false }
 
 /** The /pass-plan/ "Pass Plan" tool. State lives in this browser's localStorage only. */
+/** Signed out: the plan is built but shown only after signing up or in (it then opens again). */
+function PlanGate({ plan, checking, headingRef }) {
+  const areas = plan.items.length + (plan.note ? 1 : 0)
+  const href = loginRedirectUrl(`${passPlanUrl}#skill-results`)
+  return (
+    <div className="plan-gate">
+      <h2 id="results-title" tabIndex={-1} ref={headingRef}>
+        Your {moduleNames[plan.module]} pass plan is ready
+      </h2>
+      {checking ? (
+        <p className="plan-gate__lede">Checking whether you’re signed in…</p>
+      ) : (
+        <>
+          <p className="plan-gate__lede">
+            <strong>{plural(areas, 'area')} to work on.</strong> Sign up free or sign in to see your plan. It’s saved to
+            your account, so you can pick it up on any device, and it tracks the videos you watch and the guidance you read.
+          </p>
+          <div className="results-actions">
+            <a className="button button--primary" href={href}>
+              Sign up free
+            </a>
+            <a className="button button--secondary" href={href}>
+              Sign in
+            </a>
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
+const SYNC_TEXT = {
+  saving: 'Saving to your account…',
+  saved: 'Saved to your account.',
+  error: 'Couldn’t save to your account just now. Your plan is still saved in this browser.',
+}
+
+/** "Videos: 3 of 8 watched · Guidance: 5 of 19 read", a bar for the two together, and the save status. */
+function PlanProgress({ progress, sync }) {
+  const { videos, guides } = progress
+  const total = videos.total + guides.total
+  const done = videos.done + guides.done
+  if (!total) return null
+  return (
+    <div className="plan-progress">
+      <p className="plan-progress__text">
+        <span>
+          <strong>Videos:</strong> {videos.done} of {videos.total} watched
+        </span>
+        {guides.total ? (
+          <span>
+            <strong>Guidance:</strong> {guides.done} of {guides.total} read
+          </span>
+        ) : null}
+      </p>
+      <p className="plan-progress__hint">
+        A video counts once you’ve watched it to the end here, and guidance once you’ve opened it.
+      </p>
+      <progress className="plan-progress__bar" max={total} value={done} aria-label="Your progress through this plan">
+        {Math.round((done / total) * 100)}%
+      </progress>
+      <p className={`plan-progress__sync${sync === 'error' ? ' plan-progress__sync--error' : ''}`} role="status">
+        {SYNC_TEXT[sync] || ''}
+      </p>
+    </div>
+  )
+}
+
 export default function TestPlanner() {
   const [state, setState] = useState(emptyState)
   const [revealed, setRevealed] = useState(() => new Set())
@@ -618,11 +633,20 @@ export default function TestPlanner() {
   const [plan, setPlan] = useState(null) // snapshot taken on submit
   const [openSource, setOpenSource] = useState(null) // { itemId, index } shown in SourceDialog
   const closeSource = useCallback(() => setOpenSource(null), [])
+  const [playing, setPlaying] = useState(null) // the video open in PlanVideoDialog
+  const closeVideo = useCallback(() => setPlaying(null), [])
+  const stateRef = useRef(state)
+  stateRef.current = state
   const [resultsStale, setResultsStale] = useState(false)
   const [focusRequest, setFocusRequest] = useState(null)
   const [ready, setReady] = useState(false) // saved state has been read
   const [picking, setPicking] = useState(false) // "Change" pressed: the start cards are showing
   const [startNotice, setStartNotice] = useState('') // shown above the start cards, e.g. after clearing
+  const [account, setAccountState] = useState('checking') // 'checking' | 'out' | 'in': can the plan be shown?
+  const [sync, setSync] = useState('') // '' | 'saving' | 'saved' | 'error': saving to the account
+  const accountRef = useRef('checking')
+  const saveTimerRef = useRef(null)
+  const latestRef = useRef(null) // the newest state committed on this page, if any since load
 
   const checklistRef = useRef(null)
   const rowsRef = useRef(null)
@@ -637,19 +661,117 @@ export default function TestPlanner() {
   const notes = first ? state.firstNotes : state.notes
   const isError = status.kind === 'error' && Boolean(status.message)
 
+  const setAccount = (value) => {
+    accountRef.current = value
+    setAccountState(value)
+  }
+
+  /** Show a loaded state, reopening the plan that was last built if it's for this path and module. */
+  function applyLoaded(next) {
+    setState(next)
+    setRevealed(revealedIds(next))
+    setPlan(builtPlan(next))
+    setResultsStale(false)
+  }
+
   // Saved state can only be read in the browser, after the server-rendered empty checklist.
+  // Signed in, the account's copy is fetched too, and the newer of the two wins.
   useEffect(() => {
-    const saved = loadState()
-    setState(saved)
-    setRevealed(revealedIds(saved))
+    const local = loadState()
+    applyLoaded(local)
     setReady(true)
+    let cancelled = false
+    ;(async () => {
+      const token = await passPlanToken()
+      if (cancelled) return
+      if (!token) {
+        setAccount('out')
+        return
+      }
+      let current = local
+      try {
+        const saved = await fetchSavedPlan(token)
+        if (cancelled) return
+        const savedAt = saved.updatedAt ? Date.parse(saved.updatedAt) : 0
+        // An edit made while this was loading is newer than either copy: keep it.
+        const edited = latestRef.current
+        if (edited) {
+          current = edited
+          accountRef.current = 'in'
+          queueSave(edited)
+        } else if (saved.state && (savedAt > local.savedAt || !hasAnswers(local))) {
+          current = { ...normaliseSaved(saved.state), savedAt: savedAt || Date.now() }
+          saveState(current)
+          applyLoaded(current)
+        } else if (hasAnswers(local) || local.built) {
+          savePlan(local).catch(() => setSync('error'))
+        }
+      } catch (error) {
+        if (cancelled) return
+        if (error?.status === 401) {
+          setAccount('out')
+          return
+        }
+        setSync('error')
+      }
+      setAccount('in')
+      // Back from signing in through the plan's gate: take them straight to it.
+      const hash = window.location.hash
+      if (!current.built) return
+      if (hash === '#skill-results' || hash.startsWith('#plan-')) setFocusRequest(hash.slice(1))
+      // From the members area's "Next up": play that item's video, or open that guidance.
+      const built = builtPlan(current)
+      const watchId = hash.match(/^#watch-(.+)$/)?.[1]
+      const readMatch = hash.match(/^#read-(.+)-(\d+)$/)
+      const item = built?.items.find(({ item: it }) => it.id === (watchId ?? readMatch?.[1]))?.item
+      if (item && watchId) {
+        setFocusRequest(`plan-${item.id}`)
+        const video = videoFor(item, built.module)
+        setPlaying({ ...video, key: videoKey(video) })
+      } else if (item && readMatch && itemRefs[item.id]?.[Number(readMatch[2])]) {
+        setFocusRequest(`plan-${item.id}`)
+        setOpenSource({ itemId: item.id, index: Number(readMatch[2]) })
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
   }, [])
+
+  /** Signed in: save this state to the account shortly after the last change. */
+  function queueSave(next) {
+    if (accountRef.current !== 'in') return
+    clearTimeout(saveTimerRef.current)
+    setSync('saving')
+    saveTimerRef.current = setTimeout(async () => {
+      try {
+        const saved = await savePlan(next)
+        if (!saved) {
+          setSync('')
+          setAccount('out')
+          return
+        }
+        setSync('saved')
+      } catch {
+        setSync('error')
+      }
+    }, 800)
+  }
 
   // Focus and scroll after the DOM reflects the change that asked for it.
   useEffect(() => {
     if (!focusRequest) return
     setFocusRequest(null)
-    if (focusRequest === 'results') {
+    if (focusRequest.startsWith('plan-')) {
+      // From the members area's list of areas: that area of the plan.
+      const target = document.getElementById(focusRequest)
+      if (target) {
+        scrollToEl(target)
+        target.focus({ preventScroll: true })
+        return
+      }
+    }
+    if (focusRequest === 'results' || focusRequest === 'skill-results' || focusRequest.startsWith('plan-')) {
       const heading = resultsHeadingRef.current
       if (!heading) return
       scrollToEl(heading)
@@ -677,9 +799,40 @@ export default function TestPlanner() {
   const setStatus = (message, kind = 'info') => setStatusState({ message, kind })
 
   function commit(next) {
-    setState(next)
-    saveState(next)
+    const stamped = { ...next, savedAt: Date.now() }
+    latestRef.current = stamped
+    stateRef.current = stamped
+    setState(stamped)
+    saveState(stamped)
+    queueSave(stamped)
   }
+
+  /** Tick a guidance page read (it was opened), everywhere it appears. */
+  function markDone(key) {
+    const current = stateRef.current
+    if (current.done.includes(key)) return
+    commit({ ...current, done: [...current.done, key] })
+  }
+
+  /** Progress from the video player; watched to the end ticks it, everywhere it appears. */
+  function setWatch(key, progress) {
+    const current = stateRef.current
+    const before = current.watch[key]
+    const at = Math.max(progress.at, before?.at ?? 0) // rewatching the start doesn't lose progress
+    const next = { at, len: progress.len }
+    const finished = isFinished(at, progress.len)
+    if (before && before.at === next.at && before.len === next.len) return
+    const done = finished && !current.done.includes(key) ? [...current.done, key] : current.done
+    commit({ ...current, watch: { ...current.watch, [key]: next }, done })
+  }
+
+  // Opening a guidance excerpt is reading it.
+  useEffect(() => {
+    if (!openSource) return
+    const ref = itemRefs[openSource.itemId]?.[openSource.index]
+    if (ref && sources[ref.source]) markDone(guideKey(ref))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openSource])
 
   function hideResults() {
     setPlan(null)
@@ -692,7 +845,7 @@ export default function TestPlanner() {
     if (plan && !resultsStale) {
       setResultsStale(true)
       setStatus(
-        `You’ve changed your ${first ? 'answers' : 'entries'}. Select “Build my practice plan” to update the plan below.`
+        `You’ve changed your ${first ? 'answers' : 'entries'}. Select “Build my pass plan” to update the plan below.`
       )
     }
   }
@@ -797,11 +950,16 @@ export default function TestPlanner() {
       setFocusRequest('first-row')
       return
     }
-    const items = first ? struggleItems(state) : markedItems(state)
-    const note = notes.trim()
-    setPlan({ path: state.path, module: state.module, items, sum: first ? null : totals(items), note })
+    const built = buildPlan(state)
+    commit({ ...state, built: { path: state.path, module: state.module, at: Date.now() } })
+    setPlan(built)
     setResultsStale(false)
-    setStatus(`Practice plan ready: ${plural(items.length + (note ? 1 : 0), 'area')}.`)
+    const areas = plural(built.items.length + (built.note ? 1 : 0), 'area')
+    setStatus(
+      accountRef.current === 'in'
+        ? `Pass plan ready: ${areas}.`
+        : `Pass plan ready: ${areas}. Sign up or sign in to see it.`
+    )
     setFocusRequest('results')
   }
 
@@ -826,13 +984,15 @@ export default function TestPlanner() {
   /** Wipe everything this page saved (both paths, both modules, the chosen path) and start over. */
   function clearSaved() {
     if (!window.confirm('Clear everything saved here? This removes your answers for both tests and both paths.')) return
-    const next = emptyState()
+    const next = { ...emptyState(), savedAt: Date.now() }
+    latestRef.current = next
     setState(next)
     try {
       localStorage.removeItem(STORAGE_KEY)
     } catch {
       /* Storage unavailable: nothing was saved. */
     }
+    queueSave(next)
     setRevealed(revealedIds(next))
     setDrafts({})
     hideResults()
@@ -962,6 +1122,7 @@ export default function TestPlanner() {
   const planRule = plan ? passRules[plan.module] : null
   const planModuleName = plan ? moduleNames[plan.module] : ''
   const planFirst = plan?.path === 'first'
+  const doneSet = new Set(state.done)
 
   return (
     <main className="feedback-page" id="main" tabIndex={-1}>
@@ -1059,7 +1220,7 @@ export default function TestPlanner() {
           </p>
           <div className="feedback-actions">
             <button className="button button--primary" type="submit">
-              Build my practice plan
+              Build my pass plan
             </button>
             <button className="button button--quiet" type="button" id="clear-plan" onClick={clearSaved}>
               Clear saved plan
@@ -1074,11 +1235,14 @@ export default function TestPlanner() {
           aria-labelledby="results-title"
           hidden={!plan}
         >
-          {plan ? (
+          {plan && account !== 'in' ? (
+            <PlanGate plan={plan} checking={account === 'checking'} headingRef={resultsHeadingRef} />
+          ) : plan ? (
             <>
               <h2 id="results-title" tabIndex={-1} ref={resultsHeadingRef}>
-                Your {planModuleName} practice plan
+                Your {planModuleName} pass plan
               </h2>
+              <PlanProgress progress={planProgress(plan, doneSet)} sync={sync} />
               {planFirst ? (
                 <>
                   <p className="skill-results__totals">
@@ -1116,6 +1280,8 @@ export default function TestPlanner() {
                     <li
                       className={`plan-item${planFirst && level === 'struggling' ? ' plan-item--struggling' : ''}`}
                       key={item.id}
+                      id={`plan-${item.id}`}
+                      tabIndex={-1}
                     >
                       <div className="plan-item__head">
                         {planFirst ? (
@@ -1148,14 +1314,20 @@ export default function TestPlanner() {
                         </ul>
                       </div>
                       <div className="plan-item__more">
-                        <VideoCard item={item} module={plan.module} />
-                        <SourceLinks item={item} onOpen={setOpenSource} />
+                        <VideoCard item={item} module={plan.module} done={doneSet} watch={state.watch} onPlay={setPlaying} />
+                        <SourceLinks item={item} onOpen={setOpenSource} done={doneSet} />
                       </div>
                     </li>
                   ))}
                 </ol>
               ) : null}
               <SourceDialog target={openSource} onClose={closeSource} />
+              <PlanVideoDialog
+                video={playing}
+                progress={playing ? state.watch[playing.key] : undefined}
+                onProgress={setWatch}
+                onClose={closeVideo}
+              />
               <p className="plan-channel">
                 More practice videos on the{' '}
                 <TextLink href={CHANNEL_URL} external>
@@ -1200,8 +1372,11 @@ export default function TestPlanner() {
         </section>
         <p className="feedback-disclaimer">
           {state.path === 'retest'
-            ? 'Use this as a practice aid and check the faults against your report. It doesn’t replace advice from your instructor or the DVSA. Your entries are saved in this browser only.'
-            : 'Use this as a practice aid alongside lessons with your instructor. It doesn’t replace their advice or the DVSA’s. Your answers are saved in this browser only.'}
+            ? 'Use this as a practice aid and check the faults against your report. It doesn’t replace advice from your instructor or the DVSA.'
+            : 'Use this as a practice aid alongside lessons with your instructor. It doesn’t replace their advice or the DVSA’s.'}{' '}
+          {account === 'in'
+            ? 'Your plan is saved to your account and in this browser.'
+            : 'Your answers are saved in this browser until you sign in; then your plan is saved to your account.'}
         </p>
       </section>
     </main>

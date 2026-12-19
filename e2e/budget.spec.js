@@ -42,7 +42,7 @@ async function useStepper(page) {
   const more = page.getByRole('button', { name: 'More riding faults for Slalom' })
   for (let i = 0; i < 3; i++) await more.click()
   await page.getByRole('checkbox', { name: 'Serious fault for U-turn' }).check()
-  await page.getByRole('button', { name: 'Build my practice plan' }).click()
+  await page.getByRole('button', { name: 'Build my pass plan' }).click()
 }
 
 test.beforeEach(({}, testInfo) => test.skip(testInfo.project.name !== 'mobile', 'budget runs at phone size'))

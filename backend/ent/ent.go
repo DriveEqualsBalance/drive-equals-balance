@@ -18,6 +18,7 @@ import (
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/entitlement"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/invite"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/member"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/passplan"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/progress"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/webhookevent"
 )
@@ -86,6 +87,7 @@ func checkColumn(t, c string) error {
 			entitlement.Table:  entitlement.ValidColumn,
 			invite.Table:       invite.ValidColumn,
 			member.Table:       member.ValidColumn,
+			passplan.Table:     passplan.ValidColumn,
 			progress.Table:     progress.ValidColumn,
 			webhookevent.Table: webhookevent.ValidColumn,
 		})

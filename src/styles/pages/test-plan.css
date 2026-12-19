@@ -659,9 +659,16 @@
   }
 }
 
-/* Video card: 16:9 thumbnail with a play button, then the title as the link text. */
+/* Video card: 16:9 thumbnail with a play button, then the title; a button that opens the player. */
 .plan-video {
   display: grid;
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
   gap: var(--space-2xs);
   align-content: start;
   border-radius: var(--radius-m);
@@ -1168,4 +1175,184 @@
 .report-row__none {
   justify-self: center;
   color: var(--white-a30);
+}
+
+/* ——— Signed-in progress (src/lib/pass-plan-progress.js) ——— */
+
+/* "Watched" under the video card, "Read" at the end of each guidance row: status, not controls.
+   Videos count once watched to the end in the on-site player, guidance once its excerpt is opened. */
+.plan-video-wrap {
+  display: grid;
+  gap: var(--space-3xs);
+  align-content: start;
+}
+
+.plan-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  justify-self: start;
+  color: var(--success-on-dark);
+  font-size: var(--step--1);
+  font-weight: 600;
+
+  & svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+    fill: currentColor;
+  }
+}
+
+.plan-done--partial {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+@container (min-width: 26rem) {
+  .plan-source:has(.plan-done) {
+    grid-template-columns: 11rem minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}
+
+/* How far into a video: a thin bar along the bottom of its thumbnail. */
+.plan-video__seen {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 4px;
+  background: var(--white-a30);
+
+  & > span {
+    display: block;
+    block-size: 100%;
+    background: var(--action);
+  }
+}
+
+/* The on-site player (PlanVideoDialog.jsx), in the guidance overlay's frame but wider. */
+.video-dialog {
+  inline-size: min(calc(100% - 1.5rem), 60rem);
+}
+
+.video-dialog__frame {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  margin-inline: var(--space-m);
+  overflow: hidden;
+  border-radius: var(--radius-m);
+  background: var(--black);
+
+  & iframe,
+  & > div {
+    inline-size: 100%;
+    block-size: 100%;
+    border: 0;
+  }
+}
+
+.video-dialog__progress,
+.video-dialog__failed {
+  margin: var(--space-s) var(--space-m) var(--space-m);
+  color: var(--text-muted);
+}
+
+.video-dialog__failed {
+  margin-block-end: 0;
+}
+
+.plan-progress__hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--step--1);
+}
+
+/* The totals line and bar at the top of a signed-in plan. */
+.plan-progress {
+  display: grid;
+  gap: var(--space-2xs);
+  margin-block: var(--space-s) var(--space-m);
+  padding: var(--space-s);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface-1);
+}
+
+.plan-progress__text {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3xs) var(--space-m);
+  margin: 0;
+}
+
+.plan-progress__bar {
+  inline-size: 100%;
+  block-size: 0.6rem;
+  appearance: none;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: var(--white-a12);
+  overflow: hidden;
+
+  &::-webkit-progress-bar {
+    border-radius: var(--radius-s);
+    background: var(--white-a12);
+  }
+
+  &::-webkit-progress-value {
+    border-radius: var(--radius-s);
+    background: var(--action);
+  }
+
+  &::-moz-progress-bar {
+    border-radius: var(--radius-s);
+    background: var(--action);
+  }
+}
+
+.plan-progress__sync {
+  min-block-size: 1lh;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.plan-progress__sync--error {
+  color: var(--danger-on-dark);
+}
+
+/* Signed out: the plan is ready, behind Sign up / Sign in. */
+.plan-gate {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-m);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface-1);
+}
+
+.plan-gate h2 {
+  margin: 0;
+}
+
+.plan-gate__lede {
+  max-inline-size: var(--measure);
+  margin: 0;
+}
+
+.plan-gate .results-actions {
+  margin-top: var(--space-2xs);
+}
+
+@media print {
+  .plan-check,
+  .plan-progress__sync {
+    display: none !important;
+  }
+}
+
+/* Areas are focused when the members area links to one (/pass-plan/#plan-<id>). */
+.plan-item:focus:not(:focus-visible) {
+  outline: none;
 }

@@ -193,19 +193,19 @@ test.describe('members on the home page and the members area', () => {
     await expect(page.locator('.hero__actions').getByRole('link', { name: 'Watch free lessons' })).toBeHidden()
   })
 
-  test('progress counts only the items the member can open', async ({ page }) => {
+  test('without a pass plan, the members area invites you to build one', async ({ page }) => {
     await signIn(page)
     await openPage(page, '/members/')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome back, Sam')
-    // Mock catalogue: two open items (one completed) and one locked item.
-    await expect(page.locator('.member-hero__lede')).toContainText('You’ve completed 1 of 2.')
+    await expect(page.getByRole('heading', { name: 'Your pass plan', level: 2 })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Build my pass plan' })).toHaveAttribute('href', '/pass-plan/')
   })
 
   test('a brand-new member is welcomed, not welcomed back', async ({ page }) => {
     await signIn(page)
     await openPage(page, '/members/?welcome=1')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome, Sam')
-    await expect(page.locator('.member-hero__lede')).not.toContainText('You’ve completed')
+    await expect(page.locator('.member-hero__lede')).toBeVisible()
   })
 })
 

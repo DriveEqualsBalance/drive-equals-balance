@@ -26,6 +26,8 @@ type Tx struct {
 	Invite *InviteClient
 	// Member is the client for interacting with the Member builders.
 	Member *MemberClient
+	// PassPlan is the client for interacting with the PassPlan builders.
+	PassPlan *PassPlanClient
 	// Progress is the client for interacting with the Progress builders.
 	Progress *ProgressClient
 	// WebhookEvent is the client for interacting with the WebhookEvent builders.
@@ -167,6 +169,7 @@ func (tx *Tx) init() {
 	tx.Entitlement = NewEntitlementClient(tx.config)
 	tx.Invite = NewInviteClient(tx.config)
 	tx.Member = NewMemberClient(tx.config)
+	tx.PassPlan = NewPassPlanClient(tx.config)
 	tx.Progress = NewProgressClient(tx.config)
 	tx.WebhookEvent = NewWebhookEventClient(tx.config)
 }
