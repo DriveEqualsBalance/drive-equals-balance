@@ -1,13 +1,13 @@
 import PageShell from '@/components/members/PageShell'
 import TextLink from '@/components/TextLink'
-import { LEGAL_UPDATED, PARTNER_EMAIL, SIGN_IN_LINK_MINUTES } from '@/lib/site-constants'
+import { LEGAL_UPDATED, OPERATOR, PARTNER_EMAIL, SIGN_IN_LINK_MINUTES } from '@/lib/site-constants'
 import { accountUrl, termsUrl } from '@/lib/site-urls'
 
 export const metadata = {
   title: 'Privacy — Drive Equals Balance',
   description: 'How Drive Equals Balance handles your personal data.',
-  // Draft: keep it out of search results until the operator's details are filled in and it's approved.
-  robots: { index: false },
+  // A draft until the postal address is filled in: keep it out of search results until then.
+  robots: OPERATOR.address ? undefined : { index: false },
 }
 
 const mail = <TextLink href={`mailto:${PARTNER_EMAIL}`}>{PARTNER_EMAIL}</TextLink>
@@ -23,17 +23,18 @@ export default function PrivacyPage() {
     <PageShell currentPage="privacy" width="narrow" labelledBy="privacy-title">
       <h1 id="privacy-title">Privacy policy</h1>
       <div className="legal-body">
-        <p className="notice">
-          Draft for review. Before it’s final we’ll add the name and postal address of the person or company responsible
-          for this site.
-        </p>
+        {OPERATOR.address ? null : (
+          <p className="notice">Draft for review. Before it’s final we’ll add our postal address.</p>
+        )}
         <p>Last updated {LEGAL_UPDATED}.</p>
 
         <h2>Who we are</h2>
         <p>
           Drive Equals Balance (“we”, “us”) makes free motorcycle training videos and runs a free members area on this
-          website. We decide how your personal data is used here, which makes us its controller under UK data protection
-          law. You can contact us about anything in this policy at {mail}.
+          website. It’s run by {OPERATOR.name}, a motorcycle instructor and sole trader in the UK, trading as Drive
+          Equals Balance. He decides how your personal data is used here, which makes him its controller under UK data
+          protection law.{OPERATOR.address ? <> Our postal address is {OPERATOR.address}.</> : null} You can contact us
+          about anything in this policy at {mail}.
         </p>
 
         <h2>What we collect and why</h2>
