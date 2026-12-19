@@ -3,7 +3,8 @@ import AuthCard from '@/components/members/AuthCard'
 import MagicLinkForm from '@/components/members/MagicLinkForm'
 import PageShell from '@/components/members/PageShell'
 import { SIGN_IN_LINK_MINUTES } from '@/lib/site-constants'
-import { loginUrl, membersUrl } from '@/lib/site-urls'
+import TextLink from '@/components/TextLink'
+import { loginUrl, membersUrl, privacyUrl, termsUrl } from '@/lib/site-urls'
 import { readNext, redirectIfSignedIn } from '../_lib/auth-page'
 
 export const metadata = { title: 'Sign in — Drive Equals Balance' }
@@ -69,6 +70,10 @@ export default async function LoginPage({ searchParams }) {
           errorPath={next ? `${loginUrl}?next=${encodeURIComponent(next)}` : loginUrl}
           notice={notice}
         />
+        <p className="member-form__small member-form__legal">
+          By signing in you agree to our <TextLink href={termsUrl}>terms of use</TextLink>. Our{' '}
+          <TextLink href={privacyUrl}>privacy policy</TextLink> explains how we use your email address.
+        </p>
       </AuthCard>
     </PageShell>
   )

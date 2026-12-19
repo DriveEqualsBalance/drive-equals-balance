@@ -29,7 +29,7 @@ const serverHint = () => false
  * group (NavGroup.jsx). Signed out, the last link is "Sign in";
  * signed in, an account badge at the right-hand end opens Members area, Account settings and Sign out.
  * @param {object} props
- * @param {'home' | 'project-r1' | 'test-plan' | 'members' | 'account' | 'login' | 'legal'} props.currentPage sets aria-current on the matching link
+ * @param {'home' | 'project-r1' | 'test-plan' | 'members' | 'account' | 'login' | 'privacy' | 'terms'} props.currentPage sets aria-current on the matching link
  * @param {'dark'} [props.theme] solid dark bar for pages without a hero; pair it with `<body data-nav-theme="dark">`
  * @param {boolean | null} [props.signedIn] set by member pages, which know the session on the server.
  *   Leave it out on static pages: the nav then reads the `deb_signed_in` hint cookie, with an inline

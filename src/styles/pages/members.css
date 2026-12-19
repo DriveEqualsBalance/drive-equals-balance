@@ -216,13 +216,22 @@
   border-top: 1px solid var(--line);
 }
 
-/* Legal placeholders */
+/* Legal pages */
 .legal-body {
   line-height: 1.6;
 }
 
 .legal-body h2 {
   margin-top: 1.75rem;
+}
+
+.legal-body h3 {
+  margin-top: 1.25rem;
+  font-size: 1.05rem;
+}
+
+.member-form__legal {
+  margin-top: 1.25rem;
 }
 
 .legal-body ul {

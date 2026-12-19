@@ -3,7 +3,7 @@ import Icon from './Icon'
 import { PARTNER_EMAIL } from '@/lib/site-constants'
 import { SOCIAL_LINKS } from '@/lib/site-links'
 import { SPONSORS } from '@/lib/sponsors'
-import { homeUrl } from '@/lib/site-urls'
+import { homeUrl, privacyUrl, termsUrl } from '@/lib/site-urls'
 
 /**
  * Shared site footer.
@@ -64,6 +64,22 @@ export default function SiteFooter({ currentPage, analytics = false }) {
       </div>
       <p className="site-footer__meta">
         © Drive Equals Balance
+        {' · '}
+        <a
+          href={privacyUrl}
+          className="site-footer__home-link"
+          aria-current={currentPage === 'privacy' ? 'page' : undefined}
+        >
+          Privacy
+        </a>
+        {' · '}
+        <a
+          href={termsUrl}
+          className="site-footer__home-link"
+          aria-current={currentPage === 'terms' ? 'page' : undefined}
+        >
+          Terms
+        </a>
         {analytics ? (
           <>
             {' · '}
