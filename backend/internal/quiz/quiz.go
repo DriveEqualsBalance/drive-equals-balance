@@ -210,3 +210,36 @@ func Draw(pool map[string][]Question, areas []string, n int, rng *rand.Rand) []Q
 	rng.Shuffle(len(out), func(i, j int) { out[i], out[j] = out[j], out[i] })
 	return out
 }
+
+// Present is a question as a rider sees it in one attempt: the options in that attempt's order.
+func Present(attemptID string, q Question) []string {
+	order := Shuffle(attemptID, q.ID, len(q.Options))
+	out := make([]string, len(order))
+	for shown, original := range order {
+		out[shown] = q.Options[original]
+	}
+	return out
+}
+
+// Scope checks a start request: an area id (areas must be empty) or Final with 1 to
+// MaxFinalAreas distinct known areas. It returns the areas to draw from and how many questions
+// to ask, or ok false.
+func Scope(scope string, areas []string) (draw []string, n int, ok bool) {
+	if scope != Final {
+		if len(areas) != 0 || !IsArea(scope) {
+			return nil, 0, false
+		}
+		return []string{scope}, AreaSize, true
+	}
+	if len(areas) == 0 || len(areas) > MaxFinalAreas {
+		return nil, 0, false
+	}
+	seen := map[string]bool{}
+	for _, a := range areas {
+		if seen[a] || !IsArea(a) {
+			return nil, 0, false
+		}
+		seen[a] = true
+	}
+	return areas, FinalSize(len(areas)), true
+}

@@ -11,6 +11,8 @@ import (
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/member"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/passplan"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/progress"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/quizattempt"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/quizquestion"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/schema"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/webhookevent"
 )
@@ -87,6 +89,30 @@ func init() {
 	progressDescCompleted := progressFields[3].Descriptor()
 	// progress.DefaultCompleted holds the default value on creation for the completed field.
 	progress.DefaultCompleted = progressDescCompleted.Default.(bool)
+	quizattemptFields := schema.QuizAttempt{}.Fields()
+	_ = quizattemptFields
+	// quizattemptDescUserID is the schema descriptor for user_id field.
+	quizattemptDescUserID := quizattemptFields[1].Descriptor()
+	// quizattempt.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	quizattempt.UserIDValidator = quizattemptDescUserID.Validators[0].(func(string) error)
+	// quizattemptDescScope is the schema descriptor for scope field.
+	quizattemptDescScope := quizattemptFields[2].Descriptor()
+	// quizattempt.ScopeValidator is a validator for the "scope" field. It is called by the builders before save.
+	quizattempt.ScopeValidator = quizattemptDescScope.Validators[0].(func(string) error)
+	// quizattemptDescScore is the schema descriptor for score field.
+	quizattemptDescScore := quizattemptFields[5].Descriptor()
+	// quizattempt.DefaultScore holds the default value on creation for the score field.
+	quizattempt.DefaultScore = quizattemptDescScore.Default.(int)
+	// quizattemptDescID is the schema descriptor for id field.
+	quizattemptDescID := quizattemptFields[0].Descriptor()
+	// quizattempt.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	quizattempt.IDValidator = quizattemptDescID.Validators[0].(func(string) error)
+	quizquestionFields := schema.QuizQuestion{}.Fields()
+	_ = quizquestionFields
+	// quizquestionDescID is the schema descriptor for id field.
+	quizquestionDescID := quizquestionFields[0].Descriptor()
+	// quizquestion.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	quizquestion.IDValidator = quizquestionDescID.Validators[0].(func(string) error)
 	webhookeventFields := schema.WebhookEvent{}.Fields()
 	_ = webhookeventFields
 	// webhookeventDescID is the schema descriptor for id field.

@@ -30,5 +30,11 @@ type PassPlan func(*sql.Selector)
 // Progress is the predicate function for progress builders.
 type Progress func(*sql.Selector)
 
+// QuizAttempt is the predicate function for quizattempt builders.
+type QuizAttempt func(*sql.Selector)
+
+// QuizQuestion is the predicate function for quizquestion builders.
+type QuizQuestion func(*sql.Selector)
+
 // WebhookEvent is the predicate function for webhookevent builders.
 type WebhookEvent func(*sql.Selector)

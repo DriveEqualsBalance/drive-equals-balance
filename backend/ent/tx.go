@@ -30,6 +30,10 @@ type Tx struct {
 	PassPlan *PassPlanClient
 	// Progress is the client for interacting with the Progress builders.
 	Progress *ProgressClient
+	// QuizAttempt is the client for interacting with the QuizAttempt builders.
+	QuizAttempt *QuizAttemptClient
+	// QuizQuestion is the client for interacting with the QuizQuestion builders.
+	QuizQuestion *QuizQuestionClient
 	// WebhookEvent is the client for interacting with the WebhookEvent builders.
 	WebhookEvent *WebhookEventClient
 
@@ -171,6 +175,8 @@ func (tx *Tx) init() {
 	tx.Member = NewMemberClient(tx.config)
 	tx.PassPlan = NewPassPlanClient(tx.config)
 	tx.Progress = NewProgressClient(tx.config)
+	tx.QuizAttempt = NewQuizAttemptClient(tx.config)
+	tx.QuizQuestion = NewQuizQuestionClient(tx.config)
 	tx.WebhookEvent = NewWebhookEventClient(tx.config)
 }
 
