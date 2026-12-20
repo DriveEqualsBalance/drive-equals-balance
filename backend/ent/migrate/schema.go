@@ -162,6 +162,46 @@ var (
 			},
 		},
 	}
+	// QuizAttemptsColumns holds the columns for the "quiz_attempts" table.
+	QuizAttemptsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 2147483647},
+		{Name: "user_id", Type: field.TypeString, Size: 2147483647},
+		{Name: "scope", Type: field.TypeString, Size: 2147483647},
+		{Name: "questions", Type: field.TypeJSON, SchemaType: map[string]string{"postgres": "jsonb"}},
+		{Name: "answers", Type: field.TypeJSON, SchemaType: map[string]string{"postgres": "jsonb"}},
+		{Name: "score", Type: field.TypeInt, Default: 0},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "finished_at", Type: field.TypeTime, Nullable: true},
+	}
+	// QuizAttemptsTable holds the schema information for the "quiz_attempts" table.
+	QuizAttemptsTable = &schema.Table{
+		Name:       "quiz_attempts",
+		Columns:    QuizAttemptsColumns,
+		PrimaryKey: []*schema.Column{QuizAttemptsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "quizattempt_user_id_scope",
+				Unique:  false,
+				Columns: []*schema.Column{QuizAttemptsColumns[1], QuizAttemptsColumns[2]},
+			},
+		},
+	}
+	// QuizQuestionsColumns holds the columns for the "quiz_questions" table.
+	QuizQuestionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 2147483647},
+		{Name: "areas", Type: field.TypeJSON, SchemaType: map[string]string{"postgres": "jsonb"}},
+		{Name: "prompt", Type: field.TypeString, Size: 2147483647},
+		{Name: "options", Type: field.TypeJSON, SchemaType: map[string]string{"postgres": "jsonb"}},
+		{Name: "explain", Type: field.TypeString, Size: 2147483647},
+		{Name: "source", Type: field.TypeString, Size: 2147483647},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// QuizQuestionsTable holds the schema information for the "quiz_questions" table.
+	QuizQuestionsTable = &schema.Table{
+		Name:       "quiz_questions",
+		Columns:    QuizQuestionsColumns,
+		PrimaryKey: []*schema.Column{QuizQuestionsColumns[0]},
+	}
 	// WebhookEventColumns holds the columns for the "webhook_event" table.
 	WebhookEventColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString, Size: 2147483647},
@@ -191,6 +231,8 @@ var (
 		MemberTable,
 		PassPlansTable,
 		ProgressTable,
+		QuizAttemptsTable,
+		QuizQuestionsTable,
 		WebhookEventTable,
 	}
 )
@@ -223,6 +265,12 @@ func init() {
 	ProgressTable.ForeignKeys[0].RefTable = ContentTable
 	ProgressTable.Annotation = &entsql.Annotation{
 		Table: "progress",
+	}
+	QuizAttemptsTable.Annotation = &entsql.Annotation{
+		Table: "quiz_attempts",
+	}
+	QuizQuestionsTable.Annotation = &entsql.Annotation{
+		Table: "quiz_questions",
 	}
 	WebhookEventTable.Annotation = &entsql.Annotation{
 		Table: "webhook_event",

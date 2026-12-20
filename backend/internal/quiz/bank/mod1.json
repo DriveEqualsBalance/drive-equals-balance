@@ -1,0 +1,1925 @@
+[
+ {
+  "id": "m1-001",
+  "areas": [
+   "m1-stand",
+   "m1-manual-handling",
+   "m1-slalom",
+   "m1-figure-eight",
+   "m1-slow-ride",
+   "m1-u-turn",
+   "m1-cornering",
+   "m1-controlled-stop",
+   "m1-emergency-stop",
+   "m1-avoidance",
+   "m1-rear-observation",
+   "m1-control-throttle",
+   "m1-control-clutch",
+   "m1-control-front-brake",
+   "m1-control-rear-brake",
+   "m1-control-balance"
+  ],
+  "q": "Where is the Module 1 test taken?",
+  "a": [
+   "On an off-road manoeuvring area at the test centre",
+   "On public roads around the test centre",
+   "On a closed race circuit",
+   "In the test centre car park, among parked cars"
+  ],
+  "why": "Module 1 is a set of off-road exercises on a marked manoeuvring area; Module 2 is the on-road test.",
+  "src": "DVSA: Riding test, module 1"
+ },
+ {
+  "id": "m1-002",
+  "areas": [
+   "m1-stand",
+   "m1-manual-handling",
+   "m1-slalom",
+   "m1-figure-eight",
+   "m1-slow-ride",
+   "m1-u-turn",
+   "m1-cornering",
+   "m1-controlled-stop",
+   "m1-emergency-stop",
+   "m1-avoidance",
+   "m1-rear-observation",
+   "m1-control-throttle",
+   "m1-control-clutch",
+   "m1-control-front-brake",
+   "m1-control-rear-brake",
+   "m1-control-balance"
+  ],
+  "q": "How many riding faults can you get and still pass Module 1?",
+  "a": [
+   "Up to 5",
+   "Up to 10",
+   "Up to 3",
+   "None at all"
+  ],
+  "why": "You pass Module 1 with 5 or fewer riding faults and no serious or dangerous faults.",
+  "src": "DVSA: Riding test, module 1"
+ },
+ {
+  "id": "m1-003",
+  "areas": [
+   "m1-stand",
+   "m1-manual-handling",
+   "m1-slalom",
+   "m1-figure-eight",
+   "m1-slow-ride",
+   "m1-u-turn",
+   "m1-cornering",
+   "m1-controlled-stop",
+   "m1-emergency-stop",
+   "m1-avoidance",
+   "m1-rear-observation",
+   "m1-control-throttle",
+   "m1-control-clutch",
+   "m1-control-front-brake",
+   "m1-control-rear-brake",
+   "m1-control-balance"
+  ],
+  "q": "What happens if you get one serious fault on Module 1?",
+  "a": [
+   "You fail the test",
+   "It counts as two riding faults",
+   "You get a second attempt at that exercise and the fault is cleared",
+   "Nothing, as long as you have fewer than 5 riding faults"
+  ],
+  "why": "A single serious or dangerous fault means a fail, however few riding faults you have.",
+  "src": "DVSA: Riding test, module 1"
+ },
+ {
+  "id": "m1-004",
+  "areas": [
+   "m1-stand",
+   "m1-manual-handling",
+   "m1-slalom",
+   "m1-figure-eight",
+   "m1-slow-ride",
+   "m1-u-turn",
+   "m1-cornering",
+   "m1-controlled-stop",
+   "m1-emergency-stop",
+   "m1-avoidance",
+   "m1-rear-observation",
+   "m1-control-throttle",
+   "m1-control-clutch",
+   "m1-control-front-brake",
+   "m1-control-rear-brake",
+   "m1-control-balance"
+  ],
+  "q": "Which of these do you need to bring to your Module 1 test?",
+  "a": [
+   "Your licence and a valid CBT certificate",
+   "Only your theory test pass letter",
+   "Your Module 2 pass certificate",
+   "Proof of insurance for the examiner's bike"
+  ],
+  "why": "You need your licence and your CBT certificate (unless you're exempt) to take Module 1.",
+  "src": "DVSA: Riding test, module 1"
+ },
+ {
+  "id": "m1-005",
+  "areas": [
+   "m1-stand",
+   "m1-manual-handling",
+   "m1-slalom",
+   "m1-figure-eight",
+   "m1-slow-ride",
+   "m1-u-turn",
+   "m1-cornering",
+   "m1-controlled-stop",
+   "m1-emergency-stop",
+   "m1-avoidance",
+   "m1-rear-observation",
+   "m1-control-throttle",
+   "m1-control-clutch",
+   "m1-control-front-brake",
+   "m1-control-rear-brake",
+   "m1-control-balance"
+  ],
+  "q": "What must you have passed before you can take Module 2?",
+  "a": [
+   "Module 1",
+   "Nothing: you can take them in either order",
+   "The hazard perception part of Module 1",
+   "An advanced riding course"
+  ],
+  "why": "Module 2 can only be taken once you've passed Module 1.",
+  "src": "DVSA: Riding test, module 1"
+ },
+ {
+  "id": "m1-006",
+  "areas": [
+   "m1-stand",
+   "m1-manual-handling",
+   "m1-slalom",
+   "m1-figure-eight",
+   "m1-slow-ride",
+   "m1-u-turn",
+   "m1-cornering",
+   "m1-controlled-stop",
+   "m1-emergency-stop",
+   "m1-avoidance",
+   "m1-rear-observation",
+   "m1-control-throttle",
+   "m1-control-clutch",
+   "m1-control-front-brake",
+   "m1-control-rear-brake",
+   "m1-control-balance"
+  ],
+  "q": "About how long does the Module 1 test last?",
+  "a": [
+   "About 20 minutes",
+   "About 5 minutes",
+   "About 40 minutes",
+   "About an hour and a half"
+  ],
+  "why": "Module 1 takes around 20 minutes; Module 2 takes around 40.",
+  "src": "DVSA: Riding test, module 1"
+ },
+ {
+  "id": "m1-007",
+  "areas": [
+   "m1-stand",
+   "m1-manual-handling"
+  ],
+  "q": "What should do most of the work when you move a heavy bike by hand?",
+  "a": [
+   "Your body weight and legs, with the bike close to you",
+   "Your arm strength alone",
+   "The engine, ticking over in first gear",
+   "A helper pushing from behind"
+  ],
+  "why": "Using body weight and keeping the bike close is safer and easier than fighting it with your arms.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-008",
+  "areas": [
+   "m1-stand",
+   "m1-manual-handling"
+  ],
+  "q": "You're wheeling the bike and it starts to roll faster than you want. What should you use to slow it?",
+  "a": [
+   "The front brake, gently",
+   "The rear brake pedal, with your foot",
+   "The clutch lever",
+   "Drag your feet on the ground"
+  ],
+  "why": "Standing beside the bike you can reach the front brake; squeeze it gently so the bike doesn't lurch.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-009",
+  "areas": [
+   "m1-stand",
+   "m1-manual-handling"
+  ],
+  "q": "Which side of the bike do you normally stand on to wheel it or put it on its stand?",
+  "a": [
+   "The left",
+   "The right",
+   "Either side, it makes no difference to the examiner",
+   "Behind it, holding the seat"
+  ],
+  "why": "The side stand is on the left and you stand on that side, so the bike leans towards you.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-010",
+  "areas": [
+   "m1-stand",
+   "m1-manual-handling"
+  ],
+  "q": "When you're beside the bike moving it by hand, which way should it lean?",
+  "a": [
+   "Slightly towards you",
+   "Slightly away from you",
+   "Bolt upright with no lean at all",
+   "Towards whichever way you're turning"
+  ],
+  "why": "A slight lean towards you lets your body support it; leaning away it can fall before you can catch it.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-011",
+  "areas": [
+   "m1-stand"
+  ],
+  "q": "What does the examiner want to see when you use the stand?",
+  "a": [
+   "The bike taken on and off its stand safely and under control",
+   "The stand used as fast as possible",
+   "The bike lifted on to the stand using arm strength alone",
+   "The engine running while you do it"
+  ],
+  "why": "The examiner looks for control and safety, without dropping the bike or straining.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-012",
+  "areas": [
+   "m1-stand"
+  ],
+  "q": "Putting a bike on its centre stand, where does your foot go?",
+  "a": [
+   "On the stand's foot lever, pressing down",
+   "On the footpeg",
+   "On the rear wheel",
+   "On the ground behind the stand"
+  ],
+  "why": "You push the lever down until both feet of the stand touch the ground, then use your weight on it.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-013",
+  "areas": [
+   "m1-stand"
+  ],
+  "q": "Once both feet of the centre stand are on the ground, how do you get the bike up?",
+  "a": [
+   "Put your weight on the stand lever while lifting back on the frame or grab rail",
+   "Lift the front wheel off the ground first",
+   "Push the bike forwards hard",
+   "Start the engine and let the clutch out"
+  ],
+  "why": "Standing on the lever and pulling back and up on the frame rocks the bike onto the stand with little effort.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-014",
+  "areas": [
+   "m1-stand"
+  ],
+  "q": "Taking a bike off its centre stand, what should you be ready to do as it rolls off?",
+  "a": [
+   "Use the front brake so it stops and stays under control",
+   "Let go of the handlebars",
+   "Apply the rear brake with your foot",
+   "Put the side stand down at the same time"
+  ],
+  "why": "The bike drops forward off the stand; a squeeze of the front brake stops it running away.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-015",
+  "areas": [
+   "m1-stand"
+  ],
+  "q": "Before moving off, what must you check about the stand?",
+  "a": [
+   "That it is fully up",
+   "That it is half way down, ready for the next stop",
+   "That the side stand is down so the bike can't fall",
+   "Nothing: the stand moves up on its own as you ride"
+  ],
+  "why": "A stand left down can dig in on a left turn and throw you off; many bikes have a cut-out switch for this reason.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-016",
+  "areas": [
+   "m1-stand"
+  ],
+  "q": "Where should you park a bike on its side stand?",
+  "a": [
+   "On firm, level ground",
+   "On soft grass or hot tarmac",
+   "On a steep downhill slope facing down",
+   "On a loose gravel verge"
+  ],
+  "why": "On soft ground the stand can sink and the bike can fall over.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-017",
+  "areas": [
+   "m1-stand"
+  ],
+  "q": "Parking on soft ground where the stand might sink, what can help?",
+  "a": [
+   "Putting something flat and firm under the stand's foot",
+   "Leaving the engine running",
+   "Using the centre stand with the bike half on it",
+   "Letting the tyres down a little"
+  ],
+  "why": "A flat plate or similar spreads the load so the stand doesn't sink.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-018",
+  "areas": [
+   "m1-stand"
+  ],
+  "q": "On the side stand, where is it usually best to leave the handlebars?",
+  "a": [
+   "Turned to the left",
+   "Turned to the right",
+   "Pointing straight ahead",
+   "It doesn't matter"
+  ],
+  "why": "Turned towards the stand, the bike is more stable and less likely to roll forward off it.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-019",
+  "areas": [
+   "m1-stand"
+  ],
+  "q": "Why do many bikes stop the engine if you select a gear with the side stand down?",
+  "a": [
+   "To stop you riding off with the stand down",
+   "To save fuel while parked",
+   "To protect the clutch",
+   "Because the bike is leaning and the oil can't reach the engine"
+  ],
+  "why": "Riding off with the stand down is dangerous, so a cut-out switch stops the engine.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-020",
+  "areas": [
+   "m1-stand"
+  ],
+  "q": "The bike starts to tip away from you while you're putting it on its stand. What helps most to prevent this?",
+  "a": [
+   "Keeping it close and leaning slightly towards you as you work",
+   "Pushing it away from you so it falls clear",
+   "Holding only the seat",
+   "Standing on the right-hand side"
+  ],
+  "why": "Most drops happen when the bike leans away; keep it leaning on you.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-021",
+  "areas": [
+   "m1-manual-handling"
+  ],
+  "q": "In the manual handling exercise, what do you do?",
+  "a": [
+   "Wheel the bike without the engine running, in a semicircle and into a bay",
+   "Ride the bike slowly into a parking bay",
+   "Push the bike in a straight line for 10 metres with the engine running",
+   "Lift the bike off its side after it has been laid down"
+  ],
+  "why": "You move the bike by hand, engine off, around a curve and into a marked bay.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-022",
+  "areas": [
+   "m1-manual-handling"
+  ],
+  "q": "During manual handling, should the engine be running?",
+  "a": [
+   "No",
+   "Yes, in first gear to help you",
+   "Yes, in neutral",
+   "Only for the reverse part"
+  ],
+  "why": "The exercise is wheeling the bike without the engine.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-023",
+  "areas": [
+   "m1-manual-handling"
+  ],
+  "q": "What are you aiming to show in manual handling?",
+  "a": [
+   "That you can move the bike by hand while keeping it upright and balanced",
+   "That you can lift the bike from the ground on your own",
+   "That you can push it quickly",
+   "That you can reverse it using the engine"
+  ],
+  "why": "The examiner wants the bike balanced and under control, not dropped or allowed to run away.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-024",
+  "areas": [
+   "m1-manual-handling"
+  ],
+  "q": "Wheeling the bike round a curve, how do you turn it?",
+  "a": [
+   "Steer with the handlebars and lean it slightly towards you",
+   "Lift the back wheel and swing it round",
+   "Push only on the seat",
+   "Lean it away from you so it turns more sharply"
+  ],
+  "why": "Steering with the bars and keeping a slight lean towards you gives you control through the turn.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-025",
+  "areas": [
+   "m1-manual-handling"
+  ],
+  "q": "Where should you look while wheeling the bike?",
+  "a": [
+   "Where you want the bike to go",
+   "At the front wheel",
+   "At the examiner",
+   "At your feet"
+  ],
+  "why": "Looking ahead to the bay helps you steer smoothly and keep your balance.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-026",
+  "areas": [
+   "m1-manual-handling"
+  ],
+  "q": "When you move the bike backwards into the bay, what helps you control it?",
+  "a": [
+   "Holding the bars and using the front brake to stop it rolling too far",
+   "Letting it roll freely and catching it at the end",
+   "Sitting on it and pushing with your feet without holding the bars",
+   "Using the rear brake pedal"
+  ],
+  "why": "Holding the bars lets you steer and the front brake lets you stop it when you choose.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-027",
+  "areas": [
+   "m1-manual-handling"
+  ],
+  "q": "Which drill best builds manual handling skill?",
+  "a": [
+   "Walking the bike in figure-of-eights with the engine off",
+   "Riding fast laps of a car park",
+   "Lifting a dropped bike repeatedly",
+   "Practising emergency stops"
+  ],
+  "why": "Walking it through turns with the engine off is exactly what the exercise asks for.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-028",
+  "areas": [
+   "m1-manual-handling"
+  ],
+  "q": "What should you do if the bike starts to fall while you're wheeling it?",
+  "a": [
+   "Stop it early, before it leans too far, keeping it close to you",
+   "Let it fall and pick it up afterwards",
+   "Run with it to build speed",
+   "Push it away so it doesn't fall on you"
+  ],
+  "why": "A bike is easy to hold when it's nearly upright and very hard once it leans a long way.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-029",
+  "areas": [
+   "m1-manual-handling"
+  ],
+  "q": "How should you use the front brake when wheeling the bike?",
+  "a": [
+   "Squeeze it gently, without snatching",
+   "Grab it hard to stop instantly",
+   "Never use it while wheeling",
+   "Hold it on all the time"
+  ],
+  "why": "Snatching the brake makes the bike lurch and can tip it over.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-030",
+  "areas": [
+   "m1-manual-handling"
+  ],
+  "q": "What does the manual handling exercise mirror from everyday riding?",
+  "a": [
+   "Moving the bike in and out of parking spaces by hand",
+   "Overtaking slow traffic",
+   "Riding on the motorway",
+   "Riding in the rain"
+  ],
+  "why": "Every rider needs to move a bike by hand when parking it.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-031",
+  "areas": [
+   "m1-slalom",
+   "m1-figure-eight",
+   "m1-slow-ride",
+   "m1-u-turn"
+  ],
+  "q": "At very low speed, what mainly controls your speed?",
+  "a": [
+   "The clutch, slipped at the biting point, with steady throttle",
+   "The throttle alone, opening and shutting it",
+   "The front brake, held on hard",
+   "The gear lever"
+  ],
+  "why": "Steady revs and slipping the clutch give fine control that the throttle alone can't.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-032",
+  "areas": [
+   "m1-slalom",
+   "m1-figure-eight",
+   "m1-slow-ride",
+   "m1-u-turn"
+  ],
+  "q": "At walking pace, which brake gives smooth speed control without upsetting the bike?",
+  "a": [
+   "The rear brake, lightly",
+   "The front brake, firmly",
+   "Both brakes at once, hard",
+   "Neither: use the engine kill switch"
+  ],
+  "why": "A touch of rear brake steadies the bike; the front brake at low speed and full lock can tip it over.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-033",
+  "areas": [
+   "m1-slalom",
+   "m1-figure-eight",
+   "m1-slow-ride",
+   "m1-u-turn"
+  ],
+  "q": "During the slow-speed exercises, where should you look?",
+  "a": [
+   "Ahead, where you want to go",
+   "At the ground just in front of the front wheel",
+   "At the examiner",
+   "At the instruments"
+  ],
+  "why": "The bike follows your eyes; looking down makes you wobble and lose balance.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-034",
+  "areas": [
+   "m1-slalom",
+   "m1-figure-eight",
+   "m1-slow-ride",
+   "m1-u-turn"
+  ],
+  "q": "What is the biting point?",
+  "a": [
+   "Where the clutch starts to take up the drive",
+   "Where the front brake starts to work",
+   "The point where the bike starts to lean",
+   "The highest revs the engine can safely reach"
+  ],
+  "why": "Holding the clutch around the biting point lets you feed in just enough drive.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-035",
+  "areas": [
+   "m1-slalom",
+   "m1-figure-eight",
+   "m1-slow-ride",
+   "m1-u-turn"
+  ],
+  "q": "Why keep a little throttle on during slow manoeuvres?",
+  "a": [
+   "It keeps the engine from stalling and the bike stable",
+   "It makes the bike go faster",
+   "It charges the battery",
+   "It isn't needed: the clutch alone is enough"
+  ],
+  "why": "Steady revs give the clutch something to work with, so the bike doesn't stall or jerk.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-036",
+  "areas": [
+   "m1-slalom",
+   "m1-figure-eight",
+   "m1-slow-ride",
+   "m1-u-turn"
+  ],
+  "q": "Putting a foot down during a slow-speed exercise is likely to be marked as what?",
+  "a": [
+   "A fault",
+   "Good practice for balance",
+   "Nothing, it isn't marked",
+   "A pass, if you do it smoothly"
+  ],
+  "why": "The exercises ask for control without putting a foot down.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-037",
+  "areas": [
+   "m1-slalom",
+   "m1-figure-eight",
+   "m1-slow-ride",
+   "m1-u-turn"
+  ],
+  "q": "What usually happens if you look down at the front wheel at slow speed?",
+  "a": [
+   "The bike wobbles and it's harder to balance",
+   "The bike becomes steadier",
+   "You go faster",
+   "The steering gets lighter"
+  ],
+  "why": "Looking down takes your eyes off where you're going and upsets balance.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-038",
+  "areas": [
+   "m1-slalom",
+   "m1-figure-eight",
+   "m1-slow-ride",
+   "m1-u-turn"
+  ],
+  "q": "Which gear is normally best for the slow-speed exercises?",
+  "a": [
+   "First gear",
+   "Neutral",
+   "Third gear",
+   "Top gear"
+  ],
+  "why": "First gear with clutch control gives the most control at walking pace.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-039",
+  "areas": [
+   "m1-slalom",
+   "m1-figure-eight"
+  ],
+  "q": "On the test, how are the slalom and figure of eight ridden?",
+  "a": [
+   "As one exercise: through the cones, then round them in a figure of eight",
+   "On separate days",
+   "Only one of them, chosen by the rider",
+   "In reverse gear"
+  ],
+  "why": "The examiner sets them out together: a slalom through the cones followed by a figure of eight.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-040",
+  "areas": [
+   "m1-slalom",
+   "m1-figure-eight"
+  ],
+  "q": "Touching or knocking a cone in the slalom or figure of eight is likely to be what?",
+  "a": [
+   "A fault",
+   "Fine, as long as you keep going",
+   "Required to show you're close enough",
+   "Only a problem if it falls over"
+  ],
+  "why": "Touching cones shows a lack of control.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-041",
+  "areas": [
+   "m1-slalom",
+   "m1-figure-eight"
+  ],
+  "q": "What makes a turn through the cones easier?",
+  "a": [
+   "Turning your head to look where you want to go",
+   "Looking at the cone you're passing",
+   "Closing the throttle completely",
+   "Using the front brake in the turn"
+  ],
+  "why": "Turning your head early lines you up and helps the bike turn.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-042",
+  "areas": [
+   "m1-slalom",
+   "m1-figure-eight"
+  ],
+  "q": "Why is a steady speed helpful through the cones?",
+  "a": [
+   "It keeps the bike stable and the rhythm smooth",
+   "It impresses the examiner",
+   "It makes the bike lean less",
+   "It saves fuel"
+  ],
+  "why": "Changing speed suddenly unsettles the bike and makes the next turn harder.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-043",
+  "areas": [
+   "m1-slalom",
+   "m1-figure-eight"
+  ],
+  "q": "What does the national riding standard call this kind of slow riding?",
+  "a": [
+   "Manoeuvring the machine",
+   "Overtaking",
+   "Filtering",
+   "Cornering at speed"
+  ],
+  "why": "Slow-speed control is part of manoeuvring the machine.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-044",
+  "areas": [
+   "m1-slalom",
+   "m1-figure-eight"
+  ],
+  "q": "Your speed creeps up between the cones. How do you bring it back smoothly?",
+  "a": [
+   "Ease the clutch towards the biting point and touch the rear brake",
+   "Shut the throttle and grab the front brake",
+   "Change up a gear",
+   "Put a foot down"
+  ],
+  "why": "Clutch and a touch of rear brake trim speed without upsetting the bike.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-045",
+  "areas": [
+   "m1-slalom"
+  ],
+  "q": "In the slalom, where should your eyes be?",
+  "a": [
+   "Looking ahead to the next gap, not the cone you're passing",
+   "On the cone right in front of you",
+   "On the front wheel",
+   "On the examiner"
+  ],
+  "why": "Looking a cone or two ahead lets you plan each turn early.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-046",
+  "areas": [
+   "m1-slalom"
+  ],
+  "q": "What rhythm should the slalom have?",
+  "a": [
+   "Smooth and steady, like a weave",
+   "Fast then slow",
+   "Stop at each cone",
+   "Straight lines with sharp turns"
+  ],
+  "why": "A smooth rhythm keeps the bike balanced through each change of direction.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-047",
+  "areas": [
+   "m1-slalom"
+  ],
+  "q": "Practising the slalom, roughly how far apart could you set five markers?",
+  "a": [
+   "About 4 metres",
+   "About half a metre",
+   "About 20 metres",
+   "About 50 metres"
+  ],
+  "why": "Practice markers about 4 m apart give a realistic weave.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-048",
+  "areas": [
+   "m1-slalom"
+  ],
+  "q": "In the slalom, how does the bike change direction from one side to the other?",
+  "a": [
+   "By leaning it from one side to the other with small steering inputs",
+   "By putting a foot down to push it over",
+   "By braking hard before each cone",
+   "By staying bolt upright and turning the bars only"
+  ],
+  "why": "The weave is a series of gentle lean changes.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-049",
+  "areas": [
+   "m1-figure-eight"
+  ],
+  "q": "In the figure of eight, what does the examiner look for?",
+  "a": [
+   "Tight, controlled turns in both directions without a foot down",
+   "One wide turn in each direction",
+   "As many laps as possible",
+   "Speed through the middle"
+  ],
+  "why": "Control in both directions is the point of the exercise.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-050",
+  "areas": [
+   "m1-figure-eight"
+  ],
+  "q": "How do you practise the figure of eight?",
+  "a": [
+   "Ride round two markers, starting wide and tightening gradually",
+   "Ride straight between two markers",
+   "Ride as fast as you can round a single cone",
+   "Ride with the clutch fully in"
+  ],
+  "why": "Starting wide builds confidence before you tighten the turns.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-051",
+  "areas": [
+   "m1-figure-eight"
+  ],
+  "q": "Why turn your head fully in the figure of eight?",
+  "a": [
+   "To look at where you're going next, which helps the bike turn",
+   "To check the examiner is watching",
+   "To check your mirrors",
+   "It isn't needed"
+  ],
+  "why": "The bike tends to go where you look.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-052",
+  "areas": [
+   "m1-figure-eight"
+  ],
+  "q": "Most riders find one direction of turn harder. What should you do about it?",
+  "a": [
+   "Practise the weaker direction more until both are equally controlled",
+   "Only turn in your stronger direction on the test",
+   "Ride faster in the weaker direction",
+   "Put a foot down on the harder side"
+  ],
+  "why": "The test needs control both ways.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-053",
+  "areas": [
+   "m1-slow-ride"
+  ],
+  "q": "What is the slow ride exercise?",
+  "a": [
+   "Riding at walking pace in a straight line, under control",
+   "Riding as slowly as possible round a circle",
+   "Pushing the bike slowly",
+   "Riding slowly past the examiner while waving"
+  ],
+  "why": "You ride slowly alongside the examiner in a straight line, upright and balanced.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-054",
+  "areas": [
+   "m1-slow-ride"
+  ],
+  "q": "What speed is the slow ride?",
+  "a": [
+   "About walking pace",
+   "About 20 mph",
+   "Exactly 5 km/h, checked by a speed trap",
+   "As fast as you like as long as you're in first gear"
+  ],
+  "why": "The examiner is looking for a controlled walking pace.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-055",
+  "areas": [
+   "m1-slow-ride"
+  ],
+  "q": "In the slow ride, where should you look?",
+  "a": [
+   "At the end of the line ahead",
+   "At the ground beside the front wheel",
+   "At your hands",
+   "Over your shoulder"
+  ],
+  "why": "Looking ahead keeps you straight and balanced.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-056",
+  "areas": [
+   "m1-slow-ride"
+  ],
+  "q": "What helps keep the bike steady during the slow ride?",
+  "a": [
+   "Slipping the clutch with a touch of rear brake",
+   "Coasting with the clutch in",
+   "Using the front brake firmly",
+   "Riding in second gear"
+  ],
+  "why": "Slipped clutch and light rear brake give steady, slow progress.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-057",
+  "areas": [
+   "m1-slow-ride"
+  ],
+  "q": "During the slow ride, should you stop?",
+  "a": [
+   "No, keep moving smoothly at walking pace",
+   "Yes, stop every few metres",
+   "Yes, halfway along",
+   "Only if you feel unbalanced"
+  ],
+  "why": "The exercise is continuous slow riding without stopping or putting a foot down.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-058",
+  "areas": [
+   "m1-slow-ride"
+  ],
+  "q": "Your body position in the slow ride should be what?",
+  "a": [
+   "Upright and relaxed, with the bike upright too",
+   "Leaning well forward on the tank",
+   "Standing on the pegs",
+   "Leaning to one side"
+  ],
+  "why": "Relaxed and upright gives the best balance at low speed.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-059",
+  "areas": [
+   "m1-u-turn"
+  ],
+  "q": "What must you do before starting the U-turn?",
+  "a": [
+   "Look round over your shoulder for anything coming",
+   "Sound the horn",
+   "Signal left",
+   "Look only in the mirrors"
+  ],
+  "why": "Observation, including a look behind, is required before a U-turn.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-060",
+  "areas": [
+   "m1-u-turn"
+  ],
+  "q": "On the U-turn, what must you avoid?",
+  "a": [
+   "Touching the lines or putting a foot down",
+   "Turning your head",
+   "Using the clutch",
+   "Riding in first gear"
+  ],
+  "why": "The U-turn has to be done inside the marked area, under control.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-061",
+  "areas": [
+   "m1-u-turn"
+  ],
+  "q": "When should you turn your head on the U-turn?",
+  "a": [
+   "Early, to look where you're turning to",
+   "Only once the turn is half done",
+   "Never: keep your eyes on the line",
+   "After the turn is finished"
+  ],
+  "why": "Looking round early guides the bike round the turn.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-062",
+  "areas": [
+   "m1-u-turn"
+  ],
+  "q": "Halfway through the U-turn you're running wide. What helps?",
+  "a": [
+   "Look further round to where you want to go, keeping revs steady",
+   "Grab the front brake",
+   "Close the throttle fully",
+   "Look at the line you're about to touch"
+  ],
+  "why": "Looking further round tightens the turn; the front brake at full lock can drop the bike.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-063",
+  "areas": [
+   "m1-u-turn"
+  ],
+  "q": "Why is the front brake risky in the middle of a tight U-turn?",
+  "a": [
+   "With the bars turned, it can tip the bike over",
+   "It doesn't work at low speed",
+   "It makes the bike go faster",
+   "It locks the steering"
+  ],
+  "why": "At low speed on full lock, the front brake pulls the bike down into the turn.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-064",
+  "areas": [
+   "m1-u-turn"
+  ],
+  "q": "Practising U-turns, which directions should you practise?",
+  "a": [
+   "Both left and right",
+   "Only to the right, as on the test",
+   "Only to the left",
+   "Only the one you find easiest"
+  ],
+  "why": "Being able to turn both ways makes you ready for whatever is asked.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-065",
+  "areas": [
+   "m1-cornering",
+   "m1-controlled-stop",
+   "m1-emergency-stop",
+   "m1-avoidance"
+  ],
+  "q": "When should your speed for a bend be set?",
+  "a": [
+   "Before you reach the bend",
+   "In the middle of the bend",
+   "After the bend",
+   "It doesn't matter"
+  ],
+  "why": "Get your speed right on the approach, so you can ride through the bend smoothly.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-066",
+  "areas": [
+   "m1-cornering",
+   "m1-controlled-stop",
+   "m1-emergency-stop",
+   "m1-avoidance"
+  ],
+  "q": "Through the circuit bend, what should you do with your eyes?",
+  "a": [
+   "Look through the bend to where you're going",
+   "Look at the kerb nearest you",
+   "Look at the front wheel",
+   "Look back at the examiner"
+  ],
+  "why": "Looking through the bend helps you hold a smooth line.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-067",
+  "areas": [
+   "m1-cornering",
+   "m1-controlled-stop",
+   "m1-emergency-stop",
+   "m1-avoidance"
+  ],
+  "q": "How should the throttle be used through a bend?",
+  "a": [
+   "Steady, or gently rolling on",
+   "Shut off completely",
+   "Opened and closed repeatedly",
+   "Wide open"
+  ],
+  "why": "A steady or slightly opening throttle keeps the bike settled.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-068",
+  "areas": [
+   "m1-cornering",
+   "m1-controlled-stop",
+   "m1-emergency-stop",
+   "m1-avoidance"
+  ],
+  "q": "Braking hard while leant over in a bend is risky because what?",
+  "a": [
+   "The tyres have less grip available for braking",
+   "The brakes don't work when leant over",
+   "It makes the bike lean more",
+   "It's illegal"
+  ],
+  "why": "Grip used for cornering can't also be used for braking.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-069",
+  "areas": [
+   "m1-cornering",
+   "m1-controlled-stop",
+   "m1-emergency-stop",
+   "m1-avoidance"
+  ],
+  "q": "Approaching the bend, what does \"slow in\" mean?",
+  "a": [
+   "Get your speed down before the bend so you can accelerate gently through it",
+   "Ride very slowly all the way round the circuit",
+   "Slow down only once you're in the bend",
+   "Ride in slowly and then stop"
+  ],
+  "why": "Slow in, look through, roll on: this keeps you in control.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-070",
+  "areas": [
+   "m1-emergency-stop",
+   "m1-avoidance"
+  ],
+  "q": "What is the minimum speed for the emergency stop and avoidance exercises?",
+  "a": [
+   "About 50 km/h (32 mph)",
+   "About 20 km/h (12 mph)",
+   "About 80 km/h (50 mph)",
+   "There's no minimum"
+  ],
+  "why": "Your speed is measured, and you need to be going at about 50 km/h.",
+  "src": "DVSA: Riding test, module 1"
+ },
+ {
+  "id": "m1-071",
+  "areas": [
+   "m1-emergency-stop",
+   "m1-avoidance"
+  ],
+  "q": "How is your speed checked in the emergency stop and avoidance exercises?",
+  "a": [
+   "It's measured as you go through a speed trap",
+   "The examiner estimates it by eye",
+   "It's read from your speedometer by the examiner",
+   "It isn't checked"
+  ],
+  "why": "A speed measuring device checks you're going fast enough.",
+  "src": "DVSA: Riding test, module 1"
+ },
+ {
+  "id": "m1-072",
+  "areas": [
+   "m1-emergency-stop",
+   "m1-avoidance"
+  ],
+  "q": "Why do these exercises need a minimum speed?",
+  "a": [
+   "To show you can stop or avoid safely at a realistic road speed",
+   "To make the test harder for no reason",
+   "To save time on the test",
+   "So the examiner can check your speedometer works"
+  ],
+  "why": "Braking and avoiding at walking pace wouldn't show how you'd cope on the road.",
+  "src": "DVSA: Riding test, module 1"
+ },
+ {
+  "id": "m1-073",
+  "areas": [
+   "m1-emergency-stop",
+   "m1-avoidance"
+  ],
+  "q": "You approach the speed trap below the required speed. What is the likely result?",
+  "a": [
+   "You may be asked to do it again, and repeated low speed can fail you",
+   "Nothing, speed isn't marked",
+   "An automatic pass for that exercise",
+   "The examiner rides the exercise for you"
+  ],
+  "why": "Your speed has to be high enough for the exercise to count.",
+  "src": "DVSA: Riding test, module 1"
+ },
+ {
+  "id": "m1-074",
+  "areas": [
+   "m1-controlled-stop",
+   "m1-emergency-stop",
+   "m1-control-front-brake",
+   "m1-control-rear-brake",
+   "m2-control-front-brake",
+   "m2-control-rear-brake"
+  ],
+  "q": "Which brakes should you use for a normal stop?",
+  "a": [
+   "Both front and rear",
+   "Only the rear",
+   "Only the front",
+   "Neither: use the gears"
+  ],
+  "why": "Using both brakes gives the best control and shortest stop.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-075",
+  "areas": [
+   "m1-controlled-stop",
+   "m1-emergency-stop",
+   "m1-control-front-brake",
+   "m1-control-rear-brake",
+   "m2-control-front-brake",
+   "m2-control-rear-brake"
+  ],
+  "q": "On a dry road, which brake gives most of the stopping power?",
+  "a": [
+   "The front",
+   "The rear",
+   "They give equal power",
+   "The engine brake"
+  ],
+  "why": "Weight moves forward when braking, so the front tyre can do most of the work.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-076",
+  "areas": [
+   "m1-controlled-stop",
+   "m1-emergency-stop",
+   "m1-control-front-brake",
+   "m1-control-rear-brake",
+   "m2-control-front-brake",
+   "m2-control-rear-brake"
+  ],
+  "q": "When braking, how should you apply the front brake?",
+  "a": [
+   "Progressively: gently at first, then more firmly",
+   "Grab it as hard as possible at once",
+   "In short pumps",
+   "Only after the rear wheel has stopped"
+  ],
+  "why": "Progressive braking lets the weight transfer forward before you ask the front tyre for maximum grip.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-077",
+  "areas": [
+   "m1-controlled-stop",
+   "m1-emergency-stop",
+   "m1-control-front-brake",
+   "m1-control-rear-brake",
+   "m2-control-front-brake",
+   "m2-control-rear-brake"
+  ],
+  "q": "Why should the bike be upright and in a straight line when you brake hard?",
+  "a": [
+   "Upright, all the tyre's grip is available for braking",
+   "So the examiner can see your number plate",
+   "Braking leant over is faster",
+   "It doesn't matter"
+  ],
+  "why": "Braking hard while leant over can make the tyres lose grip.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-078",
+  "areas": [
+   "m1-controlled-stop",
+   "m1-emergency-stop",
+   "m1-control-front-brake",
+   "m1-control-rear-brake",
+   "m2-control-front-brake",
+   "m2-control-rear-brake"
+  ],
+  "q": "In the wet, how should your braking change?",
+  "a": [
+   "Brake earlier and more gently, allowing more distance",
+   "Brake later and harder",
+   "Use only the rear brake",
+   "No change is needed"
+  ],
+  "why": "Grip is reduced in the wet, so stopping takes longer.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-079",
+  "areas": [
+   "m1-cornering"
+  ],
+  "q": "What does the examiner look for in the cornering exercise?",
+  "a": [
+   "A steady speed and smooth lean through the bend, set up beforehand",
+   "The fastest possible lap",
+   "Knee down through the bend",
+   "Braking hard in the middle of the bend"
+  ],
+  "why": "Smooth, controlled cornering at a sensible speed is what's marked.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-080",
+  "areas": [
+   "m1-cornering"
+  ],
+  "q": "\"Slow in, look through, roll on\" means what?",
+  "a": [
+   "Set your speed before the bend, look where you're going, then gently open the throttle",
+   "Ride slowly the whole way round",
+   "Look in your mirrors during the bend",
+   "Roll the bike off its stand before the bend"
+  ],
+  "why": "It's a simple routine for cornering under control.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-081",
+  "areas": [
+   "m1-cornering"
+  ],
+  "q": "How does a bike turn at road speeds?",
+  "a": [
+   "By leaning, started by a push on the handlebar towards the turn",
+   "By turning the handlebars like a bicycle at walking pace",
+   "By putting a foot down",
+   "By braking on one side"
+  ],
+  "why": "Above walking pace you lean the bike to turn, using counter-steering.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-082",
+  "areas": [
+   "m1-cornering"
+  ],
+  "q": "Going into the bend too fast, what is the safest thing to do?",
+  "a": [
+   "Look where you want to go and keep the bike leant, braking gently if you must",
+   "Look at the edge of the area",
+   "Shut the throttle and grab the front brake while leant over",
+   "Stand the bike up and hope"
+  ],
+  "why": "Target fixation and harsh braking in a bend cause most cornering crashes.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-083",
+  "areas": [
+   "m1-cornering"
+  ],
+  "q": "What does riding the bend smoothly do for grip?",
+  "a": [
+   "It keeps the tyres' grip steady",
+   "It reduces grip",
+   "Grip doesn't change in a bend",
+   "It makes the tyres hotter so they slide"
+  ],
+  "why": "Sudden throttle or brake changes shift weight and can break grip.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-084",
+  "areas": [
+   "m1-cornering"
+  ],
+  "q": "Building up for the cornering exercise in practice, when should you add speed?",
+  "a": [
+   "Only once it feels smooth at the speed you're at",
+   "Straight away, the faster the better",
+   "Never: always ride the bend at walking pace",
+   "Only in the wet"
+  ],
+  "why": "Build speed gradually as your control improves.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-085",
+  "areas": [
+   "m1-cornering"
+  ],
+  "q": "Where should your head and eyes be as you lean into the bend?",
+  "a": [
+   "Turned towards the exit of the bend",
+   "Fixed on the cone at the start of the bend",
+   "Looking at the ground beside the bike",
+   "Looking in your mirror"
+  ],
+  "why": "Looking towards the exit gives you time to plan and helps the bike follow the line.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-086",
+  "areas": [
+   "m1-cornering"
+  ],
+  "q": "You feel the bike running wide in the bend. What should you do?",
+  "a": [
+   "Look further round the bend and press a little more on the inside bar",
+   "Look at where you're heading off",
+   "Close the throttle sharply",
+   "Put a foot down"
+  ],
+  "why": "Pressing the inside bar adds lean, and looking round guides the bike.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-087",
+  "areas": [
+   "m1-cornering"
+  ],
+  "q": "In the cornering exercise, what gear should you be in?",
+  "a": [
+   "A suitable gear, chosen before the bend",
+   "Neutral, to coast round",
+   "Whatever gear, changing in the middle of the bend",
+   "Top gear"
+  ],
+  "why": "Change gear before the bend, not in it.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-088",
+  "areas": [
+   "m1-controlled-stop"
+  ],
+  "q": "In the controlled stop, where must the bike stop?",
+  "a": [
+   "With the front wheel in the marked area",
+   "Anywhere after the speed trap",
+   "Next to the examiner",
+   "At the end of the manoeuvring area"
+  ],
+  "why": "The controlled stop asks you to pull up smoothly at a marked point.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-089",
+  "areas": [
+   "m1-controlled-stop"
+  ],
+  "q": "What does a good controlled stop look like?",
+  "a": [
+   "Smooth braking with both brakes, stopping at the marked point under control",
+   "A sudden stop with the rear wheel skidding",
+   "Coasting to a stop with the clutch in",
+   "Stopping with only the front brake, as late as possible"
+  ],
+  "why": "Smooth and accurate is what the examiner wants.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-090",
+  "areas": [
+   "m1-controlled-stop"
+  ],
+  "q": "When should you pull the clutch in during a controlled stop?",
+  "a": [
+   "Just before you stop, so the engine doesn't stall",
+   "At the start of braking",
+   "Never",
+   "After you've stopped and the engine has stalled"
+  ],
+  "why": "Holding the clutch until just before stopping keeps the bike stable under engine braking.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-091",
+  "areas": [
+   "m1-controlled-stop"
+  ],
+  "q": "When you've stopped, which foot should normally go down?",
+  "a": [
+   "The left, keeping the right on the rear brake",
+   "The right",
+   "Both feet, letting go of the brakes",
+   "Neither"
+  ],
+  "why": "With your left foot down you can keep the rear brake on with your right.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-092",
+  "areas": [
+   "m1-emergency-stop"
+  ],
+  "q": "How does the examiner signal you to do the emergency stop?",
+  "a": [
+   "By raising their arm",
+   "By sounding a horn",
+   "By flashing a light",
+   "By shouting \"stop\""
+  ],
+  "why": "You stop as quickly and safely as you can when the examiner raises their arm.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-093",
+  "areas": [
+   "m1-emergency-stop"
+  ],
+  "q": "In the emergency stop, what should your reaction be?",
+  "a": [
+   "Brake promptly, using both brakes effectively, and stop in a straight line",
+   "Swerve round the examiner",
+   "Brake with only the rear brake",
+   "Close the throttle and coast to a stop"
+  ],
+  "why": "A prompt, controlled stop in a straight line is what's marked.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-094",
+  "areas": [
+   "m1-emergency-stop"
+  ],
+  "q": "If the front wheel starts to lock in the emergency stop, what should you do?",
+  "a": [
+   "Release the brake briefly and reapply it",
+   "Hold it locked",
+   "Let go of the handlebars",
+   "Pull the clutch in and hope"
+  ],
+  "why": "A locked front wheel can't steer; releasing lets it grip again.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-095",
+  "areas": [
+   "m1-emergency-stop"
+  ],
+  "q": "What does ABS do in a hard stop?",
+  "a": [
+   "Stops the wheels locking, so you can keep steering",
+   "Makes the bike stop in half the distance in all conditions",
+   "Brakes the bike for you",
+   "Means you don't need to use the front brake"
+  ],
+  "why": "ABS prevents locked wheels, but you still need to brake firmly and correctly.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-096",
+  "areas": [
+   "m1-emergency-stop"
+  ],
+  "q": "After the emergency stop, what should you do before moving off again?",
+  "a": [
+   "Look round, including over your shoulders",
+   "Move off straight away",
+   "Sound the horn",
+   "Signal left and go"
+  ],
+  "why": "Observation before moving off is still marked after the stop.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-097",
+  "areas": [
+   "m1-emergency-stop"
+  ],
+  "q": "Why keep your eyes up during the emergency stop?",
+  "a": [
+   "It helps keep the bike straight and balanced",
+   "So you can wave at the examiner",
+   "It makes the brakes work better",
+   "It doesn't help"
+  ],
+  "why": "Looking down tends to make the bike wobble.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-098",
+  "areas": [
+   "m1-avoidance"
+  ],
+  "q": "What is the avoidance exercise?",
+  "a": [
+   "Steering round an obstacle at about 50 km/h, then stopping",
+   "Braking hard in a straight line",
+   "Riding slowly round cones",
+   "Swerving while braking hard"
+  ],
+  "why": "You swerve to avoid an imagined obstacle, without braking during the swerve.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-099",
+  "areas": [
+   "m1-avoidance"
+  ],
+  "q": "Should you brake while you swerve in the avoidance exercise?",
+  "a": [
+   "No, brake before or after, not while swerving",
+   "Yes, hard, with both brakes",
+   "Yes, with the front brake only",
+   "Yes, with the rear brake only"
+  ],
+  "why": "Braking and swerving together can use up all the tyres' grip.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-100",
+  "areas": [
+   "m1-avoidance"
+  ],
+  "q": "How do you make a quick swerve at speed?",
+  "a": [
+   "Push the handlebar on the side you want to go towards",
+   "Pull the handlebar towards you on that side",
+   "Put a foot down",
+   "Lean your body the opposite way"
+  ],
+  "why": "Counter-steering: push right to go right, push left to go left.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-101",
+  "areas": [
+   "m1-avoidance"
+  ],
+  "q": "After swerving, what do you do?",
+  "a": [
+   "Steer back on course and bring the bike to a controlled stop",
+   "Keep going round the area at speed",
+   "Lay the bike down",
+   "Stop where you are, leaning over"
+  ],
+  "why": "Regain your line, then stop safely.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-102",
+  "areas": [
+   "m1-avoidance"
+  ],
+  "q": "Where should you look during the avoidance swerve?",
+  "a": [
+   "At the gap you're steering into, not the obstacle",
+   "At the obstacle",
+   "At the speedometer",
+   "At the ground beside the front wheel"
+  ],
+  "why": "Looking at the obstacle draws you towards it; look at the escape route.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-103",
+  "areas": [
+   "m1-rear-observation",
+   "m2-rear-obs-signalling",
+   "m2-rear-obs-direction",
+   "m2-move-away-safety"
+  ],
+  "q": "What is a \"lifesaver\"?",
+  "a": [
+   "A last look over your shoulder into the blind spot before you change direction",
+   "A glance at your speedometer",
+   "A long look in your mirrors before braking",
+   "A horn warning before overtaking"
+  ],
+  "why": "The lifesaver checks the area mirrors can't show you.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m1-104",
+  "areas": [
+   "m1-rear-observation",
+   "m2-rear-obs-signalling",
+   "m2-rear-obs-direction",
+   "m2-move-away-safety"
+  ],
+  "q": "Why don't mirrors alone tell you everything behind you?",
+  "a": [
+   "There are blind spots they can't show",
+   "They are always too small to use",
+   "They only show the road ahead",
+   "They vibrate too much to be any use"
+  ],
+  "why": "Blind spots beside and just behind you need a look over your shoulder.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m1-105",
+  "areas": [
+   "m1-rear-observation",
+   "m2-rear-obs-signalling",
+   "m2-rear-obs-direction",
+   "m2-move-away-safety"
+  ],
+  "q": "When is a lifesaver most important?",
+  "a": [
+   "Just before you move off or change direction",
+   "When riding in a straight line on an empty road",
+   "When you're stopped at red lights",
+   "Only on motorways"
+  ],
+  "why": "It's your final check that the space you're moving into is clear.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m1-106",
+  "areas": [
+   "m1-rear-observation",
+   "m2-rear-obs-signalling",
+   "m2-rear-obs-direction",
+   "m2-move-away-safety"
+  ],
+  "q": "How long should a lifesaver glance be?",
+  "a": [
+   "A quick look, so your eyes aren't off the road ahead for long",
+   "A long look, about five seconds",
+   "As long as it takes to read number plates behind you",
+   "It doesn't matter"
+  ],
+  "why": "It's a brief check; a long look away from the road ahead is a risk itself.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m1-107",
+  "areas": [
+   "m1-rear-observation",
+   "m2-rear-obs-signalling",
+   "m2-rear-obs-direction",
+   "m2-move-away-safety"
+  ],
+  "q": "Which shoulder do you usually look over before moving off from the left of the road?",
+  "a": [
+   "The right",
+   "The left",
+   "Neither",
+   "Both, then the mirrors"
+  ],
+  "why": "Traffic coming up from behind passes on your right as you move out.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m1-108",
+  "areas": [
+   "m1-rear-observation"
+  ],
+  "q": "Are you marked on observation during the Module 1 exercises?",
+  "a": [
+   "Yes: you must look round before moving off and before the U-turn, for example",
+   "No, because it's off-road",
+   "Only in the U-turn",
+   "Only if the examiner asks you to look"
+  ],
+  "why": "Even off-road, good observation habits are part of the test.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-109",
+  "areas": [
+   "m1-rear-observation"
+  ],
+  "q": "Before moving off at the start of each exercise, what should you do?",
+  "a": [
+   "Use your mirrors and look round over your shoulder",
+   "Just check the mirrors",
+   "Sound the horn",
+   "Look straight ahead"
+  ],
+  "why": "Proper observation before moving off is marked.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-110",
+  "areas": [
+   "m1-rear-observation"
+  ],
+  "q": "Why does the examiner check observation in an empty manoeuvring area?",
+  "a": [
+   "To see the habits you'll use on the road",
+   "Because the area is busy with cars",
+   "To catch you out",
+   "It's only to check your mirrors are adjusted"
+  ],
+  "why": "Good habits must be automatic, so they're marked everywhere.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-111",
+  "areas": [
+   "m1-rear-observation"
+  ],
+  "q": "When do you need rear observation in the U-turn exercise?",
+  "a": [
+   "Before you start the turn",
+   "Only after finishing it",
+   "Never",
+   "Only if another bike is on the area"
+  ],
+  "why": "A U-turn on the road would cross traffic, so you must look first.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-112",
+  "areas": [
+   "m1-rear-observation"
+  ],
+  "q": "What's the right order before moving off?",
+  "a": [
+   "Mirrors, then look round, then move off if it's safe",
+   "Move off, then check mirrors",
+   "Signal, move off, then look round",
+   "Look round, then sound the horn"
+  ],
+  "why": "Observe first, then move off only when it's safe.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-113",
+  "areas": [
+   "m1-rear-observation"
+  ],
+  "q": "You looked round but something has changed by the time you're ready to go. What should you do?",
+  "a": [
+   "Look again before moving off",
+   "Go anyway, you've already looked",
+   "Sound the horn",
+   "Wave it past and then go without looking again"
+  ],
+  "why": "Observation is only useful if it's current.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-114",
+  "areas": [
+   "m1-rear-observation"
+  ],
+  "q": "Observation that's done but not acted on is what?",
+  "a": [
+   "Still a fault: you must act on what you see",
+   "Fine, because you looked",
+   "Better than not looking at all, so not marked",
+   "Only marked on Module 2"
+  ],
+  "why": "Looking without responding to what you see is ineffective observation.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-115",
+  "areas": [
+   "m1-rear-observation"
+  ],
+  "q": "What should you be checking for when you look over your shoulder?",
+  "a": [
+   "Anything that could be in your blind spot, such as another vehicle or a person",
+   "Whether your number plate is clean",
+   "Whether your passenger is comfortable",
+   "Whether the examiner is still there"
+  ],
+  "why": "The aim is to see what the mirrors miss.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m1-116",
+  "areas": [
+   "m1-rear-observation"
+  ],
+  "q": "Do you need to check behind before slowing or stopping?",
+  "a": [
+   "Yes, so you know what's following you",
+   "No, only before moving off",
+   "Only on motorways",
+   "Only if you have a passenger"
+  ],
+  "why": "Knowing what's behind tells you how gently to brake.",
+  "src": "DT1 examiner guidance"
+ }
+]

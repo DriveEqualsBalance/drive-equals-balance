@@ -3,7 +3,7 @@
  * src/components/TestPlanner.jsx) and the members area's summary (/members/). Plain data
  * functions: no React, no browser APIs, so they run on the server too.
  */
-import { normaliseDone, normaliseWatch } from './pass-plan-progress'
+import { normaliseDone, normaliseQuiz, normaliseWatch } from './pass-plan-progress'
 import { marksFor, reportItems } from './test-feedback-data'
 
 export const MAX_RIDING = 20
@@ -21,8 +21,9 @@ export const MAX_RIDING = 20
  * @property {string} notes retest path notes (the key old saved plans already use)
  * @property {string} firstNotes first path notes
  * @property {boolean} showAll
- * @property {string[]} done videos watched to the end and guidance opened (keys from src/lib/pass-plan-progress.js)
+ * @property {string[]} done videos watched to the end, guidance opened and quizzes passed (keys from src/lib/pass-plan-progress.js)
  * @property {Record<string, { at: number, len: number }>} watch how far into each plan video, in seconds
+ * @property {Record<string, { score: number, total: number, at: number }>} quiz best result at each quiz (area id or "final"); a pass is also a `q:` key in done
  * @property {null | { path: 'first' | 'retest', module: 'mod1' | 'mod2', at: number }} built the last plan built (when, in ms), reopened on return
  * @property {string} testDate the rider's test date, `YYYY-MM-DD`, or '' (set in the members area)
  * @property {number} savedAt when this copy last changed (ms), to pick the newer of browser and account
@@ -44,6 +45,7 @@ export function emptyState() {
     showAll: false,
     done: [],
     watch: {},
+    quiz: {},
     built: null,
     testDate: '',
     savedAt: 0,
@@ -91,6 +93,7 @@ export function normaliseSaved(saved) {
     if (saved.path === 'first' || saved.path === 'retest') state.path = saved.path
     state.done = normaliseDone(saved.done)
     state.watch = normaliseWatch(saved.watch)
+    state.quiz = normaliseQuiz(saved.quiz)
     const built = saved.built
     if (built && (built.path === 'first' || built.path === 'retest') && MODULES.includes(built.module)) {
       state.built = { path: built.path, module: built.module, at: Number.isFinite(built.at) && built.at > 0 ? built.at : 0 }

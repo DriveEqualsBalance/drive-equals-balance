@@ -68,3 +68,32 @@ func TimePtr(t time.Time) *string {
 	s := Time(t)
 	return &s
 }
+
+// QuizQuestion is a question as shown in an attempt: no answer.
+type QuizQuestion struct {
+	ID      string   `json:"id"`
+	Prompt  string   `json:"prompt"`
+	Options []string `json:"options"`
+}
+
+// QuizAttempt is the response of POST /api/quiz/attempts.
+type QuizAttempt struct {
+	ID        string         `json:"id"`
+	Scope     string         `json:"scope"`
+	PassMark  int            `json:"passMark"`
+	Questions []QuizQuestion `json:"questions"`
+}
+
+// QuizResult is the response of POST /api/quiz/attempts/{id}/answers: whether the answer was
+// right, which option was (as shown in this attempt), why, and the attempt's running score.
+type QuizResult struct {
+	Correct  bool   `json:"correct"`
+	Answer   int    `json:"answer"`
+	Explain  string `json:"explain"`
+	Source   string `json:"source"`
+	Score    int    `json:"score"`
+	Answered int    `json:"answered"`
+	Total    int    `json:"total"`
+	Finished bool   `json:"finished"`
+	Passed   bool   `json:"passed"`
+}

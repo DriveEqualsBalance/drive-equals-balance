@@ -60,6 +60,9 @@ type Server struct {
 	progress map[string]time.Time // slug -> completed at
 	passPlan json.RawMessage      // nil until saved
 	planAt   time.Time
+
+	attempts   map[string]*stubAttempt // quiz attempts by id
+	attemptSeq int
 }
 
 // New returns a stub server.
@@ -79,6 +82,7 @@ func (s *Server) reset() {
 	s.progress = map[string]time.Time{}
 	s.passPlan = nil
 	s.planAt = time.Time{}
+	s.attempts = map[string]*stubAttempt{}
 }
 
 // Handler returns the full /api handler.

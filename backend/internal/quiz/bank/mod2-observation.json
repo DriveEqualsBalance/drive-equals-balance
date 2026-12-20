@@ -1,0 +1,956 @@
+[
+ {
+  "id": "m2o-001",
+  "areas": [
+   "m2-rear-obs-signalling",
+   "m2-rear-obs-direction",
+   "m2-rear-obs-speed"
+  ],
+  "q": "What routine should you use before signalling, changing direction or changing speed?",
+  "a": [
+   "Mirrors, signal, manoeuvre",
+   "Signal, manoeuvre, mirrors",
+   "Manoeuvre, signal, mirrors",
+   "Speed, signal, look"
+  ],
+  "why": "Check behind first, then signal, then act.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-002",
+  "areas": [
+   "m2-rear-obs-signalling",
+   "m2-rear-obs-direction",
+   "m2-rear-obs-speed"
+  ],
+  "q": "Why check mirrors before signalling?",
+  "a": [
+   "So you know who your signal will affect and whether it's safe",
+   "So the examiner sees your head move",
+   "It's only needed on motorways",
+   "It isn't needed"
+  ],
+  "why": "A signal without a check can mislead or endanger others.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-003",
+  "areas": [
+   "m2-rear-obs-signalling",
+   "m2-rear-obs-direction",
+   "m2-rear-obs-speed"
+  ],
+  "q": "What does \"effective\" rear observation mean on the test?",
+  "a": [
+   "Looking at the right time and acting on what you see",
+   "Looking in the mirrors as often as possible",
+   "Looking over your shoulder constantly",
+   "Only looking when the examiner tells you"
+  ],
+  "why": "Observation counts only if it's timed well and used.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-004",
+  "areas": [
+   "m2-rear-obs-signalling",
+   "m2-rear-obs-direction",
+   "m2-rear-obs-speed"
+  ],
+  "q": "When is a look over your shoulder especially needed in addition to mirrors?",
+  "a": [
+   "Before moving into a space your mirrors can't fully show, like changing lanes",
+   "Never",
+   "When riding straight on an empty road",
+   "When stopped at red lights"
+  ],
+  "why": "Shoulder checks cover the blind spots.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-005",
+  "areas": [
+   "m2-rear-obs-signalling",
+   "m2-rear-obs-direction",
+   "m2-rear-obs-speed"
+  ],
+  "q": "What's the risk of looking over your shoulder for too long?",
+  "a": [
+   "You miss something changing ahead",
+   "None",
+   "Your mirrors will move",
+   "The engine may stall"
+  ],
+  "why": "Keep it brief.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-006",
+  "areas": [
+   "m2-rear-obs-signalling",
+   "m2-rear-obs-direction",
+   "m2-rear-obs-speed"
+  ],
+  "q": "How often should you check your mirrors on an ordinary road?",
+  "a": [
+   "Regularly, and always before changing speed or direction",
+   "Only when the examiner asks",
+   "Once every few miles",
+   "Never: shoulder checks replace them"
+  ],
+  "why": "Knowing what's behind you all the time helps you respond.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-007",
+  "areas": [
+   "m2-rear-obs-signalling",
+   "m2-rear-obs-direction",
+   "m2-rear-obs-speed"
+  ],
+  "q": "Your mirrors show a vehicle very close behind. What should you think about?",
+  "a": [
+   "Braking more gently and earlier, and leaving more room ahead",
+   "Braking suddenly to warn them",
+   "Speeding up a lot",
+   "Ignoring them"
+  ],
+  "why": "A tailgater needs more time to react to you.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-008",
+  "areas": [
+   "m2-rear-obs-signalling",
+   "m2-rear-obs-direction",
+   "m2-rear-obs-speed"
+  ],
+  "q": "Motorcycle mirrors often show what?",
+  "a": [
+   "A smaller, convex view, so vehicles may be closer than they look",
+   "An exact picture",
+   "A magnified view",
+   "Only the road ahead"
+  ],
+  "why": "Convex mirrors make things look further away.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-009",
+  "areas": [
+   "m2-rear-obs-signalling",
+   "m2-rear-obs-direction",
+   "m2-rear-obs-speed"
+  ],
+  "q": "Before you slow down to turn, why check behind?",
+  "a": [
+   "To know how quickly and when you can safely slow",
+   "To read number plates",
+   "It isn't necessary",
+   "To see if the road is wet"
+  ],
+  "why": "Traffic behind affects how you brake.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-010",
+  "areas": [
+   "m2-rear-obs-signalling",
+   "m2-rear-obs-direction",
+   "m2-rear-obs-speed"
+  ],
+  "q": "Which direction should you check before moving to the right within your lane?",
+  "a": [
+   "Mirrors and, if needed, over your right shoulder",
+   "Left only",
+   "Ahead only",
+   "No checks are needed within your lane"
+  ],
+  "why": "Something could be overtaking you.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-011",
+  "areas": [
+   "m2-rear-obs-signalling",
+   "m2-rear-obs-direction",
+   "m2-rear-obs-speed"
+  ],
+  "q": "Riding in heavy traffic, who might be overtaking you on either side?",
+  "a": [
+   "Other motorcyclists and cyclists, filtering",
+   "Nobody",
+   "Only buses",
+   "Only emergency vehicles"
+  ],
+  "why": "Filtering riders and cyclists can appear quickly.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-012",
+  "areas": [
+   "m2-rear-obs-signalling",
+   "m2-rear-obs-direction",
+   "m2-rear-obs-speed"
+  ],
+  "q": "What's the point of looking behind if you don't change what you do?",
+  "a": [
+   "There isn't one: observation must lead to action",
+   "It shows the examiner you looked",
+   "It's always enough",
+   "It keeps your neck loose"
+  ],
+  "why": "Looking and then ignoring what you've seen is a fault.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-013",
+  "areas": [
+   "m2-rear-obs-speed"
+  ],
+  "q": "Before slowing down or stopping, what should you do?",
+  "a": [
+   "Check your mirrors",
+   "Signal straight away",
+   "Look at the road surface only",
+   "Nothing"
+  ],
+  "why": "Know what's behind before you brake.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-014",
+  "areas": [
+   "m2-rear-obs-speed"
+  ],
+  "q": "Before speeding up to overtake, what do you need to know?",
+  "a": [
+   "What's behind you, including anyone overtaking you",
+   "Nothing behind matters",
+   "Only the speed limit",
+   "The time"
+  ],
+  "why": "Someone may already be passing you.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-015",
+  "areas": [
+   "m2-rear-obs-speed"
+  ],
+  "q": "Why check behind before braking for a hazard ahead, if there's time?",
+  "a": [
+   "So you can brake in a way that gives following traffic time to react",
+   "To check your number plate",
+   "It slows you down",
+   "It's never needed"
+  ],
+  "why": "Braking suddenly with someone close behind risks a rear-end collision.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-016",
+  "areas": [
+   "m2-signals-necessary",
+   "m2-signals-correctly",
+   "m2-signals-timed"
+  ],
+  "q": "When should you signal?",
+  "a": [
+   "When it would help or warn other road users, including pedestrians",
+   "Always, whether anyone is there or not",
+   "Never on the test",
+   "Only on motorways"
+  ],
+  "why": "Signal to let others know what you intend to do.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-017",
+  "areas": [
+   "m2-signals-necessary",
+   "m2-signals-correctly",
+   "m2-signals-timed"
+  ],
+  "q": "What must a signal never do?",
+  "a": [
+   "Mislead other road users",
+   "Be seen by others",
+   "Be given in good time",
+   "Be cancelled"
+  ],
+  "why": "A wrong or badly timed signal can cause a collision.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-018",
+  "areas": [
+   "m2-signals-necessary",
+   "m2-signals-correctly",
+   "m2-signals-timed"
+  ],
+  "q": "After a turn, what must you do with the indicator?",
+  "a": [
+   "Cancel it",
+   "Leave it on for the next turn",
+   "Leave it on for a minute",
+   "Nothing: it always cancels itself"
+  ],
+  "why": "Many bikes don't self-cancel.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-019",
+  "areas": [
+   "m2-signals-necessary",
+   "m2-signals-correctly",
+   "m2-signals-timed"
+  ],
+  "q": "What does a signal not give you?",
+  "a": [
+   "Priority or the right to go",
+   "Information to others",
+   "Warning of your intentions",
+   "Time for others to react"
+  ],
+  "why": "Signalling doesn't make a move safe.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-020",
+  "areas": [
+   "m2-signals-necessary",
+   "m2-signals-correctly",
+   "m2-signals-timed"
+  ],
+  "q": "When might you use an arm signal?",
+  "a": [
+   "To reinforce an indicator, or if indicators can't be seen or fail",
+   "Instead of looking",
+   "To wave other traffic on",
+   "To thank other drivers"
+  ],
+  "why": "Arm signals back up or replace indicators.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-021",
+  "areas": [
+   "m2-signals-necessary",
+   "m2-signals-correctly",
+   "m2-signals-timed"
+  ],
+  "q": "What is the arm signal for turning right?",
+  "a": [
+   "Right arm straight out, palm forwards",
+   "Right arm moved up and down",
+   "Left arm straight out",
+   "Right arm pointing up"
+  ],
+  "why": "Hold the right arm straight out to the side.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-022",
+  "areas": [
+   "m2-signals-necessary",
+   "m2-signals-correctly",
+   "m2-signals-timed"
+  ],
+  "q": "What does a right arm moved slowly up and down mean?",
+  "a": [
+   "I intend to slow down or stop",
+   "Turn right",
+   "Go past me",
+   "Thank you"
+  ],
+  "why": "It's the arm signal for slowing down.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-023",
+  "areas": [
+   "m2-signals-necessary",
+   "m2-signals-correctly",
+   "m2-signals-timed"
+  ],
+  "q": "Can you use your horn or lights to signal to pedestrians to cross?",
+  "a": [
+   "No: never beckon or signal people to cross",
+   "Yes, it's polite",
+   "Yes, with a hand wave",
+   "Only at zebra crossings"
+  ],
+  "why": "You may not see other dangers they'd walk into.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-024",
+  "areas": [
+   "m2-signals-necessary",
+   "m2-signals-correctly",
+   "m2-signals-timed"
+  ],
+  "q": "What does flashing headlights mean, according to the Highway Code?",
+  "a": [
+   "Only that you are there",
+   "\"Go ahead\"",
+   "\"Thank you\"",
+   "\"I'm turning\""
+  ],
+  "why": "Don't assume a flash means someone is giving way.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-025",
+  "areas": [
+   "m2-signals-necessary",
+   "m2-signals-correctly",
+   "m2-signals-timed"
+  ],
+  "q": "What's the check that comes before every signal?",
+  "a": [
+   "Mirrors, and a look round if needed",
+   "The speedometer",
+   "The fuel gauge",
+   "None"
+  ],
+  "why": "The mirrors-signal-manoeuvre routine.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-026",
+  "areas": [
+   "m2-signals-necessary",
+   "m2-signals-correctly",
+   "m2-signals-timed"
+  ],
+  "q": "Another driver's indicator is on. Should you assume they'll turn?",
+  "a": [
+   "No: wait for other clues, such as slowing and positioning",
+   "Yes, always",
+   "Only if they're a lorry",
+   "Yes, if it's flashing quickly"
+  ],
+  "why": "Indicators get left on by mistake.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-027",
+  "areas": [
+   "m2-signals-necessary",
+   "m2-signals-correctly",
+   "m2-signals-timed"
+  ],
+  "q": "Hazard warning lights are mainly for what?",
+  "a": [
+   "Warning that you're stopped and causing an obstruction, or of a hazard ahead on a fast road",
+   "Parking where you shouldn't",
+   "Riding in fog",
+   "Thanking other drivers"
+  ],
+  "why": "Use them only in the ways the Highway Code allows.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-028",
+  "areas": [
+   "m2-signals-necessary",
+   "m2-signals-correctly",
+   "m2-signals-timed"
+  ],
+  "q": "What does a brake light tell other road users?",
+  "a": [
+   "That you're slowing down",
+   "That you're turning",
+   "That you're stopping for a pedestrian only",
+   "Nothing"
+  ],
+  "why": "It's a signal too, which is why you shouldn't ride with your foot resting on the brake.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-029",
+  "areas": [
+   "m2-signals-necessary",
+   "m2-signals-correctly",
+   "m2-signals-timed"
+  ],
+  "q": "Riding past several side roads before the one you want, what's the risk of signalling too early?",
+  "a": [
+   "Others may think you're turning into an earlier road",
+   "None",
+   "It wastes the battery",
+   "It makes you go faster"
+  ],
+  "why": "Time your signal so it points only to your turn.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-030",
+  "areas": [
+   "m2-signals-necessary",
+   "m2-signals-correctly",
+   "m2-signals-timed"
+  ],
+  "q": "At a roundabout, which signal do you give as you pass the exit before yours?",
+  "a": [
+   "Left",
+   "Right",
+   "None",
+   "Hazard lights"
+  ],
+  "why": "Signal left to show you're leaving at the next exit.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-031",
+  "areas": [
+   "m2-signals-necessary"
+  ],
+  "q": "You're about to pull out, and there's nobody about at all. Do you need a signal?",
+  "a": [
+   "It isn't required if nobody would benefit, but check carefully first",
+   "Yes, always, it's the law",
+   "Only the horn",
+   "Only an arm signal"
+  ],
+  "why": "Signals are for others; check thoroughly before deciding.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-032",
+  "areas": [
+   "m2-signals-necessary"
+  ],
+  "q": "A pedestrian is waiting to cross the road you're turning into. Should you signal?",
+  "a": [
+   "Yes: they could benefit from knowing you're turning",
+   "No: pedestrians don't count",
+   "Only if they ask",
+   "Only with your horn"
+  ],
+  "why": "Signals help pedestrians too.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-033",
+  "areas": [
+   "m2-signals-necessary"
+  ],
+  "q": "Giving signals that aren't needed is likely to be marked as what?",
+  "a": [
+   "A fault, because it can confuse others",
+   "Good practice",
+   "Nothing at all",
+   "Extra credit"
+  ],
+  "why": "Unnecessary signals add noise and can mislead.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-034",
+  "areas": [
+   "m2-signals-necessary"
+  ],
+  "q": "You're following the road round a bend with no turn. Do you signal?",
+  "a": [
+   "No, there's no change of direction to signal",
+   "Yes, left then right",
+   "Yes, hazard lights",
+   "Yes, an arm signal"
+  ],
+  "why": "Signals are for turns and moves, not for following the road.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-035",
+  "areas": [
+   "m2-signals-necessary"
+  ],
+  "q": "Pulling out to pass a parked car with a car behind you, should you signal?",
+  "a": [
+   "Yes, if it would help that driver understand what you're doing",
+   "Never",
+   "Only with an arm signal",
+   "Only if the parked car is a bus"
+  ],
+  "why": "Think who could benefit.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-036",
+  "areas": [
+   "m2-signals-correctly"
+  ],
+  "q": "You indicate right for a turn, then realise you want to go straight on. What should you do?",
+  "a": [
+   "Cancel the signal straight away",
+   "Turn right anyway",
+   "Leave it on",
+   "Switch to hazard lights"
+  ],
+  "why": "A wrong signal must be cancelled.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-037",
+  "areas": [
+   "m2-signals-correctly"
+  ],
+  "q": "When you signal left, which indicator should be flashing?",
+  "a": [
+   "The left",
+   "Both",
+   "The right",
+   "Neither: use your arm"
+  ],
+  "why": "Check the right one is on.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-038",
+  "areas": [
+   "m2-signals-correctly"
+  ],
+  "q": "Why check that an indicator is actually flashing?",
+  "a": [
+   "Bulbs fail and switches can miss, so others may not see your signal",
+   "To pass the eyesight test",
+   "It isn't necessary",
+   "To check the battery"
+  ],
+  "why": "The indicator warning light helps you check.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-039",
+  "areas": [
+   "m2-signals-correctly"
+  ],
+  "q": "Signalling left to pull in after a junction, when is it correct?",
+  "a": [
+   "Once you're past the junction, so drivers waiting there don't think you're turning in",
+   "Before the junction",
+   "As you pass it",
+   "Never"
+  ],
+  "why": "Wrongly placed signals at junctions cause collisions.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-040",
+  "areas": [
+   "m2-signals-correctly"
+  ],
+  "q": "Is an arm signal a substitute for observation?",
+  "a": [
+   "No, you still need to check it's safe",
+   "Yes",
+   "Only for turning right",
+   "Only at night"
+  ],
+  "why": "Signals never replace looking.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-041",
+  "areas": [
+   "m2-signals-timed"
+  ],
+  "q": "When should you signal?",
+  "a": [
+   "In good time, so others can respond",
+   "At the last moment",
+   "Before you check your mirrors",
+   "After you've started turning"
+  ],
+  "why": "Give others time to see and respond.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-042",
+  "areas": [
+   "m2-signals-timed"
+  ],
+  "q": "What is the risk of signalling too late?",
+  "a": [
+   "Others don't have time to react",
+   "None",
+   "The signal will be cancelled",
+   "You'll go too slowly"
+  ],
+  "why": "A late signal is little better than no signal.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-043",
+  "areas": [
+   "m2-signals-timed"
+  ],
+  "q": "You want the second road on the left. When do you signal?",
+  "a": [
+   "After passing the first road, so it's clear which you mean",
+   "Before the first road",
+   "Only once you're turning",
+   "Not at all"
+  ],
+  "why": "Timing matters when there's more than one turn.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-044",
+  "areas": [
+   "m2-signals-timed"
+  ],
+  "q": "Signalling and braking at the same time, which is generally better?",
+  "a": [
+   "Signal, then start slowing, so the signal explains the braking",
+   "Brake hard, then signal",
+   "Never signal while slowing",
+   "Signal after you've stopped"
+  ],
+  "why": "The routine is mirrors, signal, then manoeuvre (position, speed, look).",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-045",
+  "areas": [
+   "m2-signals-timed"
+  ],
+  "q": "Your indicator is still on two streets after a turn. What's the fault?",
+  "a": [
+   "It wasn't cancelled and may mislead others",
+   "None",
+   "It was timed too early",
+   "It was the wrong side"
+  ],
+  "why": "Cancel your signal promptly.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-046",
+  "areas": [
+   "m2-clearance"
+  ],
+  "q": "Passing parked cars, roughly how much room should you leave?",
+  "a": [
+   "About a car door's width, if you can",
+   "As little as possible",
+   "One metre exactly by law",
+   "None: ride along the edge"
+  ],
+  "why": "A door could open, or someone could step out.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-047",
+  "areas": [
+   "m2-clearance"
+  ],
+  "q": "Why give parked cars plenty of room?",
+  "a": [
+   "Doors may open, and pedestrians or children may step out",
+   "To show off",
+   "It isn't needed",
+   "To save fuel"
+  ],
+  "why": "Plan for the hazards you can't yet see.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-048",
+  "areas": [
+   "m2-clearance"
+  ],
+  "q": "If you can't leave much room passing a parked car, what should you do?",
+  "a": [
+   "Slow down",
+   "Speed up",
+   "Sound your horn continuously",
+   "Ride over the kerb"
+  ],
+  "why": "Less space needs less speed.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-049",
+  "areas": [
+   "m2-clearance"
+  ],
+  "q": "Passing a parked car, what could warn you a door is about to open?",
+  "a": [
+   "Someone in the driver's seat, or exhaust smoke",
+   "The colour of the car",
+   "The tyres",
+   "Its number plate"
+  ],
+  "why": "Clues like these mean more caution.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-050",
+  "areas": [
+   "m2-clearance"
+  ],
+  "q": "Passing a cyclist at speeds up to 30 mph, how much room should you leave?",
+  "a": [
+   "At least 1.5 metres",
+   "At least 30 cm",
+   "Half a metre",
+   "No room is needed"
+  ],
+  "why": "The Highway Code recommends at least 1.5 m at up to 30 mph, more at higher speeds.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-051",
+  "areas": [
+   "m2-clearance"
+  ],
+  "q": "Passing a horse, what should you do?",
+  "a": [
+   "Slow to 10 mph or less and give at least 2 metres",
+   "Rev loudly to let the rider know you're there",
+   "Pass as close and fast as possible to get it over with",
+   "Sound your horn"
+  ],
+  "why": "Horses can be startled; pass wide and slow.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-052",
+  "areas": [
+   "m2-clearance"
+  ],
+  "q": "Passing a bus at a stop, what should you look out for?",
+  "a": [
+   "People stepping out from in front of it",
+   "Nothing",
+   "Its number",
+   "Only the bus pulling out"
+  ],
+  "why": "Pedestrians may cross in front of buses.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-053",
+  "areas": [
+   "m2-clearance"
+  ],
+  "q": "You're riding past a line of parked cars with a gap. What could appear?",
+  "a": [
+   "A pedestrian, child or car pulling out",
+   "Nothing",
+   "Only a cyclist",
+   "A police car"
+  ],
+  "why": "Gaps are where people step out.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-054",
+  "areas": [
+   "m2-clearance"
+  ],
+  "q": "When an obstruction is on your side of the road, who should normally give way?",
+  "a": [
+   "You, to oncoming traffic",
+   "The oncoming traffic",
+   "Whoever is faster",
+   "Whoever sounds their horn first"
+  ],
+  "why": "Traffic on the side without the obstruction has priority.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-055",
+  "areas": [
+   "m2-clearance"
+  ],
+  "q": "Passing road works, what should you allow?",
+  "a": [
+   "Plenty of room for workers and moving equipment, and a lower speed",
+   "As little room as possible",
+   "No change in speed",
+   "A sudden swerve"
+  ],
+  "why": "Obey temporary limits and give workers room.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-056",
+  "areas": [
+   "m2-clearance"
+  ],
+  "q": "Passing a broken-down vehicle, why move out early?",
+  "a": [
+   "It's smoother and safer, and gives you a better view",
+   "To surprise traffic",
+   "It isn't needed",
+   "To beat oncoming traffic"
+  ],
+  "why": "Early positioning gives everyone time.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-057",
+  "areas": [
+   "m2-clearance"
+  ],
+  "q": "Passing a stationary lorry, what is hard to see?",
+  "a": [
+   "What's in front of it, like pedestrians or oncoming traffic",
+   "The lorry itself",
+   "Its wheels",
+   "The road markings beside you"
+  ],
+  "why": "Big vehicles hide hazards.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-058",
+  "areas": [
+   "m2-clearance"
+  ],
+  "q": "Riding past a row of parked cars, which speed is right?",
+  "a": [
+   "One that would let you stop if a door opened or someone stepped out",
+   "The speed limit, always",
+   "As fast as possible to clear them",
+   "Walking pace always"
+  ],
+  "why": "Speed to suit the space and the hazards.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-059",
+  "areas": [
+   "m2-clearance"
+  ],
+  "q": "How should you return to your normal position after passing a parked car?",
+  "a": [
+   "Smoothly, once you're past and it's safe",
+   "Immediately, cutting in close to the car",
+   "After a mile",
+   "Suddenly"
+  ],
+  "why": "Don't cut in on the vehicle you've passed.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2o-060",
+  "areas": [
+   "m2-clearance"
+  ],
+  "q": "Why is passing too close to obstructions marked on the test?",
+  "a": [
+   "It leaves no margin for errors or surprises",
+   "It's only a style point",
+   "It's not marked",
+   "It wastes fuel"
+  ],
+  "why": "Adequate clearance is a safety margin.",
+  "src": "The Highway Code"
+ }
+]

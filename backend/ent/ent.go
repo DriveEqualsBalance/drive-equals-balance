@@ -20,6 +20,8 @@ import (
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/member"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/passplan"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/progress"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/quizattempt"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/quizquestion"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/webhookevent"
 )
 
@@ -89,6 +91,8 @@ func checkColumn(t, c string) error {
 			member.Table:       member.ValidColumn,
 			passplan.Table:     passplan.ValidColumn,
 			progress.Table:     progress.ValidColumn,
+			quizattempt.Table:  quizattempt.ValidColumn,
+			quizquestion.Table: quizquestion.ValidColumn,
 			webhookevent.Table: webhookevent.ValidColumn,
 		})
 	})

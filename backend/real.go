@@ -13,7 +13,7 @@ import (
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/server"
 )
 
-// runReal opens Postgres (DATABASE_URL), then runs a subcommand (migrate, seed, invite) or the
+// runReal opens Postgres (DATABASE_URL), then runs a subcommand (migrate, seed, seed-quiz, invite) or the
 // server. Only migrate changes the schema: everything else refuses to run while a migration is
 // pending.
 func runReal(cfg config.Config, args []string) error {
@@ -58,6 +58,13 @@ func runReal(cfg config.Config, args []string) error {
 			}
 			log.Printf("seeded the content catalogue into %s", db.Redact(cfg.DatabaseURL))
 			return nil
+		case "seed-quiz":
+			n, err := srv.SeedQuiz(ctx)
+			if err != nil {
+				return err
+			}
+			log.Printf("seeded %d quiz questions into %s", n, db.Redact(cfg.DatabaseURL))
+			return nil
 		case "invite":
 			if len(args) != 2 {
 				return fmt.Errorf("usage: go run . invite <email>")
@@ -68,12 +75,15 @@ func runReal(cfg config.Config, args []string) error {
 			log.Printf("invited %s", args[1])
 			return nil
 		default:
-			return fmt.Errorf("unknown command %q (want migrate, seed or invite)", args[0])
+			return fmt.Errorf("unknown command %q (want migrate, seed, seed-quiz or invite)", args[0])
 		}
 	}
 
 	if cfg.Dev() {
 		if err := srv.SeedIfEmpty(ctx); err != nil {
+			return err
+		}
+		if _, err := srv.SeedQuiz(ctx); err != nil {
 			return err
 		}
 	}

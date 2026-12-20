@@ -1,0 +1,791 @@
+[
+ {
+  "id": "m2g-001",
+  "areas": [
+   "m2-signs-traffic-signs",
+   "m2-signs-road-markings",
+   "m2-signs-traffic-lights",
+   "m2-signs-traffic-controllers",
+   "m2-signs-other-road-users"
+  ],
+  "q": "What does the examiner look for under \"response to signs and signals\"?",
+  "a": [
+   "That you see, understand and act correctly on them in good time",
+   "That you can name every sign",
+   "That you ride past signs quickly",
+   "That you point at signs"
+  ],
+  "why": "Responding in good time is what's marked.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-002",
+  "areas": [
+   "m2-signs-traffic-signs",
+   "m2-signs-road-markings",
+   "m2-signs-traffic-lights",
+   "m2-signs-traffic-controllers",
+   "m2-signs-other-road-users"
+  ],
+  "q": "Why scan well ahead for signs and signals?",
+  "a": [
+   "So you have time to respond smoothly",
+   "To read adverts",
+   "It's only needed at night",
+   "It isn't useful"
+  ],
+  "why": "Early sight means early, calm action.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-003",
+  "areas": [
+   "m2-signs-traffic-signs",
+   "m2-signs-road-markings",
+   "m2-signs-traffic-lights",
+   "m2-signs-traffic-controllers",
+   "m2-signs-other-road-users"
+  ],
+  "q": "Who must you obey above traffic signs and lights?",
+  "a": [
+   "A police officer or traffic officer directing traffic",
+   "Other drivers waving you on",
+   "A pedestrian's hand signal",
+   "Nobody"
+  ],
+  "why": "Signals from authorised people override signs and signals.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-004",
+  "areas": [
+   "m2-signs-traffic-signs",
+   "m2-signs-road-markings",
+   "m2-signs-traffic-lights",
+   "m2-signs-traffic-controllers",
+   "m2-signs-other-road-users"
+  ],
+  "q": "Missing a sign altogether on the test is likely to be what?",
+  "a": [
+   "A fault, possibly serious if it leads to danger",
+   "Fine if nobody saw",
+   "A riding fault only if it's a speed sign",
+   "Never marked"
+  ],
+  "why": "Not responding to signs is a common test fault.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-005",
+  "areas": [
+   "m2-signs-traffic-signs",
+   "m2-signs-road-markings",
+   "m2-signs-traffic-lights",
+   "m2-signs-traffic-controllers",
+   "m2-signs-other-road-users"
+  ],
+  "q": "A sign is hidden by a parked lorry. What helps?",
+  "a": [
+   "Looking for other clues, like road markings and repeater signs",
+   "Assuming there's no restriction",
+   "Speeding up to see past",
+   "Stopping to look"
+  ],
+  "why": "Use every clue the road gives.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-006",
+  "areas": [
+   "m2-signs-traffic-signs",
+   "m2-signs-road-markings",
+   "m2-signs-traffic-lights",
+   "m2-signs-traffic-controllers",
+   "m2-signs-other-road-users"
+  ],
+  "q": "Where can you find the meaning of road signs and markings?",
+  "a": [
+   "In the Highway Code and Know Your Traffic Signs",
+   "In your bike's handbook",
+   "On your insurance certificate",
+   "In the V5C"
+  ],
+  "why": "Both are official guides.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-007",
+  "areas": [
+   "m2-signs-traffic-signs"
+  ],
+  "q": "What shape are signs that give orders, generally?",
+  "a": [
+   "Circular",
+   "Triangular",
+   "Rectangular",
+   "Diamond"
+  ],
+  "why": "Circles give orders; triangles warn; rectangles inform.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-008",
+  "areas": [
+   "m2-signs-traffic-signs"
+  ],
+  "q": "What do red triangle signs do?",
+  "a": [
+   "Warn of hazards ahead",
+   "Give orders",
+   "Give directions",
+   "Show tourist attractions"
+  ],
+  "why": "Triangles warn.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-009",
+  "areas": [
+   "m2-signs-traffic-signs"
+  ],
+  "q": "What does a red ring around a sign usually mean?",
+  "a": [
+   "Something is prohibited",
+   "Something is recommended",
+   "Something is ahead",
+   "Information only"
+  ],
+  "why": "Red circles are prohibitions; blue circles give positive instructions.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-010",
+  "areas": [
+   "m2-signs-traffic-signs"
+  ],
+  "q": "A blue circular sign usually means what?",
+  "a": [
+   "A mandatory instruction, like \"turn left\" or \"keep left\"",
+   "A warning",
+   "A prohibition",
+   "Tourist information"
+  ],
+  "why": "Blue circles tell you what you must do.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-011",
+  "areas": [
+   "m2-signs-traffic-signs"
+  ],
+  "q": "What shape is the \"stop\" sign?",
+  "a": [
+   "Octagonal",
+   "Circular",
+   "Triangular",
+   "Square"
+  ],
+  "why": "Its unique shape is recognisable even if covered in snow.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-012",
+  "areas": [
+   "m2-signs-traffic-signs"
+  ],
+  "q": "At a \"stop\" sign, what must you do?",
+  "a": [
+   "Stop at the line, even if the road looks clear",
+   "Slow down and go if it's clear",
+   "Give way only to traffic from the right",
+   "Sound your horn"
+  ],
+  "why": "You must stop fully at the line.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-013",
+  "areas": [
+   "m2-signs-traffic-signs"
+  ],
+  "q": "What shape is a \"give way\" sign?",
+  "a": [
+   "An upside-down triangle",
+   "An octagon",
+   "A circle",
+   "A diamond"
+  ],
+  "why": "The inverted triangle means give way.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-014",
+  "areas": [
+   "m2-signs-traffic-signs"
+  ],
+  "q": "What does a speed limit sign in a red circle mean?",
+  "a": [
+   "The maximum speed allowed",
+   "The recommended speed",
+   "The minimum speed",
+   "A speed for lorries only"
+  ],
+  "why": "It's the legal limit, not a target.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-015",
+  "areas": [
+   "m2-signs-traffic-signs"
+  ],
+  "q": "What does a white circle with a black diagonal stripe mean?",
+  "a": [
+   "National speed limit applies",
+   "No entry",
+   "End of all restrictions except parking",
+   "No stopping"
+  ],
+  "why": "For motorcycles: 60 mph on single carriageways, 70 on dual carriageways and motorways.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-016",
+  "areas": [
+   "m2-signs-road-markings"
+  ],
+  "q": "Double white lines where the line nearest you is solid mean what?",
+  "a": [
+   "You must not cross or straddle it, except in limited circumstances",
+   "You may overtake if it's clear",
+   "It's advisory only",
+   "Parking allowed"
+  ],
+  "why": "Exceptions include passing a stationary vehicle or a cyclist or horse at 10 mph or less, when safe.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-017",
+  "areas": [
+   "m2-signs-road-markings"
+  ],
+  "q": "Double white lines where the line nearest you is broken mean what?",
+  "a": [
+   "You may cross to overtake if it's safe and you can finish before the solid line on your side",
+   "You must never cross",
+   "You must stop",
+   "Parking allowed"
+  ],
+  "why": "You can cross with care.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-018",
+  "areas": [
+   "m2-signs-road-markings"
+  ],
+  "q": "What does a broken white line across your lane at a junction mean?",
+  "a": [
+   "Give way",
+   "Stop",
+   "No entry",
+   "Parking"
+  ],
+  "why": "The give way line: give way to traffic on the major road.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-019",
+  "areas": [
+   "m2-signs-road-markings"
+  ],
+  "q": "What does a solid white line across your lane at a junction usually mean?",
+  "a": [
+   "Stop, usually with a stop sign",
+   "Give way",
+   "Bus stop",
+   "Nothing"
+  ],
+  "why": "Stop lines are paired with stop signs.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-020",
+  "areas": [
+   "m2-signs-road-markings"
+  ],
+  "q": "Long white lines with short gaps in the middle of the road, compared with normal centre lines, mean what?",
+  "a": [
+   "A hazard warning line: a hazard is ahead",
+   "Overtake now",
+   "No hazard ahead",
+   "Speed up"
+  ],
+  "why": "Longer lines and shorter gaps mean extra caution.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-021",
+  "areas": [
+   "m2-signs-road-markings"
+  ],
+  "q": "What do yellow criss-cross lines at a junction mean?",
+  "a": [
+   "A box junction: don't enter unless your exit is clear",
+   "Parking area",
+   "Bus stop",
+   "Overtake here"
+  ],
+  "why": "You may wait in the box when turning right if only oncoming traffic stops you.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-022",
+  "areas": [
+   "m2-signs-road-markings"
+  ],
+  "q": "What does a zig-zag line beside a pedestrian crossing mean?",
+  "a": [
+   "No overtaking the leading vehicle, and no stopping or parking",
+   "Parking allowed",
+   "Crossing out of use",
+   "Slow down only"
+  ],
+  "why": "Zig-zags protect the crossing area.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-023",
+  "areas": [
+   "m2-signs-road-markings"
+  ],
+  "q": "Lane arrows on the road ahead of a junction tell you what?",
+  "a": [
+   "Which lane to be in for the direction you want",
+   "Where to park",
+   "The speed limit",
+   "Nothing useful"
+  ],
+  "why": "Get in the right lane early.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-024",
+  "areas": [
+   "m2-signs-road-markings"
+  ],
+  "q": "Painted road markings can be slippery when?",
+  "a": [
+   "When wet",
+   "Never",
+   "Only in summer",
+   "Only at night"
+  ],
+  "why": "Painted lines and arrows lose grip in the rain, especially for bikes.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-025",
+  "areas": [
+   "m2-signs-traffic-lights"
+  ],
+  "q": "What is the usual sequence of traffic lights?",
+  "a": [
+   "Red, red and amber, green, amber, red",
+   "Red, green, amber, red",
+   "Green, red and amber, red",
+   "Amber, green, red"
+  ],
+  "why": "Know what comes next so you can plan.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-026",
+  "areas": [
+   "m2-signs-traffic-lights"
+  ],
+  "q": "What does red and amber together mean?",
+  "a": [
+   "Stop: don't go until green shows",
+   "Go if clear",
+   "Speed up",
+   "Give way to the right"
+  ],
+  "why": "You must not go on red and amber.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-027",
+  "areas": [
+   "m2-signs-traffic-lights"
+  ],
+  "q": "What does amber alone mean?",
+  "a": [
+   "Stop, unless you've crossed the stop line or are so close that stopping might cause a collision",
+   "Speed up to beat the red",
+   "Go if clear",
+   "Give way"
+  ],
+  "why": "Amber means stop.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-028",
+  "areas": [
+   "m2-signs-traffic-lights"
+  ],
+  "q": "What does a green light mean?",
+  "a": [
+   "Go on if the way is clear",
+   "Go regardless",
+   "Stop",
+   "Give way to the right"
+  ],
+  "why": "Green is permission, not a guarantee it's safe.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-029",
+  "areas": [
+   "m2-signs-traffic-lights"
+  ],
+  "q": "What's an advanced stop line?",
+  "a": [
+   "A second stop line, with a box for cyclists ahead of other traffic",
+   "A line for buses only",
+   "A parking area",
+   "The end of a speed limit"
+  ],
+  "why": "Wait at the first line on red, unless you've already crossed it.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-030",
+  "areas": [
+   "m2-signs-traffic-lights"
+  ],
+  "q": "A green filter arrow shows. What does it mean?",
+  "a": [
+   "You may go in the direction of the arrow, even if the main light is red",
+   "You must stop",
+   "Only buses may go",
+   "Go in any direction"
+  ],
+  "why": "Only filter if you want that direction.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-031",
+  "areas": [
+   "m2-signs-traffic-lights"
+  ],
+  "q": "Traffic lights are out of order. How should you treat the junction?",
+  "a": [
+   "As an unmarked junction: proceed with great care",
+   "As if you have priority",
+   "As a green light",
+   "As a motorway"
+  ],
+  "why": "Nobody has priority, so take care.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-032",
+  "areas": [
+   "m2-signs-traffic-lights"
+  ],
+  "q": "Approaching lights that have been green for a while, what should you be ready for?",
+  "a": [
+   "The lights changing to amber",
+   "Speeding up to get through",
+   "Them staying green",
+   "Nothing"
+  ],
+  "why": "Plan for \"stale\" greens.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-033",
+  "areas": [
+   "m2-signs-traffic-lights"
+  ],
+  "q": "Turning right at lights on green, what must you still do?",
+  "a": [
+   "Give way to oncoming traffic and pedestrians as needed",
+   "Go straight away",
+   "Sound your horn",
+   "Wait for amber"
+  ],
+  "why": "Green doesn't give you priority over oncoming traffic.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-034",
+  "areas": [
+   "m2-signs-traffic-controllers"
+  ],
+  "q": "A school crossing patrol shows a \"stop\" sign. What must you do?",
+  "a": [
+   "Stop",
+   "Slow down and go round",
+   "Sound your horn",
+   "Carry on if the children have crossed"
+  ],
+  "why": "You must stop when they show their sign.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-035",
+  "areas": [
+   "m2-signs-traffic-controllers"
+  ],
+  "q": "A police officer raises an arm with the palm facing you. What does it mean?",
+  "a": [
+   "Stop",
+   "Go",
+   "Turn left",
+   "Slow down"
+  ],
+  "why": "Obey police signals, even if lights are green.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-036",
+  "areas": [
+   "m2-signs-traffic-controllers"
+  ],
+  "q": "Road workers show a \"stop/go\" board on \"stop\". What do you do?",
+  "a": [
+   "Stop and wait for \"go\"",
+   "Go if the road looks clear",
+   "Overtake the queue",
+   "Sound your horn"
+  ],
+  "why": "Temporary controls must be obeyed.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-037",
+  "areas": [
+   "m2-signs-traffic-controllers"
+  ],
+  "q": "Who may direct traffic and must be obeyed?",
+  "a": [
+   "Police officers, traffic officers, school crossing patrols and road workers' signs",
+   "Any pedestrian",
+   "Any driver",
+   "Shop staff"
+  ],
+  "why": "Know who has authority.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-038",
+  "areas": [
+   "m2-signs-traffic-controllers"
+  ],
+  "q": "A police officer beckons you on while the lights are red. What do you do?",
+  "a": [
+   "Follow the officer's signal, carefully",
+   "Wait for green",
+   "Turn round",
+   "Sound your horn"
+  ],
+  "why": "Officers' signals override the lights.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-039",
+  "areas": [
+   "m2-signs-traffic-controllers"
+  ],
+  "q": "A school crossing patrol's sign is still up but the children are across. What should you do?",
+  "a": [
+   "Stay stopped until they lower the sign and move away",
+   "Go at once",
+   "Ride around them",
+   "Sound your horn"
+  ],
+  "why": "Wait for the patrol.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-040",
+  "areas": [
+   "m2-signs-traffic-controllers"
+  ],
+  "q": "A traffic officer's vehicle shows \"Stop\" in red flashing lights. What should you do?",
+  "a": [
+   "Stop and follow their instructions",
+   "Overtake it",
+   "Ignore it",
+   "Flash your lights"
+  ],
+  "why": "Traffic officers can stop vehicles on some roads.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-041",
+  "areas": [
+   "m2-signs-traffic-controllers"
+  ],
+  "q": "How should you approach someone directing traffic?",
+  "a": [
+   "Slowly, watching for their signals",
+   "Fast, to get through",
+   "While looking at your mirrors only",
+   "With your horn sounding"
+  ],
+  "why": "Give yourself time to read the signal.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-042",
+  "areas": [
+   "m2-signs-traffic-controllers"
+  ],
+  "q": "Who does a \"stop\" sign held by a school crossing patrol apply to?",
+  "a": [
+   "All traffic approaching the crossing point",
+   "Only cars",
+   "Only buses",
+   "Only the first vehicle"
+  ],
+  "why": "All traffic must stop.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-043",
+  "areas": [
+   "m2-signs-other-road-users"
+  ],
+  "q": "A driver flashes their headlights at you at a junction. What should you assume?",
+  "a": [
+   "Only that they're there: check it's safe yourself",
+   "That they're giving way",
+   "That you must stop",
+   "That there's a police check ahead"
+  ],
+  "why": "A flash may not mean what you think.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-044",
+  "areas": [
+   "m2-signs-other-road-users"
+  ],
+  "q": "A bus ahead signals to pull out from a stop. What should you do?",
+  "a": [
+   "Give way if you can do so safely",
+   "Speed up to pass it",
+   "Sound your horn",
+   "Ignore it"
+  ],
+  "why": "The Highway Code asks you to let buses out when safe.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-045",
+  "areas": [
+   "m2-signs-other-road-users"
+  ],
+  "q": "The car ahead's brake lights come on. What does that tell you?",
+  "a": [
+   "It's slowing, so be ready to slow too",
+   "It's turning",
+   "It's parking",
+   "Nothing"
+  ],
+  "why": "Brake lights are a signal to react to.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-046",
+  "areas": [
+   "m2-signs-other-road-users"
+  ],
+  "q": "A cyclist ahead looks over their shoulder. What might it mean?",
+  "a": [
+   "They're about to move out or turn",
+   "Nothing",
+   "They're stopping",
+   "They want you to overtake"
+  ],
+  "why": "Read other road users' body language.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-047",
+  "areas": [
+   "m2-signs-other-road-users"
+  ],
+  "q": "A driver's indicator is on but they aren't slowing. What should you do?",
+  "a": [
+   "Treat it with caution: they may not turn",
+   "Assume they'll turn and go",
+   "Sound your horn",
+   "Overtake them quickly"
+  ],
+  "why": "Wait for clear signs before you act.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-048",
+  "areas": [
+   "m2-signs-other-road-users"
+  ],
+  "q": "Hazard lights on a vehicle ahead on a fast road mean what?",
+  "a": [
+   "There's a hazard ahead, such as queuing traffic",
+   "The driver is thanking you",
+   "They're turning",
+   "Nothing"
+  ],
+  "why": "Slow down and look well ahead.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-049",
+  "areas": [
+   "m2-signs-other-road-users"
+  ],
+  "q": "A lorry ahead signals left but moves right first. Why?",
+  "a": [
+   "Long vehicles may need extra room to turn",
+   "They're turning right",
+   "They've made a mistake",
+   "To let you pass on the left"
+  ],
+  "why": "Don't pass on the inside of a turning lorry.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-050",
+  "areas": [
+   "m2-signs-other-road-users"
+  ],
+  "q": "A pedestrian steps to the kerb looking at the road. What should you do?",
+  "a": [
+   "Be ready to slow and give way if they cross",
+   "Speed up",
+   "Sound the horn",
+   "Wave them across"
+  ],
+  "why": "Anticipate pedestrians' moves.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2g-051",
+  "areas": [
+   "m2-signs-other-road-users"
+  ],
+  "q": "A horse rider raises a hand towards you. What might it mean?",
+  "a": [
+   "They're asking you to slow down or stop",
+   "Overtake now",
+   "Hello",
+   "Speed up"
+  ],
+  "why": "Respond to riders' signals.",
+  "src": "The Highway Code"
+ }
+]

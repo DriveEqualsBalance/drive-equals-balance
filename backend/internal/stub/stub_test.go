@@ -1,12 +1,14 @@
 package stub
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/api"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/quiz"
 )
 
 func call(h http.Handler, method, target string, signedIn bool, hdr map[string]string, body string) *httptest.ResponseRecorder {
@@ -32,11 +34,21 @@ func TestStubServesTheWholeContract(t *testing.T) {
 	bodies := map[string]string{
 		"PUT /api/progress/{slug}": `{"completed":true}`,
 		"PUT /api/pass-plan":       `{"state":{"path":"first"}}`,
+		"POST /api/quiz/attempts":  `{"scope":"m1-u-turn"}`,
 	}
 	for _, rt := range api.Routes(s) {
 		target := rt.Path
 		if rt.Example != "" {
 			target = rt.Example
+		}
+		if rt.Key() == "POST /api/quiz/attempts/{id}/answers" {
+			// Answering needs a real attempt: start one (now, as earlier routes may reset the stub).
+			var started api.QuizAttempt
+			if err := json.Unmarshal(call(h, "POST", "/api/quiz/attempts", true, nil, `{"scope":"m1-u-turn"}`).Body.Bytes(), &started); err != nil || len(started.Questions) != quiz.AreaSize {
+				t.Fatalf("start quiz: %v %+v", err, started)
+			}
+			target = "/api/quiz/attempts/" + started.ID + "/answers"
+			bodies[rt.Key()] = `{"question":"` + started.Questions[0].ID + `","choice":0}`
 		}
 		rec := call(h, rt.Method, target, true, nil, bodies[rt.Key()])
 		if rt.Access == api.Cron {

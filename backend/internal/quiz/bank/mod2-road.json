@@ -1,0 +1,1887 @@
+[
+ {
+  "id": "m2r-001",
+  "areas": [
+   "m2-judgement-overtaking",
+   "m2-judgement-meeting",
+   "m2-judgement-crossing"
+  ],
+  "q": "What does \"judgement\" on the report cover?",
+  "a": [
+   "Overtaking, meeting oncoming traffic and crossing their path safely",
+   "Choosing a route",
+   "Parking",
+   "Using signals"
+  ],
+  "why": "Judging speed and space around other traffic.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-002",
+  "areas": [
+   "m2-judgement-overtaking",
+   "m2-judgement-meeting",
+   "m2-judgement-crossing"
+  ],
+  "q": "What's the key question before overtaking, meeting or crossing traffic?",
+  "a": [
+   "Is there enough time and space to do it safely?",
+   "Am I faster?",
+   "Will it impress the examiner?",
+   "Is anyone watching?"
+  ],
+  "why": "If in doubt, hold back.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-003",
+  "areas": [
+   "m2-judgement-overtaking",
+   "m2-judgement-meeting",
+   "m2-judgement-crossing"
+  ],
+  "q": "Judging the speed of oncoming vehicles is hardest with what?",
+  "a": [
+   "Small vehicles, like motorcycles, which are harder to see and judge",
+   "Buses",
+   "Lorries",
+   "Parked cars"
+  ],
+  "why": "Smaller vehicles can seem further away than they are.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-004",
+  "areas": [
+   "m2-judgement-overtaking"
+  ],
+  "q": "Before overtaking, what must you be sure of?",
+  "a": [
+   "The road ahead is clear far enough, and you can return to your side safely",
+   "You're faster than the vehicle ahead",
+   "Nobody is behind you",
+   "You have a passenger"
+  ],
+  "why": "Don't overtake unless you're sure.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-005",
+  "areas": [
+   "m2-judgement-overtaking"
+  ],
+  "q": "Where should you not overtake?",
+  "a": [
+   "Approaching a junction, bend, brow of a hill or pedestrian crossing",
+   "On a long straight with good visibility",
+   "On a dual carriageway",
+   "On a motorway"
+  ],
+  "why": "These hide hazards or create them.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-006",
+  "areas": [
+   "m2-judgement-overtaking"
+  ],
+  "q": "Can you overtake a solid white line on your side?",
+  "a": [
+   "No, except in limited cases, such as passing a cyclist or horse at 10 mph or less",
+   "Yes, if it's clear",
+   "Yes, for motorbikes",
+   "Only at night"
+  ],
+  "why": "Solid lines mean don't cross.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-007",
+  "areas": [
+   "m2-judgement-overtaking"
+  ],
+  "q": "After overtaking, when should you move back in?",
+  "a": [
+   "When you can see the vehicle you passed in your mirror, without cutting in",
+   "Immediately",
+   "After a mile",
+   "Without checking"
+  ],
+  "why": "Don't cut in on the vehicle you've passed.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-008",
+  "areas": [
+   "m2-judgement-overtaking"
+  ],
+  "q": "Overtaking a long vehicle, why do you need extra distance?",
+  "a": [
+   "It's long, and it may hide oncoming traffic",
+   "It's slow",
+   "It doesn't need extra distance",
+   "To read its number plate"
+  ],
+  "why": "Allow much more room.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-009",
+  "areas": [
+   "m2-judgement-overtaking"
+  ],
+  "q": "On a dual carriageway, which side do you normally overtake on?",
+  "a": [
+   "The right",
+   "The left",
+   "Either",
+   "Neither"
+  ],
+  "why": "Overtake on the right unless traffic is queuing in lanes.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-010",
+  "areas": [
+   "m2-judgement-overtaking"
+  ],
+  "q": "Overtaking cyclists, how much room?",
+  "a": [
+   "At least 1.5 m at up to 30 mph, more at higher speeds",
+   "30 cm",
+   "None",
+   "One car door"
+  ],
+  "why": "The Highway Code sets this guidance.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-011",
+  "areas": [
+   "m2-judgement-overtaking"
+  ],
+  "q": "When is filtering through slow traffic acceptable?",
+  "a": [
+   "When it's safe, at low speed, watching for gaps and doors",
+   "Never",
+   "At any speed",
+   "Only on motorways at speed"
+  ],
+  "why": "Take great care: vehicles can change lanes suddenly.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-012",
+  "areas": [
+   "m2-judgement-overtaking"
+  ],
+  "q": "While overtaking, the vehicle you're passing speeds up. What should you do?",
+  "a": [
+   "Drop back if you can't safely complete the overtake",
+   "Race it",
+   "Sound your horn",
+   "Carry on regardless"
+  ],
+  "why": "Abandon the overtake.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-013",
+  "areas": [
+   "m2-judgement-overtaking"
+  ],
+  "q": "Before pulling out to overtake, what checks?",
+  "a": [
+   "Mirrors and a shoulder check for anything overtaking you",
+   "None",
+   "Only the speedometer",
+   "Only ahead"
+  ],
+  "why": "Someone may already be passing.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-014",
+  "areas": [
+   "m2-judgement-overtaking"
+  ],
+  "q": "Riding behind a vehicle you want to overtake, why hold back first?",
+  "a": [
+   "To get a better view of the road ahead",
+   "To annoy the driver",
+   "To save fuel",
+   "It's required"
+  ],
+  "why": "A view is the key to a safe overtake.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-015",
+  "areas": [
+   "m2-judgement-overtaking"
+  ],
+  "q": "Is overtaking on the left usually allowed?",
+  "a": [
+   "No, except in some cases like queuing traffic where the right lane is slower",
+   "Yes, always",
+   "Only motorbikes may",
+   "Only at night"
+  ],
+  "why": "Normally overtake on the right.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-016",
+  "areas": [
+   "m2-judgement-meeting"
+  ],
+  "q": "On a narrow road with parked cars on your side, who usually gives way?",
+  "a": [
+   "You, to oncoming traffic",
+   "Oncoming traffic",
+   "Whoever is faster",
+   "Whoever flashes first"
+  ],
+  "why": "The obstruction is on your side.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-017",
+  "areas": [
+   "m2-judgement-meeting"
+  ],
+  "q": "Meeting oncoming traffic on a narrow lane, what should you do?",
+  "a": [
+   "Slow down and be ready to stop or pull in",
+   "Speed up",
+   "Ride in the middle",
+   "Sound your horn"
+  ],
+  "why": "Narrow lanes need care.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-018",
+  "areas": [
+   "m2-judgement-meeting"
+  ],
+  "q": "Where can you wait to let oncoming traffic pass?",
+  "a": [
+   "In a gap or passing place on your side, before the obstruction",
+   "Next to the obstruction, blocking the road",
+   "In the oncoming lane",
+   "On the pavement"
+  ],
+  "why": "Wait in a safe place that doesn't block anyone.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-019",
+  "areas": [
+   "m2-judgement-meeting"
+  ],
+  "q": "Single-track road with passing places: where do you pull in?",
+  "a": [
+   "Into a passing place on your left, or wait opposite one on your right",
+   "Anywhere",
+   "Onto the verge",
+   "You never pull in"
+  ],
+  "why": "Use passing places properly.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-020",
+  "areas": [
+   "m2-judgement-meeting"
+  ],
+  "q": "Meeting a wide vehicle on a narrow road, what should you do?",
+  "a": [
+   "Slow down, keep left and be ready to stop",
+   "Ride in the middle",
+   "Speed past",
+   "Sound your horn"
+  ],
+  "why": "Give it room.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-021",
+  "areas": [
+   "m2-judgement-meeting"
+  ],
+  "q": "Meeting traffic on a bend, what's the danger?",
+  "a": [
+   "Oncoming vehicles may be over the centre line",
+   "None",
+   "They'll always be in lane",
+   "Your brakes will fail"
+  ],
+  "why": "Be ready.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-022",
+  "areas": [
+   "m2-judgement-meeting"
+  ],
+  "q": "What's important when meeting traffic in a road with parked cars both sides?",
+  "a": [
+   "Judging whether there's room and who should wait, early",
+   "Going first",
+   "Sounding your horn",
+   "Flashing headlights"
+  ],
+  "why": "Plan early.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-023",
+  "areas": [
+   "m2-judgement-meeting"
+  ],
+  "q": "An oncoming driver flashes you to come through a gap. What do you do?",
+  "a": [
+   "Make sure it's safe yourself before going",
+   "Go immediately",
+   "Wave and wait",
+   "Sound your horn"
+  ],
+  "why": "Don't rely on a flash.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-024",
+  "areas": [
+   "m2-judgement-meeting"
+  ],
+  "q": "Meeting traffic, why keep away from the centre line?",
+  "a": [
+   "To give oncoming traffic space and reduce risk of a collision",
+   "It's faster",
+   "It isn't important",
+   "For better view only"
+  ],
+  "why": "Leave a safety margin.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-025",
+  "areas": [
+   "m2-judgement-meeting"
+  ],
+  "q": "Approaching a parked car with oncoming traffic, when should you decide to wait?",
+  "a": [
+   "Early, so you can slow smoothly and wait in a safe place",
+   "At the last moment",
+   "Never",
+   "After passing the car"
+  ],
+  "why": "Early decisions are smooth decisions.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-026",
+  "areas": [
+   "m2-judgement-meeting"
+  ],
+  "q": "Meeting a cyclist coming the other way on a narrow road, what should you do?",
+  "a": [
+   "Slow down and give them room",
+   "Speed up",
+   "Squeeze past",
+   "Sound the horn"
+  ],
+  "why": "Cyclists need space.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-027",
+  "areas": [
+   "m2-judgement-meeting"
+  ],
+  "q": "Who has priority on a narrow bridge with a \"give way to oncoming vehicles\" sign?",
+  "a": [
+   "Oncoming traffic",
+   "You",
+   "Larger vehicles",
+   "Whoever arrives first"
+  ],
+  "why": "Follow the sign.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-028",
+  "areas": [
+   "m2-judgement-crossing"
+  ],
+  "q": "When turning right across oncoming traffic, when should you go?",
+  "a": [
+   "When there's a gap big enough to complete the turn safely",
+   "When the oncoming vehicle is still close",
+   "Whenever you signal",
+   "Immediately"
+  ],
+  "why": "Don't make oncoming traffic slow down.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-029",
+  "areas": [
+   "m2-judgement-crossing"
+  ],
+  "q": "What does \"crossing the path\" of other vehicles mean?",
+  "a": [
+   "Turning across traffic, such as turning right in front of oncoming vehicles",
+   "Overtaking",
+   "Following",
+   "Parking"
+  ],
+  "why": "You're cutting across their lane.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-030",
+  "areas": [
+   "m2-judgement-crossing"
+  ],
+  "q": "Turning right across traffic, what might be hidden behind an oncoming car?",
+  "a": [
+   "A motorcyclist or cyclist",
+   "Nothing",
+   "A parked lorry",
+   "A pedestrian on the pavement"
+  ],
+  "why": "Look for smaller vehicles.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-031",
+  "areas": [
+   "m2-judgement-crossing"
+  ],
+  "q": "Making an oncoming vehicle brake to avoid you when you turn is marked as what?",
+  "a": [
+   "A judgement fault, likely serious",
+   "Nothing",
+   "Good progress",
+   "A signal fault"
+  ],
+  "why": "You must not cause others to change speed or direction.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-032",
+  "areas": [
+   "m2-judgement-crossing"
+  ],
+  "q": "Turning right into a driveway, what else should you check?",
+  "a": [
+   "Pedestrians on the pavement and the driveway itself",
+   "Nothing",
+   "Only your mirrors",
+   "Only the speed limit"
+  ],
+  "why": "Pedestrians may be crossing.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-033",
+  "areas": [
+   "m2-judgement-crossing"
+  ],
+  "q": "You start to turn and a vehicle appears fast. What should you do?",
+  "a": [
+   "Judge whether stopping or completing is safer, and act decisively",
+   "Freeze in the middle",
+   "Look away",
+   "Accelerate wildly"
+  ],
+  "why": "Hesitating in the path of traffic is the worst choice.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-034",
+  "areas": [
+   "m2-judgement-crossing"
+  ],
+  "q": "Turning right at a crossroads with traffic lights, what should you do?",
+  "a": [
+   "Move forward into the junction if safe, and turn when oncoming traffic allows",
+   "Wait behind the stop line on green",
+   "Turn in front of oncoming traffic",
+   "Wait for amber"
+  ],
+  "why": "Wait in the junction, but stay clear of crossings.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-035",
+  "areas": [
+   "m2-judgement-crossing"
+  ],
+  "q": "Turning across a bus lane or cycle lane, what should you check?",
+  "a": [
+   "That no bus, cyclist or other vehicle is using it",
+   "Nothing",
+   "Only the bus timetable",
+   "Only the signs"
+  ],
+  "why": "Lanes may carry fast-moving vehicles.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-036",
+  "areas": [
+   "m2-judgement-crossing"
+  ],
+  "q": "Judging gaps, what affects how much time you need?",
+  "a": [
+   "Your speed, the road surface and how fast the oncoming traffic is moving",
+   "Only the weather",
+   "Nothing",
+   "Only your gear"
+  ],
+  "why": "Consider all of these.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-037",
+  "areas": [
+   "m2-judgement-crossing"
+  ],
+  "q": "Why look at the road you're turning into before crossing traffic?",
+  "a": [
+   "So you don't get stuck across the oncoming lane",
+   "To see the road name",
+   "It isn't needed",
+   "To check for speed cameras"
+  ],
+  "why": "Your exit must be clear.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-038",
+  "areas": [
+   "m2-judgement-crossing"
+  ],
+  "q": "When turning right, why keep the bike upright until you go?",
+  "a": [
+   "So it doesn't wander into the path of oncoming traffic",
+   "To look smart",
+   "It isn't important",
+   "So the examiner can see you"
+  ],
+  "why": "Wait with the front wheel straight.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-039",
+  "areas": [
+   "m2-judgement-crossing"
+  ],
+  "q": "An oncoming vehicle is signalling left. Can you assume it will turn?",
+  "a": [
+   "No, wait until you're sure",
+   "Yes, always",
+   "Yes, if it's a bus",
+   "Only at night"
+  ],
+  "why": "Signals can be wrong.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-040",
+  "areas": [
+   "m2-positioning-normal",
+   "m2-positioning-lanes"
+  ],
+  "q": "What should your road position be based on?",
+  "a": [
+   "Safety, visibility and the road layout",
+   "Speed only",
+   "Habit",
+   "Where cars are"
+  ],
+  "why": "Choose a position that lets you see and be seen.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-041",
+  "areas": [
+   "m2-positioning-normal",
+   "m2-positioning-lanes"
+  ],
+  "q": "Why is lane discipline important?",
+  "a": [
+   "It helps others predict what you'll do",
+   "It's not important",
+   "It's faster",
+   "For the examiner only"
+  ],
+  "why": "Be clear and consistent.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-042",
+  "areas": [
+   "m2-positioning-normal",
+   "m2-positioning-lanes"
+  ],
+  "q": "Weaving between lanes without reason causes what?",
+  "a": [
+   "Confusion and risk to others",
+   "Better progress",
+   "Nothing",
+   "Better visibility"
+  ],
+  "why": "Keep to your lane.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-043",
+  "areas": [
+   "m2-positioning-normal",
+   "m2-positioning-lanes"
+  ],
+  "q": "What should you avoid when changing position?",
+  "a": [
+   "Moving without checking behind and signalling if needed",
+   "Checking mirrors",
+   "Signalling",
+   "Looking ahead"
+  ],
+  "why": "Use the routine.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-044",
+  "areas": [
+   "m2-positioning-normal"
+  ],
+  "q": "What's a normal riding position on a straight road?",
+  "a": [
+   "Usually around the centre of your lane, adjusting for hazards and surface",
+   "Next to the kerb",
+   "On the centre line",
+   "In the gutter"
+  ],
+  "why": "The centre of the lane is a good starting point.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-045",
+  "areas": [
+   "m2-positioning-normal"
+  ],
+  "q": "Why might you move towards the centre of the road?",
+  "a": [
+   "To see further and be seen, if safe",
+   "To block traffic",
+   "To ride faster",
+   "To annoy others"
+  ],
+  "why": "Positioning for view is a key skill.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-046",
+  "areas": [
+   "m2-positioning-normal"
+  ],
+  "q": "Why avoid riding too close to the kerb?",
+  "a": [
+   "Drains, debris, and less room to escape",
+   "It's fine",
+   "It's faster",
+   "It's the best position"
+  ],
+  "why": "Kerbside has more hazards.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-047",
+  "areas": [
+   "m2-positioning-normal"
+  ],
+  "q": "Why avoid riding too close to the centre line?",
+  "a": [
+   "Oncoming vehicles and their mirrors may be very close",
+   "It's illegal",
+   "It isn't a problem",
+   "It slows you down"
+  ],
+  "why": "Leave a safe margin.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-048",
+  "areas": [
+   "m2-positioning-normal"
+  ],
+  "q": "What do you need to adjust your position for?",
+  "a": [
+   "Hazards like parked cars, junctions, road surface and traffic",
+   "Nothing",
+   "Only speed cameras",
+   "Only other bikes"
+  ],
+  "why": "Position changes with the situation.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-049",
+  "areas": [
+   "m2-positioning-normal"
+  ],
+  "q": "On a road with a poor surface on one part of the lane, what do you do?",
+  "a": [
+   "Move to a better part of the lane when safe",
+   "Ride over it at speed",
+   "Stop",
+   "Ignore it"
+  ],
+  "why": "Choose the best surface.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-050",
+  "areas": [
+   "m2-positioning-normal"
+  ],
+  "q": "Riding in a bus lane, when is it allowed?",
+  "a": [
+   "Only when signs show motorcycles may use it, or during times it's not in operation",
+   "Always",
+   "Never",
+   "Only at night"
+  ],
+  "why": "Check the sign.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-051",
+  "areas": [
+   "m2-positioning-normal"
+  ],
+  "q": "How does riding position help visibility for others?",
+  "a": [
+   "Being in drivers' mirrors and line of sight makes you easier to see",
+   "It doesn't",
+   "Only lights matter",
+   "Hiding behind vehicles helps"
+  ],
+  "why": "Ride where you can be seen.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-052",
+  "areas": [
+   "m2-positioning-normal"
+  ],
+  "q": "Riding past a junction on your left, what position helps?",
+  "a": [
+   "Moving a little away from it, if safe, to give more space and a better view",
+   "Closer to it",
+   "On the kerb",
+   "It doesn't matter"
+  ],
+  "why": "Space gives time.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-053",
+  "areas": [
+   "m2-positioning-normal"
+  ],
+  "q": "Riding along with no hazards, constantly changing position is marked how?",
+  "a": [
+   "As poor positioning",
+   "As good awareness",
+   "Not marked",
+   "As progress"
+  ],
+  "why": "Keep a steady position unless there's a reason to move.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-054",
+  "areas": [
+   "m2-positioning-normal"
+  ],
+  "q": "Following a vehicle, where should you be in your lane?",
+  "a": [
+   "Where you can see past it and be seen in its mirrors",
+   "Directly behind it, in its blind spot",
+   "Very close behind it",
+   "In the gutter"
+  ],
+  "why": "Be visible and see ahead.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-055",
+  "areas": [
+   "m2-positioning-lanes"
+  ],
+  "q": "On a multi-lane road, which lane should you normally use?",
+  "a": [
+   "The left lane, unless overtaking or turning right",
+   "The right lane",
+   "The middle lane always",
+   "Any lane"
+  ],
+  "why": "Keep left unless overtaking.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-056",
+  "areas": [
+   "m2-positioning-lanes"
+  ],
+  "q": "Approaching a roundabout to turn right, which lane usually?",
+  "a": [
+   "The right-hand lane, unless markings say otherwise",
+   "The left lane",
+   "Any lane",
+   "The middle lane always"
+  ],
+  "why": "Follow road markings and signs.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-057",
+  "areas": [
+   "m2-positioning-lanes"
+  ],
+  "q": "At a roundabout going left, which lane?",
+  "a": [
+   "The left lane, signalling left",
+   "The right lane",
+   "Any lane",
+   "The middle"
+  ],
+  "why": "Signal left on approach.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-058",
+  "areas": [
+   "m2-positioning-lanes"
+  ],
+  "q": "Should you straddle two lanes?",
+  "a": [
+   "No, stay in one lane",
+   "Yes, it's safer for bikes",
+   "Only at night",
+   "Only on roundabouts"
+  ],
+  "why": "Straddling confuses others.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-059",
+  "areas": [
+   "m2-positioning-lanes"
+  ],
+  "q": "When should you get in the correct lane?",
+  "a": [
+   "Early, following signs and markings",
+   "At the last moment",
+   "After the junction",
+   "It doesn't matter"
+  ],
+  "why": "Last-minute lane changes are risky.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-060",
+  "areas": [
+   "m2-positioning-lanes"
+  ],
+  "q": "You're in the wrong lane at a junction. What do you do?",
+  "a": [
+   "Follow the lane you're in and find another route",
+   "Cut across lanes",
+   "Stop and wait",
+   "Reverse"
+  ],
+  "why": "Never cut across lanes at the last moment.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-061",
+  "areas": [
+   "m2-positioning-lanes"
+  ],
+  "q": "On a roundabout, what should you watch for?",
+  "a": [
+   "Vehicles crossing your path to leave, and those changing lanes",
+   "Nothing",
+   "Only pedestrians",
+   "Only signs"
+  ],
+  "why": "Roundabouts need constant observation.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-062",
+  "areas": [
+   "m2-positioning-lanes"
+  ],
+  "q": "Changing lanes, what checks do you need?",
+  "a": [
+   "Mirrors, a shoulder check and a signal if needed",
+   "None",
+   "Only a signal",
+   "Only the speedometer"
+  ],
+  "why": "Someone may be in your blind spot.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-063",
+  "areas": [
+   "m2-positioning-lanes"
+  ],
+  "q": "Lane markings with arrows tell you what?",
+  "a": [
+   "Which way each lane goes",
+   "The speed limit",
+   "Where to park",
+   "Nothing"
+  ],
+  "why": "Read them early.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-064",
+  "areas": [
+   "m2-positioning-lanes"
+  ],
+  "q": "In slow-moving queues, why should you stay in lane?",
+  "a": [
+   "Changing lanes often gains little and adds risk",
+   "It's illegal to change",
+   "It's faster",
+   "To avoid tolls"
+  ],
+  "why": "Be patient.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-065",
+  "areas": [
+   "m2-positioning-lanes"
+  ],
+  "q": "When leaving a roundabout, what should you be careful of?",
+  "a": [
+   "Cyclists and pedestrians on the exit, and traffic on your left",
+   "Nothing",
+   "Only the speed limit",
+   "Only the signs"
+  ],
+  "why": "Look carefully as you exit.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-066",
+  "areas": [
+   "m2-pedestrian-crossings"
+  ],
+  "q": "At a zebra crossing, what should you do?",
+  "a": [
+   "Be ready to stop, and give way to pedestrians waiting to cross or crossing",
+   "Speed up",
+   "Sound your horn",
+   "Only stop if they're halfway across"
+  ],
+  "why": "Zebra crossings give pedestrians priority.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-067",
+  "areas": [
+   "m2-pedestrian-crossings"
+  ],
+  "q": "What does a flashing amber light at a pelican crossing mean?",
+  "a": [
+   "Give way to pedestrians on the crossing, then go if it's clear",
+   "Stop always",
+   "Speed up",
+   "Go regardless"
+  ],
+  "why": "Flashing amber means pedestrians still crossing have priority.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-068",
+  "areas": [
+   "m2-pedestrian-crossings"
+  ],
+  "q": "What is a toucan crossing?",
+  "a": [
+   "A crossing for pedestrians and cyclists",
+   "A crossing for horses",
+   "A crossing for buses",
+   "A zebra crossing"
+  ],
+  "why": "Two can cross.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-069",
+  "areas": [
+   "m2-pedestrian-crossings"
+  ],
+  "q": "What is a puffin crossing?",
+  "a": [
+   "A light-controlled crossing that detects pedestrians, without a flashing amber phase",
+   "A crossing for horses",
+   "A zebra crossing",
+   "A cycle path"
+  ],
+  "why": "The lights stay red while people are crossing.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-070",
+  "areas": [
+   "m2-pedestrian-crossings"
+  ],
+  "q": "What is a pegasus (equestrian) crossing?",
+  "a": [
+   "A crossing for horse riders, with higher controls",
+   "A pedestrian zebra",
+   "A cycle crossing",
+   "A bus lane"
+  ],
+  "why": "Watch for horses.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-071",
+  "areas": [
+   "m2-pedestrian-crossings"
+  ],
+  "q": "Approaching a crossing, what should you look for?",
+  "a": [
+   "Pedestrians waiting or about to step out",
+   "Nothing",
+   "Only the lights",
+   "Only parked cars"
+  ],
+  "why": "Watch the kerb.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-072",
+  "areas": [
+   "m2-pedestrian-crossings"
+  ],
+  "q": "Can you overtake on the approach to a crossing?",
+  "a": [
+   "No, not within the zig-zag lines",
+   "Yes, if clear",
+   "Only bikes may",
+   "Only at night"
+  ],
+  "why": "Zig-zags mean no overtaking.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-073",
+  "areas": [
+   "m2-pedestrian-crossings"
+  ],
+  "q": "Waiting at a crossing, should you wave pedestrians across?",
+  "a": [
+   "No, let them decide when to cross",
+   "Yes, always",
+   "Only children",
+   "Only with a horn"
+  ],
+  "why": "They may walk into danger.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-074",
+  "areas": [
+   "m2-pedestrian-crossings"
+  ],
+  "q": "A crossing with a central island: how do you treat each half?",
+  "a": [
+   "As two separate crossings if the island separates them",
+   "As one crossing always",
+   "Ignore the second half",
+   "As a roundabout"
+  ],
+  "why": "Follow the markings.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-075",
+  "areas": [
+   "m2-pedestrian-crossings"
+  ],
+  "q": "Approaching a crossing in queuing traffic, what should you avoid?",
+  "a": [
+   "Stopping on the crossing",
+   "Stopping before it",
+   "Leaving a gap",
+   "Watching pedestrians"
+  ],
+  "why": "Keep crossings clear.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-076",
+  "areas": [
+   "m2-pedestrian-crossings"
+  ],
+  "q": "Why ride slower near crossings?",
+  "a": [
+   "Pedestrians may step out, and you need time to stop",
+   "To admire the view",
+   "It's not necessary",
+   "To save fuel"
+  ],
+  "why": "Speed must allow you to stop.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-077",
+  "areas": [
+   "m2-pedestrian-crossings"
+  ],
+  "q": "At a light-controlled crossing, red means what?",
+  "a": [
+   "Stop",
+   "Give way",
+   "Go if clear",
+   "Slow down"
+  ],
+  "why": "You must stop at red.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-078",
+  "areas": [
+   "m2-pedestrian-crossings"
+  ],
+  "q": "A pedestrian is crossing slowly when the lights turn green. What do you do?",
+  "a": [
+   "Wait for them to finish crossing",
+   "Go round them",
+   "Sound your horn",
+   "Rev the engine"
+  ],
+  "why": "Give them time.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-079",
+  "areas": [
+   "m2-pedestrian-crossings"
+  ],
+  "q": "Who might take longer to cross?",
+  "a": [
+   "Older people, children and those with disabilities",
+   "Nobody",
+   "Only cyclists",
+   "Only joggers"
+  ],
+  "why": "Be patient.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-080",
+  "areas": [
+   "m2-pedestrian-crossings"
+  ],
+  "q": "What does a pedestrian with a white stick with a red band mean?",
+  "a": [
+   "They may be deaf and blind",
+   "They're a cyclist",
+   "They're in a hurry",
+   "Nothing"
+  ],
+  "why": "Take extra care.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-081",
+  "areas": [
+   "m2-normal-stop"
+  ],
+  "q": "Where should you stop on the test when asked to pull up?",
+  "a": [
+   "In a safe, legal and convenient place",
+   "Anywhere",
+   "On zig-zag lines",
+   "Opposite a junction"
+  ],
+  "why": "Choose carefully.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-082",
+  "areas": [
+   "m2-normal-stop"
+  ],
+  "q": "Where should you not stop?",
+  "a": [
+   "Opposite or close to a junction, on a bend or brow, or on zig-zags",
+   "In a lay-by",
+   "In a safe place",
+   "On a straight road"
+  ],
+  "why": "These places put you or others at risk.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-083",
+  "areas": [
+   "m2-normal-stop"
+  ],
+  "q": "Before stopping, what should you do?",
+  "a": [
+   "Check mirrors, signal if needed, and slow smoothly",
+   "Brake hard",
+   "Stop without checking",
+   "Sound your horn"
+  ],
+  "why": "Use the routine.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-084",
+  "areas": [
+   "m2-normal-stop"
+  ],
+  "q": "Should you stop in front of a driveway?",
+  "a": [
+   "No, don't block access",
+   "Yes, if quick",
+   "Always",
+   "Only at night"
+  ],
+  "why": "Keep access clear.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-085",
+  "areas": [
+   "m2-normal-stop"
+  ],
+  "q": "When should you stop near a bus stop?",
+  "a": [
+   "Never in the bus stop area",
+   "Always",
+   "Only if empty",
+   "Only at night"
+  ],
+  "why": "Keep bus stops clear.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-086",
+  "areas": [
+   "m2-normal-stop"
+  ],
+  "q": "Stopping on double yellow lines is generally what?",
+  "a": [
+   "Not allowed for parking",
+   "Allowed for an hour",
+   "Allowed for bikes",
+   "Allowed at night"
+  ],
+  "why": "Restrictions apply.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-087",
+  "areas": [
+   "m2-normal-stop"
+  ],
+  "q": "How close to the kerb should you stop?",
+  "a": [
+   "Close and parallel to it, without hitting it",
+   "In the middle of the road",
+   "Across the kerb",
+   "At an angle"
+  ],
+  "why": "Tidy and safe.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-088",
+  "areas": [
+   "m2-normal-stop"
+  ],
+  "q": "Why avoid stopping next to a parked car on the other side of the road?",
+  "a": [
+   "It narrows the road for others",
+   "It doesn't matter",
+   "It's faster",
+   "It's safer"
+  ],
+  "why": "Leave room.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-089",
+  "areas": [
+   "m2-normal-stop"
+  ],
+  "q": "Asked to pull up, you see a better place just ahead. What should you do?",
+  "a": [
+   "Pick the safe place ahead, if it's reasonably close",
+   "Stop at the worst spot",
+   "Stop in the road",
+   "Ignore the instruction"
+  ],
+  "why": "Use your judgement.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-090",
+  "areas": [
+   "m2-normal-stop"
+  ],
+  "q": "Stopping on a hill, what should you do?",
+  "a": [
+   "Hold the bike with the brakes, and leave it in gear if parking",
+   "Leave it in neutral without brakes",
+   "Turn the engine off and let it roll",
+   "Stop at an angle"
+  ],
+  "why": "Prevent rolling.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-091",
+  "areas": [
+   "m2-normal-stop"
+  ],
+  "q": "After stopping, what should you do before moving off?",
+  "a": [
+   "Observe all round, including blind spots",
+   "Move off straight away",
+   "Sound your horn",
+   "Signal and go"
+  ],
+  "why": "Move off safely.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-092",
+  "areas": [
+   "m2-normal-stop"
+  ],
+  "q": "Stopping on a road with no kerb, what should you do?",
+  "a": [
+   "Pull in as far as is safe, clear of traffic",
+   "Stop in the middle",
+   "Stop at an angle",
+   "Stop on the verge if soft"
+  ],
+  "why": "Stay visible and safe.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-093",
+  "areas": [
+   "m2-normal-stop"
+  ],
+  "q": "Why use the rear brake to hold the bike once stopped?",
+  "a": [
+   "To keep it still and show a brake light",
+   "To stall the engine",
+   "It isn't useful",
+   "To save fuel"
+  ],
+  "why": "Visibility and control.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-094",
+  "areas": [
+   "m2-normal-stop"
+  ],
+  "q": "Stopping near a junction, how far away is generally recommended?",
+  "a": [
+   "At least 10 metres",
+   "1 metre",
+   "None",
+   "100 metres"
+  ],
+  "why": "The Highway Code advises against stopping within 10 metres of a junction.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-095",
+  "areas": [
+   "m2-normal-stop"
+  ],
+  "q": "When asked to stop, why not brake suddenly?",
+  "a": [
+   "Traffic behind may not expect it",
+   "It's faster",
+   "It's fine",
+   "It's required"
+  ],
+  "why": "Smooth and planned.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2r-096",
+  "areas": [
+   "m2-awareness-planning"
+  ],
+  "q": "What does \"awareness and planning\" mean?",
+  "a": [
+   "Looking well ahead and anticipating what others might do",
+   "Planning the route only",
+   "Reading maps",
+   "Knowing the speed limits"
+  ],
+  "why": "Anticipation is key.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-097",
+  "areas": [
+   "m2-awareness-planning"
+  ],
+  "q": "How far ahead should you look?",
+  "a": [
+   "As far as you can, and close up too",
+   "Only the vehicle in front",
+   "Only your front wheel",
+   "Only your mirrors"
+  ],
+  "why": "Scan near and far.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-098",
+  "areas": [
+   "m2-awareness-planning"
+  ],
+  "q": "Why plan for vulnerable road users?",
+  "a": [
+   "They can behave unpredictably and are easily hurt",
+   "They're always predictable",
+   "They don't matter",
+   "They're faster"
+  ],
+  "why": "Pedestrians, cyclists and horse riders need extra care.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-099",
+  "areas": [
+   "m2-awareness-planning"
+  ],
+  "q": "What's a sign that a child may run out?",
+  "a": [
+   "A ball rolling into the road",
+   "A parked bus",
+   "A green light",
+   "A road sign"
+  ],
+  "why": "Expect the child to follow.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-100",
+  "areas": [
+   "m2-awareness-planning"
+  ],
+  "q": "Riding past an ice cream van, what should you expect?",
+  "a": [
+   "Children crossing near it",
+   "Nothing",
+   "The van moving fast",
+   "Traffic lights"
+  ],
+  "why": "Anticipate pedestrians.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-101",
+  "areas": [
+   "m2-awareness-planning"
+  ],
+  "q": "Approaching a parked bus, what might happen?",
+  "a": [
+   "It may pull out, or pedestrians may cross in front",
+   "Nothing",
+   "It will reverse",
+   "It will stay parked forever"
+  ],
+  "why": "Plan for both.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-102",
+  "areas": [
+   "m2-awareness-planning"
+  ],
+  "q": "What is a \"commentary\" ride?",
+  "a": [
+   "Speaking aloud what you see and plan, to improve your awareness",
+   "Talking to the examiner",
+   "Singing while riding",
+   "Using a radio"
+  ],
+  "why": "It sharpens hazard spotting.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-103",
+  "areas": [
+   "m2-awareness-planning"
+  ],
+  "q": "When should you plan your response to a hazard?",
+  "a": [
+   "As soon as you see it",
+   "When you reach it",
+   "After passing it",
+   "Never"
+  ],
+  "why": "Early planning means smooth responses.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-104",
+  "areas": [
+   "m2-awareness-planning"
+  ],
+  "q": "A driver ahead is looking for a parking space. What might they do?",
+  "a": [
+   "Stop or turn suddenly",
+   "Speed up",
+   "Nothing",
+   "Flash their lights"
+  ],
+  "why": "Be ready.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-105",
+  "areas": [
+   "m2-awareness-planning"
+  ],
+  "q": "In heavy rain, what might other drivers struggle with?",
+  "a": [
+   "Seeing you",
+   "Nothing",
+   "Hearing you",
+   "Braking more quickly"
+  ],
+  "why": "Assume you're harder to see.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-106",
+  "areas": [
+   "m2-awareness-planning"
+  ],
+  "q": "What does \"the limit point\" help you with?",
+  "a": [
+   "Judging how far you can see to be clear, especially at bends",
+   "Speed cameras",
+   "Fuel use",
+   "Gear selection"
+  ],
+  "why": "It guides your speed.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-107",
+  "areas": [
+   "m2-awareness-planning"
+  ],
+  "q": "Why look in the mirrors of vehicles ahead?",
+  "a": [
+   "To see if the driver has seen you",
+   "To check your helmet",
+   "To admire the view",
+   "It's not useful"
+  ],
+  "why": "If you can't see their eyes, they can't see you.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-108",
+  "areas": [
+   "m2-awareness-planning"
+  ],
+  "q": "Planning to change lanes, what should you check first?",
+  "a": [
+   "What's behind and beside you",
+   "Only ahead",
+   "Only the speedometer",
+   "Nothing"
+  ],
+  "why": "Know your surroundings.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-109",
+  "areas": [
+   "m2-awareness-planning"
+  ],
+  "q": "Riding near horses, what should you avoid?",
+  "a": [
+   "Revving the engine and passing close or fast",
+   "Slowing down",
+   "Giving room",
+   "Being patient"
+  ],
+  "why": "Horses can be startled.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-110",
+  "areas": [
+   "m2-awareness-planning"
+  ],
+  "q": "Why should you leave yourself an escape route?",
+  "a": [
+   "So you have somewhere to go if something goes wrong",
+   "To ride faster",
+   "To impress others",
+   "It's not needed"
+  ],
+  "why": "Space is safety.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-111",
+  "areas": [
+   "m2-bends"
+  ],
+  "q": "When should you set your speed for a bend?",
+  "a": [
+   "Before you enter it",
+   "In the middle",
+   "After it",
+   "It doesn't matter"
+  ],
+  "why": "Slow in, smooth out.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-112",
+  "areas": [
+   "m2-bends"
+  ],
+  "q": "Through a bend, what throttle helps?",
+  "a": [
+   "Steady or slightly increasing",
+   "Shut off",
+   "Open and closed",
+   "Wide open"
+  ],
+  "why": "Keep the bike settled.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-113",
+  "areas": [
+   "m2-bends"
+  ],
+  "q": "For a left-hand bend, where might you position for a better view?",
+  "a": [
+   "Towards the centre of the road, if safe",
+   "Close to the left kerb",
+   "In the oncoming lane",
+   "It doesn't matter"
+  ],
+  "why": "Positioning helps you see round the bend.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-114",
+  "areas": [
+   "m2-bends"
+  ],
+  "q": "For a right-hand bend, where might you position for a better view?",
+  "a": [
+   "Towards the left, if safe",
+   "On the centre line",
+   "In the oncoming lane",
+   "It doesn't matter"
+  ],
+  "why": "Away from oncoming traffic, with a better view.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-115",
+  "areas": [
+   "m2-bends"
+  ],
+  "q": "What's the \"limit point\" of a bend?",
+  "a": [
+   "The furthest point you can see along the road",
+   "The end of the bend",
+   "The speed limit",
+   "The apex"
+  ],
+  "why": "If it moves away, the bend opens; if it gets closer, it tightens.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-116",
+  "areas": [
+   "m2-bends"
+  ],
+  "q": "If the limit point comes towards you, what does it mean?",
+  "a": [
+   "The bend is tightening: slow down",
+   "The bend is opening",
+   "Speed up",
+   "Nothing"
+  ],
+  "why": "Adjust your speed.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-117",
+  "areas": [
+   "m2-bends"
+  ],
+  "q": "What should you never do in a bend?",
+  "a": [
+   "Cross the centre line into oncoming traffic",
+   "Look ahead",
+   "Keep a steady throttle",
+   "Hold your position"
+  ],
+  "why": "Stay on your side.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-118",
+  "areas": [
+   "m2-bends"
+  ],
+  "q": "Why is braking in a bend risky?",
+  "a": [
+   "It reduces grip available for cornering",
+   "It isn't",
+   "It makes the bike lean more safely",
+   "It makes you faster"
+  ],
+  "why": "Brake before the bend.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-119",
+  "areas": [
+   "m2-bends"
+  ],
+  "q": "What hazards might be hidden on a bend?",
+  "a": [
+   "Parked cars, pedestrians, slow vehicles or debris",
+   "Nothing",
+   "Only signs",
+   "Only speed cameras"
+  ],
+  "why": "Expect the unexpected.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-120",
+  "areas": [
+   "m2-bends"
+  ],
+  "q": "When should you change gear for a bend?",
+  "a": [
+   "Before it, with your speed",
+   "In the middle",
+   "After it",
+   "Never"
+  ],
+  "why": "Choose the right gear first.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-121",
+  "areas": [
+   "m2-bends"
+  ],
+  "q": "How does looking through the bend help?",
+  "a": [
+   "It helps you plan your line and spot hazards",
+   "It doesn't",
+   "It confuses you",
+   "It slows you down"
+  ],
+  "why": "Look where you want to go.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-122",
+  "areas": [
+   "m2-bends"
+  ],
+  "q": "Riding a bend in the wet, what should you do?",
+  "a": [
+   "Slow down more and avoid painted lines and drain covers",
+   "Speed up",
+   "Lean more",
+   "Brake hard in the bend"
+  ],
+  "why": "Grip is reduced.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-123",
+  "areas": [
+   "m2-bends"
+  ],
+  "q": "Riding a series of bends, what helps?",
+  "a": [
+   "Planning each one and keeping a steady rhythm",
+   "Riding as fast as possible",
+   "Braking hard in each",
+   "Looking at the road edge"
+  ],
+  "why": "Smooth and planned.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-124",
+  "areas": [
+   "m2-bends"
+  ],
+  "q": "Why might you choose not to position for a view on a bend?",
+  "a": [
+   "If it would put you near oncoming traffic or hazards",
+   "Never",
+   "Always position",
+   "Only at night"
+  ],
+  "why": "Safety comes before view.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "m2r-125",
+  "areas": [
+   "m2-bends"
+  ],
+  "q": "A warning sign shows a sharp bend ahead. What do you do?",
+  "a": [
+   "Slow down in good time",
+   "Speed up",
+   "Ignore it",
+   "Sound the horn"
+  ],
+  "why": "Respond to the warning.",
+  "src": "National riding standard"
+ }
+]

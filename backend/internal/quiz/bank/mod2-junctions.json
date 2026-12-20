@@ -1,0 +1,791 @@
+[
+ {
+  "id": "m2j-001",
+  "areas": [
+   "m2-junctions-approach",
+   "m2-junctions-observation",
+   "m2-junctions-right",
+   "m2-junctions-left",
+   "m2-junctions-corners"
+  ],
+  "q": "What routine should you use approaching a junction?",
+  "a": [
+   "Observation, signal, manoeuvre: position, speed, look",
+   "Speed, signal, look",
+   "Look, speed, brake",
+   "Signal, then look"
+  ],
+  "why": "Observe, signal if needed, then position, adjust speed and look.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-002",
+  "areas": [
+   "m2-junctions-approach",
+   "m2-junctions-observation",
+   "m2-junctions-right",
+   "m2-junctions-left",
+   "m2-junctions-corners"
+  ],
+  "q": "Why are motorcyclists at extra risk at junctions?",
+  "a": [
+   "Drivers often fail to see them",
+   "Bikes have no brakes",
+   "Bikes can't turn tightly",
+   "It's a myth"
+  ],
+  "why": "Many collisions happen when a driver pulls out in front of a bike.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-003",
+  "areas": [
+   "m2-junctions-approach",
+   "m2-junctions-observation",
+   "m2-junctions-right",
+   "m2-junctions-left",
+   "m2-junctions-corners"
+  ],
+  "q": "At a junction with limited view, how should you emerge?",
+  "a": [
+   "Slowly, edging forward until you can see properly",
+   "Quickly, to clear it fast",
+   "Without looking",
+   "Behind another vehicle without checking"
+  ],
+  "why": "Creep and peep.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-004",
+  "areas": [
+   "m2-junctions-approach",
+   "m2-junctions-observation",
+   "m2-junctions-right",
+   "m2-junctions-left",
+   "m2-junctions-corners"
+  ],
+  "q": "At a give way line, who has priority?",
+  "a": [
+   "Traffic on the major road",
+   "You",
+   "Whoever is faster",
+   "Whoever signals first"
+  ],
+  "why": "Give way to traffic on the road you're joining.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-005",
+  "areas": [
+   "m2-junctions-approach",
+   "m2-junctions-observation",
+   "m2-junctions-right",
+   "m2-junctions-left",
+   "m2-junctions-corners"
+  ],
+  "q": "Approaching junctions, what should you look out for besides vehicles?",
+  "a": [
+   "Pedestrians, cyclists and motorcyclists",
+   "Road signs only",
+   "Nothing",
+   "Parked cars only"
+  ],
+  "why": "Look for all road users.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-006",
+  "areas": [
+   "m2-junctions-approach",
+   "m2-junctions-observation",
+   "m2-junctions-right",
+   "m2-junctions-left",
+   "m2-junctions-corners"
+  ],
+  "q": "Pedestrians are crossing the road you're turning into. What should you do?",
+  "a": [
+   "Give way to them",
+   "Sound your horn",
+   "Ride round them",
+   "Go first"
+  ],
+  "why": "Pedestrians crossing a side road have priority.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-007",
+  "areas": [
+   "m2-junctions-approach"
+  ],
+  "q": "Approaching a junction too fast can lead to what?",
+  "a": [
+   "Not having time to look properly or stop if needed",
+   "Better progress",
+   "Nothing",
+   "Better observation"
+  ],
+  "why": "Approach at a speed that lets you take in the junction.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2j-008",
+  "areas": [
+   "m2-junctions-approach"
+  ],
+  "q": "Approaching too slowly can lead to what?",
+  "a": [
+   "Holding up traffic and hesitating",
+   "Better safety in all cases",
+   "Nothing",
+   "Shorter stops"
+  ],
+  "why": "Approach speed should be just right.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2j-009",
+  "areas": [
+   "m2-junctions-approach"
+  ],
+  "q": "When should you slow down for a junction?",
+  "a": [
+   "In good time, smoothly, after checking mirrors",
+   "At the last moment",
+   "Before checking mirrors",
+   "After entering the junction"
+  ],
+  "why": "Gradual slowing is safer and gives time to look.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2j-010",
+  "areas": [
+   "m2-junctions-approach"
+  ],
+  "q": "What gear should you be in as you reach a junction?",
+  "a": [
+   "One that suits your speed, so you can stop or go",
+   "Top gear",
+   "Neutral",
+   "Whatever gear you were in"
+  ],
+  "why": "The right gear gives you options.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2j-011",
+  "areas": [
+   "m2-junctions-approach"
+  ],
+  "q": "Approaching a closed junction where you can't see much, what speed?",
+  "a": [
+   "Slow enough to stop if needed",
+   "The same as an open junction",
+   "Fast to get round",
+   "Walking pace whatever"
+  ],
+  "why": "Less view, less speed.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2j-012",
+  "areas": [
+   "m2-junctions-approach"
+  ],
+  "q": "Why brake in a straight line before turning?",
+  "a": [
+   "The bike is upright, so braking is stable",
+   "It isn't important",
+   "To lock the wheels",
+   "To make the turn faster"
+  ],
+  "why": "Brake first, then turn.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2j-013",
+  "areas": [
+   "m2-junctions-approach"
+  ],
+  "q": "Arriving at a junction too fast and braking hard is marked as what?",
+  "a": [
+   "Approach speed fault",
+   "Good progress",
+   "Nothing",
+   "Observation fault only"
+  ],
+  "why": "Poor approach speed is a common fault.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2j-014",
+  "areas": [
+   "m2-junctions-approach"
+  ],
+  "q": "Approaching a junction behind a large vehicle, what should you do?",
+  "a": [
+   "Hang back so you can see and be seen",
+   "Close up behind it",
+   "Overtake it at the junction",
+   "Ride beside it"
+  ],
+  "why": "Big vehicles hide hazards.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2j-015",
+  "areas": [
+   "m2-junctions-approach"
+  ],
+  "q": "Approaching a junction on a wet road, what changes?",
+  "a": [
+   "Start slowing earlier, braking more gently",
+   "Nothing",
+   "Brake later",
+   "Speed up"
+  ],
+  "why": "Less grip needs more time.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2j-016",
+  "areas": [
+   "m2-junctions-observation"
+  ],
+  "q": "At a junction, which way should you look?",
+  "a": [
+   "All ways, repeatedly, until you're sure it's safe",
+   "Right only",
+   "Left only",
+   "Straight ahead"
+  ],
+  "why": "Look in every direction traffic could come from.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-017",
+  "areas": [
+   "m2-junctions-observation"
+  ],
+  "q": "Why look again just before pulling out?",
+  "a": [
+   "Traffic can arrive quickly, and your first look may be out of date",
+   "To check your mirrors",
+   "It isn't necessary",
+   "To wave at drivers"
+  ],
+  "why": "Look again before you commit.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-018",
+  "areas": [
+   "m2-junctions-observation"
+  ],
+  "q": "What can hide an approaching motorcycle at a junction?",
+  "a": [
+   "A pillar of the car, a parked van or road furniture",
+   "Nothing",
+   "Only fog",
+   "Only darkness"
+  ],
+  "why": "Move your head to see round obstructions.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-019",
+  "areas": [
+   "m2-junctions-observation"
+  ],
+  "q": "When emerging, what should you look for on the major road?",
+  "a": [
+   "Gaps big enough to join safely, and vehicles turning in",
+   "Only cars from the right",
+   "Only lorries",
+   "Nothing"
+  ],
+  "why": "Judge both directions.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-020",
+  "areas": [
+   "m2-junctions-observation"
+  ],
+  "q": "At a T-junction with parked cars blocking your view, what do you do?",
+  "a": [
+   "Edge forward slowly until you can see, ready to stop",
+   "Pull out quickly",
+   "Sound your horn and go",
+   "Close your eyes"
+  ],
+  "why": "Edge out.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-021",
+  "areas": [
+   "m2-junctions-observation"
+  ],
+  "q": "What does \"ineffective observation\" at a junction mean?",
+  "a": [
+   "Looking but not seeing, or not acting on what you see",
+   "Looking too much",
+   "Not signalling",
+   "Using the wrong gear"
+  ],
+  "why": "Looking and then pulling out anyway is ineffective.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-022",
+  "areas": [
+   "m2-junctions-observation"
+  ],
+  "q": "At a crossroads with no markings, who has priority?",
+  "a": [
+   "No one: proceed with great care",
+   "You",
+   "Traffic from the right",
+   "Larger vehicles"
+  ],
+  "why": "Unmarked crossroads need extra care.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-023",
+  "areas": [
+   "m2-junctions-observation"
+  ],
+  "q": "Why look for cyclists before turning left?",
+  "a": [
+   "They may be riding up on your inside",
+   "They're never there",
+   "They always give way",
+   "To wave at them"
+  ],
+  "why": "Check your left side too.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-024",
+  "areas": [
+   "m2-junctions-observation"
+  ],
+  "q": "Turning into a side road, what should you look for?",
+  "a": [
+   "Pedestrians crossing, and vehicles waiting to come out",
+   "Nothing",
+   "Only signs",
+   "Only speed cameras"
+  ],
+  "why": "Look into the road you're turning into.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-025",
+  "areas": [
+   "m2-junctions-right"
+  ],
+  "q": "Turning right from a major road into a minor road, where should you position?",
+  "a": [
+   "Just left of the centre of the road",
+   "Close to the left kerb",
+   "In the oncoming lane",
+   "In the middle of your lane only"
+  ],
+  "why": "This lets traffic pass on your left.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-026",
+  "areas": [
+   "m2-junctions-right"
+  ],
+  "q": "Waiting to turn right, what should you do about oncoming traffic?",
+  "a": [
+   "Wait for a safe gap",
+   "Go in front of it",
+   "Flash your lights",
+   "Wave it to stop"
+  ],
+  "why": "Oncoming traffic has priority.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-027",
+  "areas": [
+   "m2-junctions-right"
+  ],
+  "q": "While waiting to turn right, why keep your front wheel pointing straight?",
+  "a": [
+   "If you're hit from behind you won't be pushed into oncoming traffic",
+   "It looks neater",
+   "It's the law",
+   "To turn faster"
+  ],
+  "why": "Only turn the bars when you go.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-028",
+  "areas": [
+   "m2-junctions-right"
+  ],
+  "q": "What's the \"lifesaver\" for turning right?",
+  "a": [
+   "A last look over your right shoulder before turning",
+   "A look left",
+   "Checking your speedometer",
+   "Sounding the horn"
+  ],
+  "why": "Someone may be overtaking you.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-029",
+  "areas": [
+   "m2-junctions-right"
+  ],
+  "q": "Turning right, what should you watch for coming the other way?",
+  "a": [
+   "Motorcycles and cyclists hidden behind larger vehicles",
+   "Only lorries",
+   "Nothing",
+   "Parked cars"
+  ],
+  "why": "Smaller vehicles can be hidden.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-030",
+  "areas": [
+   "m2-junctions-right"
+  ],
+  "q": "Turning right from a minor road onto a major road, what must you check?",
+  "a": [
+   "Traffic from both directions, waiting for a gap that's safe both ways",
+   "Only traffic from the right",
+   "Only traffic from the left",
+   "Nothing if signs say \"give way\""
+  ],
+  "why": "You'll cross one stream and join another.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-031",
+  "areas": [
+   "m2-junctions-right"
+  ],
+  "q": "Turning right, cutting the corner causes what?",
+  "a": [
+   "You cross the path of traffic waiting in the side road",
+   "Nothing",
+   "A faster turn safely",
+   "Good positioning"
+  ],
+  "why": "Turn into the left side of the new road.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-032",
+  "areas": [
+   "m2-junctions-right"
+  ],
+  "q": "Two vehicles facing each other both turning right. What's generally safest?",
+  "a": [
+   "Pass offside to offside, if road layout allows",
+   "Pass nearside to nearside always",
+   "Race to go first",
+   "Both wait forever"
+  ],
+  "why": "Offside to offside gives a better view, but follow markings.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-033",
+  "areas": [
+   "m2-junctions-right"
+  ],
+  "q": "Turning right at traffic lights, what might you do?",
+  "a": [
+   "Wait in the junction for a gap, staying clear of the pedestrian crossing",
+   "Go before the lights change",
+   "Turn when oncoming traffic is still coming",
+   "Wait behind the stop line on green"
+  ],
+  "why": "Be ready, but only go when it's clear.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-034",
+  "areas": [
+   "m2-junctions-left"
+  ],
+  "q": "Turning left, where should you position?",
+  "a": [
+   "Towards the left, without being too close to the kerb",
+   "In the centre of the road",
+   "On the right of your lane",
+   "On the pavement"
+  ],
+  "why": "Keep left, but not so close you have to swerve.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-035",
+  "areas": [
+   "m2-junctions-left"
+  ],
+  "q": "Before turning left, what should you check?",
+  "a": [
+   "Mirrors, and over your left shoulder for cyclists or motorcyclists on your left",
+   "Nothing",
+   "Only right",
+   "Only ahead"
+  ],
+  "why": "Something may be on your inside.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-036",
+  "areas": [
+   "m2-junctions-left"
+  ],
+  "q": "Turning left, what should you avoid doing?",
+  "a": [
+   "Swinging out to the right first",
+   "Signalling left",
+   "Slowing down",
+   "Checking mirrors"
+  ],
+  "why": "Swinging out confuses others.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-037",
+  "areas": [
+   "m2-junctions-left"
+  ],
+  "q": "Turning left into a road with pedestrians crossing, what do you do?",
+  "a": [
+   "Give way to them",
+   "Go first",
+   "Sound your horn",
+   "Weave round them"
+  ],
+  "why": "They have priority.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-038",
+  "areas": [
+   "m2-junctions-left"
+  ],
+  "q": "When is the lifesaver important for a left turn?",
+  "a": [
+   "When a cyclist or motorcyclist could be on your left",
+   "Never",
+   "Only at night",
+   "Only on motorways"
+  ],
+  "why": "Look left before turning.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-039",
+  "areas": [
+   "m2-junctions-left"
+  ],
+  "q": "Turning left into a narrow road, what should you watch for?",
+  "a": [
+   "Vehicles coming out of it, possibly over the centre",
+   "Nothing",
+   "Speed cameras only",
+   "The kerb only"
+  ],
+  "why": "Narrow roads may have vehicles on your side.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-040",
+  "areas": [
+   "m2-junctions-left"
+  ],
+  "q": "Leaving your indicator on after a left turn suggests what?",
+  "a": [
+   "That you're turning again",
+   "Nothing",
+   "You're stopping",
+   "You're speeding up"
+  ],
+  "why": "Cancel it.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-041",
+  "areas": [
+   "m2-junctions-left"
+  ],
+  "q": "Should you overtake a cyclist just before turning left?",
+  "a": [
+   "No: you could cut them up as you turn",
+   "Yes, always",
+   "Only if they're slow",
+   "Only at night"
+  ],
+  "why": "Hold back and turn behind them.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-042",
+  "areas": [
+   "m2-junctions-left"
+  ],
+  "q": "Speed for a left turn should be what?",
+  "a": [
+   "Low enough to turn smoothly and stay in your lane",
+   "As fast as possible",
+   "The same as on the straight",
+   "Walking pace always"
+  ],
+  "why": "Too fast and you'll run wide.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2j-043",
+  "areas": [
+   "m2-junctions-corners"
+  ],
+  "q": "What is \"cutting a corner\"?",
+  "a": [
+   "Turning so early that you cross onto the wrong side of the road",
+   "Turning too late",
+   "Turning at the right point",
+   "Turning left"
+  ],
+  "why": "It puts you in the path of others.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2j-044",
+  "areas": [
+   "m2-junctions-corners"
+  ],
+  "q": "When turning right, cutting the corner risks what?",
+  "a": [
+   "Hitting vehicles waiting to come out of the side road",
+   "Nothing",
+   "Going too slowly",
+   "A stall"
+  ],
+  "why": "Go past the centre point of the side road before turning.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2j-045",
+  "areas": [
+   "m2-junctions-corners"
+  ],
+  "q": "When turning left, running wide risks what?",
+  "a": [
+   "Ending up on the wrong side of the new road",
+   "Cutting the corner",
+   "Nothing",
+   "A slower turn"
+  ],
+  "why": "Stay on your side.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2j-046",
+  "areas": [
+   "m2-junctions-corners"
+  ],
+  "q": "How do you avoid cutting a right turn?",
+  "a": [
+   "Turn when your front wheel reaches about the centre line of the side road",
+   "Turn early",
+   "Turn after passing the road",
+   "Turn from the left kerb"
+  ],
+  "why": "Wait until you reach the turning point.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2j-047",
+  "areas": [
+   "m2-junctions-corners"
+  ],
+  "q": "What causes many cut corners?",
+  "a": [
+   "Approaching too fast or looking at the wrong place",
+   "Looking where you want to go",
+   "Riding slowly",
+   "Signalling"
+  ],
+  "why": "Speed and looking short cause poor lines.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2j-048",
+  "areas": [
+   "m2-junctions-corners"
+  ],
+  "q": "How does looking through the turn help?",
+  "a": [
+   "It helps you hold the correct line",
+   "It doesn't",
+   "It makes you go faster",
+   "It confuses traffic"
+  ],
+  "why": "Look into the road you're entering.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2j-049",
+  "areas": [
+   "m2-junctions-corners"
+  ],
+  "q": "Turning into a side road where a vehicle is waiting at the line, why is cutting the corner dangerous?",
+  "a": [
+   "You'll pass right in front of, or into, that vehicle",
+   "It isn't",
+   "It gets you there faster",
+   "It saves fuel"
+  ],
+  "why": "Keep to your side of the road.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2j-050",
+  "areas": [
+   "m2-junctions-corners"
+  ],
+  "q": "Leaving a junction, which lane should you end up in?",
+  "a": [
+   "The correct one for your direction, without straddling",
+   "Whichever is closest",
+   "Across two lanes",
+   "The right lane always"
+  ],
+  "why": "Finish the turn in your lane.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2j-051",
+  "areas": [
+   "m2-junctions-corners"
+  ],
+  "q": "What does a poor turning line usually show the examiner?",
+  "a": [
+   "Poor speed and position on the approach",
+   "Good confidence",
+   "Fast reflexes",
+   "Nothing"
+  ],
+  "why": "The line starts with the approach.",
+  "src": "DT1 examiner guidance"
+ }
+]

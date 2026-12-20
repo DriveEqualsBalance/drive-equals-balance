@@ -23,6 +23,7 @@ go run . migrate          # apply pending migrations to DATABASE_URL (run after 
 go run .                  # real server on :8080 (refuses to start while a migration is pending; seeds content in development if empty)
 go run . -stub            # fixtures only, no database, on :8090: for frontend work
 go run . seed             # re-seed the content catalogue (upsert by slug)
+go run . seed-quiz        # upsert the Pass Plan quiz bank (internal/quiz/bank) and drop removed questions
 go run . invite a@b.com   # add an address to the invite list (SIGNUP_MODE=invite)
 go run . preview-mail     # render every email to HTML + text files and print the folder (no database, nothing sent)
 go test -race ./...       # all tests, against local Postgres (TEST_DATABASE_URL)
@@ -99,6 +100,7 @@ internal/server/            the real handlers (Postgres via ent), identity.go (B
 internal/stub/              fixtures for every route (go run . -stub)
 internal/db/                Postgres open (pgx pool), Migrate, Pending/CheckUpToDate
 internal/content/           tiers, CanAccess, the seeded catalogue, Markdown -> sanitised HTML
+internal/quiz/              the Pass Plan quiz bank (bank/*.json, written with the right answer first), drawing, shuffling and pass marks
 internal/mail/              Mailer interface; Resend, console and in-memory (tests) mailers; email builders and HTML layout
 internal/config/            env parsing and the production guard
 ```

@@ -180,9 +180,9 @@ export default function PassPlanSummary({ savedState, lessons }) {
   }
 
   const done = new Set(state.done)
-  const { videos: videoCount, guides } = planProgress(plan, done)
-  const total = videoCount.total + guides.total
-  const ticked = videoCount.done + guides.done
+  const { videos: videoCount, guides, quizzes } = planProgress(plan, done)
+  const total = videoCount.total + guides.total + quizzes.total
+  const ticked = videoCount.done + guides.done + quizzes.done
   const next = nextTask(plan, done)
   const areas = areaProgress(plan, done)
   const moduleName = moduleNames[plan.module]
@@ -204,15 +204,16 @@ export default function PassPlanSummary({ savedState, lessons }) {
               {guides.total ? (
                 <Stat icon="doc-icon" label="Guidance" done={guides.done} total={guides.total} verb="read" />
               ) : null}
+              <Stat icon="quiz-icon" label="Quizzes" done={quizzes.done} total={quizzes.total} verb="passed" />
             </ul>
           </div>
           {next ? (
-            <PlanNextUp task={next} area={fullLabel(next.item)} progress={state.watch[next.key]} />
+            <PlanNextUp task={next} area={next.item ? fullLabel(next.item) : 'Every area done'} progress={state.watch[next.key]} />
           ) : (
             <div className="next-up next-up--done">
               <div className="next-up__text">
                 <p className="next-up__label">All done</p>
-                <h3 className="next-up__task">You’ve watched and read everything in your plan.</h3>
+                <h3 className="next-up__task">You’ve watched, read and passed everything in your plan.</h3>
                 <p className="next-up__hint">Keep practising, and rebuild your plan if your riding has moved on.</p>
                 <div className="next-up__actions">
                   {plan.module === 'mod1' ? (

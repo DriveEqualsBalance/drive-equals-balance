@@ -56,6 +56,8 @@ type Endpoints interface {
 	PutProgress(http.ResponseWriter, *http.Request)
 	GetPassPlan(http.ResponseWriter, *http.Request)
 	PutPassPlan(http.ResponseWriter, *http.Request)
+	StartQuiz(http.ResponseWriter, *http.Request)
+	AnswerQuiz(http.ResponseWriter, *http.Request)
 	ScheduledCleanup(http.ResponseWriter, *http.Request)
 }
 
@@ -77,6 +79,10 @@ func Routes(e Endpoints) []Route {
 		// The member's saved Pass Plan (/pass-plan/): planner state and ticked videos and guidance.
 		{Method: "GET", Path: "/api/pass-plan", Access: Session, Handler: e.GetPassPlan},
 		{Method: "PUT", Path: "/api/pass-plan", Access: Session, Handler: e.PutPassPlan},
+
+		// Pass Plan quizzes: start one (questions without answers), then answer one question at a time.
+		{Method: "POST", Path: "/api/quiz/attempts", Access: Session, Handler: e.StartQuiz},
+		{Method: "POST", Path: "/api/quiz/attempts/{id}/answers", Access: Session, Example: "/api/quiz/attempts/qa_example/answers", Handler: e.AnswerQuiz},
 
 		// GET because that's what the scheduler sends without an Origin header; the bearer token,
 		// not the method, is what protects it.

@@ -32,6 +32,8 @@ func (okEndpoints) GetContent(w http.ResponseWriter, r *http.Request)        { o
 func (okEndpoints) PutProgress(w http.ResponseWriter, r *http.Request)       { ok(w, r) }
 func (okEndpoints) GetPassPlan(w http.ResponseWriter, r *http.Request)       { ok(w, r) }
 func (okEndpoints) PutPassPlan(w http.ResponseWriter, r *http.Request)       { ok(w, r) }
+func (okEndpoints) StartQuiz(w http.ResponseWriter, r *http.Request)         { ok(w, r) }
+func (okEndpoints) AnswerQuiz(w http.ResponseWriter, r *http.Request)        { ok(w, r) }
 
 // cookieResolver signs in when the test cookie "s" is present. (The real resolver reads a Bearer
 // token; the router only cares whether a Principal comes back.)
@@ -286,6 +288,8 @@ func (e bodyLenEndpoints) GetContent(w http.ResponseWriter, r *http.Request)    
 func (e bodyLenEndpoints) PutProgress(w http.ResponseWriter, r *http.Request)       { e.read(w, r) }
 func (e bodyLenEndpoints) GetPassPlan(w http.ResponseWriter, r *http.Request)       { e.read(w, r) }
 func (e bodyLenEndpoints) PutPassPlan(w http.ResponseWriter, r *http.Request)       { e.read(w, r) }
+func (e bodyLenEndpoints) StartQuiz(w http.ResponseWriter, r *http.Request)         { e.read(w, r) }
+func (e bodyLenEndpoints) AnswerQuiz(w http.ResponseWriter, r *http.Request)        { e.read(w, r) }
 
 func TestSecurityHeadersOnEveryResponse(t *testing.T) {
 	h := testRouter()

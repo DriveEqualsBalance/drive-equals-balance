@@ -2,7 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { PARTNER_EMAIL } from '@/lib/site-constants'
-import { passPlanStepUrl, passPlanUrl } from '@/lib/site-urls'
+import { passPlanFinalQuizUrl, passPlanQuizUrl, passPlanStepUrl, passPlanUrl } from '@/lib/site-urls'
 import {
   CHANNEL_URL,
   fullLabel,
@@ -17,9 +17,22 @@ import TextLink from '@/components/TextLink'
 import Dialog from '@/components/members/Dialog'
 import { loginRedirectUrl } from '@/lib/api'
 import { fetchSavedPlan, passPlanToken, savePlan } from '@/lib/pass-plan-account'
-import { areaProgress, guideKey, isFinished, nextTask, planProgress, videoKey } from '@/lib/pass-plan-progress'
+import {
+  FINAL_QUIZ,
+  areaProgress,
+  finalUnlocked,
+  guideKey,
+  isFinished,
+  nextTask,
+  planProgress,
+  quizBlockers,
+  quizKey,
+  videoKey,
+} from '@/lib/pass-plan-progress'
+import { AREA_QUIZ_SIZE, finalQuizSize } from '@/lib/pass-plan-quiz'
 import DoneMark from '@/components/DoneMark'
 import PlanStep from '@/components/PlanStep'
+import PlanQuiz from '@/components/PlanQuiz'
 import PlanVideoDialog from '@/components/PlanVideoDialog'
 import {
   LEVEL_RANK,
@@ -323,10 +336,16 @@ function passGap(sum, maxRiding) {
   ].filter(Boolean))
 }
 
-/** What "Carry on" does next: watch the area's video, or read one of its guidance pages. */
+/** What "Carry on" does next: watch the area's video, read one of its guidance pages, or take its quiz. */
 function taskLine(task) {
+  if (task.kind === 'quiz') return 'Take the quiz'
+  if (task.kind === 'final') return 'Take the final quiz'
   return task.kind === 'video' ? `Watch “${task.title}”` : `Read ${task.from}: ${task.title}`
 }
+
+/** Where a task is done: the area's page, its quiz, or the final quiz. */
+const taskUrl = (task) =>
+  task.kind === 'final' ? passPlanFinalQuizUrl : task.kind === 'quiz' ? passPlanQuizUrl(task.item.id) : passPlanStepUrl(task.item.id)
 
 /**
  * The plan's areas as a short numbered index: each row is one link to that area's own page, with
@@ -383,16 +402,30 @@ function CarryOn({ plan, done }) {
       <div className="carry-on carry-on--done">
         <h3 className="carry-on__title">You’ve worked through every area</h3>
         <p className="carry-on__text">
-          Every video and guidance page in your plan is done. Keep practising the drills, and update your plan after
-          your next lesson or test.
+          Every video, guidance page and quiz in your plan is done, final quiz included. Keep practising the drills,
+          and update your plan after your next lesson or test.
         </p>
+      </div>
+    )
+  }
+  if (task.kind === 'final') {
+    return (
+      <div className="carry-on">
+        <p className="carry-on__kicker">Last step</p>
+        <h3 className="carry-on__title">Final quiz</h3>
+        <p className="carry-on__text">
+          Every area is done. {finalQuizSize(plan.items.length)} questions across your whole plan.
+        </p>
+        <a className="button button--primary carry-on__button" href={passPlanFinalQuizUrl}>
+          Take the final quiz
+        </a>
       </div>
     )
   }
   const index = plan.items.findIndex(({ item }) => item.id === task.item.id)
   const area = areaProgress(plan, done)[index]
-  const { videos, guides } = planProgress(plan, done)
-  const started = videos.done + guides.done > 0
+  const { videos, guides, quizzes } = planProgress(plan, done)
+  const started = videos.done + guides.done + quizzes.done > 0
   return (
     <div className="carry-on">
       <p className="carry-on__kicker">{started ? 'Carry on' : 'Start here'}</p>
@@ -402,8 +435,8 @@ function CarryOn({ plan, done }) {
       <p className="carry-on__text">
         Next: {taskLine(task)} · {area.done} of {area.total} done in this area
       </p>
-      <a className="button button--primary carry-on__button" href={passPlanStepUrl(task.item.id)}>
-        {started ? 'Carry on' : 'Start'}
+      <a className="button button--primary carry-on__button" href={taskUrl(task)}>
+        {task.kind === 'quiz' ? 'Take the quiz' : started ? 'Carry on' : 'Start'}
         <span className="visually-hidden"> with {fullLabel(task.item)}</span>
       </a>
     </div>
@@ -597,9 +630,9 @@ const SYNC_TEXT = {
 
 /** "7% done", a bar, "Videos: 0 of 4 watched · Guidance: 1 of 11 read", and the save status. */
 function PlanProgress({ progress, sync }) {
-  const { videos, guides } = progress
-  const total = videos.total + guides.total
-  const done = videos.done + guides.done
+  const { videos, guides, quizzes } = progress
+  const total = videos.total + guides.total + quizzes.total
+  const done = videos.done + guides.done + quizzes.done
   if (!total) return null
   // Rounded the same way as the members area's doughnut, so both say the same number.
   const percent = Math.round((done / total) * 100)
@@ -608,7 +641,7 @@ function PlanProgress({ progress, sync }) {
       <p className="plan-progress__headline">
         <strong className="plan-progress__percent">{percent}% done</strong>
         <span className="plan-progress__of">
-          {done} of {total} videos and guidance pages
+          {done} of {total} videos, guidance pages and quizzes
         </span>
       </p>
       <progress className="plan-progress__bar" max={total} value={done} aria-label="Your progress through this plan">
@@ -623,9 +656,13 @@ function PlanProgress({ progress, sync }) {
             <strong>Guidance:</strong> {guides.done} of {guides.total} read
           </span>
         ) : null}
+        <span>
+          <strong>Quizzes:</strong> {quizzes.done} of {quizzes.total} passed
+        </span>
       </p>
       <p className="plan-progress__hint">
-        A video counts once you’ve watched it to the end, and guidance once you’ve opened it.
+        A video counts once you’ve watched it to the end, and guidance once you’ve opened it. Each area’s quiz unlocks
+        when its video and guidance are done, and the final quiz when every area is.
       </p>
       <p className={`plan-progress__sync${sync === 'error' ? ' plan-progress__sync--error' : ''}`} role="status">
         {SYNC_TEXT[sync] || ''}
@@ -644,6 +681,126 @@ function GuidanceAttribution() {
       </TextLink>
       . © Crown copyright.
     </p>
+  )
+}
+
+/** An area's quiz page: locked until its video and guidance are done. */
+function AreaQuizPage({ plan, index, done, result, onResult }) {
+  const { item } = plan.items[index]
+  const blockers = quizBlockers(item, plan.module, done)
+  const next = plan.items[index + 1]?.item
+  const after = (primary) => {
+    const className = `button button--${primary ? 'primary' : 'secondary'}`
+    if (next) {
+      return (
+        <a className={className} href={passPlanStepUrl(next.id)}>
+          Next area: {fullLabel(next)}
+        </a>
+      )
+    }
+    if (finalUnlocked(plan, done)) {
+      return (
+        <a className={className} href={passPlanFinalQuizUrl}>
+          Take the final quiz
+        </a>
+      )
+    }
+    return (
+      <a className={className} href={`${passPlanUrl}#skill-results`}>
+        Back to my pass plan
+      </a>
+    )
+  }
+  return (
+    <>
+      <header className="plan-step__head">
+        <a className="link plan-step__back" href={passPlanStepUrl(item.id)}>
+          <span aria-hidden="true">← </span>
+          {fullLabel(item)}
+        </a>
+        <p className="plan-step__count">
+          {moduleNames[plan.module]} · Area {index + 1} of {plan.items.length} · Quiz
+        </p>
+        <h1 id="step-title">Quiz: {fullLabel(item)}</h1>
+      </header>
+      <PlanQuiz
+        scope={item.id}
+        size={AREA_QUIZ_SIZE}
+        intro="Questions on this area, from its video, practice tips and official guidance."
+        locked={
+          blockers.length ? (
+            <>
+              <p className="quiz__locked-lede">Finish this area first to unlock its quiz. Still to do:</p>
+              <ul className="quiz__todo">
+                {blockers.map((task) => (
+                  <li key={task.key}>{taskLine(task)}</li>
+                ))}
+              </ul>
+              <a className="button button--primary" href={passPlanStepUrl(item.id)}>
+                Go to {fullLabel(item)}
+              </a>
+            </>
+          ) : null
+        }
+        best={result}
+        passed={done.has(quizKey(item.id))}
+        onResult={(r) => onResult(item.id, r)}
+        after={after}
+      />
+    </>
+  )
+}
+
+/** The final quiz page: every area of the plan, once each one is done, quiz included. */
+function FinalQuizPage({ plan, done, result, onResult }) {
+  const areas = areaProgress(plan, done)
+  const left = areas.filter((area) => area.done < area.total)
+  return (
+    <>
+      <header className="plan-step__head">
+        <a className="link plan-step__back" href={`${passPlanUrl}#skill-results`}>
+          <span aria-hidden="true">← </span>All areas
+        </a>
+        <p className="plan-step__count">{moduleNames[plan.module]} · Final quiz</p>
+        <h1 id="step-title">Final quiz</h1>
+      </header>
+      <PlanQuiz
+        scope={FINAL_QUIZ}
+        areas={plan.items.map(({ item }) => item.id)}
+        size={finalQuizSize(plan.items.length)}
+        intro={`Questions across all ${plan.items.length === 1 ? 'of your plan' : `${plan.items.length} areas of your plan`}.`}
+        locked={
+          finalUnlocked(plan, done) ? null : (
+            <>
+              <p className="quiz__locked-lede">
+                The final quiz unlocks when every area is done, its quiz included. Areas still to finish:
+              </p>
+              <ul className="quiz__todo">
+                {left.map(({ item, done: count, total }) => (
+                  <li key={item.id}>
+                    <a className="link" href={passPlanStepUrl(item.id)}>
+                      {fullLabel(item)}
+                    </a>{' '}
+                    ({count} of {total} done)
+                  </li>
+                ))}
+              </ul>
+              <a className="button button--primary" href={`${passPlanUrl}#skill-results`}>
+                Back to my pass plan
+              </a>
+            </>
+          )
+        }
+        best={result}
+        passed={done.has(quizKey(FINAL_QUIZ))}
+        onResult={(r) => onResult(FINAL_QUIZ, r)}
+        after={(primary) => (
+          <a className={`button button--${primary ? 'primary' : 'secondary'}`} href={`${passPlanUrl}#skill-results`}>
+            Back to my pass plan
+          </a>
+        )}
+      />
+    </>
   )
 }
 
@@ -674,10 +831,12 @@ function StepMissing({ hasPlan, signedIn, next }) {
 }
 
 /**
- * @param {{ stepId?: string }} props `stepId`: show just that area of the built plan (PlanStep), for
- *   /pass-plan/<item id>/. Without it, the whole planner.
+ * @param {{ stepId?: string, quiz?: 'area' | 'final' }} props `stepId`: show just that area of the built
+ *   plan (PlanStep), for /pass-plan/<item id>/; with `quiz` "area", that area's quiz
+ *   (/pass-plan/<item id>/quiz/). `quiz` "final" alone: the final quiz (/pass-plan/final-quiz/).
+ *   Without either, the whole planner.
  */
-export default function TestPlanner({ stepId }) {
+export default function TestPlanner({ stepId, quiz }) {
   const [state, setState] = useState(emptyState)
   const [revealed, setRevealed] = useState(() => new Set())
   const [drafts, setDrafts] = useState({})
@@ -886,6 +1045,21 @@ export default function TestPlanner({ stepId }) {
     commit({ ...current, done: [...current.done, key] })
   }
 
+  /** A finished quiz: keep the best score, and tick it off when passed. A pass is never undone. */
+  function recordQuiz(scope, result) {
+    const current = stateRef.current
+    const before = current.quiz[scope]
+    const best = !before || result.score / result.total >= before.score / before.total
+    const key = quizKey(scope)
+    const done = result.passed && !current.done.includes(key) ? [...current.done, key] : current.done
+    if (!best && done === current.done) return
+    commit({
+      ...current,
+      quiz: best ? { ...current.quiz, [scope]: { score: result.score, total: result.total, at: Date.now() } } : current.quiz,
+      done,
+    })
+  }
+
   /** Progress from the video player; watched to the end ticks it, everywhere it appears. */
   function setWatch(key, progress) {
     const current = stateRef.current
@@ -1023,7 +1197,14 @@ export default function TestPlanner({ stepId }) {
       return
     }
     const built = buildPlan(state)
-    commit({ ...state, built: { path: state.path, module: state.module, at: Date.now() } })
+    // A new plan needs a new final quiz: the last one covered the old plan's areas.
+    const { [FINAL_QUIZ]: _oldFinal, ...quizResults } = state.quiz
+    commit({
+      ...state,
+      done: state.done.filter((key) => key !== quizKey(FINAL_QUIZ)),
+      quiz: quizResults,
+      built: { path: state.path, module: state.module, at: Date.now() },
+    })
     setPlan(built)
     setResultsStale(false)
     const areas = plural(built.items.length + (built.note ? 1 : 0), 'area')
@@ -1188,10 +1369,12 @@ export default function TestPlanner({ stepId }) {
   const collapsed = Boolean(plan) && !formOpen
   const editLabel = first ? 'Change my answers' : 'Edit my faults'
 
-  if (stepId) {
-    const index = plan ? plan.items.findIndex(({ item }) => item.id === stepId) : -1
+  if (stepId || quiz === 'final') {
+    const finalPage = quiz === 'final'
+    const index = plan && stepId ? plan.items.findIndex(({ item }) => item.id === stepId) : -1
     const step = plan?.items[index]
-    const stepPath = passPlanStepUrl(stepId)
+    const stepPath = finalPage ? passPlanFinalQuizUrl : quiz ? passPlanQuizUrl(stepId) : passPlanStepUrl(stepId)
+    const found = finalPage ? Boolean(plan?.items.length) : Boolean(step)
     return (
       <main className="feedback-page plan-step" id="main" tabIndex={-1} aria-labelledby={ready ? 'step-title' : undefined}>
         <div className="plan-step__inner">
@@ -1199,10 +1382,14 @@ export default function TestPlanner({ stepId }) {
             <p className="plan-step__loading" id="step-title" role="status">
               Opening your plan…
             </p>
-          ) : !step ? (
+          ) : !found ? (
             <StepMissing hasPlan={Boolean(plan)} signedIn={account === 'in'} next={stepPath} />
           ) : account !== 'in' ? (
             <PlanGate plan={plan} checking={false} headingRef={resultsHeadingRef} next={stepPath} />
+          ) : finalPage ? (
+            <FinalQuizPage plan={plan} done={doneSet} result={state.quiz[FINAL_QUIZ]} onResult={recordQuiz} />
+          ) : quiz ? (
+            <AreaQuizPage plan={plan} index={index} done={doneSet} result={state.quiz[stepId]} onResult={recordQuiz} />
           ) : (
             <>
               <PlanStep
@@ -1211,6 +1398,7 @@ export default function TestPlanner({ stepId }) {
                 done={doneSet}
                 watch={state.watch}
                 onProgress={setWatch}
+                quizResult={state.quiz[step.item.id]}
                 badges={<ItemBadges first={planFirst} level={step.level} entry={step.entry} />}
                 guidance={<SourceLinks item={step.item} onOpen={setOpenSource} done={doneSet} />}
                 footnote={refsFor(step.item).length ? <GuidanceAttribution /> : null}
