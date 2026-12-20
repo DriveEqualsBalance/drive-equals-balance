@@ -1,0 +1,1667 @@
+[
+ {
+  "id": "ctl-001",
+  "areas": [
+   "m1-control-throttle",
+   "m2-control-throttle"
+  ],
+  "q": "How should the throttle be opened?",
+  "a": [
+   "Smoothly and progressively",
+   "In sharp bursts",
+   "Fully, then backed off",
+   "Only when the clutch is in"
+  ],
+  "why": "Smooth throttle keeps the bike stable and the tyres gripping.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-002",
+  "areas": [
+   "m1-control-throttle",
+   "m2-control-throttle"
+  ],
+  "q": "What can happen if you snap the throttle open in a low gear on a slippery road?",
+  "a": [
+   "The rear wheel can spin and slide",
+   "The bike will slow down",
+   "The front brake will lock",
+   "Nothing: it's the safest way to pull away"
+  ],
+  "why": "Sudden power can break the rear tyre's grip.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-003",
+  "areas": [
+   "m1-control-throttle",
+   "m2-control-throttle"
+  ],
+  "q": "What happens to the bike when you close the throttle?",
+  "a": [
+   "It slows, through engine braking",
+   "It speeds up",
+   "Nothing at all",
+   "The clutch disengages"
+  ],
+  "why": "Closing the throttle gives engine braking, which slows you gently.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-004",
+  "areas": [
+   "m1-control-throttle",
+   "m2-control-throttle"
+  ],
+  "q": "Through a bend, what throttle helps keep the bike stable?",
+  "a": [
+   "A steady or gently opening throttle",
+   "Closing it fully",
+   "Blipping it on and off",
+   "Opening it fully"
+  ],
+  "why": "A steady throttle keeps weight balanced between the tyres.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-005",
+  "areas": [
+   "m1-control-throttle",
+   "m2-control-throttle"
+  ],
+  "q": "Your wrist position on the throttle should allow what?",
+  "a": [
+   "Fine control without the throttle opening accidentally when you brake",
+   "The throttle to be held wide open",
+   "Your fingers off the grip",
+   "The throttle to be operated by your thumb"
+  ],
+  "why": "A relaxed wrist lets you control the throttle and brake together.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-006",
+  "areas": [
+   "m1-control-throttle",
+   "m2-control-throttle"
+  ],
+  "q": "Why is \"rolling on\" the throttle better than \"snapping\" it?",
+  "a": [
+   "It shifts weight gradually so grip is kept",
+   "It uses more fuel",
+   "It's louder",
+   "It makes the gears change automatically"
+  ],
+  "why": "Gradual inputs keep the bike settled.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-007",
+  "areas": [
+   "m1-control-throttle",
+   "m2-control-throttle"
+  ],
+  "q": "On the test, using too much throttle when moving off is likely to show what?",
+  "a": [
+   "Poor control",
+   "Good progress",
+   "Confidence",
+   "Correct hazard perception"
+  ],
+  "why": "Over-revving or jerky starts are control faults.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-008",
+  "areas": [
+   "m1-control-throttle",
+   "m2-control-throttle"
+  ],
+  "q": "When moving off, what do the throttle and clutch need to do?",
+  "a": [
+   "Work together: a little throttle as the clutch reaches the biting point",
+   "Throttle fully open, then drop the clutch",
+   "Clutch out first, then throttle",
+   "Throttle shut, clutch out"
+  ],
+  "why": "Coordinating them gives a smooth, controlled start.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-009",
+  "areas": [
+   "m1-control-throttle",
+   "m2-control-throttle"
+  ],
+  "q": "On a wet, greasy road, how should you use the throttle?",
+  "a": [
+   "More gently than in the dry",
+   "Harder, to keep momentum",
+   "In bursts to dry the tyres",
+   "The same as always"
+  ],
+  "why": "Less grip means less margin for sudden changes.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-010",
+  "areas": [
+   "m1-control-throttle",
+   "m2-control-throttle"
+  ],
+  "q": "Opening the throttle while braking hard does what?",
+  "a": [
+   "Fights the brakes and lengthens the stop",
+   "Shortens the stop",
+   "Stops the wheels locking",
+   "Has no effect"
+  ],
+  "why": "Shut the throttle when you brake.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-011",
+  "areas": [
+   "m1-control-throttle",
+   "m2-control-throttle"
+  ],
+  "q": "What does engine braking give you on a long downhill?",
+  "a": [
+   "Extra slowing, so the brakes don't overheat",
+   "More speed",
+   "Less control",
+   "Nothing useful"
+  ],
+  "why": "A lower gear and closed throttle help control speed downhill.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-012",
+  "areas": [
+   "m1-control-throttle",
+   "m2-control-throttle"
+  ],
+  "q": "Your throttle sticks open. What can stop the engine quickly?",
+  "a": [
+   "The engine cut-out (kill) switch",
+   "The horn",
+   "The choke",
+   "The indicator switch"
+  ],
+  "why": "The kill switch is there for emergencies like a stuck throttle.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-013",
+  "areas": [
+   "m1-control-throttle",
+   "m2-control-throttle"
+  ],
+  "q": "Why is smooth throttle control especially important at low speed?",
+  "a": [
+   "Small changes have a big effect on balance and speed",
+   "It isn't: only high speed matters",
+   "It warms the engine",
+   "It reduces tyre wear only"
+  ],
+  "why": "At low speed, jerky throttle makes the bike lurch.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-014",
+  "areas": [
+   "m1-control-throttle",
+   "m2-control-throttle"
+  ],
+  "q": "What should you check about the throttle before riding?",
+  "a": [
+   "That it moves freely and snaps shut when released",
+   "That it's stiff",
+   "That it stays where you leave it",
+   "That it's set slightly open"
+  ],
+  "why": "A throttle that doesn't return can be dangerous.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-015",
+  "areas": [
+   "m1-control-throttle",
+   "m2-control-throttle"
+  ],
+  "q": "Coming out of a bend, when can you increase the throttle?",
+  "a": [
+   "As you can see the exit is clear and begin to straighten up",
+   "At the start of the bend",
+   "When you're leant over the most",
+   "Never"
+  ],
+  "why": "Add power as you lift the bike up and see the way ahead.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-016",
+  "areas": [
+   "m1-control-clutch",
+   "m2-control-clutch"
+  ],
+  "q": "What does the clutch do?",
+  "a": [
+   "Connects and disconnects the engine's drive to the rear wheel",
+   "Slows the front wheel",
+   "Changes gear on its own",
+   "Starts the engine"
+  ],
+  "why": "Pulling the clutch lever in disconnects the drive.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-017",
+  "areas": [
+   "m1-control-clutch",
+   "m2-control-clutch"
+  ],
+  "q": "What is \"slipping\" the clutch?",
+  "a": [
+   "Holding it partly engaged to control drive at low speed",
+   "Letting it go suddenly",
+   "Holding it fully in while riding",
+   "Changing gear without using it"
+  ],
+  "why": "Slipping the clutch gives fine low-speed control.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-018",
+  "areas": [
+   "m1-control-clutch",
+   "m2-control-clutch"
+  ],
+  "q": "What happens if you release the clutch too quickly in first gear?",
+  "a": [
+   "The bike can jerk forward or stall",
+   "The bike will roll back",
+   "The brakes come on",
+   "The gear changes up"
+  ],
+  "why": "A smooth release prevents jerks and stalls.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-019",
+  "areas": [
+   "m1-control-clutch",
+   "m2-control-clutch"
+  ],
+  "q": "Holding the clutch in for long periods while moving is called what?",
+  "a": [
+   "Coasting",
+   "Slipping",
+   "Engine braking",
+   "Counter-steering"
+  ],
+  "why": "Coasting means less control, as you lose engine braking.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-020",
+  "areas": [
+   "m1-control-clutch",
+   "m2-control-clutch"
+  ],
+  "q": "Why is coasting a fault?",
+  "a": [
+   "You lose engine braking and some control",
+   "It saves fuel",
+   "It makes the bike faster",
+   "It's only a fault on motorways"
+  ],
+  "why": "With no drive, the bike is less stable and harder to control.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-021",
+  "areas": [
+   "m1-control-clutch",
+   "m2-control-clutch"
+  ],
+  "q": "When should you pull in the clutch as you stop?",
+  "a": [
+   "Just before you stop, so the engine doesn't stall",
+   "As soon as you start braking",
+   "After you've stopped",
+   "Never"
+  ],
+  "why": "Engine braking helps until the last moment.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-022",
+  "areas": [
+   "m1-control-clutch",
+   "m2-control-clutch"
+  ],
+  "q": "Waiting at traffic lights in gear, what do you hold?",
+  "a": [
+   "The clutch in, with a brake on",
+   "The clutch out, with the throttle open",
+   "Nothing, with the bike in neutral and no brake",
+   "The throttle wide open"
+  ],
+  "why": "Ready to go, with the bike held on the brake.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-023",
+  "areas": [
+   "m1-control-clutch",
+   "m2-control-clutch"
+  ],
+  "q": "Where is the clutch lever on most bikes?",
+  "a": [
+   "On the left handlebar",
+   "On the right handlebar",
+   "By your right foot",
+   "By your left foot"
+  ],
+  "why": "The clutch lever is on the left bar; the front brake on the right.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-024",
+  "areas": [
+   "m1-control-clutch",
+   "m2-control-clutch"
+  ],
+  "q": "Moving off uphill, what do you use with the clutch?",
+  "a": [
+   "A brake to hold the bike while the clutch reaches the biting point",
+   "Neutral",
+   "The horn",
+   "The choke"
+  ],
+  "why": "Hold the bike on a brake, find the biting point, add throttle, then release the brake.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-025",
+  "areas": [
+   "m1-control-clutch",
+   "m2-control-clutch"
+  ],
+  "q": "What does it feel like when the clutch reaches the biting point?",
+  "a": [
+   "The engine note changes and the bike starts to pull",
+   "The bike rolls back",
+   "The engine stops",
+   "The brakes release"
+  ],
+  "why": "That's the drive starting to connect.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-026",
+  "areas": [
+   "m1-control-clutch",
+   "m2-control-clutch"
+  ],
+  "q": "How does fine clutch control help with slow manoeuvres?",
+  "a": [
+   "It lets you feed small amounts of drive to keep the bike moving slowly",
+   "It lets you ride faster",
+   "It locks the rear wheel",
+   "It isn't used for slow riding"
+  ],
+  "why": "Slipping the clutch is the key to slow control.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-027",
+  "areas": [
+   "m1-control-clutch",
+   "m2-control-clutch"
+  ],
+  "q": "Using the clutch when changing gear helps what?",
+  "a": [
+   "A smooth change without jerking the bike",
+   "Speed up the change by making it louder",
+   "Brake the bike",
+   "Nothing"
+  ],
+  "why": "Clutch in, change, smooth clutch out.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-028",
+  "areas": [
+   "m1-control-clutch",
+   "m2-control-clutch"
+  ],
+  "q": "If you stall at a junction, what's the first thing to do?",
+  "a": [
+   "Pull the clutch in, select neutral or keep in gear with clutch in, and restart calmly while holding the bike on a brake",
+   "Rev the engine",
+   "Push the bike off the road",
+   "Sound the horn"
+  ],
+  "why": "Stay calm and in control, keeping the bike held.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-029",
+  "areas": [
+   "m1-control-clutch",
+   "m2-control-clutch"
+  ],
+  "q": "Why might you cover the clutch lever in slow traffic?",
+  "a": [
+   "So you can disconnect drive quickly if needed",
+   "To ride faster",
+   "To use the horn",
+   "It isn't useful"
+  ],
+  "why": "Covering the lever saves reaction time.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-030",
+  "areas": [
+   "m1-control-clutch",
+   "m2-control-clutch"
+  ],
+  "q": "Dragging the clutch for a long time at high revs can cause what?",
+  "a": [
+   "Clutch wear and overheating",
+   "Better fuel economy",
+   "A stronger clutch",
+   "Nothing"
+  ],
+  "why": "Slip it only as much as you need.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-031",
+  "areas": [
+   "m1-control-front-brake",
+   "m2-control-front-brake"
+  ],
+  "q": "Where is the front brake lever?",
+  "a": [
+   "On the right handlebar",
+   "On the left handlebar",
+   "By your right foot",
+   "By your left foot"
+  ],
+  "why": "The front brake is the lever on the right bar.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-032",
+  "areas": [
+   "m1-control-front-brake",
+   "m2-control-front-brake"
+  ],
+  "q": "Why does the front brake give more stopping power than the rear?",
+  "a": [
+   "Weight shifts forward onto the front tyre when you brake",
+   "The front disc is always bigger by law",
+   "The rear brake doesn't work above 20 mph",
+   "It doesn't"
+  ],
+  "why": "More weight on the front gives it more grip to use for braking.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-033",
+  "areas": [
+   "m1-control-front-brake",
+   "m2-control-front-brake"
+  ],
+  "q": "Grabbing the front brake hard and suddenly can cause what?",
+  "a": [
+   "The front wheel to lock and the bike to fall",
+   "A shorter, safer stop every time",
+   "The rear wheel to spin",
+   "Nothing"
+  ],
+  "why": "Squeeze progressively so the tyre can take the load.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-034",
+  "areas": [
+   "m1-control-front-brake",
+   "m2-control-front-brake"
+  ],
+  "q": "At very low speed with the handlebars turned, why use the front brake carefully?",
+  "a": [
+   "It can tip the bike over towards the turn",
+   "It doesn't work at all",
+   "It makes the bike go faster",
+   "It makes the steering heavier"
+  ],
+  "why": "At walking pace on lock, the rear brake is usually safer for speed control.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-035",
+  "areas": [
+   "m1-control-front-brake",
+   "m2-control-front-brake"
+  ],
+  "q": "How many fingers do many riders use on the front brake?",
+  "a": [
+   "Two to four, whatever gives good control with your bike",
+   "Always only the thumb",
+   "None: use your palm",
+   "It must be exactly one by law"
+  ],
+  "why": "Use enough fingers for strong, controlled braking without losing your grip on the throttle.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-036",
+  "areas": [
+   "m1-control-front-brake",
+   "m2-control-front-brake"
+  ],
+  "q": "Before a ride, how could you check the front brake works?",
+  "a": [
+   "Push the bike forward and apply the front brake: it should stop the bike",
+   "Look at it",
+   "Rev the engine",
+   "Ride fast and grab it"
+  ],
+  "why": "A simple check that it holds the bike.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-037",
+  "areas": [
+   "m1-control-front-brake",
+   "m2-control-front-brake"
+  ],
+  "q": "A front brake lever that comes right back to the grip suggests what?",
+  "a": [
+   "The brake needs checking before you ride",
+   "It's working perfectly",
+   "The clutch needs adjusting",
+   "The tyres are under-inflated"
+  ],
+  "why": "A spongy or long lever can mean air in the system or worn pads.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-038",
+  "areas": [
+   "m1-control-front-brake",
+   "m2-control-front-brake"
+  ],
+  "q": "When braking in a bend is unavoidable, how should you use the front brake?",
+  "a": [
+   "Very gently, and stand the bike up a little if you can",
+   "Hard, as in a straight line",
+   "Not at all, under any circumstances",
+   "Only the rear, hard"
+  ],
+  "why": "Less lean leaves more grip for braking.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-039",
+  "areas": [
+   "m1-control-front-brake",
+   "m2-control-front-brake"
+  ],
+  "q": "In wet weather, how should the front brake be used?",
+  "a": [
+   "Smoothly and earlier, with less force than in the dry",
+   "Harder than normal",
+   "Not at all",
+   "In quick pumps"
+  ],
+  "why": "Grip is lower, so smooth and early is the rule.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-040",
+  "areas": [
+   "m1-control-front-brake",
+   "m2-control-front-brake"
+  ],
+  "q": "If the front wheel locks, what should you do?",
+  "a": [
+   "Release the brake and reapply it more gently",
+   "Hold it locked",
+   "Apply more pressure",
+   "Let go of the bars"
+  ],
+  "why": "A locked front wheel can't steer or balance the bike.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-041",
+  "areas": [
+   "m1-control-rear-brake",
+   "m2-control-rear-brake"
+  ],
+  "q": "Where is the rear brake?",
+  "a": [
+   "The pedal by your right foot",
+   "The lever on the left handlebar",
+   "The lever on the right handlebar",
+   "The pedal by your left foot"
+  ],
+  "why": "The right footpedal works the rear brake on most bikes.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-042",
+  "areas": [
+   "m1-control-rear-brake",
+   "m2-control-rear-brake"
+  ],
+  "q": "When is the rear brake especially useful?",
+  "a": [
+   "For speed control at low speed and in slow manoeuvres",
+   "For all hard stops, on its own",
+   "Only when parked",
+   "Only above 50 mph"
+  ],
+  "why": "A light rear brake steadies the bike at walking pace.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-043",
+  "areas": [
+   "m1-control-rear-brake",
+   "m2-control-rear-brake"
+  ],
+  "q": "Pressing the rear brake too hard can cause what?",
+  "a": [
+   "The rear wheel to lock and skid",
+   "The front wheel to lift",
+   "The engine to stop",
+   "Nothing"
+  ],
+  "why": "Less weight is on the rear under braking, so it locks easily.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-044",
+  "areas": [
+   "m1-control-rear-brake",
+   "m2-control-rear-brake"
+  ],
+  "q": "Under hard braking, why does the rear wheel lock more easily than the front?",
+  "a": [
+   "Weight moves forward, leaving less on the rear tyre",
+   "The rear brake is always more powerful",
+   "The rear tyre is narrower by law",
+   "It doesn't: the front always locks first"
+  ],
+  "why": "With less weight on it, the rear tyre has less grip to brake with.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-045",
+  "areas": [
+   "m1-control-rear-brake",
+   "m2-control-rear-brake"
+  ],
+  "q": "Using a little rear brake with the clutch at low speed does what?",
+  "a": [
+   "Settles the bike and gives fine speed control",
+   "Makes the bike unstable",
+   "Stalls the engine every time",
+   "Makes the steering heavier"
+  ],
+  "why": "It's the classic slow-control technique.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-046",
+  "areas": [
+   "m1-control-rear-brake",
+   "m2-control-rear-brake"
+  ],
+  "q": "Riding with your foot resting on the rear brake pedal can cause what?",
+  "a": [
+   "The brake light stays on and the brake wears or overheats",
+   "Better control",
+   "A smoother ride",
+   "Nothing"
+  ],
+  "why": "Keep your foot off the pedal until you need it.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-047",
+  "areas": [
+   "m1-control-rear-brake",
+   "m2-control-rear-brake"
+  ],
+  "q": "Holding the bike still on a hill while you find the biting point, which brake do many riders use?",
+  "a": [
+   "The rear brake, keeping the right hand free for the throttle",
+   "The front brake only, with the throttle wide open",
+   "Neither",
+   "The kill switch"
+  ],
+  "why": "The rear brake holds the bike while your right hand works the throttle.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-048",
+  "areas": [
+   "m1-control-rear-brake",
+   "m2-control-rear-brake"
+  ],
+  "q": "Why is the rear brake alone not enough for a hard stop?",
+  "a": [
+   "Most braking grip is at the front when you brake hard",
+   "The rear brake is illegal to use hard",
+   "It doesn't work when moving",
+   "It only works in the wet"
+  ],
+  "why": "Using only the rear makes stopping distances much longer.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-049",
+  "areas": [
+   "m1-control-rear-brake",
+   "m2-control-rear-brake"
+  ],
+  "q": "Before a ride, how could you check the rear brake works?",
+  "a": [
+   "Push the bike and press the pedal: it should stop it, and the brake light should come on",
+   "Only look at the disc",
+   "Rev the engine",
+   "Ride fast and stamp on it"
+  ],
+  "why": "A simple check of the brake and the light.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-050",
+  "areas": [
+   "m1-control-rear-brake",
+   "m2-control-rear-brake"
+  ],
+  "q": "When you've stopped, why keep your right foot on the rear brake?",
+  "a": [
+   "To hold the bike still and keep the brake light on for traffic behind",
+   "To rest your foot",
+   "It's required by the kill switch",
+   "It isn't useful"
+  ],
+  "why": "Left foot down, right foot on the brake.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-051",
+  "areas": [
+   "m1-control-balance",
+   "m2-control-balance"
+  ],
+  "q": "What helps you balance most at low speed?",
+  "a": [
+   "Looking ahead to where you want to go",
+   "Looking at the front wheel",
+   "Gripping the handlebars hard",
+   "Leaning your body away from the bike"
+  ],
+  "why": "Your eyes guide the bike.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-052",
+  "areas": [
+   "m1-control-balance",
+   "m2-control-balance"
+  ],
+  "q": "How should your grip on the handlebars be?",
+  "a": [
+   "Firm but relaxed",
+   "As tight as possible",
+   "Fingertips only",
+   "No hands at slow speed"
+  ],
+  "why": "Tense arms make small corrections harder.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-053",
+  "areas": [
+   "m1-control-balance",
+   "m2-control-balance"
+  ],
+  "q": "What does gripping the tank with your knees help with?",
+  "a": [
+   "Stability, so your arms can stay relaxed",
+   "Nothing",
+   "Going faster",
+   "Braking"
+  ],
+  "why": "Your knees and lower body support you, leaving your arms free to steer.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-054",
+  "areas": [
+   "m1-control-balance",
+   "m2-control-balance"
+  ],
+  "q": "At very low speed, which is the bike more likely to do?",
+  "a": [
+   "Lose balance and fall over",
+   "Go faster",
+   "Lean less",
+   "Steer itself straight"
+  ],
+  "why": "Balance is hardest at walking pace; clutch and rear brake control helps.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-055",
+  "areas": [
+   "m1-control-balance",
+   "m2-control-balance"
+  ],
+  "q": "A passenger can affect balance. What should they do on bends?",
+  "a": [
+   "Lean with the bike, keeping in line with the rider",
+   "Lean the opposite way",
+   "Sit upright whatever the bike does",
+   "Move around to help steer"
+  ],
+  "why": "A passenger who moves against the bike upsets its balance.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-056",
+  "areas": [
+   "m1-control-balance",
+   "m2-control-balance"
+  ],
+  "q": "Carrying a load, where should it be placed?",
+  "a": [
+   "Low and central, securely fixed",
+   "High and to one side",
+   "Loose on the seat",
+   "Hanging from the handlebars"
+  ],
+  "why": "High or uneven loads make the bike less stable.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-057",
+  "areas": [
+   "m1-control-balance",
+   "m2-control-balance"
+  ],
+  "q": "Why might you adjust suspension preload or tyre pressures with a passenger?",
+  "a": [
+   "The bike's handling changes with the extra weight",
+   "To make the bike faster",
+   "It's never needed",
+   "To make the horn louder"
+  ],
+  "why": "The handbook says how to set the bike for a passenger or load.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-058",
+  "areas": [
+   "m1-control-balance",
+   "m2-control-balance"
+  ],
+  "q": "Strong side winds can affect balance. What's a good response?",
+  "a": [
+   "Slow down, stay relaxed, and allow extra room",
+   "Speed up to cut through it",
+   "Tense your arms and fight the bars",
+   "Ride close to large vehicles for shelter"
+  ],
+  "why": "Relaxed arms let the bike move a little; extra space gives margin.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-059",
+  "areas": [
+   "m1-control-balance",
+   "m2-control-balance"
+  ],
+  "q": "Balance on a bike at speed comes mainly from what?",
+  "a": [
+   "The wheels' rotation and the bike's forward motion",
+   "Your feet on the ground",
+   "The stand",
+   "The weight of the fuel"
+  ],
+  "why": "Moving bikes are naturally stable; slow ones need more rider input.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-060",
+  "areas": [
+   "m1-control-balance",
+   "m2-control-balance",
+   "m2-control-steering",
+   "m1-avoidance"
+  ],
+  "q": "What is counter-steering?",
+  "a": [
+   "Pushing the handlebar on the side you want to turn, which makes the bike lean that way",
+   "Turning the handlebars the way you want to go at walking pace",
+   "Steering with your feet",
+   "Steering against a skid"
+  ],
+  "why": "Above walking pace, push right to go right and push left to go left.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-061",
+  "areas": [
+   "m1-control-balance",
+   "m2-control-balance",
+   "m2-control-steering",
+   "m1-avoidance"
+  ],
+  "q": "You want to lean the bike to the right quickly at speed. What do you do?",
+  "a": [
+   "Push forward on the right handlebar",
+   "Pull the right handlebar towards you",
+   "Push forward on the left handlebar",
+   "Put your right foot down"
+  ],
+  "why": "A push on the right bar starts a lean to the right.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-062",
+  "areas": [
+   "m1-control-balance",
+   "m2-control-balance",
+   "m2-control-steering",
+   "m1-avoidance"
+  ],
+  "q": "Above what kind of speed does counter-steering take over from simply turning the bars?",
+  "a": [
+   "Above walking pace",
+   "Only above 50 mph",
+   "Only below 5 mph",
+   "It never does"
+  ],
+  "why": "Above a slow walking pace, bikes turn by leaning.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-063",
+  "areas": [
+   "m1-control-balance",
+   "m2-control-balance",
+   "m2-control-steering",
+   "m1-avoidance"
+  ],
+  "q": "Why is counter-steering useful in an emergency?",
+  "a": [
+   "It lets you change direction quickly and precisely",
+   "It makes the brakes stronger",
+   "It stops the engine",
+   "It isn't useful in an emergency"
+  ],
+  "why": "A firm push on the bar gives a fast, controlled swerve.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-064",
+  "areas": [
+   "m1-control-balance",
+   "m2-control-balance",
+   "m2-control-steering",
+   "m1-avoidance"
+  ],
+  "q": "Turning at walking pace, how do you steer?",
+  "a": [
+   "Turn the handlebars towards where you want to go, looking there",
+   "Push the opposite bar",
+   "Lean the opposite way",
+   "Don't steer: use the brakes"
+  ],
+  "why": "At very low speed you steer directly, like a bicycle being walked.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-065",
+  "areas": [
+   "m1-control-balance",
+   "m2-control-balance"
+  ],
+  "q": "How does your body position affect balance in a slow, tight turn?",
+  "a": [
+   "Keeping your body more upright while the bike leans can help balance",
+   "Leaning further than the bike always helps",
+   "Standing up on the seat helps",
+   "Body position makes no difference"
+  ],
+  "why": "Many riders counterweight in slow turns, keeping their body upright.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-066",
+  "areas": [
+   "m2-control-gears"
+  ],
+  "q": "On most bikes, where is neutral?",
+  "a": [
+   "Between first and second",
+   "Above top gear",
+   "Below first gear",
+   "Between fourth and fifth"
+  ],
+  "why": "The usual pattern is one down, the rest up, with neutral between first and second.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-067",
+  "areas": [
+   "m2-control-gears"
+  ],
+  "q": "When should you change down a gear?",
+  "a": [
+   "When you've slowed and need more pulling power",
+   "Just before you speed up on an empty road",
+   "Only when you stop",
+   "Never: the bike changes down on its own"
+  ],
+  "why": "Match the gear to your road speed so the engine pulls well.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-068",
+  "areas": [
+   "m2-control-gears"
+  ],
+  "q": "Riding in too high a gear at low speed causes what?",
+  "a": [
+   "The engine labours and can stall or jerk",
+   "Faster acceleration",
+   "Better grip",
+   "Nothing"
+  ],
+  "why": "The engine needs enough revs to pull smoothly.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-069",
+  "areas": [
+   "m2-control-gears"
+  ],
+  "q": "Riding in too low a gear at speed causes what?",
+  "a": [
+   "High revs, noise, and harsh engine braking when you close the throttle",
+   "Better fuel economy",
+   "Smoother riding",
+   "Nothing"
+  ],
+  "why": "Too low a gear makes the bike twitchy and noisy.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-070",
+  "areas": [
+   "m2-control-gears"
+  ],
+  "q": "Approaching a junction where you'll need to stop, when do you change down?",
+  "a": [
+   "After slowing with the brakes, through the gears as needed",
+   "Before you've started slowing",
+   "After you've stopped only",
+   "Never: stop in top gear"
+  ],
+  "why": "Brake to slow, then select a gear to suit your speed.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-071",
+  "areas": [
+   "m2-control-gears"
+  ],
+  "q": "What gear do you normally move off in?",
+  "a": [
+   "First",
+   "Second",
+   "Neutral",
+   "Top"
+  ],
+  "why": "First gear gives the most pulling power from a stop.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-072",
+  "areas": [
+   "m2-control-gears"
+  ],
+  "q": "How do you know you need to change up?",
+  "a": [
+   "The engine is revving freely and your speed has built up",
+   "The engine is labouring",
+   "You're about to stop",
+   "You're in a bend"
+  ],
+  "why": "Change up as speed increases, before the engine over-revs.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-073",
+  "areas": [
+   "m2-control-gears"
+  ],
+  "q": "Changing gear in the middle of a bend can do what?",
+  "a": [
+   "Upset the bike's balance and grip",
+   "Improve grip",
+   "Nothing at all",
+   "Make the bike lean more safely"
+  ],
+  "why": "Choose your gear before the bend.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-074",
+  "areas": [
+   "m2-control-gears"
+  ],
+  "q": "What is a \"missed\" gear change?",
+  "a": [
+   "The lever doesn't engage the gear, leaving you in neutral or the wrong gear",
+   "A change made with the clutch",
+   "A change up two gears at once on purpose",
+   "A change done at the right time"
+  ],
+  "why": "Missed changes leave the bike without drive, which can be dangerous in traffic.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-075",
+  "areas": [
+   "m2-control-gears"
+  ],
+  "q": "Why use the clutch every time you change gear on the test?",
+  "a": [
+   "It gives smooth, controlled changes",
+   "It's required to start the engine",
+   "It changes gear for you",
+   "It isn't needed"
+  ],
+  "why": "Smooth changes show good control.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-076",
+  "areas": [
+   "m2-control-gears"
+  ],
+  "q": "Selecting the right gear before a hazard helps you do what?",
+  "a": [
+   "Respond with smooth acceleration or engine braking",
+   "Ride faster through it",
+   "Save fuel only",
+   "Avoid using mirrors"
+  ],
+  "why": "The right gear gives you options.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-077",
+  "areas": [
+   "m2-control-gears"
+  ],
+  "q": "Is it acceptable to skip gears when slowing down?",
+  "a": [
+   "Yes, if you choose the gear that suits your new speed",
+   "No, you must go through every gear",
+   "Only on motorways",
+   "Only in the wet"
+  ],
+  "why": "Block changing to the right gear is fine when done smoothly.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-078",
+  "areas": [
+   "m2-control-gears"
+  ],
+  "q": "Where is the gear lever on most bikes?",
+  "a": [
+   "By your left foot",
+   "By your right foot",
+   "On the left handlebar",
+   "On the right handlebar"
+  ],
+  "why": "The gear lever is a left foot control.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-079",
+  "areas": [
+   "m2-control-gears"
+  ],
+  "q": "What can the gear indicator or a neutral light help with?",
+  "a": [
+   "Knowing which gear you're in, especially neutral before starting",
+   "Adjusting your mirrors",
+   "Checking tyre pressure",
+   "Nothing useful"
+  ],
+  "why": "A green neutral light confirms neutral before you start the engine.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-080",
+  "areas": [
+   "m2-control-gears"
+  ],
+  "q": "Coming to a stop at lights, which gear should you be in when you stop?",
+  "a": [
+   "First, ready to move off",
+   "Top gear",
+   "Third",
+   "It doesn't matter"
+  ],
+  "why": "Being in first means you can move off without delay.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-081",
+  "areas": [
+   "m2-control-steering"
+  ],
+  "q": "What does the examiner look for with steering?",
+  "a": [
+   "Smooth, accurate steering with the bike on a steady line",
+   "Weaving within the lane",
+   "Riding with one hand",
+   "Sharp turns at every junction"
+  ],
+  "why": "Controlled steering keeps you on your chosen line.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-082",
+  "areas": [
+   "m2-control-steering"
+  ],
+  "q": "Why keep both hands on the handlebars?",
+  "a": [
+   "For full control of steering and braking",
+   "It's only needed in rain",
+   "It isn't necessary",
+   "To keep your hands warm"
+  ],
+  "why": "Take a hand off only briefly, for an arm signal or a control.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-083",
+  "areas": [
+   "m2-control-steering"
+  ],
+  "q": "Your hands should be positioned where?",
+  "a": [
+   "On the grips, with your fingers ready to use the levers",
+   "On the tank",
+   "On the mirrors",
+   "Crossed over"
+  ],
+  "why": "This lets you steer, brake and use the clutch quickly.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-084",
+  "areas": [
+   "m2-control-steering"
+  ],
+  "q": "Riding over a raised white line or a manhole cover in a bend, what should you avoid?",
+  "a": [
+   "Sudden steering or braking while on it",
+   "Riding over it at all costs, even across another lane",
+   "Looking ahead",
+   "Holding a steady line"
+  ],
+  "why": "Slippery surfaces need gentle inputs.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-085",
+  "areas": [
+   "m2-control-steering"
+  ],
+  "q": "Why do you need to steer early for a junction turn?",
+  "a": [
+   "To turn smoothly into the correct position",
+   "To surprise drivers behind",
+   "To save fuel",
+   "It isn't needed"
+  ],
+  "why": "Early, smooth steering gives a tidy, safe turn.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-086",
+  "areas": [
+   "m2-control-steering"
+  ],
+  "q": "A wobble at speed often gets worse if you do what?",
+  "a": [
+   "Grip the bars tightly and fight it",
+   "Relax your grip and ease off the throttle smoothly",
+   "Look ahead",
+   "Keep calm"
+  ],
+  "why": "Tension feeds a wobble; relax and slow gently.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-087",
+  "areas": [
+   "m2-control-steering"
+  ],
+  "q": "Where your eyes point affects steering how?",
+  "a": [
+   "The bike tends to follow where you look",
+   "Not at all",
+   "It steers the opposite way",
+   "Only at night"
+  ],
+  "why": "Look where you want to go, not at what you want to avoid.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-088",
+  "areas": [
+   "m2-control-steering"
+  ],
+  "q": "Steering round a parked car, what should you do?",
+  "a": [
+   "Steer smoothly in good time, after checking behind",
+   "Swerve at the last moment",
+   "Brake hard beside it",
+   "Ride as close as possible to it"
+  ],
+  "why": "Plan early so the move is smooth and safe.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-089",
+  "areas": [
+   "m2-control-steering"
+  ],
+  "q": "Uneven surfaces like tram lines or ruts are best crossed how?",
+  "a": [
+   "At as wide an angle as you can, with a steady throttle",
+   "At a shallow angle, along the line",
+   "While braking hard",
+   "While leant over steeply"
+  ],
+  "why": "Crossing at an angle stops the tyre being steered by the groove.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-090",
+  "areas": [
+   "m2-control-steering"
+  ],
+  "q": "Stiff or notchy steering when you turn the bars should make you do what?",
+  "a": [
+   "Have the steering checked before riding",
+   "Ignore it",
+   "Ride faster to free it off",
+   "Use more force"
+  ],
+  "why": "Steering problems are a safety issue.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-091",
+  "areas": [
+   "m2-control-steering"
+  ],
+  "q": "When should you use counter-steering on the test?",
+  "a": [
+   "Whenever you lean the bike to turn at road speeds",
+   "Only in the avoidance exercise",
+   "Never on Module 2",
+   "Only on motorways"
+  ],
+  "why": "It's how every bend and turn at speed is ridden.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-092",
+  "areas": [
+   "m2-control-ancillary"
+  ],
+  "q": "What are ancillary controls?",
+  "a": [
+   "Controls other than the main ones: indicators, horn, lights and switches",
+   "The brakes and throttle",
+   "The gear lever and clutch",
+   "The stand and mirrors"
+  ],
+  "why": "They're the switches you use while riding, such as indicators and lights.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-093",
+  "areas": [
+   "m2-control-ancillary"
+  ],
+  "q": "Most motorcycle indicators cancel how?",
+  "a": [
+   "Manually: you must switch them off yourself",
+   "Automatically when you turn",
+   "After one minute",
+   "When you brake"
+  ],
+  "why": "Many bikes don't self-cancel, so cancel them after each turn.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-094",
+  "areas": [
+   "m2-control-ancillary"
+  ],
+  "q": "Leaving an indicator on after a turn can cause what?",
+  "a": [
+   "Other road users to think you're turning when you're not",
+   "No problem at all",
+   "Better visibility",
+   "The bike to turn"
+  ],
+  "why": "A misleading signal can cause a collision.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-095",
+  "areas": [
+   "m2-control-ancillary"
+  ],
+  "q": "When should you use dipped headlights?",
+  "a": [
+   "When visibility is reduced, and at night on lit roads",
+   "Never during the day",
+   "Only on motorways",
+   "Only when overtaking"
+  ],
+  "why": "Many bikes have lights always on; use them to be seen.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-096",
+  "areas": [
+   "m2-control-ancillary"
+  ],
+  "q": "When should you use main beam?",
+  "a": [
+   "On unlit roads at night when you won't dazzle others",
+   "Always in towns",
+   "Behind other vehicles at night",
+   "When stopped"
+  ],
+  "why": "Dip for oncoming traffic and when following.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-097",
+  "areas": [
+   "m2-control-ancillary"
+  ],
+  "q": "What is the horn for?",
+  "a": [
+   "To warn others of your presence",
+   "To show annoyance",
+   "To greet friends",
+   "To ask others to move out of your way"
+  ],
+  "why": "Sound it only to warn.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-098",
+  "areas": [
+   "m2-control-ancillary"
+  ],
+  "q": "When must you not use the horn?",
+  "a": [
+   "While stationary, unless a moving vehicle is a danger, and in a built-up area between 11.30pm and 7am",
+   "When warning of danger",
+   "When riding on a country lane",
+   "When approaching a blind bend"
+  ],
+  "why": "These limits are set by the Highway Code.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-099",
+  "areas": [
+   "m2-control-ancillary"
+  ],
+  "q": "What is the engine cut-out (kill) switch for?",
+  "a": [
+   "Stopping the engine quickly, for example in an emergency",
+   "Turning on the lights",
+   "Changing gear",
+   "Starting the engine in cold weather only"
+  ],
+  "why": "It stops the engine without reaching for the key.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-100",
+  "areas": [
+   "m2-control-ancillary"
+  ],
+  "q": "Hazard warning lights may be used when?",
+  "a": [
+   "When stationary to warn of an obstruction, or on a motorway or dual carriageway to warn of a hazard ahead",
+   "As an excuse for illegal parking",
+   "When riding normally in fog",
+   "When overtaking"
+  ],
+  "why": "Only in the situations the Highway Code allows.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-101",
+  "areas": [
+   "m2-control-ancillary"
+  ],
+  "q": "Using a control like the indicator while riding, what should you avoid?",
+  "a": [
+   "Looking down at the switch for long",
+   "Using it at all",
+   "Keeping both hands on the bars",
+   "Using your thumb"
+  ],
+  "why": "Know your switches by feel, so your eyes stay on the road.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-102",
+  "areas": [
+   "m2-control-ancillary"
+  ],
+  "q": "What does a choke or cold start control do?",
+  "a": [
+   "Helps a cold engine start and run",
+   "Stops the engine",
+   "Turns on the lights",
+   "Changes the brake balance"
+  ],
+  "why": "Return it once the engine is warm.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-103",
+  "areas": [
+   "m2-control-ancillary"
+  ],
+  "q": "Your visor mists up while riding. What helps?",
+  "a": [
+   "Using an anti-mist insert or opening the vent slightly, when safe",
+   "Riding with your eyes closed briefly",
+   "Wiping it with your glove at speed while looking down",
+   "Ignoring it"
+  ],
+  "why": "Poor vision is dangerous; deal with it safely.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-104",
+  "areas": [
+   "m2-control-ancillary"
+  ],
+  "q": "At night, after an oncoming vehicle has passed, what should you do with your lights?",
+  "a": [
+   "Return to main beam if the road is unlit and clear",
+   "Keep dipped all night",
+   "Switch them off",
+   "Flash them"
+  ],
+  "why": "Use main beam when it won't dazzle anyone.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-105",
+  "areas": [
+   "m2-control-ancillary"
+  ],
+  "q": "Flashing your headlight means what, according to the Highway Code?",
+  "a": [
+   "Only to let others know you're there",
+   "\"You can go\"",
+   "\"Thank you\"",
+   "\"I'm turning\""
+  ],
+  "why": "Don't use it to give other messages.",
+  "src": "National riding standard"
+ },
+ {
+  "id": "ctl-106",
+  "areas": [
+   "m2-control-ancillary"
+  ],
+  "q": "Why should you know where every control is before riding a new bike?",
+  "a": [
+   "So you can use them without looking down",
+   "So you can ride faster",
+   "It isn't necessary",
+   "To pass the eyesight test"
+  ],
+  "why": "Familiarity keeps your eyes on the road.",
+  "src": "National riding standard"
+ }
+]

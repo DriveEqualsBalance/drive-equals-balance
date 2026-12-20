@@ -1,0 +1,734 @@
+[
+ {
+  "id": "m2p-001",
+  "areas": [
+   "m2-use-of-speed",
+   "m2-following-distance",
+   "m2-progress-speed",
+   "m2-progress-hesitation"
+  ],
+  "q": "Is the speed limit a target?",
+  "a": [
+   "No, it's the maximum: ride at a speed that suits the conditions",
+   "Yes, always ride at it",
+   "Yes, unless it's raining",
+   "Only on motorways"
+  ],
+  "why": "Conditions may need a lower speed.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2p-002",
+  "areas": [
+   "m2-use-of-speed",
+   "m2-following-distance",
+   "m2-progress-speed",
+   "m2-progress-hesitation"
+  ],
+  "q": "What should your speed always allow you to do?",
+  "a": [
+   "Stop well within the distance you can see to be clear",
+   "Overtake anything",
+   "Keep up with the car in front",
+   "Use top gear"
+  ],
+  "why": "Never ride faster than you can stop.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2p-003",
+  "areas": [
+   "m2-use-of-speed",
+   "m2-following-distance",
+   "m2-progress-speed",
+   "m2-progress-hesitation"
+  ],
+  "q": "What is the national speed limit for motorcycles on a single carriageway road?",
+  "a": [
+   "60 mph",
+   "50 mph",
+   "70 mph",
+   "40 mph"
+  ],
+  "why": "On dual carriageways and motorways it's 70 mph.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2p-004",
+  "areas": [
+   "m2-use-of-speed",
+   "m2-following-distance",
+   "m2-progress-speed",
+   "m2-progress-hesitation"
+  ],
+  "q": "What speed limit normally applies on a road with street lights and no other signs?",
+  "a": [
+   "30 mph",
+   "20 mph",
+   "40 mph",
+   "National speed limit"
+  ],
+  "why": "Street lights without other signs usually mean 30 mph.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2p-005",
+  "areas": [
+   "m2-use-of-speed"
+  ],
+  "q": "What does \"use of speed\" on the report mean?",
+  "a": [
+   "Riding at a safe speed for the road and conditions, within the limit",
+   "Riding as fast as allowed everywhere",
+   "Using your speedometer",
+   "Riding slowly everywhere"
+  ],
+  "why": "Too fast for the conditions is a fault even under the limit.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2p-006",
+  "areas": [
+   "m2-use-of-speed"
+  ],
+  "q": "You see a 20 mph limit outside a school. What do you do?",
+  "a": [
+   "Keep to 20 mph or less, and watch for children",
+   "Keep to 30 mph as long as it's quiet",
+   "Speed up past it",
+   "Ignore it if school is out"
+  ],
+  "why": "Obey the limit and be aware of the hazard.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2p-007",
+  "areas": [
+   "m2-use-of-speed"
+  ],
+  "q": "Riding through a village with parked cars and pedestrians, what speed is right?",
+  "a": [
+   "Lower than the limit if hazards need it",
+   "The limit exactly",
+   "Faster, to get through quickly",
+   "Walking pace always"
+  ],
+  "why": "Adjust to what you see.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2p-008",
+  "areas": [
+   "m2-use-of-speed"
+  ],
+  "q": "What should you do when the speed limit drops from 60 to 30 mph?",
+  "a": [
+   "Be at 30 mph or below by the time you pass the sign",
+   "Start slowing at the sign",
+   "Slow down gradually over the next mile",
+   "Keep at 60 until the next sign"
+  ],
+  "why": "The new limit starts at the sign.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2p-009",
+  "areas": [
+   "m2-use-of-speed"
+  ],
+  "q": "On wet roads, how should your speed change?",
+  "a": [
+   "Slow down: stopping distances can be at least double",
+   "Speed up to get home sooner",
+   "No change",
+   "Ride faster in bends"
+  ],
+  "why": "Wet roads cut grip.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2p-010",
+  "areas": [
+   "m2-use-of-speed"
+  ],
+  "q": "Exceeding the speed limit on the test is likely to be what?",
+  "a": [
+   "A serious fault, depending on circumstances",
+   "A riding fault only",
+   "Nothing",
+   "Good progress"
+  ],
+  "why": "Breaking the limit is often marked serious.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2p-011",
+  "areas": [
+   "m2-use-of-speed"
+  ],
+  "q": "At night, your speed should allow what?",
+  "a": [
+   "Stopping within the distance your lights show to be clear",
+   "Overtaking all traffic",
+   "Using main beam always",
+   "Riding at the limit"
+  ],
+  "why": "You can only stop for what you can see.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2p-012",
+  "areas": [
+   "m2-use-of-speed"
+  ],
+  "q": "Repeater signs on a road tell you what?",
+  "a": [
+   "The speed limit still applies",
+   "The limit has ended",
+   "A camera is ahead",
+   "Nothing"
+  ],
+  "why": "Small repeater signs remind you of the limit.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2p-013",
+  "areas": [
+   "m2-use-of-speed"
+  ],
+  "q": "In fog, what speed is right?",
+  "a": [
+   "Slow enough to stop within the distance you can see",
+   "The speed limit",
+   "Faster, to get out of it",
+   "The same as other traffic, whatever it is"
+  ],
+  "why": "Visibility sets your speed.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2p-014",
+  "areas": [
+   "m2-use-of-speed"
+  ],
+  "q": "Why is riding too slowly also a problem?",
+  "a": [
+   "It can hold up traffic and cause frustration and risky overtakes",
+   "It's never a problem",
+   "It wears the tyres",
+   "It's illegal on all roads"
+  ],
+  "why": "Make progress when it's safe.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2p-015",
+  "areas": [
+   "m2-use-of-speed"
+  ],
+  "q": "How should your speed change approaching a hazard?",
+  "a": [
+   "Adjust it in good time, smoothly, before you reach it",
+   "Brake hard at the last moment",
+   "Keep it the same",
+   "Speed up to pass quickly"
+  ],
+  "why": "Plan speed changes early.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2p-016",
+  "areas": [
+   "m2-following-distance"
+  ],
+  "q": "In good conditions, what gap should you leave behind the vehicle in front?",
+  "a": [
+   "At least two seconds",
+   "Half a second",
+   "One car length whatever the speed",
+   "Ten seconds"
+  ],
+  "why": "The two-second rule.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2p-017",
+  "areas": [
+   "m2-following-distance"
+  ],
+  "q": "How do you measure a two-second gap?",
+  "a": [
+   "When the vehicle ahead passes a fixed point, say \"only a fool breaks the two-second rule\": you shouldn't reach it before you finish",
+   "Count the cars ahead",
+   "Look at the speedometer",
+   "Estimate in metres"
+  ],
+  "why": "A simple timing check.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2p-018",
+  "areas": [
+   "m2-following-distance"
+  ],
+  "q": "In the wet, how big should your gap be?",
+  "a": [
+   "At least double: four seconds or more",
+   "The same",
+   "One second",
+   "Half"
+  ],
+  "why": "Stopping takes longer on wet roads.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2p-019",
+  "areas": [
+   "m2-following-distance"
+  ],
+  "q": "On icy roads, how much longer can stopping take?",
+  "a": [
+   "Up to ten times as far",
+   "Twice as far",
+   "The same",
+   "Half as far"
+  ],
+  "why": "Ice dramatically cuts grip.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2p-020",
+  "areas": [
+   "m2-following-distance"
+  ],
+  "q": "What is the overall stopping distance at 30 mph in good conditions?",
+  "a": [
+   "23 metres (about six car lengths)",
+   "12 metres",
+   "53 metres",
+   "96 metres"
+  ],
+  "why": "9 metres thinking plus 14 metres braking.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2p-021",
+  "areas": [
+   "m2-following-distance"
+  ],
+  "q": "What is the overall stopping distance at 70 mph in good conditions?",
+  "a": [
+   "96 metres",
+   "53 metres",
+   "36 metres",
+   "23 metres"
+  ],
+  "why": "About 24 car lengths.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2p-022",
+  "areas": [
+   "m2-following-distance"
+  ],
+  "q": "What is \"thinking distance\"?",
+  "a": [
+   "The distance travelled before you start braking",
+   "The distance taken to brake",
+   "The gap to the car in front",
+   "The distance you can see ahead"
+  ],
+  "why": "It grows with speed, tiredness and distraction.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2p-023",
+  "areas": [
+   "m2-following-distance"
+  ],
+  "q": "A vehicle behind is too close. What should you do?",
+  "a": [
+   "Increase the gap in front so you can brake more gently",
+   "Brake to warn them",
+   "Speed up",
+   "Wave at them"
+  ],
+  "why": "More room ahead protects you both.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2p-024",
+  "areas": [
+   "m2-following-distance"
+  ],
+  "q": "Following a large vehicle, why hang back further?",
+  "a": [
+   "To see past it and be seen in its mirrors",
+   "To save fuel",
+   "It's illegal to be close",
+   "To avoid its exhaust only"
+  ],
+  "why": "Big vehicles block your view ahead.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2p-025",
+  "areas": [
+   "m2-following-distance"
+  ],
+  "q": "When stopping behind a vehicle in traffic, how much room should you leave?",
+  "a": [
+   "Enough to see its rear tyres on the road, so you can move round it",
+   "None",
+   "Exactly one metre",
+   "Half a car length"
+  ],
+  "why": "Gives you an escape route.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2p-026",
+  "areas": [
+   "m2-following-distance"
+  ],
+  "q": "Someone pulls into the gap you've left in front. What do you do?",
+  "a": [
+   "Drop back to restore a safe gap",
+   "Close up on them",
+   "Overtake them",
+   "Sound your horn"
+  ],
+  "why": "Keep rebuilding the gap.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "m2p-027",
+  "areas": [
+   "m2-progress-speed"
+  ],
+  "q": "What does \"progress: appropriate speed\" mean on the report?",
+  "a": [
+   "Riding at a speed suited to the road and traffic, without being too slow",
+   "Always riding at the limit",
+   "Riding as slowly as possible",
+   "Overtaking everything"
+  ],
+  "why": "Unnecessarily slow riding is a fault too.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2p-028",
+  "areas": [
+   "m2-progress-speed"
+  ],
+  "q": "On a clear 60 mph road in good conditions, riding at 35 mph might be marked as what?",
+  "a": [
+   "Not making progress",
+   "Good use of speed",
+   "A serious fault for speeding",
+   "Nothing"
+  ],
+  "why": "When it's safe, make reasonable progress.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2p-029",
+  "areas": [
+   "m2-progress-speed"
+  ],
+  "q": "Why do examiners mark slow riding?",
+  "a": [
+   "It can frustrate others and lead to risky overtakes",
+   "It's illegal",
+   "It isn't marked",
+   "It saves fuel"
+  ],
+  "why": "Holding up traffic unnecessarily affects safety.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2p-030",
+  "areas": [
+   "m2-progress-speed"
+  ],
+  "q": "Joining a dual carriageway, what speed should you aim for on the slip road?",
+  "a": [
+   "A speed that matches traffic on the main road, where safe",
+   "Walking pace",
+   "Stop at the end",
+   "Twice the speed of traffic"
+  ],
+  "why": "Matching speed lets you merge safely.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2p-031",
+  "areas": [
+   "m2-progress-speed"
+  ],
+  "q": "Making progress means what about the speed limit?",
+  "a": [
+   "Using it when it's safe, never exceeding it",
+   "Going over it when overtaking",
+   "Ignoring it on clear roads",
+   "Staying 20 mph below it"
+  ],
+  "why": "Progress is within the law.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2p-032",
+  "areas": [
+   "m2-progress-speed"
+  ],
+  "q": "Leaving a 30 mph zone into a 60 limit on a clear road, what should you do?",
+  "a": [
+   "Build up speed smoothly to a suitable speed when safe",
+   "Stay at 30",
+   "Accelerate hard to 60 at once",
+   "Slow down"
+  ],
+  "why": "Respond to the new limit appropriately.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2p-033",
+  "areas": [
+   "m2-progress-speed"
+  ],
+  "q": "What's the difference between \"making progress\" and \"riding fast\"?",
+  "a": [
+   "Progress means a safe, suitable speed; it isn't about going as fast as possible",
+   "None",
+   "Progress means always at the limit",
+   "Riding fast is always good progress"
+  ],
+  "why": "Safety comes first.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2p-034",
+  "areas": [
+   "m2-progress-speed"
+  ],
+  "q": "You're behind a slow vehicle and there's no safe chance to overtake. What do you do?",
+  "a": [
+   "Hang back at a safe distance and wait",
+   "Overtake anyway",
+   "Ride close to pressure them",
+   "Sound your horn"
+  ],
+  "why": "Progress never means unsafe overtakes.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2p-035",
+  "areas": [
+   "m2-progress-speed"
+  ],
+  "q": "Accelerating to a suitable speed after a junction, what should you avoid?",
+  "a": [
+   "Dawdling or over-revving",
+   "Smooth acceleration",
+   "Checking mirrors",
+   "Using the right gear"
+  ],
+  "why": "Get up to speed smoothly.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2p-036",
+  "areas": [
+   "m2-progress-speed"
+  ],
+  "q": "On a familiar route, what can cause slow progress?",
+  "a": [
+   "Not planning ahead and braking late or too early",
+   "Looking far ahead",
+   "Keeping a safe gap",
+   "Using the right gear"
+  ],
+  "why": "Planning makes for smooth progress.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2p-037",
+  "areas": [
+   "m2-progress-speed"
+  ],
+  "q": "Riding slowly in the right-hand lane of a dual carriageway is a problem because what?",
+  "a": [
+   "It holds up faster traffic: keep left unless overtaking",
+   "It's the fastest lane",
+   "It's the safest lane",
+   "It's required for bikes"
+  ],
+  "why": "Return to the left lane after overtaking.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2p-038",
+  "areas": [
+   "m2-progress-hesitation"
+  ],
+  "q": "What is \"undue hesitation\"?",
+  "a": [
+   "Waiting when it's safe to go",
+   "Waiting when it's unsafe",
+   "Stopping at a stop sign",
+   "Giving way to pedestrians"
+  ],
+  "why": "Missing safe chances holds up traffic.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2p-039",
+  "areas": [
+   "m2-progress-hesitation"
+  ],
+  "q": "At a junction there's a safe gap in traffic. What should you do?",
+  "a": [
+   "Go, smoothly and promptly",
+   "Wait for an even bigger gap",
+   "Wave others through",
+   "Turn the engine off"
+  ],
+  "why": "Take safe opportunities.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2p-040",
+  "areas": [
+   "m2-progress-hesitation"
+  ],
+  "q": "Undue hesitation is often caused by what?",
+  "a": [
+   "Not looking early, so you're not ready to go",
+   "Looking early",
+   "Using the right gear",
+   "Knowing the road"
+  ],
+  "why": "Early observation means early decisions.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2p-041",
+  "areas": [
+   "m2-progress-hesitation"
+  ],
+  "q": "At a roundabout with a clear way, what should you do?",
+  "a": [
+   "Keep moving if it's safe, without stopping",
+   "Always stop at the line",
+   "Wait until no traffic is in sight",
+   "Sound your horn"
+  ],
+  "why": "Don't stop unnecessarily.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2p-042",
+  "areas": [
+   "m2-progress-hesitation"
+  ],
+  "q": "How can you reduce hesitation at junctions?",
+  "a": [
+   "Look early on the approach, so you know the situation before you get there",
+   "Arrive fast",
+   "Look only once you've stopped",
+   "Wait for someone to wave you out"
+  ],
+  "why": "Early looks lead to early decisions.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2p-043",
+  "areas": [
+   "m2-progress-hesitation"
+  ],
+  "q": "Why is waiting too long at a junction a risk?",
+  "a": [
+   "Drivers behind may get impatient, and gaps you could use pass by",
+   "It isn't a risk",
+   "Your engine might overheat",
+   "It wastes fuel only"
+  ],
+  "why": "Hesitation affects others too.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2p-044",
+  "areas": [
+   "m2-progress-hesitation"
+  ],
+  "q": "An oncoming driver slows and flashes you to turn. What should you do?",
+  "a": [
+   "Check it's safe yourself, then go without delay if it is",
+   "Go immediately without looking",
+   "Refuse and wait",
+   "Sound your horn"
+  ],
+  "why": "Don't hesitate, but don't trust the flash alone.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2p-045",
+  "areas": [
+   "m2-progress-hesitation"
+  ],
+  "q": "Hesitation at a pedestrian crossing that's clear is likely to be marked how?",
+  "a": [
+   "As undue hesitation",
+   "As good care",
+   "Not marked",
+   "As a speeding fault"
+  ],
+  "why": "Stop when needed, go when clear.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2p-046",
+  "areas": [
+   "m2-progress-hesitation"
+  ],
+  "q": "You stop at a give way line when you could see it was clear. What's that?",
+  "a": [
+   "Unnecessary hesitation",
+   "Required",
+   "A stop sign fault",
+   "Good observation"
+  ],
+  "why": "At a give way, you only stop if you need to.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2p-047",
+  "areas": [
+   "m2-progress-hesitation"
+  ],
+  "q": "Merging in turn where lanes close, what is right?",
+  "a": [
+   "Merge smoothly in turn, using the full lane until the merge point",
+   "Wait for a big gap and stop",
+   "Force your way in",
+   "Never merge"
+  ],
+  "why": "Merging in turn keeps traffic moving.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2p-048",
+  "areas": [
+   "m2-progress-hesitation"
+  ],
+  "q": "Emerging from a junction, why does accelerating briskly once you've decided to go matter?",
+  "a": [
+   "It clears the junction quickly and safely",
+   "It shows off",
+   "It's illegal to go slowly",
+   "It doesn't matter"
+  ],
+  "why": "Commit once it's safe.",
+  "src": "DT1 examiner guidance"
+ }
+]

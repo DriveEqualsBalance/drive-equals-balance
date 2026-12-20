@@ -1,0 +1,1412 @@
+[
+ {
+  "id": "m2s-001",
+  "areas": [
+   "m2-eyesight",
+   "m2-safety-questions",
+   "m2-precautions",
+   "m2-move-away-safety",
+   "m2-move-away-control",
+   "m2-control-throttle",
+   "m2-control-clutch",
+   "m2-control-gears",
+   "m2-control-front-brake",
+   "m2-control-rear-brake",
+   "m2-control-steering",
+   "m2-control-balance",
+   "m2-control-ancillary",
+   "m2-rear-obs-signalling",
+   "m2-rear-obs-direction",
+   "m2-rear-obs-speed",
+   "m2-signals-necessary",
+   "m2-signals-correctly",
+   "m2-signals-timed",
+   "m2-clearance",
+   "m2-signs-traffic-signs",
+   "m2-signs-road-markings",
+   "m2-signs-traffic-lights",
+   "m2-signs-traffic-controllers",
+   "m2-signs-other-road-users",
+   "m2-use-of-speed",
+   "m2-following-distance",
+   "m2-progress-speed",
+   "m2-progress-hesitation",
+   "m2-junctions-approach",
+   "m2-junctions-observation",
+   "m2-junctions-right",
+   "m2-junctions-left",
+   "m2-junctions-corners",
+   "m2-judgement-overtaking",
+   "m2-judgement-meeting",
+   "m2-judgement-crossing",
+   "m2-positioning-normal",
+   "m2-positioning-lanes",
+   "m2-pedestrian-crossings",
+   "m2-normal-stop",
+   "m2-awareness-planning",
+   "m2-bends"
+  ],
+  "q": "How many riding faults can you get and still pass Module 2?",
+  "a": [
+   "Up to 10",
+   "Up to 5",
+   "Up to 15",
+   "None"
+  ],
+  "why": "You pass Module 2 with 10 or fewer riding faults and no serious or dangerous faults.",
+  "src": "DVSA: Riding test, module 2"
+ },
+ {
+  "id": "m2s-002",
+  "areas": [
+   "m2-eyesight",
+   "m2-safety-questions",
+   "m2-precautions",
+   "m2-move-away-safety",
+   "m2-move-away-control",
+   "m2-control-throttle",
+   "m2-control-clutch",
+   "m2-control-gears",
+   "m2-control-front-brake",
+   "m2-control-rear-brake",
+   "m2-control-steering",
+   "m2-control-balance",
+   "m2-control-ancillary",
+   "m2-rear-obs-signalling",
+   "m2-rear-obs-direction",
+   "m2-rear-obs-speed",
+   "m2-signals-necessary",
+   "m2-signals-correctly",
+   "m2-signals-timed",
+   "m2-clearance",
+   "m2-signs-traffic-signs",
+   "m2-signs-road-markings",
+   "m2-signs-traffic-lights",
+   "m2-signs-traffic-controllers",
+   "m2-signs-other-road-users",
+   "m2-use-of-speed",
+   "m2-following-distance",
+   "m2-progress-speed",
+   "m2-progress-hesitation",
+   "m2-junctions-approach",
+   "m2-junctions-observation",
+   "m2-junctions-right",
+   "m2-junctions-left",
+   "m2-junctions-corners",
+   "m2-judgement-overtaking",
+   "m2-judgement-meeting",
+   "m2-judgement-crossing",
+   "m2-positioning-normal",
+   "m2-positioning-lanes",
+   "m2-pedestrian-crossings",
+   "m2-normal-stop",
+   "m2-awareness-planning",
+   "m2-bends"
+  ],
+  "q": "About how long does the on-road Module 2 test last?",
+  "a": [
+   "About 40 minutes",
+   "About 10 minutes",
+   "About 20 minutes",
+   "About two hours"
+  ],
+  "why": "Module 2 lasts around 40 minutes, including about 10 minutes of independent riding.",
+  "src": "DVSA: Riding test, module 2"
+ },
+ {
+  "id": "m2s-003",
+  "areas": [
+   "m2-eyesight",
+   "m2-safety-questions",
+   "m2-precautions",
+   "m2-move-away-safety",
+   "m2-move-away-control",
+   "m2-control-throttle",
+   "m2-control-clutch",
+   "m2-control-gears",
+   "m2-control-front-brake",
+   "m2-control-rear-brake",
+   "m2-control-steering",
+   "m2-control-balance",
+   "m2-control-ancillary",
+   "m2-rear-obs-signalling",
+   "m2-rear-obs-direction",
+   "m2-rear-obs-speed",
+   "m2-signals-necessary",
+   "m2-signals-correctly",
+   "m2-signals-timed",
+   "m2-clearance",
+   "m2-signs-traffic-signs",
+   "m2-signs-road-markings",
+   "m2-signs-traffic-lights",
+   "m2-signs-traffic-controllers",
+   "m2-signs-other-road-users",
+   "m2-use-of-speed",
+   "m2-following-distance",
+   "m2-progress-speed",
+   "m2-progress-hesitation",
+   "m2-junctions-approach",
+   "m2-junctions-observation",
+   "m2-junctions-right",
+   "m2-junctions-left",
+   "m2-junctions-corners",
+   "m2-judgement-overtaking",
+   "m2-judgement-meeting",
+   "m2-judgement-crossing",
+   "m2-positioning-normal",
+   "m2-positioning-lanes",
+   "m2-pedestrian-crossings",
+   "m2-normal-stop",
+   "m2-awareness-planning",
+   "m2-bends"
+  ],
+  "q": "During independent riding on Module 2, how are you directed?",
+  "a": [
+   "By following traffic signs, a series of directions, or both",
+   "By a sat nav fixed to the bike",
+   "By the examiner pointing at each turn",
+   "You choose any route you like"
+  ],
+  "why": "Motorcycle tests use directions and traffic signs for independent riding.",
+  "src": "DVSA: Riding test, module 2"
+ },
+ {
+  "id": "m2s-004",
+  "areas": [
+   "m2-eyesight",
+   "m2-safety-questions",
+   "m2-precautions",
+   "m2-move-away-safety",
+   "m2-move-away-control",
+   "m2-control-throttle",
+   "m2-control-clutch",
+   "m2-control-gears",
+   "m2-control-front-brake",
+   "m2-control-rear-brake",
+   "m2-control-steering",
+   "m2-control-balance",
+   "m2-control-ancillary",
+   "m2-rear-obs-signalling",
+   "m2-rear-obs-direction",
+   "m2-rear-obs-speed",
+   "m2-signals-necessary",
+   "m2-signals-correctly",
+   "m2-signals-timed",
+   "m2-clearance",
+   "m2-signs-traffic-signs",
+   "m2-signs-road-markings",
+   "m2-signs-traffic-lights",
+   "m2-signs-traffic-controllers",
+   "m2-signs-other-road-users",
+   "m2-use-of-speed",
+   "m2-following-distance",
+   "m2-progress-speed",
+   "m2-progress-hesitation",
+   "m2-junctions-approach",
+   "m2-junctions-observation",
+   "m2-junctions-right",
+   "m2-junctions-left",
+   "m2-junctions-corners",
+   "m2-judgement-overtaking",
+   "m2-judgement-meeting",
+   "m2-judgement-crossing",
+   "m2-positioning-normal",
+   "m2-positioning-lanes",
+   "m2-pedestrian-crossings",
+   "m2-normal-stop",
+   "m2-awareness-planning",
+   "m2-bends"
+  ],
+  "q": "How does the examiner give you directions on Module 2?",
+  "a": [
+   "By radio, through an earpiece, while following you",
+   "By shouting from the pavement",
+   "By hand signals only",
+   "They ride ahead and you follow"
+  ],
+  "why": "The examiner follows on a bike or in a car and talks to you by radio.",
+  "src": "DVSA: Riding test, module 2"
+ },
+ {
+  "id": "m2s-005",
+  "areas": [
+   "m2-eyesight",
+   "m2-safety-questions",
+   "m2-precautions",
+   "m2-move-away-safety",
+   "m2-move-away-control",
+   "m2-control-throttle",
+   "m2-control-clutch",
+   "m2-control-gears",
+   "m2-control-front-brake",
+   "m2-control-rear-brake",
+   "m2-control-steering",
+   "m2-control-balance",
+   "m2-control-ancillary",
+   "m2-rear-obs-signalling",
+   "m2-rear-obs-direction",
+   "m2-rear-obs-speed",
+   "m2-signals-necessary",
+   "m2-signals-correctly",
+   "m2-signals-timed",
+   "m2-clearance",
+   "m2-signs-traffic-signs",
+   "m2-signs-road-markings",
+   "m2-signs-traffic-lights",
+   "m2-signs-traffic-controllers",
+   "m2-signs-other-road-users",
+   "m2-use-of-speed",
+   "m2-following-distance",
+   "m2-progress-speed",
+   "m2-progress-hesitation",
+   "m2-junctions-approach",
+   "m2-junctions-observation",
+   "m2-junctions-right",
+   "m2-junctions-left",
+   "m2-junctions-corners",
+   "m2-judgement-overtaking",
+   "m2-judgement-meeting",
+   "m2-judgement-crossing",
+   "m2-positioning-normal",
+   "m2-positioning-lanes",
+   "m2-pedestrian-crossings",
+   "m2-normal-stop",
+   "m2-awareness-planning",
+   "m2-bends"
+  ],
+  "q": "What happens with a single serious or dangerous fault on Module 2?",
+  "a": [
+   "You fail",
+   "It counts as three riding faults",
+   "Nothing if it's in the first ten minutes",
+   "You get a warning"
+  ],
+  "why": "Any serious or dangerous fault is a fail.",
+  "src": "DVSA: Riding test, module 2"
+ },
+ {
+  "id": "m2s-006",
+  "areas": [
+   "m2-eyesight"
+  ],
+  "q": "At the start of Module 2, what must you be able to read?",
+  "a": [
+   "A car number plate from 20 metres",
+   "A road sign from 100 metres",
+   "The examiner's badge from 5 metres",
+   "A chart in the test centre"
+  ],
+  "why": "The eyesight check is reading a new-style number plate from 20 metres.",
+  "src": "DVSA: Riding test, module 2"
+ },
+ {
+  "id": "m2s-007",
+  "areas": [
+   "m2-eyesight"
+  ],
+  "q": "How far away is an old-style number plate for the eyesight check?",
+  "a": [
+   "20.5 metres",
+   "10 metres",
+   "30 metres",
+   "50 metres"
+  ],
+  "why": "The older style plates have a slightly different typeface, so the distance is 20.5 metres.",
+  "src": "DVSA: Riding test, module 2"
+ },
+ {
+  "id": "m2s-008",
+  "areas": [
+   "m2-eyesight"
+  ],
+  "q": "Can you wear glasses or contact lenses for the eyesight check?",
+  "a": [
+   "Yes, if you need them",
+   "No, never",
+   "Only contact lenses",
+   "Only if the examiner offers them"
+  ],
+  "why": "You can wear them, and you must then wear them whenever you ride.",
+  "src": "DVSA: Riding test, module 2"
+ },
+ {
+  "id": "m2s-009",
+  "areas": [
+   "m2-eyesight"
+  ],
+  "q": "If you needed glasses to read the plate, when must you wear them?",
+  "a": [
+   "Whenever you ride",
+   "Only on the test",
+   "Only at night",
+   "Only on motorways"
+  ],
+  "why": "You must meet the eyesight standard every time you ride.",
+  "src": "DVSA: Riding test, module 2"
+ },
+ {
+  "id": "m2s-010",
+  "areas": [
+   "m2-eyesight"
+  ],
+  "q": "What happens if you fail the eyesight check?",
+  "a": [
+   "You fail the test, it doesn't continue, and DVLA is told",
+   "You carry on and retake it at the end",
+   "You lose 5 riding faults",
+   "Nothing, it's only advice"
+  ],
+  "why": "Failing the eyesight check ends the test.",
+  "src": "DVSA: Riding test, module 2"
+ },
+ {
+  "id": "m2s-011",
+  "areas": [
+   "m2-eyesight"
+  ],
+  "q": "When is the eyesight check done on the riding test?",
+  "a": [
+   "At the start of Module 2, before you ride on the road",
+   "At the end of Module 2",
+   "During Module 1",
+   "At the theory test"
+  ],
+  "why": "You must show you can see well enough before riding on the road.",
+  "src": "DVSA: Riding test, module 2"
+ },
+ {
+  "id": "m2s-012",
+  "areas": [
+   "m2-eyesight"
+  ],
+  "q": "If you can't read the first number plate, what usually happens?",
+  "a": [
+   "You're asked to read a second one",
+   "You fail straight away",
+   "You can walk closer",
+   "The examiner reads it for you"
+  ],
+  "why": "You're given a second plate, and a third at a measured distance if needed.",
+  "src": "DVSA: Riding test, module 2"
+ },
+ {
+  "id": "m2s-013",
+  "areas": [
+   "m2-eyesight"
+  ],
+  "q": "Which visor should you not wear at night or in poor visibility?",
+  "a": [
+   "A tinted visor",
+   "A clear, clean visor",
+   "A visor with an anti-mist insert",
+   "A visor marked as meeting the standard"
+  ],
+  "why": "Tinted visors cut the light you need to see.",
+  "src": "DVSA: Riding test, module 2"
+ },
+ {
+  "id": "m2s-014",
+  "areas": [
+   "m2-eyesight"
+  ],
+  "q": "Why keep your visor clean and free of scratches?",
+  "a": [
+   "Scratches and dirt scatter light and cut your vision, especially at night",
+   "To make your helmet last longer",
+   "It's only for appearance",
+   "Scratches help with glare"
+  ],
+  "why": "Dazzle from scratches can hide hazards.",
+  "src": "DVSA: Riding test, module 2"
+ },
+ {
+  "id": "m2s-015",
+  "areas": [
+   "m2-eyesight"
+  ],
+  "q": "You find your eyesight has got worse. What should you do?",
+  "a": [
+   "Get it checked, and wear glasses or lenses if prescribed, before riding",
+   "Ride slower to make up for it",
+   "Only ride in daylight",
+   "Ignore it until your next test"
+  ],
+  "why": "You must meet the standard every time you ride.",
+  "src": "DVSA: Riding test, module 2"
+ },
+ {
+  "id": "m2s-016",
+  "areas": [
+   "m2-eyesight"
+  ],
+  "q": "Who must you tell about some eyesight conditions that affect riding?",
+  "a": [
+   "DVLA",
+   "Your insurer only",
+   "Your instructor only",
+   "Nobody"
+  ],
+  "why": "Certain eyesight conditions must be reported to DVLA.",
+  "src": "DVSA: Riding test, module 2"
+ },
+ {
+  "id": "m2s-017",
+  "areas": [
+   "m2-eyesight"
+  ],
+  "q": "Why does the eyesight check use a number plate at a distance?",
+  "a": [
+   "It reflects seeing hazards in good time on the road",
+   "It's the easiest thing to find",
+   "To test your memory",
+   "To check you know the alphabet"
+  ],
+  "why": "Reading at distance shows you can see far enough ahead.",
+  "src": "DVSA: Riding test, module 2"
+ },
+ {
+  "id": "m2s-018",
+  "areas": [
+   "m2-eyesight"
+  ],
+  "q": "Riding into low sun with a dirty visor, what's the main risk?",
+  "a": [
+   "Being dazzled and missing hazards",
+   "Your helmet overheating",
+   "Your visor falling off",
+   "None"
+  ],
+  "why": "Glare through a dirty visor can blind you briefly.",
+  "src": "DVSA: Riding test, module 2"
+ },
+ {
+  "id": "m2s-019",
+  "areas": [
+   "m2-eyesight"
+  ],
+  "q": "Can you wear sunglasses under a clear visor in bright sun?",
+  "a": [
+   "Yes, in good light, but not at night or in poor visibility",
+   "Yes, always, including at night",
+   "No, never",
+   "Only on the test"
+  ],
+  "why": "Tinted lenses cut light, so they're only for bright conditions.",
+  "src": "DVSA: Riding test, module 2"
+ },
+ {
+  "id": "m2s-020",
+  "areas": [
+   "m2-eyesight"
+  ],
+  "q": "What should your visor or goggles meet?",
+  "a": [
+   "A recognised safety standard, shown by a mark on them",
+   "Any standard, as long as they're tinted",
+   "No standard is needed",
+   "Only the manufacturer's colour scheme"
+  ],
+  "why": "Eye protection must meet the standards set out in the Highway Code.",
+  "src": "DVSA: Riding test, module 2"
+ },
+ {
+  "id": "m2s-021",
+  "areas": [
+   "m2-safety-questions"
+  ],
+  "q": "When are the safety and balance questions asked?",
+  "a": [
+   "At the start of Module 2",
+   "During Module 1",
+   "At the end of Module 2",
+   "In the theory test only"
+  ],
+  "why": "They come before you ride on the road.",
+  "src": "DVSA: Motorcycle safety and balance questions"
+ },
+ {
+  "id": "m2s-022",
+  "areas": [
+   "m2-safety-questions"
+  ],
+  "q": "How would you check your tyres' tread depth?",
+  "a": [
+   "Check there's at least 1 mm of tread across at least three-quarters of the width, with visible tread on the rest",
+   "Check there's tread on the centre only",
+   "Kick them",
+   "Look at the sidewall colour"
+  ],
+  "why": "That's the legal minimum for bikes over 50cc; more is safer.",
+  "src": "DVSA: Motorcycle safety and balance questions"
+ },
+ {
+  "id": "m2s-023",
+  "areas": [
+   "m2-safety-questions"
+  ],
+  "q": "How should tyre pressures be checked?",
+  "a": [
+   "With a reliable gauge, when the tyres are cold, against the handbook figures",
+   "By looking at the tyres",
+   "After a long ride while hot",
+   "By squeezing them"
+  ],
+  "why": "Cold pressures give a true reading.",
+  "src": "DVSA: Motorcycle safety and balance questions"
+ },
+ {
+  "id": "m2s-024",
+  "areas": [
+   "m2-safety-questions"
+  ],
+  "q": "What else should you look for on your tyres?",
+  "a": [
+   "Cuts, bulges or anything stuck in them",
+   "The colour of the rims",
+   "Whether they're shiny",
+   "The brand"
+  ],
+  "why": "Damage can cause a sudden failure.",
+  "src": "DVSA: Motorcycle safety and balance questions"
+ },
+ {
+  "id": "m2s-025",
+  "areas": [
+   "m2-safety-questions"
+  ],
+  "q": "How would you check the drive chain?",
+  "a": [
+   "Check its tension against the handbook and that it's lubricated and not worn",
+   "Check that it's as tight as possible",
+   "Check it's dry",
+   "Check it's painted"
+  ],
+  "why": "A slack or dry chain can jump off or break.",
+  "src": "DVSA: Motorcycle safety and balance questions"
+ },
+ {
+  "id": "m2s-026",
+  "areas": [
+   "m2-safety-questions"
+  ],
+  "q": "How would you check the engine oil level?",
+  "a": [
+   "With the bike upright on level ground, using the dipstick or sight glass",
+   "With the bike on its side stand, by tasting it",
+   "With the engine revving",
+   "By smelling the exhaust"
+  ],
+  "why": "An upright bike gives a true reading.",
+  "src": "DVSA: Motorcycle safety and balance questions"
+ },
+ {
+  "id": "m2s-027",
+  "areas": [
+   "m2-safety-questions"
+  ],
+  "q": "How could you check the brake light works?",
+  "a": [
+   "Operate each brake and check the light, using a reflection or a helper",
+   "Look at the bulb with the engine off and nothing pressed",
+   "Ride at night and see",
+   "Sound the horn"
+  ],
+  "why": "Check that both the lever and the pedal light it.",
+  "src": "DVSA: Motorcycle safety and balance questions"
+ },
+ {
+  "id": "m2s-028",
+  "areas": [
+   "m2-safety-questions"
+  ],
+  "q": "How would you check the headlight and tail light?",
+  "a": [
+   "Switch them on and check they work, on both dipped and main beam",
+   "Only check the headlight",
+   "Look at them with the ignition off",
+   "Wait until it gets dark"
+  ],
+  "why": "Both lights must work.",
+  "src": "DVSA: Motorcycle safety and balance questions"
+ },
+ {
+  "id": "m2s-029",
+  "areas": [
+   "m2-safety-questions"
+  ],
+  "q": "How would you check the horn?",
+  "a": [
+   "Turn on the ignition where needed and press the horn button",
+   "Shake the bike",
+   "Check the fuse only",
+   "Rev the engine"
+  ],
+  "why": "A quick press shows it works.",
+  "src": "DVSA: Motorcycle safety and balance questions"
+ },
+ {
+  "id": "m2s-030",
+  "areas": [
+   "m2-safety-questions"
+  ],
+  "q": "How would you check the steering moves freely?",
+  "a": [
+   "Turn the handlebars from lock to lock, checking for stiffness and that cables don't pull",
+   "Ride fast round a corner",
+   "Look at the front tyre",
+   "Check the mirrors"
+  ],
+  "why": "Free steering and loose cables are essential.",
+  "src": "DVSA: Motorcycle safety and balance questions"
+ },
+ {
+  "id": "m2s-031",
+  "areas": [
+   "m2-safety-questions"
+  ],
+  "q": "How would you check the front suspension?",
+  "a": [
+   "Push down on the bars to see it moves smoothly, and look for oil leaks from the fork seals",
+   "Bounce on the seat while riding",
+   "Look at the paint",
+   "Hit the forks"
+  ],
+  "why": "Leaking or stiff forks affect braking and handling.",
+  "src": "DVSA: Motorcycle safety and balance questions"
+ },
+ {
+  "id": "m2s-032",
+  "areas": [
+   "m2-safety-questions"
+  ],
+  "q": "How would you check the brakes before setting off?",
+  "a": [
+   "Check the lever and pedal feel firm, then test them gently as you move off",
+   "Wait until you need them",
+   "Rev the engine",
+   "Pump them while riding fast"
+  ],
+  "why": "Spongy brakes need attention before you ride.",
+  "src": "DVSA: Motorcycle safety and balance questions"
+ },
+ {
+  "id": "m2s-033",
+  "areas": [
+   "m2-safety-questions"
+  ],
+  "q": "How would riding with a passenger change how you ride?",
+  "a": [
+   "The bike handles differently and takes longer to stop, so allow more time and space",
+   "No change at all",
+   "The bike will stop sooner",
+   "You should ride faster"
+  ],
+  "why": "Extra weight means more braking distance and different handling.",
+  "src": "DVSA: Motorcycle safety and balance questions"
+ },
+ {
+  "id": "m2s-034",
+  "areas": [
+   "m2-safety-questions"
+  ],
+  "q": "What problems could you have riding in wet or slippery conditions?",
+  "a": [
+   "Less grip, so longer stopping distances and slippery surfaces like painted lines and drain covers",
+   "More grip than in the dry",
+   "Shorter stopping distances",
+   "Better visibility"
+  ],
+  "why": "Slow down, brake earlier and avoid slippery surfaces.",
+  "src": "DVSA: Motorcycle safety and balance questions"
+ },
+ {
+  "id": "m2s-035",
+  "areas": [
+   "m2-safety-questions"
+  ],
+  "q": "How would you check the engine cut-out switch works?",
+  "a": [
+   "Use it with the engine running to check it stops the engine",
+   "Look at it",
+   "Check the fuse box",
+   "Press the horn"
+  ],
+  "why": "You need to know it works in case of emergency.",
+  "src": "DVSA: Motorcycle safety and balance questions"
+ },
+ {
+  "id": "m2s-036",
+  "areas": [
+   "m2-safety-questions"
+  ],
+  "q": "What should you do before riding a bike you haven't ridden before?",
+  "a": [
+   "Find all the controls and check them",
+   "Ride it fast to get used to it",
+   "Ask a passenger to hold it",
+   "Nothing"
+  ],
+  "why": "Knowing the controls avoids looking down while riding.",
+  "src": "DVSA: Motorcycle safety and balance questions"
+ },
+ {
+  "id": "m2s-037",
+  "areas": [
+   "m2-safety-questions"
+  ],
+  "q": "Why check your lights are clean as well as working?",
+  "a": [
+   "Dirty lights are dimmer, so you're harder to see",
+   "To impress the examiner",
+   "It doesn't matter",
+   "To make the bulbs last longer"
+  ],
+  "why": "Clean lights help others see you.",
+  "src": "DVSA: Motorcycle safety and balance questions"
+ },
+ {
+  "id": "m2s-038",
+  "areas": [
+   "m2-safety-questions"
+  ],
+  "q": "How should a load be carried on a bike?",
+  "a": [
+   "Secure, balanced and within the bike's limits, not blocking lights or number plate",
+   "Loose on the seat",
+   "Hanging off one side",
+   "On your back regardless of weight"
+  ],
+  "why": "An unsecured or unbalanced load affects handling.",
+  "src": "DVSA: Motorcycle safety and balance questions"
+ },
+ {
+  "id": "m2s-039",
+  "areas": [
+   "m2-safety-questions"
+  ],
+  "q": "Which document tells you the correct tyre pressures and chain slack for your bike?",
+  "a": [
+   "The manufacturer's handbook",
+   "The Highway Code",
+   "Your insurance certificate",
+   "The V5C logbook"
+  ],
+  "why": "Each bike has its own figures in the handbook.",
+  "src": "DVSA: Motorcycle safety and balance questions"
+ },
+ {
+  "id": "m2s-040",
+  "areas": [
+   "m2-safety-questions"
+  ],
+  "q": "Why check that the number plate is clean?",
+  "a": [
+   "It must be readable by law",
+   "To make the bike look nice",
+   "It isn't required",
+   "For the eyesight test"
+  ],
+  "why": "A dirty or obscured plate is an offence.",
+  "src": "DVSA: Motorcycle safety and balance questions"
+ },
+ {
+  "id": "m2s-041",
+  "areas": [
+   "m2-precautions"
+  ],
+  "q": "Before starting the engine, what should you check about the gears?",
+  "a": [
+   "That the bike is in neutral",
+   "That it's in top gear",
+   "That it's in first, with the clutch out",
+   "Nothing"
+  ],
+  "why": "Starting in gear can make the bike lurch forward.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-042",
+  "areas": [
+   "m2-precautions"
+  ],
+  "q": "Before moving off, where should the side stand be?",
+  "a": [
+   "Fully up",
+   "Down, to steady the bike",
+   "Half way",
+   "It doesn't matter"
+  ],
+  "why": "A stand left down can catch on the road.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-043",
+  "areas": [
+   "m2-precautions"
+  ],
+  "q": "What should you check about the engine cut-out switch before starting?",
+  "a": [
+   "That it's set to \"run\"",
+   "That it's set to \"off\"",
+   "That it's been removed",
+   "Nothing"
+  ],
+  "why": "The engine won't start if it's set to stop.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-044",
+  "areas": [
+   "m2-precautions"
+  ],
+  "q": "When should you adjust your mirrors?",
+  "a": [
+   "Before you set off",
+   "While riding at speed",
+   "Only at night",
+   "Never"
+  ],
+  "why": "Adjust them once seated, before moving.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-045",
+  "areas": [
+   "m2-precautions"
+  ],
+  "q": "What should you make sure of with your helmet before setting off?",
+  "a": [
+   "It's securely fastened and fits properly",
+   "It's unfastened for comfort",
+   "It's on the handlebars",
+   "It's tinted"
+  ],
+  "why": "An unfastened helmet can come off in a crash.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-046",
+  "areas": [
+   "m2-precautions"
+  ],
+  "q": "Why check the fuel before a ride?",
+  "a": [
+   "So you don't run out and stop in a dangerous place",
+   "It's needed for the eyesight test",
+   "To check the brakes",
+   "It isn't needed"
+  ],
+  "why": "Running out of fuel can leave you stranded in traffic.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-047",
+  "areas": [
+   "m2-precautions"
+  ],
+  "q": "What do the examiners call checking neutral, stand, switches and mirrors before starting?",
+  "a": [
+   "Precautions before starting the engine",
+   "Hazard perception",
+   "Rear observation",
+   "Safety and balance"
+  ],
+  "why": "It's a marked part of the Module 2 report.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-048",
+  "areas": [
+   "m2-precautions"
+  ],
+  "q": "Why sit on the bike and hold it on a brake before starting it?",
+  "a": [
+   "So it can't roll while you start it",
+   "To make starting easier",
+   "Because the engine won't start otherwise",
+   "It isn't needed"
+  ],
+  "why": "Control comes first.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-049",
+  "areas": [
+   "m2-precautions"
+  ],
+  "q": "You start the engine but the neutral light is off. What should you do?",
+  "a": [
+   "Check the gear, with the clutch in, before letting it out",
+   "Let the clutch out and see",
+   "Rev the engine",
+   "Ignore it"
+  ],
+  "why": "Make sure you know which gear you're in.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-050",
+  "areas": [
+   "m2-precautions"
+  ],
+  "q": "What clothing should you check before riding?",
+  "a": [
+   "Protective gear: gloves, jacket, trousers and boots, fastened",
+   "Only your helmet",
+   "Nothing",
+   "A high-visibility vest only"
+  ],
+  "why": "Protective clothing reduces injury.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-051",
+  "areas": [
+   "m2-precautions"
+  ],
+  "q": "After starting, why let a cold engine warm up a little?",
+  "a": [
+   "It runs smoothly and responds properly",
+   "It's required by law",
+   "It makes the tyres warm",
+   "It isn't needed"
+  ],
+  "why": "A cold engine can hesitate or stall.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-052",
+  "areas": [
+   "m2-precautions"
+  ],
+  "q": "Why check your lights are on before setting off?",
+  "a": [
+   "So you're seen by other road users",
+   "To save the battery",
+   "They aren't needed in daylight",
+   "To pass the eyesight test"
+  ],
+  "why": "Being seen is a big part of rider safety.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-053",
+  "areas": [
+   "m2-precautions"
+  ],
+  "q": "When should you put your gloves on?",
+  "a": [
+   "Before you start riding",
+   "Once you're moving",
+   "Only if it's raining",
+   "Never on the test"
+  ],
+  "why": "You need full control from the first moment.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-054",
+  "areas": [
+   "m2-precautions"
+  ],
+  "q": "Before riding off after starting, which gear should you select?",
+  "a": [
+   "First, with the clutch in",
+   "Top",
+   "Neutral",
+   "Second"
+  ],
+  "why": "First gear is for moving off.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-055",
+  "areas": [
+   "m2-precautions"
+  ],
+  "q": "What is the safe sequence when getting ready to ride?",
+  "a": [
+   "Check the bike, get on, check neutral and stand, start, then observe before moving off",
+   "Start, ride off, then check",
+   "Ride off and fasten your helmet as you go",
+   "Start the engine while standing beside it in gear"
+  ],
+  "why": "Precautions first, then observation, then move off.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-056",
+  "areas": [
+   "m2-move-away-safety"
+  ],
+  "q": "Before moving off from the side of the road, what should you do?",
+  "a": [
+   "Use your mirrors and look round, then signal if needed",
+   "Signal and go straight away",
+   "Sound the horn and go",
+   "Look only ahead"
+  ],
+  "why": "Check behind and to the sides before you move out.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-057",
+  "areas": [
+   "m2-move-away-safety"
+  ],
+  "q": "When should you signal as you move off?",
+  "a": [
+   "When it would help another road user",
+   "Always, even with nobody around",
+   "Never",
+   "Only after you've moved off"
+  ],
+  "why": "Signal if anyone could benefit from knowing you're going.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-058",
+  "areas": [
+   "m2-move-away-safety"
+  ],
+  "q": "You're about to move off and a cyclist is coming up behind. What should you do?",
+  "a": [
+   "Wait for them to pass",
+   "Move off quickly in front of them",
+   "Wave them past and go without looking again",
+   "Sound the horn"
+  ],
+  "why": "Only move off when it's safe.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-059",
+  "areas": [
+   "m2-move-away-safety"
+  ],
+  "q": "Moving off from behind a parked vehicle, what extra care is needed?",
+  "a": [
+   "Look carefully for traffic, because your view is blocked and you'll pull further out",
+   "None",
+   "Sound your horn first",
+   "Move off as fast as you can"
+  ],
+  "why": "An angled start needs more observation.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-060",
+  "areas": [
+   "m2-move-away-safety"
+  ],
+  "q": "Moving off on a hill, what do you need to check besides traffic?",
+  "a": [
+   "That you can hold the bike on a brake until it's safe, without rolling back",
+   "That the engine is off",
+   "Only the mirrors",
+   "Nothing"
+  ],
+  "why": "Control and observation together.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-061",
+  "areas": [
+   "m2-move-away-safety"
+  ],
+  "q": "Someone waves you out. What should you do?",
+  "a": [
+   "Still check it's safe yourself before moving off",
+   "Go at once",
+   "Wave back and go without looking",
+   "Sound your horn"
+  ],
+  "why": "Their signal doesn't make it safe.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-062",
+  "areas": [
+   "m2-move-away-safety"
+  ],
+  "q": "What is the danger of moving off into a gap that's too small?",
+  "a": [
+   "Traffic behind has to brake or swerve",
+   "None",
+   "You'll stall",
+   "You'll go too slowly"
+  ],
+  "why": "Causing others to change speed or direction is a fault.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-063",
+  "areas": [
+   "m2-move-away-safety"
+  ],
+  "q": "Why look over your right shoulder just before moving off?",
+  "a": [
+   "To check your blind spot for anything the mirrors miss",
+   "To check your number plate",
+   "To check your passenger",
+   "It isn't necessary"
+  ],
+  "why": "It's the lifesaver before moving off.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-064",
+  "areas": [
+   "m2-move-away-safety"
+  ],
+  "q": "Pulling out from the kerb, how much should you look in front, too?",
+  "a": [
+   "Enough to check for pedestrians, vehicles coming towards you and anything opening",
+   "Not at all: only behind matters",
+   "Only at your instruments",
+   "Only at the road markings"
+  ],
+  "why": "Hazards can come from in front as well.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-065",
+  "areas": [
+   "m2-move-away-safety"
+  ],
+  "q": "How long should you wait before moving off?",
+  "a": [
+   "Until you're sure it's safe, without undue hesitation",
+   "Always at least one minute",
+   "Never wait: go straight away",
+   "Until someone waves you out"
+  ],
+  "why": "Go when it's safe, without waiting unnecessarily.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-066",
+  "areas": [
+   "m2-move-away-control"
+  ],
+  "q": "What does the examiner look for when you move off?",
+  "a": [
+   "A smooth, controlled start without stalling or wobbling",
+   "A fast start",
+   "A wheelspin",
+   "A stalled start"
+  ],
+  "why": "Smooth clutch and throttle work is marked.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-067",
+  "areas": [
+   "m2-move-away-control"
+  ],
+  "q": "How do you do a hill start?",
+  "a": [
+   "Hold the bike on a brake, find the biting point, add throttle, release the brake",
+   "Release the brake, then find the biting point",
+   "Rev hard and drop the clutch",
+   "Roll back to gain speed"
+  ],
+  "why": "Holding the bike until the drive takes up stops it rolling back.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-068",
+  "areas": [
+   "m2-move-away-control"
+  ],
+  "q": "On a hill start, why might you use the rear brake?",
+  "a": [
+   "It holds the bike while your right hand works the throttle",
+   "It makes the bike faster",
+   "The front brake doesn't hold on hills",
+   "It's illegal to use the front brake"
+  ],
+  "why": "Foot on the rear brake leaves your right hand free.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-069",
+  "areas": [
+   "m2-move-away-control"
+  ],
+  "q": "When you move off, when should your feet go on the footpegs?",
+  "a": [
+   "As soon as the bike is moving under control",
+   "After 100 metres",
+   "Never on the test",
+   "Before releasing the brake"
+  ],
+  "why": "Feet dragging shows poor control.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-070",
+  "areas": [
+   "m2-move-away-control"
+  ],
+  "q": "What is an angled start?",
+  "a": [
+   "Moving off from behind a parked vehicle, steering out around it",
+   "Starting with the bike on its stand",
+   "Starting while leaning heavily",
+   "Starting downhill"
+  ],
+  "why": "You'll need full lock and good clutch control.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-071",
+  "areas": [
+   "m2-move-away-control"
+  ],
+  "q": "Why might you stall moving off?",
+  "a": [
+   "Releasing the clutch too fast or too little throttle",
+   "Too much observation",
+   "Using the indicator",
+   "Sitting upright"
+  ],
+  "why": "Coordinate clutch and throttle.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-072",
+  "areas": [
+   "m2-move-away-control"
+  ],
+  "q": "On a downhill start, what do you need?",
+  "a": [
+   "A brake to hold the bike, released as the bike starts to roll, with little throttle",
+   "Full throttle",
+   "The clutch released first, fast",
+   "No brakes at all"
+  ],
+  "why": "Gravity helps, so control is about holding then releasing smoothly.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-073",
+  "areas": [
+   "m2-move-away-control"
+  ],
+  "q": "Moving off and wobbling, what usually helps?",
+  "a": [
+   "Looking ahead and using steady throttle",
+   "Looking at the front wheel",
+   "Closing the throttle",
+   "Braking hard"
+  ],
+  "why": "Eyes up and a steady pull keep the bike straight.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-074",
+  "areas": [
+   "m2-move-away-control"
+  ],
+  "q": "Moving off at an angle around a parked car, what should you avoid?",
+  "a": [
+   "Moving out too far too quickly without control",
+   "Using full lock if you need it",
+   "Looking where you're going",
+   "Slipping the clutch"
+  ],
+  "why": "Control the speed and line as you pull out.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-075",
+  "areas": [
+   "m2-move-away-control"
+  ],
+  "q": "After stalling while moving off, what should you do before going again?",
+  "a": [
+   "Make it safe, restart, and check all round again",
+   "Restart and go immediately without looking",
+   "Push the bike",
+   "Sound the horn"
+  ],
+  "why": "Things may have changed while you restarted.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-076",
+  "areas": [
+   "m2-move-away-control"
+  ],
+  "q": "What gear is used for a hill start?",
+  "a": [
+   "First",
+   "Second",
+   "Third",
+   "Neutral"
+  ],
+  "why": "First gives the most pull.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-077",
+  "areas": [
+   "m2-move-away-control"
+  ],
+  "q": "Moving off on a steep hill, what tells you the clutch is ready before releasing the brake?",
+  "a": [
+   "The bike starts to pull and the engine note drops a little",
+   "The brake light goes off",
+   "The neutral light comes on",
+   "The engine stops"
+  ],
+  "why": "That's the biting point taking up.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-078",
+  "areas": [
+   "m2-move-away-control"
+  ],
+  "q": "Why keep the clutch slipping a little longer on a hill start?",
+  "a": [
+   "To stop the engine bogging down and stalling",
+   "To make it louder",
+   "To save the clutch",
+   "It isn't needed"
+  ],
+  "why": "Hills need more drive at first.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-079",
+  "areas": [
+   "m2-move-away-control"
+  ],
+  "q": "Moving off from the side of the road, where should you look as you go?",
+  "a": [
+   "Ahead along your path, with a final check behind",
+   "At the kerb",
+   "At your feet",
+   "At the speedometer"
+  ],
+  "why": "Look where you're going.",
+  "src": "DT1 examiner guidance"
+ },
+ {
+  "id": "m2s-080",
+  "areas": [
+   "m2-move-away-control"
+  ],
+  "q": "What does good control when moving off show the examiner?",
+  "a": [
+   "That you can join traffic safely without causing others to brake or swerve",
+   "That you're fast",
+   "That you can do a wheelie",
+   "Nothing important"
+  ],
+  "why": "Control makes moving off safe.",
+  "src": "DT1 examiner guidance"
+ }
+]
