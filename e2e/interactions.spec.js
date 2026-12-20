@@ -133,6 +133,7 @@ test.describe('account in the nav', () => {
       if (path === '/members/') await expect(firstLink).toHaveAttribute('aria-current', 'page')
       else await expect(firstLink).not.toHaveAttribute('aria-current')
 
+      await expect(nav.getByRole('link', { name: /Pass Plan/ }).locator('.badge--beta')).toHaveText('Beta')
       const courses = nav.getByRole('list', { name: 'Courses' })
       const course = courses.getByRole('link', { name: /Module 1 course/ })
       await expect(course).toHaveAttribute('href', '/courses/mod1/')

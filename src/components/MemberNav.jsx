@@ -98,7 +98,8 @@ export default function MemberNav({ currentPage, currentCourse, user, on = false
           </li>
           <li>
             <a href={passPlanUrl} aria-current={current('pass-plan')}>
-              Pass Plan
+              <span>Pass Plan</span>
+              <span className="badge badge--small badge--beta">Beta</span>
             </a>
           </li>
         </ul>

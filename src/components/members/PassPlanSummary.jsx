@@ -164,7 +164,7 @@ export default function PassPlanSummary({ savedState, lessons, course = null }) 
     return (
       <>
         <section className="pass-summary pass-summary--empty" aria-labelledby="pass-summary-title">
-          <h2 id="pass-summary-title">Your pass plan</h2>
+          <h2 id="pass-summary-title">Your pass plan <span className="badge badge--small badge--beta">Beta</span></h2>
           <p className="pass-summary__lede">
             Tell us where you’re up to and get a plan of what to practise for Module 1 or Module 2, with a video and the
             official guidance for each area. Your progress shows here as you work through it.
@@ -195,7 +195,7 @@ export default function PassPlanSummary({ savedState, lessons, course = null }) 
     <>
       <section className="pass-summary" aria-labelledby="pass-summary-title">
         <header className="pass-summary__head">
-          <h2 id="pass-summary-title">Your {moduleName} pass plan</h2>
+          <h2 id="pass-summary-title">Your {moduleName} pass plan <span className="badge badge--small badge--beta">Beta</span></h2>
           <p className="pass-summary__built">{builtLine(state, plan)}</p>
         </header>
         <div className="pass-summary__body">

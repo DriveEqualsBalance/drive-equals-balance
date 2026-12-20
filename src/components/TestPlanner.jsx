@@ -1261,7 +1261,9 @@ export default function TestPlanner({ stepId, quiz }) {
     <main className="feedback-page" id="main" tabIndex={-1}>
       {returning ? (
         <section className="feedback-hero feedback-hero--compact" aria-labelledby="feedback-title">
-          <h1 id="feedback-title">Pass Plan</h1>
+          <h1 id="feedback-title">
+            Pass Plan <span className="badge badge--small badge--beta">Beta</span>
+          </h1>
         </section>
       ) : (
         <section className="feedback-hero" aria-labelledby="feedback-title">

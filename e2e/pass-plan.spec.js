@@ -112,7 +112,7 @@ test.describe('Pass Plan and accounts', () => {
     expect(await page.evaluate(() => window.scrollY)).toBe(0) // not stranded at the old position
     await expect(page.getByText('Module 1: retest')).toBeVisible()
     // Their plan is the page now: the tool's pitch steps aside, and "Edit my faults" appears once.
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pass Plan')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pass Plan Beta')
     await expect(page.getByText('Copy the faults from your Module 1 or Module 2 report')).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Edit my faults' })).toHaveCount(1)
 
