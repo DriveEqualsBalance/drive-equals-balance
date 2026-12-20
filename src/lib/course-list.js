@@ -4,7 +4,11 @@
  */
 
 /** @type {Array<{ key: string, title: string, beta: boolean }>} key: its URL segment (/courses/<key>/) */
-export const courseList = [{ key: 'mod1', title: 'Module 1 course', beta: true }]
+export const courseList = [
+  { key: 'cbt', title: 'CBT course', beta: true },
+  { key: 'mod1', title: 'Module 1 course', beta: true },
+  { key: 'mod2', title: 'Module 2 course', beta: true },
+]
 
 /** One course's entry, by key. */
 export const courseMeta = (key) => courseList.find((course) => course.key === key)

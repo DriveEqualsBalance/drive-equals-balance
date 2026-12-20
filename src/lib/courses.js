@@ -4,9 +4,11 @@
  * under the same progress keys, so anything done in a course counts in the Pass Plan and the other
  * way round. Plain data: no React, no browser APIs.
  *
- * Outline and decisions: docs/courses/mod1-course-outline.md.
+ * Outline and decisions: docs/courses/mod1-course-outline.md and mod2-and-cbt-course-outline.md.
  */
 import { courseMeta } from './course-list'
+import { cbtCourse } from './courses-cbt'
+import { mod2Course } from './courses-mod2'
 
 /**
  * @typedef {object} TextSection
@@ -30,10 +32,11 @@ import { courseMeta } from './course-list'
 /**
  * @typedef {object} Course
  * @property {string} id also its URL segment and its final quiz's scope (`q:<id>`)
- * @property {'mod1' | 'mod2'} module
+ * @property {'mod1' | 'mod2' | 'cbt'} module what it prepares for (areas come from either module: areaModule)
  * @property {string} title
  * @property {boolean} beta shown with a Beta tag while it's being tried out
  * @property {string} lede
+ * @property {string} blurb one or two sentences for the members page card
  * @property {Unit[]} units
  */
 
@@ -139,6 +142,7 @@ export const courses = {
     module: 'mod1',
     title: courseMeta('mod1').title,
     beta: courseMeta('mod1').beta,
+    blurb: 'Every Module 1 exercise in test order, each with Dan’s video and a quiz.',
     lede: 'Every Module 1 exercise in test order: Dan’s video, what the examiner looks for, how to practise and a quiz for each. Do the lessons in any order.',
     units: [
       {
@@ -252,6 +256,8 @@ export const courses = {
       },
     ],
   },
+  mod2: mod2Course,
+  cbt: cbtCourse,
 }
 
 export const COURSE_IDS = Object.keys(courses)
@@ -265,6 +271,9 @@ export function courseLessons(course) {
 
 /** One lesson by slug, or null. */
 export const findLesson = (course, slug) => courseLessons(course).find((lesson) => lesson.slug === slug) ?? null
+
+/** The module a Pass Plan area belongs to, from its id ("m1-…" or "m2-…"), so a course can mix them. */
+export const areaModule = (area) => (area.startsWith('m2-') ? 'mod2' : 'mod1')
 
 /** The Pass Plan areas a course's lessons cover (its final quiz draws from these). */
 export const courseAreas = (course) =>

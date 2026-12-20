@@ -185,7 +185,7 @@ function CourseProgress({ course, courseKey, done, result, sync, started, onStar
           <p className="carry-on__text">
             {progress.lessons.done
               ? `${plural(progress.lessons.done, 'lesson')} already done from your Pass Plan. Start the course and we’ll take you through the rest in order.`
-              : `${plural(progress.lessons.total, 'lesson')} in test order. Start the course and we’ll take you through them, one at a time.`}
+              : `${plural(progress.lessons.total, 'lesson')} in order. Start the course and we’ll take you through them, one at a time.`}
           </p>
           <button type="button" className="button button--primary carry-on__button" onClick={onStart} disabled={starting}>
             {starting ? 'Starting…' : 'Start the course'}

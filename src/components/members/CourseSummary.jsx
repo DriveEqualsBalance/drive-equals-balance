@@ -1,4 +1,5 @@
 import { courseProgress, nextLesson } from '@/lib/course-progress'
+import { courseList } from '@/lib/course-list'
 import { courses } from '@/lib/courses'
 import { normaliseSaved } from '@/lib/pass-plan'
 import { courseLessonUrl, courseUrl } from '@/lib/site-urls'
@@ -33,7 +34,7 @@ function BadgeIcon() {
  * Pass Plan state, which courses share.
  * @param {{ savedState: object | null, courseKey?: string }} props
  */
-export default function CourseSummary({ savedState, courseKey = 'mod1' }) {
+function CourseSummary({ savedState, courseKey }) {
   const course = courses[courseKey]
   const state = normaliseSaved(savedState)
   const done = new Set(state.done)
@@ -44,13 +45,13 @@ export default function CourseSummary({ savedState, courseKey = 'mod1' }) {
     const result = state.quiz[course.id]
     const when = result?.at ? DATE.format(new Date(result.at)) : null
     return (
-      <section className="member-block course-card course-card--done" aria-labelledby={titleId}>
+      <section className="course-card course-card--done" aria-labelledby={titleId}>
         <div className="course-badge">
           <BadgeIcon />
           <div className="course-card__text">
-            <h2 id={titleId}>
+            <h3 id={titleId}>
               {course.title} complete {course.beta ? <span className="badge badge--small badge--beta">Beta</span> : null}
-            </h2>
+            </h3>
             <p className="course-card__meta">
               {[when ? `Passed ${when}` : 'Passed', result ? `final quiz ${result.score} of ${result.total}` : '']
                 .filter(Boolean)
@@ -68,11 +69,11 @@ export default function CourseSummary({ savedState, courseKey = 'mod1' }) {
   const next = nextLesson(course, done)
   const started = Boolean(state.courses[course.id])
   return (
-    <section className="member-block course-card" aria-labelledby={titleId}>
+    <section className="course-card" aria-labelledby={titleId}>
       <div className="course-card__text">
-        <h2 id={titleId}>
+        <h3 id={titleId}>
           {course.title} {course.beta ? <span className="badge badge--small badge--beta">Beta</span> : null}
-        </h2>
+        </h3>
         {started ? (
           <>
             <p className="course-card__meta">
@@ -83,8 +84,7 @@ export default function CourseSummary({ savedState, courseKey = 'mod1' }) {
           </>
         ) : (
           <p className="course-card__meta">
-            {progress.lessons.total} lessons in test order, each with Dan’s video and a quiz. Pass the final quiz for a
-            badge here.
+            {progress.lessons.total} lessons. {course.blurb} Pass the final quiz for a badge here.
             {progress.lessons.done
               ? ` You’ve already done ${progress.lessons.done} of them in your Pass Plan.`
               : ''}
@@ -101,6 +101,30 @@ export default function CourseSummary({ savedState, courseKey = 'mod1' }) {
           Start the course
         </a>
       )}
+    </section>
+  )
+}
+
+/**
+ * The members page's Courses block: a card per course, the ones started or finished first, then the
+ * rest in the nav's order (src/lib/course-list.js).
+ * @param {{ savedState: object | null }} props
+ */
+export default function CourseCards({ savedState }) {
+  const state = normaliseSaved(savedState)
+  const rank = (key) => {
+    const course = courses[key]
+    if (state.courses[course.id]) return 0
+    return courseProgress(course, new Set(state.done)).finished ? 0 : 1
+  }
+  const keys = courseList.map((course) => course.key).filter((key) => courses[key])
+  const ordered = [...keys].sort((a, b) => rank(a) - rank(b))
+  return (
+    <section className="member-block course-cards" aria-labelledby="member-courses-title">
+      <h2 id="member-courses-title">Courses</h2>
+      {ordered.map((key) => (
+        <CourseSummary key={key} savedState={savedState} courseKey={key} />
+      ))}
     </section>
   )
 }

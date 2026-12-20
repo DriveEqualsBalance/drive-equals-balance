@@ -4,7 +4,7 @@
  * Plain functions, so the members area can count progress on the server.
  */
 import { itemTasks, quizBlockers, quizKey, videoKey } from './pass-plan-progress'
-import { courseAreas, courseLessons } from './courses'
+import { areaModule, courseAreas, courseLessons } from './courses'
 import { reportItems, videoFor, videos } from './test-feedback-data'
 
 /** A text lesson's key: `c:<slug>`, ticked when the lesson is opened. */
@@ -12,7 +12,7 @@ export const lessonReadKey = (lesson) => `c:${lesson.slug}`
 
 /** The report item behind an area lesson. */
 export const lessonItem = (course, lesson) =>
-  lesson.kind === 'area' ? reportItems[course.module].find((item) => item.id === lesson.area) ?? null : null
+  lesson.kind === 'area' ? reportItems[areaModule(lesson.area)].find((item) => item.id === lesson.area) ?? null : null
 
 /** A video lesson's video, shaped like videoFor's. */
 export function lessonVideo(lesson) {
@@ -29,7 +29,7 @@ export function lessonVideo(lesson) {
 export function lessonTasks(course, lesson) {
   if (lesson.kind === 'area') {
     const item = lessonItem(course, lesson)
-    return item ? itemTasks(item, course.module) : []
+    return item ? itemTasks(item, areaModule(lesson.area)) : []
   }
   if (lesson.kind === 'video') {
     const video = lessonVideo(lesson)
@@ -48,7 +48,7 @@ export function lessonProgress(course, lesson, done) {
 /** What's left before an area lesson's quiz unlocks (its video and guidance), as the Pass Plan. */
 export function lessonQuizBlockers(course, lesson, done) {
   const item = lessonItem(course, lesson)
-  return item ? quizBlockers(item, course.module, done) : []
+  return item ? quizBlockers(item, areaModule(lesson.area), done) : []
 }
 
 /** The course's final quiz key: `q:<course id>`. */
@@ -89,5 +89,5 @@ export { courseAreas }
 export function lessonVideoFor(course, lesson) {
   if (lesson.kind === 'video') return lessonVideo(lesson)
   const item = lessonItem(course, lesson)
-  return item ? videoFor(item, course.module) : null
+  return item ? videoFor(item, areaModule(lesson.area)) : null
 }

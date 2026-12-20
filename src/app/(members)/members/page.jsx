@@ -1,5 +1,5 @@
 import PageShell from '@/components/members/PageShell'
-import CourseSummary from '@/components/members/CourseSummary'
+import CourseCards from '@/components/members/CourseSummary'
 import PassPlanSummary from '@/components/members/PassPlanSummary'
 import { getForMember, requireMember } from '../_lib/server-api'
 
@@ -10,7 +10,7 @@ const PATH = '/members/'
 /**
  * My ride, the signed-in member's home (`/` comes here too, src/proxy.js): the member's Pass Plan (GET /api/pass-plan), as a progress doughnut
  * and the next thing to do, its areas, the test countdown and more; or the invitation to build
- * one. The member lessons (GET /api/content) follow, smaller, after the Mod 1 course card (CourseSummary).
+ * one. The member lessons (GET /api/content) follow, smaller, after the course cards (CourseSummary).
  */
 export default async function MembersPage({ searchParams }) {
   const { user } = await requireMember(PATH)
@@ -30,7 +30,7 @@ export default async function MembersPage({ searchParams }) {
         <h1 id="members-title">{user.name ? `${greeting}, ${user.name}` : greeting}</h1>
         <p className="member-hero__lede">Your pass plan, how far through it you are, and what to do next.</p>
       </header>
-      <PassPlanSummary savedState={savedState} lessons={lessons} course={<CourseSummary savedState={savedState} />} />
+      <PassPlanSummary savedState={savedState} lessons={lessons} course={<CourseCards savedState={savedState} />} />
     </PageShell>
   )
 }
