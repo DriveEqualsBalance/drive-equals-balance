@@ -9,6 +9,15 @@ async function buildPlan(page) {
   await page.getByRole('button', { name: 'Build my pass plan' }).click()
 }
 
+/**
+ * Loads /pass-plan/ with a hash the planner acts on (#watch-…, #read-…), as the members area's links
+ * do. A fresh load: from /pass-plan/ itself, only the hash would change and nothing would open.
+ */
+async function openWithHash(page, hash) {
+  await page.goto('about:blank')
+  await page.goto(`/pass-plan/${hash}`)
+}
+
 test.describe('Pass Plan and accounts', () => {
   test('signed out: the built plan waits behind Sign up and Sign in', async ({ page }) => {
     await openPage(page, '/pass-plan/')
@@ -38,19 +47,18 @@ test.describe('Pass Plan and accounts', () => {
     await expect(progress).toContainText('Videos: 0 of 1 watched')
     await expect(results.getByRole('checkbox')).toHaveCount(0)
 
-    // Play it on the site, a few seconds in, then close: progress saved, not counted yet.
-    const card = results.getByRole('button', { name: /Master the U-turn in 5 minutes/ })
-    await card.click()
+    // Play it on the site (as the members area's "Watch now" does), a few seconds in, then close:
+    // progress saved, not counted yet.
+    await openWithHash(page, '#watch-m1-u-turn')
     const player = page.getByRole('dialog', { name: 'Master the U-turn in 5 minutes' })
     await expect(player.locator('iframe[data-fake-youtube="f2rfOIckHlA"]')).toBeAttached()
     await page.clock.runFor(4000)
     await expect(player.getByRole('status')).toContainText('of 0:10. Watch to the end to tick it off.')
     await player.getByRole('button', { name: 'Close' }).click()
-    await expect(results).toContainText(/Watched 0:0\d of 0:10/)
     await expect(progress).toContainText('Videos: 0 of 1 watched')
 
     // Skipping to the end doesn't count.
-    await card.click()
+    await page.reload()
     await expect(player.locator('iframe[data-fake-youtube]')).toBeAttached()
     await page.evaluate(() => window.__yt.seek(9))
     await page.clock.runFor(3000)
@@ -59,7 +67,7 @@ test.describe('Pass Plan and accounts', () => {
     await expect(progress).toContainText('Videos: 0 of 1 watched')
 
     // Reopened, it carries on from where they'd got to (just before), and playing to the end counts.
-    await card.click()
+    await page.reload()
     await expect(player.locator('iframe[data-fake-youtube]')).toBeAttached()
     const start = await page.evaluate(() => window.__yt.options.playerVars.start)
     expect(start).toBeGreaterThan(0)
@@ -67,7 +75,7 @@ test.describe('Pass Plan and accounts', () => {
     await expect(player.getByRole('status')).toHaveText('Watched. It’s ticked off in your plan.')
     await player.getByRole('button', { name: 'Close' }).click()
     await expect(progress).toContainText('Videos: 1 of 1 watched')
-    await expect(results.getByText('Watched', { exact: true })).toBeVisible()
+    await expect(results.locator('#plan-m1-u-turn')).toContainText('1 of 4 done')
     await page.clock.runFor(2000)
     await expect(progress.getByRole('status')).toHaveText('Saved to your account.')
 
@@ -75,7 +83,9 @@ test.describe('Pass Plan and accounts', () => {
     const last = puts.at(-1)?.state
     expect(last?.built).toMatchObject({ path: 'retest', module: 'mod1' })
     expect(last?.done).toContain('v:f2rfOIckHlA:0')
-    expect(last?.watch['v:f2rfOIckHlA:0']).toEqual({ at: 10, len: 10 })
+    // Watched to the end: the last report can land a second short of it, which still counts (finishSlack).
+    expect(last?.watch['v:f2rfOIckHlA:0']).toMatchObject({ len: 10 })
+    expect(last?.watch['v:f2rfOIckHlA:0'].at).toBeGreaterThanOrEqual(7)
 
     // A fresh browser (no localStorage) with the same account opens the same plan and progress.
     const other = await browser.newContext()
@@ -101,6 +111,10 @@ test.describe('Pass Plan and accounts', () => {
     await expect(form).toHaveCount(0)
     expect(await page.evaluate(() => window.scrollY)).toBe(0) // not stranded at the old position
     await expect(page.getByText('Module 1: retest')).toBeVisible()
+    // Their plan is the page now: the tool's pitch steps aside, and "Edit my faults" appears once.
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pass Plan')
+    await expect(page.getByText('Copy the faults from your Module 1 or Module 2 report')).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Edit my faults' })).toHaveCount(1)
 
     await page.locator('#open-form').click()
     await expect(form).toBeVisible()
@@ -119,9 +133,18 @@ test.describe('Pass Plan and accounts', () => {
     await page.getByRole('checkbox', { name: 'Serious fault for Slow ride' }).check()
     await page.getByRole('button', { name: 'Build my pass plan' }).click()
 
-    const open = page.getByRole('link', { name: /^Open full page/ })
-    await expect(open).toHaveCount(2)
-    await open.first().click()
+    // The list is a numbered index: one link per area, with its badges and how much is done.
+    const results = page.locator('#skill-results')
+    const rows = results.locator('.plan-row__link')
+    await expect(rows).toHaveCount(2)
+    await expect(results.locator('#plan-m1-u-turn')).toHaveAttribute('href', '/pass-plan/m1-u-turn/')
+    await expect(results.locator('#plan-m1-u-turn')).toContainText(/U-turn\s*Serious\s*0 of 4 done/)
+    await expect(results.getByText('What the examiner is looking for')).toHaveCount(0)
+    await expect(results).toContainText('Between you and a pass: 2 serious faults.')
+    // "Start" goes to the first area's page.
+    const start = results.getByRole('link', { name: /^Start with / })
+    await expect(start).toHaveAttribute('href', await rows.first().getAttribute('href'))
+    await start.click()
     await expect(page.getByText('Module 1 · Area 1 of 2')).toBeVisible()
     const title = await page.getByRole('heading', { level: 1 }).textContent()
 
@@ -167,21 +190,43 @@ test.describe('Pass Plan and accounts', () => {
     const results = page.locator('#skill-results')
     const progress = results.locator('.plan-progress')
     await expect(progress).toContainText('Guidance: 0 of 3 read')
-    await results.locator('.plan-source__link').first().click()
-    await expect(page.getByRole('dialog')).toBeVisible()
-    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+    await expect(progress).toContainText('0% done')
+
+    await page.goto('/pass-plan/m1-u-turn/')
+    const link = page.locator('.plan-source__link').first()
+    await link.click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toBeVisible()
+    // Reading it here is the point: "Done" leads, gov.uk is a link.
+    await expect(dialog.getByRole('link', { name: /Read it on gov.uk/ })).toBeVisible()
+    await dialog.getByRole('button', { name: 'Done' }).click()
+    await expect(dialog).toBeHidden()
+    await expect(link).toBeFocused()
+    await expect(page.locator('.plan-source').first()).toContainText('Read')
+    await expect(page.locator('.plan-step__meta')).toContainText('1 of 4 done')
+
+    // Back on the list: counted, and the next thing to do is a "Carry on".
+    await page.getByRole('link', { name: 'All areas' }).click()
+    await expect(page.locator('#plan-m1-u-turn')).toBeFocused()
     await expect(progress).toContainText('Guidance: 1 of 3 read')
-    await expect(results.locator('.plan-source').first()).toContainText('Read')
+    await expect(progress).toContainText('25% done')
+    await expect(results.locator('#plan-m1-u-turn')).toContainText('1 of 4 done')
+    await expect(results.getByRole('link', { name: 'Carry on with U-turn' })).toBeVisible()
   })
 
   test('the members area shows the plan as a doughnut, with what to do next', async ({ page }, testInfo) => {
     await signIn(page, `pp-members-${testInfo.project.name}-${testInfo.retry}-${testInfo.repeatEachIndex}`)
     await openPage(page, '/pass-plan/')
     await buildPlan(page)
-    const results = page.locator('#skill-results')
-    await results.locator('.plan-source__link').first().click()
+    await expect(page.locator('#skill-results .plan-progress').getByRole('status')).toHaveText('Saved to your account.')
+    await page.goto('/pass-plan/m1-u-turn/')
+    // The save with the guidance ticked (the page's own load can save first).
+    const saved = page.waitForResponse(
+      (r) => r.url().includes('/api/pass-plan') && r.request().method() === 'PUT' && /"g:/.test(r.request().postData() ?? '')
+    )
+    await page.locator('.plan-source__link').first().click()
     await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
-    await expect(results.locator('.plan-progress').getByRole('status')).toHaveText('Saved to your account.')
+    await saved
 
     await openPage(page, '/members/')
     const summary = page.getByRole('region', { name: 'Your Module 1 pass plan' })
@@ -233,7 +278,7 @@ test.describe('Pass Plan and accounts', () => {
     await buildPlan(page)
     // Watch the video to the end, so the guidance is next.
     const results = page.locator('#skill-results')
-    await results.getByRole('button', { name: /Master the U-turn in 5 minutes/ }).click()
+    await openWithHash(page, '#watch-m1-u-turn')
     const player = page.getByRole('dialog', { name: 'Master the U-turn in 5 minutes' })
     await expect(player.locator('iframe[data-fake-youtube]')).toBeAttached()
     await page.clock.runFor(12000)
