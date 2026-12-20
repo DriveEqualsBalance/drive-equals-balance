@@ -1,15 +1,24 @@
 import { clock } from '@/lib/pass-plan-progress'
-import { passPlanUrl } from '@/lib/site-urls'
+import { passPlanFinalQuizUrl, passPlanQuizUrl, passPlanUrl } from '@/lib/site-urls'
 
 /**
  * "Next up" in the members area: the next video (with its thumbnail and how far into it the member
- * is) or guidance page. Both open on the Pass Plan page, in its player or guidance overlay, which is
- * where watching to the end or opening the guidance ticks it off.
- * @param {{ task: { kind: 'video' | 'guide', item: { id: string }, index?: number, title: string, from?: string, videoId?: string }, area: string, progress?: { at: number, len: number } }} props
+ * is), guidance page or quiz. Videos and guidance open on the Pass Plan page, in its player or
+ * guidance overlay, which is where watching to the end or opening the guidance ticks it off;
+ * quizzes open on their own page.
+ * @param {{ task: { kind: 'video' | 'guide' | 'quiz' | 'final', item: { id: string } | null, index?: number, title: string, from?: string, videoId?: string }, area: string, progress?: { at: number, len: number } }} props
  */
 export default function PlanNextUp({ task, area, progress }) {
   const isVideo = task.kind === 'video'
-  const href = isVideo ? `${passPlanUrl}#watch-${task.item.id}` : `${passPlanUrl}#read-${task.item.id}-${task.index}`
+  const isQuiz = task.kind === 'quiz' || task.kind === 'final'
+  const href =
+    task.kind === 'final'
+      ? passPlanFinalQuizUrl
+      : task.kind === 'quiz'
+        ? passPlanQuizUrl(task.item.id)
+        : isVideo
+          ? `${passPlanUrl}#watch-${task.item.id}`
+          : `${passPlanUrl}#read-${task.item.id}-${task.index}`
   const started = isVideo && progress?.at > 0
   const percent = started ? Math.min(100, (progress.at / progress.len) * 100) : 0
 
@@ -29,7 +38,15 @@ export default function PlanNextUp({ task, area, progress }) {
       ) : null}
       <div className="next-up__text">
         <p className="next-up__label">Next up · {area}</p>
-        <h3 className="next-up__task">{isVideo ? `Watch “${task.title}”` : `Read ${task.from}: ${task.title}`}</h3>
+        <h3 className="next-up__task">
+          {task.kind === 'final'
+            ? 'Take the final quiz'
+            : task.kind === 'quiz'
+              ? 'Take the quiz for this area'
+              : isVideo
+                ? `Watch “${task.title}”`
+                : `Read ${task.from}: ${task.title}`}
+        </h3>
         {started ? (
           <p className="next-up__hint">
             You’re {clock(progress.at)} into {clock(progress.len)}. Watch to the end to tick it off.
@@ -37,7 +54,7 @@ export default function PlanNextUp({ task, area, progress }) {
         ) : null}
         <div className="next-up__actions">
           <a className="button button--primary" href={href}>
-            {started ? 'Carry on watching' : isVideo ? 'Watch now' : 'Read now'}
+            {started ? 'Carry on watching' : isQuiz ? 'Start the quiz' : isVideo ? 'Watch now' : 'Read now'}
           </a>
           <a className="button button--secondary" href={`${passPlanUrl}#skill-results`}>
             Continue my pass plan

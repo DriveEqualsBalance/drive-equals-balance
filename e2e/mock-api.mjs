@@ -28,10 +28,15 @@
  *   signed out, so pages render exactly as with no API at all. With it, a verified member
  *   with a fixed catalogue: one completed lesson, one open lesson with a body, one locked item.
  * - GET/PUT /api/pass-plan: the session's saved Pass Plan, kept in memory (PUT bodies recorded as `passPlan`).
+ * - POST /api/quiz/attempts and /api/quiz/attempts/<id>/answers: quizzes drawn from the real bank
+ *   (backend/internal/quiz/bank), with Go's checks, sizes and pass mark. Options are shuffled; each
+ *   start is recorded as `quiz` with its answer key (`answers`: question id -> right option as
+ *   shown), so a test can answer right or wrong on purpose.
  * - Anything else answers 404, so a page that calls an unexpected endpoint fails visibly.
  *
  * Fixed dates and names keep screenshots stable.
  */
+import { readFileSync, readdirSync } from 'node:fs'
 import http from 'node:http'
 
 const PORT = Number(process.env.MOCK_API_PORT || 3199)
@@ -152,6 +157,60 @@ function readBody(request) {
 function send(response, status, body) {
   response.writeHead(status, { 'Content-Type': 'application/json' })
   response.end(JSON.stringify(body))
+}
+
+/** The quiz bank, as Go seeds it. Options[0] is the right answer. */
+const BANK_DIR = new URL('../backend/internal/quiz/bank/', import.meta.url)
+const BANK = readdirSync(BANK_DIR)
+  .filter((name) => name.endsWith('.json'))
+  .flatMap((name) => JSON.parse(readFileSync(new URL(name, BANK_DIR), 'utf8')))
+const AREAS = JSON.parse(readFileSync(new URL('../backend/internal/quiz/areas.json', import.meta.url), 'utf8'))
+const shuffled = (list) => {
+  const out = [...list]
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[out[i], out[j]] = [out[j], out[i]]
+  }
+  return out
+}
+/** Quiz attempts by id: { member, questions: [{ q, order }], answers: {}, score }. */
+const attempts = new Map()
+let attemptSeq = 0
+
+/** Go's quiz.Scope, quiz.Draw (round-robin over the areas, no repeats) and sizes. */
+function drawQuiz(scope, areas) {
+  let draw
+  let n
+  if (scope === 'final') {
+    if (!Array.isArray(areas) || !areas.length || areas.length > 60 || new Set(areas).size !== areas.length) return null
+    if (!areas.every((a) => AREAS.includes(a))) return null
+    draw = areas
+    n = Math.min(Math.max(3 * areas.length, 10), 40)
+  } else {
+    if (areas?.length || !AREAS.includes(scope)) return null
+    draw = [scope]
+    n = 10
+  }
+  const decks = new Map(shuffled(draw).map((a) => [a, shuffled(BANK.filter((q) => q.areas.includes(a)))]))
+  const used = new Set()
+  const out = []
+  while (out.length < n) {
+    let added = false
+    for (const deck of decks.values()) {
+      if (out.length === n) break
+      while (deck.length) {
+        const q = deck.shift()
+        if (!used.has(q.id)) {
+          used.add(q.id)
+          out.push(q)
+          added = true
+          break
+        }
+      }
+    }
+    if (!added) break
+  }
+  return out
 }
 
 /** Saved Pass Plans (GET/PUT /api/pass-plan), per session token. */
@@ -287,6 +346,50 @@ const server = http.createServer(async (request, response) => {
     const saved = { state: body.state, updatedAt: new Date().toISOString().replace(/\.\d+Z$/, 'Z') }
     passPlans.set(member, saved)
     return send(response, 200, saved)
+  }
+  if (request.method === 'POST' && pathname === '/api/quiz/attempts') {
+    const body = await readBody(request)
+    const drawn = drawQuiz(body?.scope, body?.areas)
+    if (!drawn) return send(response, 400, { error: 'invalid_request' })
+    const id = `qa_e2e${++attemptSeq}`
+    const questions = drawn.map((q) => ({ q, order: shuffled([0, 1, 2, 3]) }))
+    attempts.set(id, { member, questions, answers: {}, score: 0 })
+    const answers = Object.fromEntries(questions.map(({ q, order }) => [q.id, order.indexOf(0)]))
+    record(member, 'quiz', { id, scope: body.scope, answers })
+    const passMark = Math.ceil((drawn.length * 4) / 5)
+    return send(response, 201, {
+      id,
+      scope: body.scope,
+      passMark,
+      questions: questions.map(({ q, order }) => ({ id: q.id, prompt: q.q, options: order.map((i) => q.a[i]) })),
+    })
+  }
+  const answering = pathname.match(/^\/api\/quiz\/attempts\/([^/]+)\/answers$/)
+  if (request.method === 'POST' && answering) {
+    const body = await readBody(request)
+    const attempt = attempts.get(decodeURIComponent(answering[1]))
+    if (!attempt || attempt.member !== member) return send(response, 404, { error: 'not_found' })
+    const choice = body?.choice
+    const entry = attempt.questions.find(({ q }) => q.id === body?.question)
+    if (!entry || !Number.isInteger(choice) || choice < 0 || choice > 3) return send(response, 400, { error: 'invalid_request' })
+    if (entry.q.id in attempt.answers) return send(response, 409, { error: 'already_answered' })
+    const answer = entry.order.indexOf(0)
+    attempt.answers[entry.q.id] = choice
+    if (choice === answer) attempt.score++
+    const answered = Object.keys(attempt.answers).length
+    const total = attempt.questions.length
+    const finished = answered === total
+    return send(response, 200, {
+      correct: choice === answer,
+      answer,
+      explain: entry.q.why,
+      source: entry.q.src,
+      score: attempt.score,
+      answered,
+      total,
+      finished,
+      passed: finished && attempt.score >= Math.ceil((total * 4) / 5),
+    })
   }
   const progress = pathname.match(/^\/api\/progress\/([^/]+)$/)
   if (request.method === 'PUT' && progress) {

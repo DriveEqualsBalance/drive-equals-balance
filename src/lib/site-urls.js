@@ -24,6 +24,10 @@ export const passPlanUrl = `${assetBase}pass-plan/`
 
 /** One area of the pass plan on its own page; `id` is a report item's id. */
 export const passPlanStepUrl = (id) => `${passPlanUrl}${id}/`
+/** An area's quiz: /pass-plan/<item id>/quiz/ */
+export const passPlanQuizUrl = (id) => `${passPlanUrl}${id}/quiz/`
+/** The quiz across the whole plan. */
+export const passPlanFinalQuizUrl = `${passPlanUrl}final-quiz/`
 
 /* Member pages (src/app/(members)) and legal pages (src/app/(legal)). */
 /** The one sign-in page (emailed link or Google); signing in the first time creates the account. */

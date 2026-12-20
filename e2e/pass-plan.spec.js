@@ -75,7 +75,7 @@ test.describe('Pass Plan and accounts', () => {
     await expect(player.getByRole('status')).toHaveText('Watched. It’s ticked off in your plan.')
     await player.getByRole('button', { name: 'Close' }).click()
     await expect(progress).toContainText('Videos: 1 of 1 watched')
-    await expect(results.locator('#plan-m1-u-turn')).toContainText('1 of 4 done')
+    await expect(results.locator('#plan-m1-u-turn')).toContainText('1 of 5 done')
     await page.clock.runFor(2000)
     await expect(progress.getByRole('status')).toHaveText('Saved to your account.')
 
@@ -138,7 +138,7 @@ test.describe('Pass Plan and accounts', () => {
     const rows = results.locator('.plan-row__link')
     await expect(rows).toHaveCount(2)
     await expect(results.locator('#plan-m1-u-turn')).toHaveAttribute('href', '/pass-plan/m1-u-turn/')
-    await expect(results.locator('#plan-m1-u-turn')).toContainText(/U-turn\s*Serious\s*0 of 4 done/)
+    await expect(results.locator('#plan-m1-u-turn')).toContainText(/U-turn\s*Serious\s*0 of 5 done/)
     await expect(results.getByText('What the examiner is looking for')).toHaveCount(0)
     await expect(results).toContainText('Between you and a pass: 2 serious faults.')
     // "Start" goes to the first area's page.
@@ -203,14 +203,14 @@ test.describe('Pass Plan and accounts', () => {
     await expect(dialog).toBeHidden()
     await expect(link).toBeFocused()
     await expect(page.locator('.plan-source').first()).toContainText('Read')
-    await expect(page.locator('.plan-step__meta')).toContainText('1 of 4 done')
+    await expect(page.locator('.plan-step__meta')).toContainText('1 of 5 done')
 
     // Back on the list: counted, and the next thing to do is a "Carry on".
     await page.getByRole('link', { name: 'All areas' }).click()
     await expect(page.locator('#plan-m1-u-turn')).toBeFocused()
     await expect(progress).toContainText('Guidance: 1 of 3 read')
-    await expect(progress).toContainText('25% done')
-    await expect(results.locator('#plan-m1-u-turn')).toContainText('1 of 4 done')
+    await expect(progress).toContainText('17% done')
+    await expect(results.locator('#plan-m1-u-turn')).toContainText('1 of 5 done')
     await expect(results.getByRole('link', { name: 'Carry on with U-turn' })).toBeVisible()
   })
 
@@ -230,8 +230,8 @@ test.describe('Pass Plan and accounts', () => {
 
     await openPage(page, '/members/')
     const summary = page.getByRole('region', { name: 'Your Module 1 pass plan' })
-    // The U-turn item has one video and three guidance links: 1 of 4 done.
-    await expect(summary.getByRole('img', { name: '25% of your pass plan done' })).toBeVisible()
+    // The U-turn item has one video, three guidance links and a quiz, and the plan a final quiz: 1 of 6 done.
+    await expect(summary.getByRole('img', { name: '17% of your pass plan done' })).toBeVisible()
     await expect(summary).toContainText('1 area to work on · built today from your test report')
     await expect(summary.getByRole('listitem').filter({ hasText: 'Videos' })).toContainText('0/1 watched')
     await expect(summary.getByRole('listitem').filter({ hasText: 'Guidance' })).toContainText('1/3 read')
@@ -245,7 +245,7 @@ test.describe('Pass Plan and accounts', () => {
     // Each area, with its own count, links to that area of the plan.
     const areas = page.getByRole('region', { name: 'Your areas' })
     await expect(areas.getByRole('link', { name: /U-turn/ })).toHaveAttribute('href', '/pass-plan/m1-u-turn/')
-    await expect(areas.getByRole('link', { name: /U-turn/ })).toContainText('1 of 4')
+    await expect(areas.getByRole('link', { name: /U-turn/ })).toContainText('1 of 5')
 
     // The lesson prompt, what a pass needs, and the member lessons below.
     await expect(page.getByRole('heading', { name: 'Finding u-turn hard?' })).toBeVisible()
@@ -298,6 +298,97 @@ test.describe('Pass Plan and accounts', () => {
     await expect(results.locator('.plan-progress')).toContainText('Guidance: 1 of 3 read')
   })
 
+  test('quizzes: an area’s quiz unlocks once its video and guidance are done, and the final quiz once every quiz is passed', async ({ page, request }, testInfo) => {
+    const token = await signIn(page, `pp-quiz-${testInfo.project.name}-${testInfo.retry}-${testInfo.repeatEachIndex}`)
+    await page.clock.install()
+    await openPage(page, '/pass-plan/')
+    await fakeYouTube(page)
+    await buildPlan(page)
+    const results = page.locator('#skill-results')
+    await expect(results.locator('.plan-progress')).toContainText('Quizzes: 0 of 2 passed')
+
+    // Locked to begin with: the quiz page says what's left, and so does the area page.
+    await page.goto('/pass-plan/m1-u-turn/quiz/')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Quiz: U-turn')
+    await expect(page.locator('.quiz--locked')).toContainText('Finish this area first')
+    await expect(page.locator('.quiz__todo li')).toHaveCount(4)
+    await expect(page.getByRole('button', { name: /Start the quiz/ })).toHaveCount(0)
+    await page.goto('/pass-plan/final-quiz/')
+    await expect(page.locator('.quiz--locked')).toContainText('U-turn (0 of 5 done)')
+
+    // Watch the video and open each guidance page.
+    await openWithHash(page, '#watch-m1-u-turn')
+    const player = page.getByRole('dialog', { name: 'Master the U-turn in 5 minutes' })
+    await expect(player.locator('iframe[data-fake-youtube]')).toBeAttached()
+    await page.clock.runFor(12000)
+    await expect(player.getByRole('status')).toHaveText('Watched. It’s ticked off in your plan.')
+    await player.getByRole('button', { name: 'Close' }).click()
+    await page.goto('/pass-plan/m1-u-turn/')
+    const quizBand = page.getByRole('region', { name: 'Quiz' })
+    await expect(quizBand).toContainText('Locked · 3 to go')
+    for (const link of await page.locator('.plan-source__link').all()) {
+      await link.click()
+      await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+    }
+    await expect(quizBand).toContainText('You pass with 8 or more right.')
+
+    // Take it: one wrong answer, nine right, a pass.
+    await quizBand.getByRole('link', { name: 'Take the quiz' }).click()
+    await expect(page).toHaveURL(/\/pass-plan\/m1-u-turn\/quiz\/$/)
+    await page.getByRole('button', { name: 'Start the quiz' }).click()
+    await expect(page.getByRole('heading', { name: 'Question 1 of 10' })).toBeFocused()
+    const quiz = (await mockCalls(request, token)).quiz.at(-1)
+    for (let i = 0; i < 10; i++) {
+      const prompt = page.locator('.quiz__prompt')
+      await expect(page.getByRole('heading', { name: `Question ${i + 1} of 10` })).toBeVisible()
+      const options = page.locator('.quiz__fieldset input[type="radio"]')
+      await expect(options).toHaveCount(4)
+      const id = (await page.locator('.quiz__fieldset input').first().getAttribute('name')).slice(2)
+      const right = quiz.answers[id]
+      await page.locator('.quiz__option').nth(i === 0 ? (right + 1) % 4 : right).click()
+      await page.getByRole('button', { name: 'Check answer' }).click()
+      const feedback = page.locator('.quiz__feedback')
+      await expect(feedback).toContainText(i === 0 ? 'Not quite.' : 'Right.')
+      await expect(feedback).toContainText('Source:')
+      expect(await prompt.textContent()).toBeTruthy()
+      await page.getByRole('button', { name: i === 9 ? 'See your result' : 'Next question' }).click()
+    }
+    await expect(page.getByRole('heading', { name: 'You passed' })).toBeFocused()
+    await expect(page.locator('.quiz__score')).toHaveText('9 of 10 right · pass mark 8')
+
+    // Counted: the area is done, and the final quiz is next.
+    await page.goto('/pass-plan/m1-u-turn/')
+    await expect(page.getByRole('region', { name: 'Quiz' })).toContainText('Your best: 9 of 10.')
+    await page.goto('/pass-plan/')
+    await expect(results.locator('#plan-m1-u-turn')).toContainText('Done')
+    await expect(results.locator('.plan-progress')).toContainText('Quizzes: 1 of 2 passed')
+    await results.getByRole('link', { name: 'Take the final quiz' }).click()
+
+    // The final quiz: 10 questions for a one-area plan, all right this time.
+    await expect(page).toHaveURL(/\/pass-plan\/final-quiz\/$/)
+    await page.getByRole('button', { name: 'Start the quiz' }).click()
+    const final = (await mockCalls(request, token)).quiz.at(-1)
+    expect(final.scope).toBe('final')
+    expect(Object.keys(final.answers)).toHaveLength(10)
+    for (let i = 0; i < 10; i++) {
+      await expect(page.getByRole('heading', { name: `Question ${i + 1} of 10` })).toBeVisible()
+      const id = (await page.locator('.quiz__fieldset input').first().getAttribute('name')).slice(2)
+      await page.locator('.quiz__option').nth(final.answers[id]).click()
+      await page.getByRole('button', { name: 'Check answer' }).click()
+      await page.getByRole('button', { name: i === 9 ? 'See your result' : 'Next question' }).click()
+    }
+    await expect(page.locator('.quiz__score')).toHaveText('10 of 10 right · pass mark 8')
+    await page.clock.runFor(2000)
+
+    await page.goto('/pass-plan/')
+    await expect(results.locator('.plan-progress')).toContainText('Quizzes: 2 of 2 passed')
+    await expect(results.locator('.plan-progress')).toContainText('100% done')
+    await expect(results).toContainText('You’ve worked through every area')
+    const saved = (await mockCalls(request, token)).passPlan.at(-1).state
+    expect(saved.done).toEqual(expect.arrayContaining(['q:m1-u-turn', 'q:final']))
+    expect(saved.quiz['m1-u-turn']).toMatchObject({ score: 9, total: 10 })
+  })
+
   test('the members area counts down to the test date', async ({ page }, testInfo) => {
     await signIn(page, `pp-date-${testInfo.project.name}-${testInfo.retry}-${testInfo.repeatEachIndex}`)
     await openPage(page, '/pass-plan/')
@@ -312,8 +403,8 @@ test.describe('Pass Plan and accounts', () => {
     await card.getByLabel('Test date').fill(date)
     await card.getByRole('button', { name: 'Save' }).click()
     await expect(card).toContainText('14 days to go')
-    // 4 things left over 2 weeks.
-    await expect(card).toContainText('About 2 things a week finishes your plan in time.')
+    // 6 things left (video, guidance, the area's quiz and the final quiz) over 2 weeks.
+    await expect(card).toContainText('About 3 things a week finishes your plan in time.')
 
     await page.reload()
     await expect(page.getByRole('region', { name: 'Your test date' })).toContainText('14 days to go')
