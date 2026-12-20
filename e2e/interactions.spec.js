@@ -110,7 +110,7 @@ test.describe('account in the nav', () => {
     await expect(header.locator('.site-nav__list a[href="/members/"]')).toHaveCount(0)
   })
 
-  test('signed in: the badge opens Members area, Account settings and Sign out; Escape closes it', async ({ page }) => {
+  test('signed in: the badge opens My ride, Account settings and Sign out; Escape closes it', async ({ page }) => {
     await signIn(page)
     await openPage(page, '/account/')
     const header = page.locator('header.site-nav')
@@ -122,14 +122,14 @@ test.describe('account in the nav', () => {
     await badge.click()
     await expect(badge).toHaveAttribute('aria-expanded', 'true')
     await expect(header.getByText('rider@example.com')).toBeVisible()
-    await expect(header.getByRole('link', { name: 'Members area' })).toHaveAttribute('href', '/members/')
+    await expect(header.locator('.account-menu').getByRole('link', { name: 'My ride' })).toHaveAttribute('href', '/members/')
     await expect(header.getByRole('link', { name: 'Account settings' })).toHaveAttribute('aria-current', 'page')
 
-    await header.getByRole('link', { name: 'Members area' }).focus()
+    await header.locator('.account-menu').getByRole('link', { name: 'My ride' }).focus()
     await page.keyboard.press('Escape')
     await expect(badge).toHaveAttribute('aria-expanded', 'false')
     await expect(badge).toBeFocused()
-    await expect(header.getByRole('link', { name: 'Members area' })).toBeHidden()
+    await expect(header.locator('.account-menu').getByRole('link', { name: 'My ride' })).toBeHidden()
 
     await badge.click()
     await page.mouse.click(10, 400)
@@ -172,25 +172,44 @@ test.describe('members on the home page and the members area', () => {
     const section = page.locator('#members')
     await expect(section.getByRole('link', { name: 'Create a free account' })).toHaveAttribute('href', '/login/')
     await expect(section.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login/')
-    await expect(section.getByRole('link', { name: 'Go to the members area' })).toBeHidden()
+    await expect(section.getByRole('link', { name: 'Go to My ride' })).toBeHidden()
     await expect(page.locator('.hero__actions').getByRole('link', { name: 'Watch free lessons' })).toBeVisible()
-    await expect(page.locator('.hero__actions').getByRole('link', { name: 'Members area' })).toBeHidden()
+    await expect(page.locator('.hero__actions').getByRole('link', { name: 'My ride' })).toBeHidden()
   })
 
-  test('signed in (hint): the home page links to the members area before any script runs', async ({ page }) => {
+  test('signed in (hint): the public home page links to My ride before any script runs', async ({ page }) => {
     await signIn(page)
     await page.addInitScript(() => {
       document.addEventListener('DOMContentLoaded', () => {
         window.__htmlAuthBeforeHydration = document.documentElement.dataset.auth
       })
     })
-    await openPage(page, '/')
+    await openPage(page, '/?view=site')
     expect(await page.evaluate(() => window.__htmlAuthBeforeHydration)).toBe('in')
     const section = page.locator('#members')
-    await expect(section.getByRole('link', { name: 'Go to the members area' })).toHaveAttribute('href', '/members/')
+    await expect(section.getByRole('link', { name: 'Go to My ride' })).toHaveAttribute('href', '/members/')
     await expect(section.getByRole('link', { name: 'Create a free account' })).toBeHidden()
-    await expect(page.locator('.hero__actions').getByRole('link', { name: 'Members area' })).toBeVisible()
+    await expect(page.locator('.hero__actions').getByRole('link', { name: 'My ride' })).toBeVisible()
     await expect(page.locator('.hero__actions').getByRole('link', { name: 'Watch free lessons' })).toBeHidden()
+  })
+
+  test('signed in: the home page is My ride, and section links still reach the public page', async ({ page }) => {
+    await signIn(page)
+    await openPage(page, '/')
+    await expect(page).toHaveURL(/\/members\/$/)
+    await expect(page).toHaveTitle(/^My ride/)
+    const header = page.locator('header.site-nav')
+    await expect(header.locator('.site-nav__brand')).toHaveAttribute('href', '/members/')
+    await expect(header.locator('.site-nav__list a', { hasText: 'Lessons' })).toHaveAttribute('href', '/?view=site#lessons')
+    await page.getByRole('link', { name: 'Partner with Drive Equals Balance' }).click()
+    await expect(page).toHaveURL(/\/\?view=site#partner$/)
+    await expect(page.locator('#partner')).toBeVisible()
+  })
+
+  test('signed out: the home page stays put, with plain section links', async ({ page }) => {
+    await openPage(page, '/')
+    await expect(page).toHaveURL((url) => url.pathname === '/')
+    await expect(page.locator('.site-nav__list a', { hasText: 'Lessons' })).toHaveAttribute('href', '/#lessons')
   })
 
   test('without a pass plan, the members area invites you to build one', async ({ page }) => {

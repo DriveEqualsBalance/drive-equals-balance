@@ -12,6 +12,12 @@ export const assetBase = `${basePath}/`
 /** Home page, trailing slash. */
 export const homeUrl = assetBase
 
+/**
+ * The public home page for signed-in members: `/` alone takes them to My ride (src/proxy.js).
+ * Link to it with <PublicHomeLink>, which uses plain `/` for everyone else.
+ */
+export const publicHomeUrl = `${assetBase}?view=site`
+
 export const r1SeriesPageUrl = `${assetBase}r1-series.html`
 
 export const passPlanUrl = `${assetBase}pass-plan/`
@@ -19,6 +25,7 @@ export const passPlanUrl = `${assetBase}pass-plan/`
 /* Member pages (src/app/(members)) and legal pages (src/app/(legal)). */
 /** The one sign-in page (emailed link or Google); signing in the first time creates the account. */
 export const loginUrl = `${assetBase}login/`
+/** My ride: the member's home. */
 export const membersUrl = `${assetBase}members/`
 export const accountUrl = `${assetBase}account/`
 /** Asks a member with no name on file for their first name, then goes on to `?next=`. */

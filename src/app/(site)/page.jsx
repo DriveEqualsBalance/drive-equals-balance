@@ -79,7 +79,7 @@ export default function HomePage() {
           </li>
           <li data-show-when="in">
             <a href={membersUrl} className="button button--secondary">
-              Members area
+              My ride
             </a>
           </li>
         </ul>
@@ -243,11 +243,11 @@ export default function HomePage() {
         </div>
         <div className="members-promo" data-show-when="in">
           <p className="members-promo__lede">
-            Your member lessons, test-route breakdowns and guides are in the members area.
+            Your member lessons, test-route breakdowns and guides are in My ride.
           </p>
           <div className="members-promo__actions">
             <a href={membersUrl} className="button button--primary">
-              Go to the members area
+              Go to My ride
             </a>
           </div>
         </div>

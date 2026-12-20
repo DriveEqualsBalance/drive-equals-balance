@@ -65,7 +65,7 @@ function BackLink() {
   return (
     <p className="member-back">
       <TextLink href={membersUrl}>
-        <span aria-hidden="true">← </span>All member content
+        <span aria-hidden="true">← </span>My ride
       </TextLink>
     </p>
   )

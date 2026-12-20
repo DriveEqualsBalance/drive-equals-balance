@@ -1,5 +1,6 @@
 import CookieSettingsButton from './CookieSettingsButton'
 import Icon from './Icon'
+import PublicHomeLink from './PublicHomeLink'
 import { PARTNER_EMAIL } from '@/lib/site-constants'
 import { SOCIAL_LINKS } from '@/lib/site-links'
 import { SPONSORS } from '@/lib/sponsors'
@@ -31,9 +32,9 @@ export default function SiteFooter({ currentPage, analytics = false }) {
                 {partner.name}
               </a>
             ))}
-            <a href={`${homeUrl}#partner`} className="site-footer__collab-link">
+            <PublicHomeLink hash="#partner" className="site-footer__collab-link">
               Partner with Drive Equals Balance
-            </a>
+            </PublicHomeLink>
           </div>
         </section>
         <section className="site-footer__block site-footer__block--social" aria-labelledby="footer-social-heading">

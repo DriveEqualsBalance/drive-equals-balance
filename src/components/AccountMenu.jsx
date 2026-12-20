@@ -6,13 +6,13 @@ import { signOutHere } from './members/load-auth-client'
 
 /**
  * Account badge at the right-hand end of the site nav, for signed-in members. A disclosure button
- * (not an ARIA menu: it holds ordinary links) that opens a short list: Members area, Account
+ * (not an ARIA menu: it holds ordinary links) that opens a short list: My ride, Account
  * settings, Sign out. Closes on Escape (focus back to the badge), a click outside, or tabbing away.
  *
  * @param {object} props
  * @param {{ name?: string | null, email?: string } | null} [props.user] shown at the top of the list
  *   when the page knows it (member pages); static pages only have the sign-in hint, so they leave it out
- * @param {string} [props.currentPage] marks Members area or Account settings with aria-current
+ * @param {string} [props.currentPage] marks My ride or Account settings with aria-current
  * @param {() => void} [props.onOpen] lets the nav close its mobile menu when this one opens
  */
 export default function AccountMenu({ user, currentPage, onOpen }) {
@@ -93,7 +93,7 @@ export default function AccountMenu({ user, currentPage, onOpen }) {
         <ul className="account-menu__list">
           <li>
             <a href={membersUrl} aria-current={current('members')}>
-              Members area
+              My ride
             </a>
           </li>
           <li>

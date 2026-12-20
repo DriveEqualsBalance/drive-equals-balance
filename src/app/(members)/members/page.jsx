@@ -2,12 +2,12 @@ import PageShell from '@/components/members/PageShell'
 import PassPlanSummary from '@/components/members/PassPlanSummary'
 import { getForMember, requireMember } from '../_lib/server-api'
 
-export const metadata = { title: 'Members — Drive Equals Balance' }
+export const metadata = { title: 'My ride — Drive Equals Balance' }
 
 const PATH = '/members/'
 
 /**
- * The members area's home: the member's Pass Plan (GET /api/pass-plan), as a progress doughnut
+ * My ride, the signed-in member's home (`/` comes here too, src/proxy.js): the member's Pass Plan (GET /api/pass-plan), as a progress doughnut
  * and the next thing to do, its areas, the test countdown and more; or the invitation to build
  * one. The member lessons (GET /api/content) follow, smaller.
  */

@@ -585,6 +585,9 @@ export default function TestPlanner() {
   const stateRef = useRef(state)
   stateRef.current = state
   const [resultsStale, setResultsStale] = useState(false)
+  // Back on a page with a plan already built, the form starts collapsed. It stays open once opened.
+  const [formOpen, setFormOpen] = useState(true)
+  const formOpenedRef = useRef(false)
   const [focusRequest, setFocusRequest] = useState(null)
   const [ready, setReady] = useState(false) // saved state has been read
   const [picking, setPicking] = useState(false) // "Change" pressed: the start cards are showing
@@ -617,7 +620,9 @@ export default function TestPlanner() {
   function applyLoaded(next) {
     setState(next)
     setRevealed(revealedIds(next))
-    setPlan(builtPlan(next))
+    const built = builtPlan(next)
+    setPlan(built)
+    setFormOpen(!built || formOpenedRef.current)
     setResultsStale(false)
   }
 
@@ -685,6 +690,12 @@ export default function TestPlanner() {
     }
   }, [])
 
+  // A reload collapses the form, so the old scroll position would land far past the plan: start at the top.
+  const hasPlan = Boolean(plan)
+  useEffect(() => {
+    window.history.scrollRestoration = hasPlan ? 'manual' : 'auto'
+  }, [hasPlan])
+
   /** Signed in: save this state to the account shortly after the last change. */
   function queueSave(next) {
     if (accountRef.current !== 'in') return
@@ -729,6 +740,14 @@ export default function TestPlanner() {
       )
       row?.focus({ preventScroll: true })
       if (row) scrollToEl(row, 'center')
+    } else if (focusRequest === 'checklist') {
+      const checklist = checklistRef.current
+      if (!checklist) return
+      scrollToEl(checklist)
+      const target = first
+        ? checklist.querySelector('.struggle-row:not([hidden]) input:checked')
+        : checklist.querySelector('.report-row:not([hidden]) input')
+      target?.focus({ preventScroll: true })
     } else if (focusRequest === 'path-bar') {
       pathBarRef.current?.focus()
     } else if (focusRequest === 'path-title') {
@@ -910,13 +929,11 @@ export default function TestPlanner() {
     setFocusRequest('results')
   }
 
+  /** Open the form (it may be collapsed) at the checklist. */
   function editPlan() {
-    const checklist = checklistRef.current
-    scrollToEl(checklist)
-    const target = first
-      ? checklist.querySelector('.struggle-row:not([hidden]) input:checked')
-      : checklist.querySelector('input, button')
-    target?.focus({ preventScroll: true })
+    formOpenedRef.current = true
+    setFormOpen(true)
+    setFocusRequest('checklist')
   }
 
   /** Wipe everything this page saved (both paths, both modules, the chosen path) and start over. */
@@ -1061,6 +1078,8 @@ export default function TestPlanner() {
   const planModuleName = plan ? moduleNames[plan.module] : ''
   const planFirst = plan?.path === 'first'
   const doneSet = new Set(state.done)
+  const collapsed = Boolean(plan) && !formOpen
+  const editLabel = first ? 'Change my answers' : 'Edit my faults'
 
   return (
     <main className="feedback-page" id="main" tabIndex={-1}>
@@ -1094,7 +1113,18 @@ export default function TestPlanner() {
           <PathStart current={picking ? state.path : null} cardsRef={cardsRef} onChoose={choosePath} notice={startNotice} />
         ) : null}
 
-        {ready && state.path && !picking ? (
+        {ready && collapsed ? (
+          <div className="path-bar">
+            <p className="path-bar__text">
+              {moduleNames[state.module]}: {first ? 'first test' : 'retest'}
+            </p>
+            <button type="button" className="button button--quiet" id="open-form" onClick={editPlan}>
+              {editLabel}
+            </button>
+          </div>
+        ) : null}
+
+        {ready && state.path && !picking && !collapsed ? (
           <div className="path-bar">
             <p className="path-bar__text" id="path-bar-text" tabIndex={-1} ref={pathBarRef}>
               {PATH_BAR_TEXT[state.path]}
@@ -1105,7 +1135,7 @@ export default function TestPlanner() {
           </div>
         ) : null}
 
-        {ready && state.path ? (
+        {ready && state.path && !collapsed ? (
         <form id="report-form" noValidate onSubmit={submit}>
           <fieldset className="choices module-choice">
             <legend className="choices__legend">{first ? 'Which test are you getting ready for?' : 'Which test did you take?'}</legend>
@@ -1291,7 +1321,7 @@ export default function TestPlanner() {
               ) : null}
               <div className="results-actions">
                 <button type="button" className="button button--quiet" id="edit-plan" onClick={editPlan}>
-                  {planFirst ? 'Change my answers' : 'Edit my faults'}
+                  {editLabel}
                 </button>
               </div>
             </>

@@ -19,7 +19,7 @@ export default function MembersError({ reset }) {
               Try again
             </button>
             <a className="button button--secondary" href={membersUrl}>
-              Members home
+              Go to My ride
             </a>
           </div>
         </div>
