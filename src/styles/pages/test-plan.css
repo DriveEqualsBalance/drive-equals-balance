@@ -44,6 +44,18 @@
   line-height: 1.45;
 }
 
+/* Back at a plan they can see: just the tool's name, so the plan starts near the top. */
+.feedback-hero--compact {
+  width: min(100%, 1040px);
+  margin-block-end: var(--space-m);
+  text-align: start;
+
+  & h1 {
+    margin: 0;
+    font-size: var(--step-3);
+  }
+}
+
 .feedback-beta-note {
   max-width: 590px;
   margin: 0.9rem auto 0;
@@ -489,29 +501,10 @@
   }
 }
 
-/* ——— First test path: plan ——— */
-.plan-item--struggling {
-  border-inline-start-color: var(--text);
-}
-
-.plan-item__plain {
-  margin: 0.15rem 0 0;
-  color: var(--text-muted);
-  font-size: var(--step--1);
-}
-
 @media print {
   .path-start,
   .path-bar {
     display: none !important;
-  }
-
-  .plan-item__plain {
-    color: var(--black);
-  }
-
-  .plan-item--struggling {
-    border-inline-start-color: var(--black);
   }
 }
 
@@ -579,32 +572,6 @@
   font-size: 0.9rem;
 }
 
-.plan-list {
-  display: grid;
-  gap: 0.9rem;
-  margin: 1.25rem 0 1.5rem;
-  padding: 0;
-  list-style: none;
-}
-
-.plan-item {
-  display: grid;
-  gap: 0.6rem;
-  padding: 1rem 1.15rem;
-  border-left: 3px solid var(--kerb);
-  border-radius: 0 var(--radius-m) var(--radius-m) 0;
-  background: var(--surface-0);
-}
-
-.plan-item__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-}
-
-.plan-item h3,
 .plan-notes h3 {
   margin: 0;
   color: var(--white);
@@ -612,50 +579,234 @@
   font-weight: 600;
 }
 
-.plan-item__badges {
+/* "Carry on": the next video or guidance page, as one button to its area's page. */
+.carry-on {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3xs) var(--space-m);
+  margin-block: 0 var(--space-m);
+  padding: var(--space-s) var(--space-m);
+  border-inline-start: 3px solid var(--action);
+  border-radius: 0 var(--radius-m) var(--radius-m) 0;
+  background: var(--surface-0);
+
+  & > * {
+    grid-column: 1;
+    margin: 0;
+  }
+}
+
+.carry-on__kicker {
+  color: var(--action);
+  font-size: var(--step--1);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.carry-on__title {
+  font-size: var(--step-1);
+}
+
+.carry-on__text {
+  color: var(--text-muted);
+  font-size: var(--step--1);
+}
+
+.carry-on > .carry-on__button {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+}
+
+.carry-on--done {
+  border-inline-start-color: var(--success-on-dark);
+}
+
+@media (max-width: 600px) {
+  .carry-on {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: var(--space-s);
+  }
+
+  .carry-on > .carry-on__button {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: stretch;
+    margin-block-start: var(--space-2xs);
+  }
+}
+
+/* The areas, as a numbered index: each row is one link to that area's own page. */
+.plan-list__title {
+  margin: var(--space-m) 0 0;
+  font-size: var(--step-1);
+}
+
+.plan-list {
+  display: grid;
+  margin: var(--space-2xs) 0 var(--space-m);
+  padding: 0;
+  border-block-start: 1px solid var(--line);
+  list-style: none;
+}
+
+.plan-row {
+  border-block-end: 1px solid var(--line);
+}
+
+.plan-row__link {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto 9rem 1rem;
+  align-items: center;
+  gap: var(--space-xs);
+  min-block-size: var(--target-l);
+  padding: var(--space-xs) var(--space-2xs);
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    background: var(--white-a04);
+  }
+
+  &:hover .plan-row__title {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: -2px;
+  }
+}
+
+.plan-row__num {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 50%;
+  background: var(--white-a10);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-row--struggling .plan-row__num {
+  background: var(--white-a20);
+}
+
+.plan-row__main {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.plan-row__title {
+  color: var(--white);
+  font-weight: 600;
+}
+
+.plan-row__plain {
+  color: var(--text-muted);
+  font-size: var(--step--1);
+}
+
+.plan-row__badges {
   display: flex;
   flex-wrap: wrap;
+  justify-content: end;
   gap: 0.35rem;
 }
 
-.plan-item__looking,
-.plan-item__drills {
-  color: var(--white-a80);
-  font-size: 0.92rem;
-}
-
-.plan-item__looking strong,
-.plan-item__drills strong {
-  color: var(--white);
-}
-
-.plan-item__drills ul {
-  margin: 0.3rem 0 0;
-  padding-left: 1.2rem;
-}
-
-.plan-item__drills li + li {
-  margin-top: 0.25rem;
-}
-
-/* Video and official guidance, under the advice: video card left, sources right.
-   Container queries so it follows the card's width, not the window's. */
-.plan-item {
-  container-type: inline-size;
-}
-
-.plan-item__more {
+.plan-row__progress {
   display: grid;
-  gap: var(--space-s) var(--space-l);
-  margin-top: var(--space-3xs);
-  padding-top: var(--space-s);
-  border-top: 1px solid var(--line);
+  gap: 0.3rem;
+  color: var(--text-muted);
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
 }
 
-@container (min-width: 40rem) {
-  .plan-item__more {
-    grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
-    align-items: start;
+.plan-row__bar {
+  inline-size: 100%;
+  block-size: 0.35rem;
+  appearance: none;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: var(--white-a12);
+  overflow: hidden;
+
+  &::-webkit-progress-bar {
+    border-radius: var(--radius-s);
+    background: var(--white-a12);
+  }
+
+  &::-webkit-progress-value {
+    border-radius: var(--radius-s);
+    background: var(--action);
+  }
+
+  &::-moz-progress-bar {
+    border-radius: var(--radius-s);
+    background: var(--action);
+  }
+}
+
+.plan-row__chevron {
+  color: var(--text-muted);
+  font-size: var(--step-2);
+  line-height: 1;
+}
+
+/* Finished areas step back, so the ones still to do stand out. */
+.plan-row--done .plan-row__num {
+  background: none;
+  color: var(--success-on-dark);
+}
+
+.plan-row--done .plan-row__title {
+  color: var(--white-a80);
+}
+
+/* Phones: number, then name and badges, then progress under them. */
+@media (max-width: 600px) {
+  .plan-row__link {
+    grid-template-columns: 2rem minmax(0, 1fr) 1rem;
+    grid-template-areas:
+      'num main chevron'
+      'num badges chevron'
+      'num progress chevron';
+    gap: var(--space-3xs) var(--space-xs);
+    padding-inline: 0;
+  }
+
+  .plan-row__num {
+    grid-area: num;
+    align-self: start;
+  }
+
+  .plan-row__main {
+    grid-area: main;
+  }
+
+  .plan-row__badges {
+    grid-area: badges;
+    justify-content: start;
+  }
+
+  .plan-row__progress {
+    grid-area: progress;
+    grid-template-columns: auto minmax(0, 8rem);
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .plan-row__chevron {
+    grid-area: chevron;
+  }
+}
+
+@media (forced-colors: active) {
+  .plan-row__num {
+    border: 1px solid CanvasText;
   }
 }
 
@@ -910,6 +1061,13 @@
   border-top: 1px solid var(--line);
 }
 
+.source-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-m);
+}
+
 .source-dialog__licence {
   margin: 0;
   color: var(--text-muted);
@@ -1099,14 +1257,9 @@
   }
 
   .skill-results h2,
-  .plan-item h3,
   .plan-notes h3,
   .skill-results__totals,
   .skill-results__intro,
-  .plan-item__looking,
-  .plan-item__drills,
-  .plan-item__looking strong,
-  .plan-item__drills strong,
   .plan-notes__hint,
   .plan-item__sources,
   .plan-item__sources strong,
@@ -1115,7 +1268,6 @@
     color: var(--black);
   }
 
-  .plan-item,
   .plan-notes {
     break-inside: avoid;
     background: none;
@@ -1127,10 +1279,6 @@
   .plan-video__title,
   .plan-source__from {
     color: var(--black);
-  }
-
-  .plan-item__more {
-    border-color: var(--gray-400b);
   }
 
   .plan-video__thumb {
@@ -1215,21 +1363,6 @@
   }
 }
 
-/* How far into a video: a thin bar along the bottom of its thumbnail. */
-.plan-video__seen {
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: 0;
-  block-size: 4px;
-  background: var(--white-a30);
-
-  & > span {
-    display: block;
-    block-size: 100%;
-    background: var(--action);
-  }
-}
-
 /* The on-site player (PlanVideoDialog.jsx), in the guidance overlay's frame but wider. */
 .video-dialog {
   inline-size: min(calc(100% - 1.5rem), 60rem);
@@ -1284,6 +1417,27 @@
   flex-wrap: wrap;
   gap: var(--space-3xs) var(--space-m);
   margin: 0;
+  font-size: var(--step--1);
+}
+
+/* One headline figure (the same percentage the members area shows), then the detail. */
+.plan-progress__headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3xs) var(--space-xs);
+  margin: 0;
+}
+
+.plan-progress__percent {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  line-height: 1.1;
+}
+
+.plan-progress__of {
+  color: var(--text-muted);
+  font-size: var(--step--1);
 }
 
 .plan-progress__bar {
@@ -1350,31 +1504,6 @@
   .plan-progress__sync {
     display: none !important;
   }
-}
-
-/* Areas are focused when the members area links to one (/pass-plan/#plan-<id>). */
-.plan-item:focus:not(:focus-visible) {
-  outline: none;
-}
-
-/* The list's area names open that area's own page. */
-.plan-item__title {
-  color: inherit;
-  text-decoration: none;
-
-  &:is(:hover, :focus-visible) {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-}
-
-.plan-item__open {
-  display: inline-flex;
-  align-items: center;
-  justify-self: start;
-  min-height: var(--target-m);
-  font-size: var(--step--1);
-  font-weight: 600;
 }
 
 /* ——— One area on its own page (/pass-plan/<item id>/, PlanStep.jsx): the whole screen ——— */
@@ -1494,7 +1623,6 @@
 }
 
 @media print {
-  .plan-item__open,
   .plan-step__back,
   .plan-step__nav {
     display: none;

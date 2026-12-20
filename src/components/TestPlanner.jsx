@@ -17,7 +17,7 @@ import TextLink from '@/components/TextLink'
 import Dialog from '@/components/members/Dialog'
 import { loginRedirectUrl } from '@/lib/api'
 import { fetchSavedPlan, passPlanToken, savePlan } from '@/lib/pass-plan-account'
-import { clock, guideKey, isFinished, planProgress, videoKey } from '@/lib/pass-plan-progress'
+import { areaProgress, guideKey, isFinished, nextTask, planProgress, videoKey } from '@/lib/pass-plan-progress'
 import DoneMark from '@/components/DoneMark'
 import PlanStep from '@/components/PlanStep'
 import PlanVideoDialog from '@/components/PlanVideoDialog'
@@ -302,66 +302,110 @@ function FaultBadges({ entry }) {
   )
 }
 
-/** An area's name in the list, linking to its own page. */
-function AreaTitle({ item }) {
-  return (
-    <h3>
-      <a className="plan-item__title" href={passPlanStepUrl(item.id)}>
-        {fullLabel(item)}
-      </a>
-    </h3>
-  )
-}
-
 /** A plan item's badges: how hard the rider finds it (first test), or its faults (retest). */
 function ItemBadges({ first, level, entry }) {
   if (!first) return <FaultBadges entry={entry} />
   return <span className={`badge${level === 'struggling' ? ' badge--struggling' : ''}`}>{LEVEL_NAMES[level]}</span>
 }
 
-/** The item's best channel video as a thumbnail card (left column of .plan-item__more). */
-/** The item's video: opens it in the on-site player; under it, how much has been watched. */
-function VideoCard({ item, module, done, watch, onPlay }) {
-  const video = videoFor(item, module)
-  const key = videoKey(video)
-  const kicker = video.specific ? 'Watch the video' : `More ${moduleNames[module]} advice`
-  const progress = watch[key]
-  const watched = done.has(key)
+/** "a, b and c" */
+function listOf(parts) {
+  return parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`
+}
+
+/** Retest: what stands between the report and a pass, e.g. "2 serious faults and 1 riding fault over the limit". */
+function passGap(sum, maxRiding) {
+  const over = sum.riding - maxRiding
+  return listOf([
+    sum.dangerous ? plural(sum.dangerous, 'dangerous fault') : '',
+    sum.serious ? plural(sum.serious, 'serious fault') : '',
+    over > 0 ? `${plural(over, 'riding fault')} over the limit` : '',
+  ].filter(Boolean))
+}
+
+/** What "Carry on" does next: watch the area's video, or read one of its guidance pages. */
+function taskLine(task) {
+  return task.kind === 'video' ? `Watch “${task.title}”` : `Read ${task.from}: ${task.title}`
+}
+
+/**
+ * The plan's areas as a short numbered index: each row is one link to that area's own page, with
+ * its badges and how much of it is done. The detail (video, drills, guidance) lives on that page.
+ */
+function AreaIndex({ plan, done }) {
+  const first = plan.path === 'first'
   return (
-    <div className="plan-video-wrap">
-      <button type="button" className="plan-video" aria-haspopup="dialog" onClick={() => onPlay({ ...video, key })}>
-        <span className="plan-video__thumb">
-          {/* mqdefault is 16:9 and exists for every video; if it fails the dark frame and play button stay. */}
-          <img
-            src={`https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`}
-            alt=""
-            width="320"
-            height="180"
-            loading="lazy"
-            decoding="async"
-            onError={(event) => {
-              event.currentTarget.hidden = true
-            }}
-          />
-          <span className="plan-video__play" aria-hidden="true"></span>
-          {progress && !watched ? (
-            <span className="plan-video__seen" aria-hidden="true">
-              <span style={{ inlineSize: `${Math.min(100, (progress.at / progress.len) * 100)}%` }}></span>
-            </span>
-          ) : null}
-        </span>
-        <span className="plan-video__text">
-          <span className="plan-video__kicker">{kicker}</span>
-          <span className="plan-video__title">{video.title}</span>
-        </span>
-      </button>
-      {watched ? (
-        <DoneMark label="Watched" />
-      ) : progress?.at ? (
-        <span className="plan-done plan-done--partial">
-          Watched {clock(progress.at)} of {clock(progress.len)}
-        </span>
-      ) : null}
+    <ol className="plan-list">
+      {areaProgress(plan, done).map(({ item, level, entry, done: count, total }, index) => {
+        const complete = total > 0 && count === total
+        const classes = ['plan-row', first && level === 'struggling' ? 'plan-row--struggling' : '', complete ? 'plan-row--done' : '']
+        return (
+          <li className={classes.filter(Boolean).join(' ')} key={item.id}>
+            <a className="plan-row__link" id={`plan-${item.id}`} href={passPlanStepUrl(item.id)}>
+              <span className="plan-row__num" aria-hidden="true">
+                {index + 1}
+              </span>
+              <span className="plan-row__main">
+                <span className="plan-row__title">{fullLabel(item)}</span>
+                {first && item.plain ? <span className="plan-row__plain">{item.plain}</span> : null}
+              </span>
+              <span className="plan-row__badges">
+                <ItemBadges first={first} level={level} entry={entry} />
+              </span>
+              <span className="plan-row__progress">
+                {complete ? (
+                  <DoneMark label="Done" />
+                ) : (
+                  <>
+                    <span>
+                      {count} of {total} done
+                    </span>
+                    <progress className="plan-row__bar" max={total} value={count} aria-hidden="true"></progress>
+                  </>
+                )}
+              </span>
+              <span className="plan-row__chevron" aria-hidden="true">
+                ›
+              </span>
+            </a>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+/** The next unticked video or guidance page in plan order, as one button to that area's page. */
+function CarryOn({ plan, done }) {
+  const task = nextTask(plan, done)
+  if (!task) {
+    return (
+      <div className="carry-on carry-on--done">
+        <h3 className="carry-on__title">You’ve worked through every area</h3>
+        <p className="carry-on__text">
+          Every video and guidance page in your plan is done. Keep practising the drills, and update your plan after
+          your next lesson or test.
+        </p>
+      </div>
+    )
+  }
+  const index = plan.items.findIndex(({ item }) => item.id === task.item.id)
+  const area = areaProgress(plan, done)[index]
+  const { videos, guides } = planProgress(plan, done)
+  const started = videos.done + guides.done > 0
+  return (
+    <div className="carry-on">
+      <p className="carry-on__kicker">{started ? 'Carry on' : 'Start here'}</p>
+      <h3 className="carry-on__title">
+        {index + 1}. {fullLabel(task.item)}
+      </h3>
+      <p className="carry-on__text">
+        Next: {taskLine(task)} · {area.done} of {area.total} done in this area
+      </p>
+      <a className="button button--primary carry-on__button" href={passPlanStepUrl(task.item.id)}>
+        {started ? 'Carry on' : 'Start'}
+        <span className="visually-hidden"> with {fullLabel(task.item)}</span>
+      </a>
     </div>
   )
 }
@@ -485,11 +529,15 @@ function SourceDialog({ target, onClose }) {
           </div>
 
           <footer className="source-dialog__foot">
-            <a className="button button--primary" href={ref.url} target="_blank" rel="noopener noreferrer">
-              {pdf ? 'Open the PDF' : 'Open on gov.uk'}
-              <span aria-hidden="true"> ↗</span>
-              <span className="visually-hidden"> (opens in new tab)</span>
-            </a>
+            {/* Reading it here is the point, so "Done" leads; gov.uk is there for the full page. */}
+            <div className="source-dialog__actions">
+              <button type="button" className="button button--primary" onClick={onClose}>
+                Done
+              </button>
+              <TextLink href={ref.url} external>
+                {pdf ? 'Open the PDF' : 'Read it on gov.uk'}
+              </TextLink>
+            </div>
             <p className="source-dialog__licence">
               {pdf ? '' : 'Excerpt from gov.uk, which has the latest version. '}Contains public sector information
               licensed under the{' '}
@@ -547,14 +595,25 @@ const SYNC_TEXT = {
   error: 'Couldn’t save to your account just now. Your plan is still saved in this browser.',
 }
 
-/** "Videos: 3 of 8 watched · Guidance: 5 of 19 read", a bar for the two together, and the save status. */
+/** "7% done", a bar, "Videos: 0 of 4 watched · Guidance: 1 of 11 read", and the save status. */
 function PlanProgress({ progress, sync }) {
   const { videos, guides } = progress
   const total = videos.total + guides.total
   const done = videos.done + guides.done
   if (!total) return null
+  // Rounded the same way as the members area's doughnut, so both say the same number.
+  const percent = Math.round((done / total) * 100)
   return (
     <div className="plan-progress">
+      <p className="plan-progress__headline">
+        <strong className="plan-progress__percent">{percent}% done</strong>
+        <span className="plan-progress__of">
+          {done} of {total} videos and guidance pages
+        </span>
+      </p>
+      <progress className="plan-progress__bar" max={total} value={done} aria-label="Your progress through this plan">
+        {percent}%
+      </progress>
       <p className="plan-progress__text">
         <span>
           <strong>Videos:</strong> {videos.done} of {videos.total} watched
@@ -566,11 +625,8 @@ function PlanProgress({ progress, sync }) {
         ) : null}
       </p>
       <p className="plan-progress__hint">
-        A video counts once you’ve watched it to the end here, and guidance once you’ve opened it.
+        A video counts once you’ve watched it to the end, and guidance once you’ve opened it.
       </p>
-      <progress className="plan-progress__bar" max={total} value={done} aria-label="Your progress through this plan">
-        {Math.round((done / total) * 100)}%
-      </progress>
       <p className={`plan-progress__sync${sync === 'error' ? ' plan-progress__sync--error' : ''}`} role="status">
         {SYNC_TEXT[sync] || ''}
       </p>
@@ -1127,6 +1183,7 @@ export default function TestPlanner({ stepId }) {
   const planRule = plan ? passRules[plan.module] : null
   const planModuleName = plan ? moduleNames[plan.module] : ''
   const planFirst = plan?.path === 'first'
+  const gap = plan && !planFirst ? passGap(plan.sum, planRule.maxRiding) : ''
   const doneSet = new Set(state.done)
   const collapsed = Boolean(plan) && !formOpen
   const editLabel = first ? 'Change my answers' : 'Edit my faults'
@@ -1171,28 +1228,40 @@ export default function TestPlanner({ stepId }) {
     )
   }
 
+  const betaNote = (
+    <>
+      This tool is in beta, so it may change as we improve it.
+      {PARTNER_EMAIL ? (
+        <>
+          {' '}
+          Spotted something wrong?{' '}
+          <TextLink href={`mailto:${PARTNER_EMAIL}?subject=${encodeURIComponent('Pass Plan (beta)')}`}>
+            Let us know
+          </TextLink>
+          .
+        </>
+      ) : null}
+    </>
+  )
+  // Back at a plan they can see: their plan is the page, so the pitch for the tool steps aside.
+  const returning = collapsed && account === 'in'
+
   return (
     <main className="feedback-page" id="main" tabIndex={-1}>
-      <section className="feedback-hero" aria-labelledby="feedback-title">
-        <p className="feedback-hero__tag">
-          <span className="badge badge--small badge--beta">Beta</span>
-        </p>
-        <h1 id="feedback-title">Get a practice plan for your bike test</h1>
-        <p className="feedback-hero__lede">{LEDES[state.path ?? 'none']}</p>
-        <p className="feedback-beta-note">
-          This tool is in beta, so it may change as we improve it.
-          {PARTNER_EMAIL ? (
-            <>
-              {' '}
-              Spotted something wrong?{' '}
-              <TextLink href={`mailto:${PARTNER_EMAIL}?subject=${encodeURIComponent('Pass Plan (beta)')}`}>
-                Let us know
-              </TextLink>
-              .
-            </>
-          ) : null}
-        </p>
-      </section>
+      {returning ? (
+        <section className="feedback-hero feedback-hero--compact" aria-labelledby="feedback-title">
+          <h1 id="feedback-title">Pass Plan</h1>
+        </section>
+      ) : (
+        <section className="feedback-hero" aria-labelledby="feedback-title">
+          <p className="feedback-hero__tag">
+            <span className="badge badge--small badge--beta">Beta</span>
+          </p>
+          <h1 id="feedback-title">Get a practice plan for your bike test</h1>
+          <p className="feedback-hero__lede">{LEDES[state.path ?? 'none']}</p>
+          <p className="feedback-beta-note">{betaNote}</p>
+        </section>
+      )}
 
       <section className="feedback-panel" aria-label="Pass Plan practice planner">
         {/* Saved state can't be read on the server. Holding the space (not rendering the form first and
@@ -1301,6 +1370,7 @@ export default function TestPlanner({ stepId }) {
                 Your {planModuleName} pass plan
               </h2>
               <PlanProgress progress={planProgress(plan, doneSet)} sync={sync} />
+              {plan.items.length ? <CarryOn plan={plan} done={doneSet} /> : null}
               {planFirst ? (
                 <>
                   <p className="skill-results__totals">
@@ -1324,58 +1394,22 @@ export default function TestPlanner({ stepId }) {
                     <strong>{plural(plan.sum.dangerous, 'dangerous fault')}</strong>.
                   </p>
                   <p className="skill-results__intro">
-                    {plan.items.length
-                      ? 'Serious and dangerous faults come first, then the items with the most riding faults. '
-                      : ''}
+                    {gap ? `Between you and a pass: ${gap}. ` : ''}
                     {planModuleName}: a pass allows up to {planRule.maxRiding} riding faults and no serious or
                     dangerous faults.
+                    {plan.items.length
+                      ? ' Your areas are in order: serious and dangerous faults first, then the most riding faults.'
+                      : ''}
                   </p>
                 </>
               )}
               {plan.items.length ? (
-                <ol className="plan-list">
-                  {plan.items.map(({ item, entry, level }) => (
-                    <li
-                      className={`plan-item${planFirst && level === 'struggling' ? ' plan-item--struggling' : ''}`}
-                      key={item.id}
-                      id={`plan-${item.id}`}
-                      tabIndex={-1}
-                    >
-                      <div className="plan-item__head">
-                        {planFirst ? (
-                          <div>
-                            <AreaTitle item={item} />
-                            <p className="plan-item__plain">{item.plain || item.label}</p>
-                          </div>
-                        ) : (
-                          <AreaTitle item={item} />
-                        )}
-                        <div className="plan-item__badges">
-                          <ItemBadges first={planFirst} level={level} entry={entry} />
-                        </div>
-                      </div>
-                      <p className="plan-item__looking">
-                        <strong>What the examiner is looking for:</strong> {item.lookingFor}
-                      </p>
-                      <div className="plan-item__drills">
-                        <strong>How to practise</strong>
-                        <ul>
-                          {item.drills.map((drill) => (
-                            <li key={drill}>{drill}</li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div className="plan-item__more">
-                        <VideoCard item={item} module={plan.module} done={doneSet} watch={state.watch} onPlay={setPlaying} />
-                        <SourceLinks item={item} onOpen={setOpenSource} done={doneSet} />
-                      </div>
-                      <a className="link plan-item__open" href={passPlanStepUrl(item.id)}>
-                        Open full page<span className="visually-hidden">: {fullLabel(item)}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ol>
+                <>
+                  <h3 className="plan-list__title">Your areas</h3>
+                  <AreaIndex plan={plan} done={doneSet} />
+                </>
               ) : null}
+              {/* The members area's "Watch now" and "Read now" open these here (#watch-…, #read-…). */}
               <SourceDialog target={openSource} onClose={closeSource} />
               <PlanVideoDialog
                 video={playing}
@@ -1390,7 +1424,6 @@ export default function TestPlanner({ stepId }) {
                 </TextLink>
                 .
               </p>
-              {plan.items.some(({ item }) => refsFor(item).length) ? <GuidanceAttribution /> : null}
               {plan.note ? (
                 <div className="plan-notes">
                   <h3>Your notes</h3>
@@ -1398,11 +1431,6 @@ export default function TestPlanner({ stepId }) {
                   <p className="plan-notes__hint">Ask your instructor to turn these into specific drills.</p>
                 </div>
               ) : null}
-              <div className="results-actions">
-                <button type="button" className="button button--quiet" id="edit-plan" onClick={editPlan}>
-                  {editLabel}
-                </button>
-              </div>
             </>
           ) : null}
         </section>
@@ -1413,6 +1441,7 @@ export default function TestPlanner({ stepId }) {
           {account === 'in'
             ? 'Your plan is saved to your account and in this browser.'
             : 'Your answers are saved in this browser until you sign in; then your plan is saved to your account.'}
+          {returning ? <> {betaNote}</> : null}
         </p>
       </section>
     </main>
