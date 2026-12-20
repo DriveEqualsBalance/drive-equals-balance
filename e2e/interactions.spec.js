@@ -107,7 +107,22 @@ test.describe('account in the nav', () => {
     // Below 769px the link sits in the closed drop-down, out of role queries; find it by its href.
     await expect(header.locator('a[href="/login/"]')).toHaveText('Sign in')
     await expect(header.locator('.account-menu')).toBeHidden()
-    await expect(header.locator('.site-nav__list a[href="/members/"]')).toHaveCount(0)
+    // In the markup for members, shown only with the sign-in hint.
+    await expect(header.locator('.site-nav__list .site-nav__auth--in')).toHaveCSS('display', 'none')
+  })
+
+  test('signed in: My ride is the first nav link, on every kind of page', async ({ page }) => {
+    await signIn(page)
+    for (const path of ['/members/', '/pass-plan/', '/?view=site']) {
+      await openPage(page, path)
+      const toggle = page.getByRole('button', { name: 'Menu' })
+      if (await toggle.isVisible()) await toggle.click()
+      const firstLink = page.getByRole('navigation', { name: 'Site' }).getByRole('link').first()
+      await expect(firstLink).toHaveText('My ride')
+      await expect(firstLink).toHaveAttribute('href', '/members/')
+      if (path === '/members/') await expect(firstLink).toHaveAttribute('aria-current', 'page')
+      else await expect(firstLink).not.toHaveAttribute('aria-current')
+    }
   })
 
   test('signed in: the badge opens My ride, Account settings and Sign out; Escape closes it', async ({ page }) => {

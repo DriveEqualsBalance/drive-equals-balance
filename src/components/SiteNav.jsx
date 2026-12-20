@@ -25,7 +25,7 @@ const HINT_SCRIPT = `(function(){var s=document.currentScript;try{if(${HINT_RE}.
 /**
  * Shared fixed site navigation (same links on every page). Project R1 sits under a "Projects"
  * group (NavGroup.jsx). Signed out, the last link is "Sign in";
- * signed in, an account badge at the right-hand end opens My ride, Account settings and Sign out.
+ * signed in, the first link is My ride and an account badge at the right-hand end opens My ride, Account settings and Sign out.
  * The logo goes to the visitor's home: My ride when signed in, the public home page otherwise.
  * @param {object} props
  * @param {'home' | 'project-r1' | 'pass-plan' | 'members' | 'account' | 'login' | 'privacy' | 'terms'} props.currentPage sets aria-current on the matching link
@@ -96,6 +96,11 @@ export default function SiteNav({ currentPage, theme, signedIn, user }) {
         </button>
         <nav className="site-nav__menu" id="site-nav-menu" aria-label="Site">
           <ul className="site-nav__list" onClick={(event) => event.target.closest('a') && closeMenu()}>
+            <li className="site-nav__auth site-nav__auth--in">
+              <a href={membersUrl} aria-current={current('members')}>
+                My ride
+              </a>
+            </li>
             <li>
               <PublicHomeLink hash="#mission">Mission</PublicHomeLink>
             </li>
