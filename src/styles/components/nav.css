@@ -4,7 +4,7 @@
  * solid --surface-0 once the hero has scrolled away (--on-light, set by useSiteNav.js; the name
  * is from the old white bar) and on pages without a hero (--solid-dark).
  * Below 769px the links fold into a drop-down menu behind the toggle.
- * Signed in, an account badge sits at the right-hand end of the bar on every width (AccountMenu.jsx).
+ * Signed in, MemberNav takes its place (member-nav.css).
  */
 
 /* In-page links (#mission, #lessons…) land with the target clear of the bar. */
@@ -246,154 +246,8 @@ html {
   border-radius: calc(var(--radius-m) - 2px);
 }
 
-/* ——— Account badge and its menu (AccountMenu.jsx) ——— */
-.account-menu {
-  position: relative;
-  flex-shrink: 0;
-}
-
-.account-menu__badge {
-  display: grid;
-  place-items: center;
-  inline-size: var(--target-m);
-  block-size: var(--target-m);
-  margin: 0;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: none;
-  color: var(--text);
-  cursor: pointer;
-}
-
-/* The visible disc is 36px; the button around it stays a 44px target. */
-.account-menu__badge::before {
-  content: '';
-  grid-area: 1 / 1;
-  inline-size: 36px;
-  block-size: 36px;
-  border: 1px solid var(--white-a30);
-  border-radius: 50%;
-  background: var(--white-a12);
-  transition:
-    background var(--dur-fast) ease,
-    border-color var(--dur-fast) ease;
-}
-
-.account-menu__badge:hover::before,
-.account-menu__badge[aria-expanded='true']::before {
-  border-color: var(--white-a55);
-  background: var(--white-a22);
-}
-
-/* On Members area or Account settings: the badge takes the signal colour, like a current link. */
-.account-menu__badge.account-menu__badge--current::before {
-  border: 2px solid var(--signal);
-}
-
-.account-menu__icon {
-  grid-area: 1 / 1;
-  inline-size: 22px;
-  block-size: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.75;
-  stroke-linecap: round;
-}
-
-.account-menu__panel {
-  position: absolute;
-  inset-block-start: calc(100% + 0.5rem);
-  inset-inline-end: 0;
-  z-index: 1;
-  box-sizing: border-box;
-  min-inline-size: 15rem;
-  padding: 0.4rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-m);
-  background: var(--surface-0);
-  box-shadow: var(--shadow-overlay);
-}
-
-.account-menu__panel[hidden] {
-  display: none;
-}
-
-.account-menu__who {
-  display: grid;
-  gap: 0.1rem;
-  margin: 0 0 0.35rem;
-  padding: 0.5rem 0.75rem 0.65rem;
-  border-bottom: 1px solid var(--line);
-  overflow-wrap: anywhere;
-}
-
-.account-menu__name {
-  color: var(--text);
-  font-weight: 600;
-}
-
-.account-menu__email {
-  color: var(--text-muted);
-  font-size: 0.875rem;
-}
-
-.account-menu__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.account-menu__list a,
-.account-menu__list button {
-  display: block;
-  box-sizing: border-box;
-  inline-size: 100%;
-  margin: 0;
-  padding: 0.6rem 0.75rem;
-  border: none;
-  border-radius: calc(var(--radius-m) - 2px);
-  background: none;
-  color: var(--text);
-  font: inherit;
-  font-size: 0.95rem;
-  text-align: start;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.account-menu__list a:hover,
-.account-menu__list a:focus-visible,
-.account-menu__list button:hover,
-.account-menu__list button:focus-visible {
-  background: var(--white-a12);
-}
-
-.account-menu__list a[aria-current='page'] {
-  color: var(--signal);
-  font-weight: 600;
-}
-
-.account-menu__divider {
-  margin-block-start: 0.35rem;
-  padding-block-start: 0.35rem;
-  border-top: 1px solid var(--line);
-}
-
-.account-menu__error {
-  margin: 0;
-  padding: 0 0.75rem;
-  color: var(--danger-on-dark);
-  font-size: 0.875rem;
-}
-
-.account-menu__error:not(:empty) {
-  padding-block: 0.25rem 0.5rem;
-}
-
-/* "Log in" vs the account badge: both are in the markup; <header data-auth> picks one (SiteNav.jsx). */
-.site-nav[data-auth='in'] .site-nav__auth--out,
-.site-nav:not([data-auth='in']) .site-nav__auth--in {
+/* "Sign in" is in the markup for everyone; <header data-auth> hides it with the sign-in hint (SiteNav.jsx). */
+.site-nav[data-auth='in'] .site-nav__auth--out {
   display: none;
 }
 

@@ -8,9 +8,9 @@
 import { videoFor } from './test-feedback-data'
 import { itemRefs, sources } from './test-feedback-sources'
 
-/** Most keys kept; a full plan has well under 200. */
+/** Most keys kept; a full plan has well under 200. `c:<lesson>` keys are course text lessons read (src/lib/courses.js). */
 export const MAX_DONE = 400
-const KEY_RE = /^(?:[vg]:[A-Za-z0-9_-]{1,32}(?::\d{1,6})?|q:[a-z0-9-]{1,40})$/
+const KEY_RE = /^(?:[vg]:[A-Za-z0-9_-]{1,32}(?::\d{1,6})?|[qc]:[a-z0-9-]{1,40})$/
 const WATCH_RE = /^v:[A-Za-z0-9_-]{1,32}(?::\d{1,6})?$/
 
 /** A video's key: `v:<YouTube id>:<start seconds>`, so each chapter link counts on its own. */

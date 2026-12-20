@@ -153,9 +153,10 @@ function MemberLessons({ items }) {
  * The members area's home (/members/): the member's Pass Plan from GET /api/pass-plan's `state`
  * (progress doughnut, next step, areas, test countdown, lesson prompt, more videos, what a pass
  * needs), then the member lessons. Without a built plan, the invitation to make one.
- * @param {{ savedState: object | null, lessons: object[] }} props
+ * @param {{ savedState: object | null, lessons: object[], course?: import('react').ReactNode }} props `course`: the
+ *   course card (CourseSummary), shown after the plan and before the lessons
  */
-export default function PassPlanSummary({ savedState, lessons }) {
+export default function PassPlanSummary({ savedState, lessons, course = null }) {
   const state = savedState ? normaliseSaved(savedState) : null
   const plan = state ? builtPlan(state) : null
 
@@ -163,7 +164,7 @@ export default function PassPlanSummary({ savedState, lessons }) {
     return (
       <>
         <section className="pass-summary pass-summary--empty" aria-labelledby="pass-summary-title">
-          <h2 id="pass-summary-title">Your pass plan</h2>
+          <h2 id="pass-summary-title">Your pass plan <span className="badge badge--small badge--beta">Beta</span></h2>
           <p className="pass-summary__lede">
             Tell us where you’re up to and get a plan of what to practise for Module 1 or Module 2, with a video and the
             official guidance for each area. Your progress shows here as you work through it.
@@ -174,7 +175,8 @@ export default function PassPlanSummary({ savedState, lessons }) {
             </a>
           </p>
         </section>
-        <MemberLessons items={lessons} />
+        {course}
+      <MemberLessons items={lessons} />
       </>
     )
   }
@@ -193,7 +195,7 @@ export default function PassPlanSummary({ savedState, lessons }) {
     <>
       <section className="pass-summary" aria-labelledby="pass-summary-title">
         <header className="pass-summary__head">
-          <h2 id="pass-summary-title">Your {moduleName} pass plan</h2>
+          <h2 id="pass-summary-title">Your {moduleName} pass plan <span className="badge badge--small badge--beta">Beta</span></h2>
           <p className="pass-summary__built">{builtLine(state, plan)}</p>
         </header>
         <div className="pass-summary__body">
@@ -308,6 +310,7 @@ export default function PassPlanSummary({ savedState, lessons }) {
         </section>
       ) : null}
 
+      {course}
       <MemberLessons items={lessons} />
     </>
   )

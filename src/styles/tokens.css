@@ -138,6 +138,8 @@
   /* Fixed site nav: the bar's height, and the space content leaves for it (bar + notch inset). */
   --nav-h: 56px;
   --site-nav-offset: calc(var(--nav-h) + env(safe-area-inset-top, 0px));
+  /* Signed-in member sidebar (MemberNav.jsx), from 64rem wide. */
+  --member-nav-w: 15.5rem;
   --dur-fast: 120ms;
   --dur-base: 200ms;
 }

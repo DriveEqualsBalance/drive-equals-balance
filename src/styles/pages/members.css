@@ -681,3 +681,77 @@
 .member-catalogue__list--compact .content-card__summary {
   display: none;
 }
+
+/* Courses: the course cards and the badge (CourseSummary.jsx) */
+
+.course-cards {
+  display: grid;
+  gap: var(--space-s);
+
+  & > h2 {
+    margin: 0;
+  }
+}
+
+.course-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-xs) var(--space-m);
+  padding: var(--space-m);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface-1);
+
+  & h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    line-height: var(--leading-display);
+  }
+
+  & p {
+    margin: 0;
+  }
+}
+
+.course-card__text {
+  display: grid;
+  gap: var(--space-3xs);
+}
+
+.course-card__meta {
+  color: var(--text-muted);
+  font-size: var(--step--1);
+}
+
+.course-card__bar {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 20rem;
+  block-size: 0.35rem;
+  margin-block-start: var(--space-3xs);
+}
+
+.course-card--done {
+  border-color: var(--success-border);
+}
+
+.course-badge {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.course-badge__icon {
+  flex: none;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  color: var(--success-on-dark);
+}
+
+@media (max-width: 37.5rem) {
+  .course-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

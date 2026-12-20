@@ -101,83 +101,104 @@ test.describe('Projects in the nav', () => {
 })
 
 test.describe('account in the nav', () => {
-  test('signed out: the nav offers "Sign in" and no account badge', async ({ page }) => {
+  test('signed out: the nav offers "Sign in"', async ({ page }) => {
     await openPage(page, '/pass-plan/')
     const header = page.locator('header.site-nav')
     // Below 769px the link sits in the closed drop-down, out of role queries; find it by its href.
     await expect(header.locator('a[href="/login/"]')).toHaveText('Sign in')
-    await expect(header.locator('.account-menu')).toBeHidden()
-    // In the markup for members, shown only with the sign-in hint.
-    await expect(header.locator('.site-nav__list .site-nav__auth--in')).toHaveCSS('display', 'none')
   })
 
-  test('signed in: My ride is the first nav link, on every kind of page', async ({ page }) => {
-    await signIn(page)
-    for (const path of ['/members/', '/pass-plan/', '/?view=site']) {
+  test('signed out: no member nav', async ({ page }) => {
+    for (const path of ['/pass-plan/', '/courses/mod1/']) {
       await openPage(page, path)
-      const toggle = page.getByRole('button', { name: 'Menu' })
-      if (await toggle.isVisible()) await toggle.click()
-      const firstLink = page.getByRole('navigation', { name: 'Site' }).getByRole('link').first()
-      await expect(firstLink).toHaveText('My ride')
-      await expect(firstLink).toHaveAttribute('href', '/members/')
-      if (path === '/members/') await expect(firstLink).toHaveAttribute('aria-current', 'page')
-      else await expect(firstLink).not.toHaveAttribute('aria-current')
+      await expect(page.locator('header.site-nav')).toBeVisible()
+      await expect(page.locator('.member-nav')).toBeHidden()
     }
   })
 
-  test('signed in: the badge opens My ride, Account settings and Sign out; Escape closes it', async ({ page }) => {
+  test('signed in: the member nav replaces the top bar, with My ride first and a Courses section', async ({ page }) => {
     await signIn(page)
-    await openPage(page, '/account/')
-    const header = page.locator('header.site-nav')
-    await expect(header.getByRole('link', { name: 'Sign in' })).toBeHidden()
+    for (const path of ['/members/', '/pass-plan/', '/?view=site', '/courses/mod1/']) {
+      await openPage(page, path)
+      await expect(page.locator('header.site-nav')).toBeHidden()
+      const toggle = page.locator('.member-nav__toggle')
+      if (await toggle.isVisible()) {
+        await toggle.click()
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+      }
+      const nav = page.getByRole('navigation', { name: 'Member' })
+      const firstLink = nav.getByRole('link').first()
+      await expect(firstLink).toHaveText('My Ride')
+      await expect(firstLink).toHaveAttribute('href', '/members/')
+      if (path === '/members/') await expect(firstLink).toHaveAttribute('aria-current', 'page')
+      else await expect(firstLink).not.toHaveAttribute('aria-current')
 
-    const badge = header.getByRole('button', { name: 'Account: Sam' })
-    await expect(badge).toBeVisible()
-    await expect(badge).toHaveAttribute('aria-expanded', 'false')
-    await badge.click()
-    await expect(badge).toHaveAttribute('aria-expanded', 'true')
-    await expect(header.getByText('rider@example.com')).toBeVisible()
-    await expect(header.locator('.account-menu').getByRole('link', { name: 'My ride' })).toHaveAttribute('href', '/members/')
-    await expect(header.getByRole('link', { name: 'Account settings' })).toHaveAttribute('aria-current', 'page')
-
-    await header.locator('.account-menu').getByRole('link', { name: 'My ride' }).focus()
-    await page.keyboard.press('Escape')
-    await expect(badge).toHaveAttribute('aria-expanded', 'false')
-    await expect(badge).toBeFocused()
-    await expect(header.locator('.account-menu').getByRole('link', { name: 'My ride' })).toBeHidden()
-
-    await badge.click()
-    await page.mouse.click(10, 400)
-    await expect(badge).toHaveAttribute('aria-expanded', 'false')
+      await expect(nav.getByRole('link', { name: /Pass Plan/ }).locator('.badge--beta')).toHaveText('Beta')
+      const courses = nav.getByRole('list', { name: 'Courses' })
+      const course = courses.getByRole('link', { name: /Module 1 course/ })
+      await expect(course).toHaveAttribute('href', '/courses/mod1/')
+      await expect(course.locator('.badge--beta')).toHaveText('Beta')
+      if (path === '/courses/mod1/') await expect(course).toHaveAttribute('aria-current', 'page')
+      else await expect(course).not.toHaveAttribute('aria-current')
+    }
   })
 
-  test('static pages show the badge from the sign-in hint before any script runs', async ({ page }) => {
+  test('signed in: wide screens get a sidebar, narrow ones a Menu button that Escape closes', async ({ page }) => {
+    await signIn(page)
+    await openPage(page, '/account/')
+    const toggle = page.locator('.member-nav__toggle')
+    const nav = page.getByRole('navigation', { name: 'Member' })
+    const wide = (page.viewportSize()?.width ?? 0) >= 1024
+    if (wide) {
+      await expect(toggle).toBeHidden()
+      const box = await page.locator('.member-nav').boundingBox()
+      expect(box?.x).toBe(0)
+      expect(box?.height).toBe(page.viewportSize()?.height)
+      // The page starts to the right of the sidebar.
+      const main = await page.locator('#main').boundingBox()
+      expect(main?.x).toBeGreaterThanOrEqual(box?.width ?? 0)
+    } else {
+      await expect(nav.getByRole('link', { name: 'My Ride' })).toBeHidden()
+      await toggle.click()
+      await expect(nav.getByRole('link', { name: 'My Ride' })).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+      await expect(toggle).toBeFocused()
+      await expect(nav.getByRole('link', { name: 'My Ride' })).toBeHidden()
+      await toggle.click()
+    }
+    await expect(nav.getByText('rider@example.com')).toBeVisible()
+    await expect(nav.getByRole('link', { name: 'Account settings' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  test('static pages show the member nav from the sign-in hint before any script runs', async ({ page }) => {
     // The proxy sets the display-only hint next to the Neon session cookie.
     await signIn(page)
     await page.addInitScript(() => {
       document.addEventListener('DOMContentLoaded', () => {
-        window.__authBeforeHydration = document.querySelector('header.site-nav')?.dataset.auth
+        const nav = document.querySelector('.member-nav')
+        window.__memberNavBeforeHydration = nav ? getComputedStyle(nav).display : 'missing'
       })
     })
     await openPage(page, '/r1-series/')
-    expect(await page.evaluate(() => window.__authBeforeHydration)).toBe('in')
-    const header = page.locator('header.site-nav')
-    await expect(header.getByRole('button', { name: 'Account' })).toBeVisible()
-    await expect(header.getByRole('link', { name: 'Sign in' })).toBeHidden()
+    expect(await page.evaluate(() => window.__memberNavBeforeHydration)).not.toBe('none')
+    await expect(page.locator('header.site-nav')).toBeHidden()
+    await expect(page.locator('.member-nav__brand')).toBeVisible()
   })
 
   test('Sign out signs out and lands on the home page', async ({ page }) => {
     await signIn(page)
     await openPage(page, '/members/')
-    const header = page.locator('header.site-nav')
-    await header.getByRole('button', { name: 'Account: Sam' }).click()
+    const toggle = page.locator('.member-nav__toggle')
+    if (await toggle.isVisible()) await toggle.click()
     const signOut = page.waitForRequest((request) => new URL(request.url()).pathname === '/auth/sign-out')
-    await header.getByRole('button', { name: 'Sign out' }).click()
+    await page.locator('.member-nav').getByRole('button', { name: 'Sign out' }).click()
     expect((await signOut).method()).toBe('POST')
     await page.waitForURL((url) => url.pathname === '/')
     const cookies = await page.context().cookies()
     expect(cookies.find((cookie) => cookie.name === SESSION_COOKIE)).toBeUndefined()
     await expect(page.locator('header.site-nav')).toHaveAttribute('data-auth', 'out')
+    await expect(page.locator('header.site-nav')).toBeVisible()
   })
 })
 
@@ -213,9 +234,12 @@ test.describe('members on the home page and the members area', () => {
     await openPage(page, '/')
     await expect(page).toHaveURL(/\/members\/$/)
     await expect(page).toHaveTitle(/^My ride/)
-    const header = page.locator('header.site-nav')
-    await expect(header.locator('.site-nav__brand')).toHaveAttribute('href', '/members/')
-    await expect(header.locator('.site-nav__list a', { hasText: 'Lessons' })).toHaveAttribute('href', '/?view=site#lessons')
+    const nav = page.locator('.member-nav')
+    await expect(nav.locator('.member-nav__brand')).toHaveAttribute('href', '/members/')
+    // The public site's sections are for visitors: not in the member nav.
+    for (const name of ['Home', 'Mission', 'Lessons', 'Project R1']) {
+      await expect(nav.getByRole('link', { name, exact: true })).toHaveCount(0)
+    }
     await page.getByRole('link', { name: 'Partner with Drive Equals Balance' }).click()
     await expect(page).toHaveURL(/\/\?view=site#partner$/)
     await expect(page.locator('#partner')).toBeVisible()

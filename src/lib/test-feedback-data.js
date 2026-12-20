@@ -38,8 +38,20 @@ export const videos = {
   avoidance: { id: 'uDNUTPWyJFo', title: 'Mod 1: Avoidance explained' },
   counterSteering: { id: 'uDNUTPWyJFo', title: 'Mod 1: Avoidance explained (counter-steering)', start: 10 },
   mod1Observations: { id: 'hT9yL29KX5A', title: 'Mod 1: You’re still being marked' },
+  // Mod 1 course only (src/lib/courses.js)
+  mod1RealTest: { id: 'Y1rD2bHDNos', title: 'Real Mod 1 test failed on a Yamaha R1', start: 49, end: 295 },
+  mod1MockArchie: { id: 'FsaibJXlrG0', title: 'Mod 1 mock test: Lunch on the line' },
+  mod1MockZack: { id: 'YM_sZvys3cE', title: 'Mod 1 mock test: Double or quits' },
   // Controls
   controls: { id: 'zDgrKI7jG9g', title: 'Motorcycle controls explained' },
+  // Whole videos for the Mod 2 and CBT courses (src/lib/courses-mod2.js, courses-cbt.js).
+  mod2RealTest: { id: 'bWbnchSlmgs', title: 'Yamaha R1 on a real Mod 2 test: what can go wrong?' },
+  mod2MockMitcham: { id: 'Q68MKBWmVb8', title: 'Yamaha R1 fails a Mod 2 mock test at Mitcham' },
+  showMeTellMe2: { id: 'xb3ZrO0oppk', title: 'Show me, tell me (part 2)' },
+  pillionQuestions: { id: 'NOQt7U-240I', title: 'Pillion questions (part 3)' },
+  driverMistakes: { id: 'oSPGhqg6iWE', title: 'Driver to motorcyclist: Common mistakes' },
+  firstJacket: { id: '97q1CcCVouU', title: 'Your first motorcycle jacket: what to buy' },
+  cbtChanges: { id: 'E0ImST6dF1g', title: 'DVSA changes could affect your CBT and licence' },
   throttle: { id: 'yLqY9RBxPM4', title: 'Moto controls: Throttle' },
   clutch: { id: 'icX1C5pw2v8', title: 'Moto controls: Use the clutch' },
   rearBrakeSlow: { id: '0d8RCvi-tWo', title: 'Moto controls: Less is more (rear brake)' },

@@ -1,0 +1,260 @@
+/*
+ * Signed-in member navigation (src/components/MemberNav.jsx), in place of the top bar.
+ * From 64rem wide: a fixed sidebar, --member-nav-w wide, and the page moves over to make room.
+ * Narrower: a bar the same height as the site nav (--nav-h), with a Menu button that opens the
+ * same links as a sheet under it.
+ * It's on when the page knows the member is signed in (.member-nav--on), or on static pages from
+ * the sign-in hint (<html data-auth="in">, set before first paint by SiteNav's script).
+ */
+
+/* Signed in, the top bar gives way to this nav. */
+:root[data-auth='in'] .site-nav,
+:root:has(.member-nav--on) .site-nav {
+  display: none;
+}
+
+.member-nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 200;
+  text-align: start;
+}
+
+.member-nav__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  box-sizing: border-box;
+  block-size: var(--site-nav-offset);
+  padding: env(safe-area-inset-top, 0px) clamp(16px, 3vw, 28px) 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-0);
+}
+
+.member-nav__brand {
+  display: inline-flex;
+  margin-inline-start: -0.35rem;
+  padding: 0.2rem 0.35rem;
+  border-radius: var(--radius-m);
+  transition: background var(--dur-fast) ease;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--white-a08);
+  }
+
+  & img {
+    display: block;
+    inline-size: 44px;
+    block-size: 44px;
+    object-fit: contain;
+  }
+}
+
+.member-nav__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-block-size: var(--target-m);
+  padding: 0 0.85rem;
+  border: none;
+  border-radius: var(--radius-m);
+  background: var(--white-a06);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--dur-fast) ease;
+
+  &:hover {
+    background: var(--white-a12);
+  }
+}
+
+.member-nav__toggle-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  inline-size: 18px;
+
+  & span {
+    display: block;
+    block-size: 2px;
+    border-radius: 1px;
+    background: currentColor;
+  }
+}
+
+.member-nav__panel {
+  box-sizing: border-box;
+  padding: var(--space-xs) 0 var(--space-m);
+  background: var(--surface-0);
+}
+
+.member-nav__heading {
+  margin: var(--space-m) 0 var(--space-3xs);
+  padding-inline: var(--space-m);
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.member-nav__list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0 var(--space-xs);
+  list-style: none;
+
+  & a,
+  & button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs);
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: var(--target-m);
+    padding: 0.45rem 0.75rem;
+    border: none;
+    border-radius: var(--radius-m);
+    background: none;
+    color: var(--text);
+    font: inherit;
+    font-size: var(--step-0);
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background var(--dur-fast) ease;
+  }
+
+  & a:hover,
+  & a:focus-visible,
+  & button:hover,
+  & button:focus-visible {
+    background: var(--white-a08);
+  }
+
+  & a[aria-current='page'] {
+    background: var(--white-a10);
+    box-shadow: inset 3px 0 0 var(--action);
+    font-weight: 600;
+  }
+}
+
+.member-nav__cta {
+  display: flex;
+  margin: var(--space-m) var(--space-m) 0;
+}
+
+.member-nav__account {
+  margin-block-start: var(--space-m);
+  padding-block-start: var(--space-s);
+  border-block-start: 1px solid var(--line);
+}
+
+.member-nav__who {
+  display: grid;
+  margin: 0 0 var(--space-2xs);
+  padding-inline: var(--space-m);
+  overflow-wrap: anywhere;
+}
+
+.member-nav__name {
+  font-weight: 600;
+}
+
+.member-nav__email {
+  color: var(--text-muted);
+  font-size: var(--step--1);
+}
+
+.member-nav__error:empty {
+  display: none;
+}
+
+.member-nav__error {
+  margin: var(--space-2xs) var(--space-m) 0;
+  color: var(--danger-on-dark);
+  font-size: var(--step--1);
+}
+
+/* ——— Narrow: the bar, and the links as a sheet under it ——— */
+@media (max-width: 63.99rem) {
+  .member-nav__panel {
+    position: absolute;
+    inset: 100% 0 auto;
+    max-block-size: calc(100dvh - var(--site-nav-offset));
+    overflow-y: auto;
+    border-bottom: 1px solid var(--line);
+    box-shadow: var(--shadow-overlay);
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity var(--dur-base) ease,
+      visibility var(--dur-base) ease;
+  }
+
+  .member-nav--open .member-nav__panel {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+
+/* ——— Wide: a sidebar down the left ——— */
+@media (min-width: 64rem) {
+  .member-nav {
+    inset: 0 auto 0 0;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    inline-size: var(--member-nav-w);
+    border-inline-end: 1px solid var(--line);
+    background: var(--surface-0);
+  }
+
+  .member-nav__bar {
+    flex: none;
+    block-size: auto;
+    padding: calc(env(safe-area-inset-top, 0px) + var(--space-s)) var(--space-m) var(--space-2xs);
+    border-bottom: none;
+  }
+
+  .member-nav__brand img {
+    inline-size: 56px;
+    block-size: 56px;
+  }
+
+  .member-nav__toggle {
+    display: none;
+  }
+
+  .member-nav__panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .member-nav__account {
+    margin-block-start: auto;
+  }
+
+  /* The page moves over for the sidebar, and there's no top bar to clear. */
+  :root[data-auth='in']:has(.member-nav),
+  :root:has(.member-nav--on) {
+    --site-nav-offset: env(safe-area-inset-top, 0px);
+
+    & body {
+      padding-inline-start: var(--member-nav-w);
+    }
+
+    & .consent {
+      inset-inline-start: calc(var(--member-nav-w) + var(--gutter));
+    }
+  }
+}

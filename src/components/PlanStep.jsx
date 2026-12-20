@@ -9,7 +9,7 @@ import { passPlanQuizUrl, passPlanStepUrl, passPlanUrl } from '@/lib/site-urls'
 import { fullLabel, moduleNames, videoFor } from '@/lib/test-feedback-data'
 
 /** The area's video, large: a thumbnail until it's pressed, then the player in the same place. */
-function StepVideo({ video, kicker, watched, progress, onProgress }) {
+export function StepVideo({ video, kicker, watched, progress, onProgress }) {
   const [playing, setPlaying] = useState(false)
   if (playing) return <PlanVideoPlayer video={video} progress={progress} onProgress={onProgress} />
   return (
