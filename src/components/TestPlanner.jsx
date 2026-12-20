@@ -2,7 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { PARTNER_EMAIL } from '@/lib/site-constants'
-import { passPlanUrl } from '@/lib/site-urls'
+import { passPlanStepUrl, passPlanUrl } from '@/lib/site-urls'
 import {
   CHANNEL_URL,
   fullLabel,
@@ -18,6 +18,8 @@ import Dialog from '@/components/members/Dialog'
 import { loginRedirectUrl } from '@/lib/api'
 import { fetchSavedPlan, passPlanToken, savePlan } from '@/lib/pass-plan-account'
 import { clock, guideKey, isFinished, planProgress, videoKey } from '@/lib/pass-plan-progress'
+import DoneMark from '@/components/DoneMark'
+import PlanStep from '@/components/PlanStep'
 import PlanVideoDialog from '@/components/PlanVideoDialog'
 import {
   LEVEL_RANK,
@@ -300,19 +302,24 @@ function FaultBadges({ entry }) {
   )
 }
 
-/** The item's best channel video as a thumbnail card (left column of .plan-item__more). */
-/** "Watched" or "Read" with a tick, once it counts: shown, not a control (ticks come from watching and reading). */
-function DoneMark({ label }) {
+/** An area's name in the list, linking to its own page. */
+function AreaTitle({ item }) {
   return (
-    <span className="plan-done">
-      <svg aria-hidden="true" viewBox="0 0 16 16" focusable="false">
-        <path d="M6.2 11.4 2.9 8.1l-1 1 4.3 4.3 8-8-1-1z" />
-      </svg>
-      {label}
-    </span>
+    <h3>
+      <a className="plan-item__title" href={passPlanStepUrl(item.id)}>
+        {fullLabel(item)}
+      </a>
+    </h3>
   )
 }
 
+/** A plan item's badges: how hard the rider finds it (first test), or its faults (retest). */
+function ItemBadges({ first, level, entry }) {
+  if (!first) return <FaultBadges entry={entry} />
+  return <span className={`badge${level === 'struggling' ? ' badge--struggling' : ''}`}>{LEVEL_NAMES[level]}</span>
+}
+
+/** The item's best channel video as a thumbnail card (left column of .plan-item__more). */
 /** The item's video: opens it in the on-site player; under it, how much has been watched. */
 function VideoCard({ item, module, done, watch, onPlay }) {
   const video = videoFor(item, module)
@@ -504,9 +511,9 @@ const EMPTY_ENTRY = { riding: 0, serious: false, dangerous: false }
 
 /** The /pass-plan/ "Pass Plan" tool. State lives in this browser's localStorage only. */
 /** Signed out: the plan is built but shown only after signing up or in (it then opens again). */
-function PlanGate({ plan, checking, headingRef }) {
+function PlanGate({ plan, checking, headingRef, next = `${passPlanUrl}#skill-results` }) {
   const areas = plan.items.length + (plan.note ? 1 : 0)
-  const href = loginRedirectUrl(`${passPlanUrl}#skill-results`)
+  const href = loginRedirectUrl(next)
   return (
     <div className="plan-gate">
       <h2 id="results-title" tabIndex={-1} ref={headingRef}>
@@ -571,7 +578,50 @@ function PlanProgress({ progress, sync }) {
   )
 }
 
-export default function TestPlanner() {
+/** The licence line for the gov.uk guidance links. */
+function GuidanceAttribution() {
+  return (
+    <p className="plan-attribution">
+      Official guidance links go to gov.uk. Contains public sector information licensed under the{' '}
+      <TextLink href={OGL_URL} external>
+        Open Government Licence v3.0
+      </TextLink>
+      . © Crown copyright.
+    </p>
+  )
+}
+
+/** A step page with nothing to show: no plan here, or this area isn't in it. */
+function StepMissing({ hasPlan, signedIn, next }) {
+  return (
+    <div className="plan-step__missing">
+      <h1 id="step-title">{hasPlan ? 'This area isn’t in your pass plan' : 'We couldn’t find your pass plan'}</h1>
+      <p>
+        {hasPlan
+          ? 'Your plan may have changed since you opened this link.'
+          : signedIn
+            ? 'Build a plan first, then each area gets its own page.'
+            : 'Sign in if you’ve already made one, or build a plan now.'}
+      </p>
+      <div className="results-actions">
+        <a className="button button--primary" href={hasPlan ? `${passPlanUrl}#skill-results` : passPlanUrl}>
+          {hasPlan ? 'Open my pass plan' : 'Build my pass plan'}
+        </a>
+        {hasPlan || signedIn ? null : (
+          <a className="button button--secondary" href={loginRedirectUrl(next)}>
+            Sign in
+          </a>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/**
+ * @param {{ stepId?: string }} props `stepId`: show just that area of the built plan (PlanStep), for
+ *   /pass-plan/<item id>/. Without it, the whole planner.
+ */
+export default function TestPlanner({ stepId }) {
   const [state, setState] = useState(emptyState)
   const [revealed, setRevealed] = useState(() => new Set())
   const [drafts, setDrafts] = useState({})
@@ -693,8 +743,8 @@ export default function TestPlanner() {
   // A reload collapses the form, so the old scroll position would land far past the plan: start at the top.
   const hasPlan = Boolean(plan)
   useEffect(() => {
-    window.history.scrollRestoration = hasPlan ? 'manual' : 'auto'
-  }, [hasPlan])
+    window.history.scrollRestoration = hasPlan && !stepId ? 'manual' : 'auto'
+  }, [hasPlan, stepId])
 
   /** Signed in: save this state to the account shortly after the last change. */
   function queueSave(next) {
@@ -1081,6 +1131,46 @@ export default function TestPlanner() {
   const collapsed = Boolean(plan) && !formOpen
   const editLabel = first ? 'Change my answers' : 'Edit my faults'
 
+  if (stepId) {
+    const index = plan ? plan.items.findIndex(({ item }) => item.id === stepId) : -1
+    const step = plan?.items[index]
+    const stepPath = passPlanStepUrl(stepId)
+    return (
+      <main className="feedback-page plan-step" id="main" tabIndex={-1} aria-labelledby={ready ? 'step-title' : undefined}>
+        <div className="plan-step__inner">
+          {!ready || account === 'checking' ? (
+            <p className="plan-step__loading" id="step-title" role="status">
+              Opening your plan…
+            </p>
+          ) : !step ? (
+            <StepMissing hasPlan={Boolean(plan)} signedIn={account === 'in'} next={stepPath} />
+          ) : account !== 'in' ? (
+            <PlanGate plan={plan} checking={false} headingRef={resultsHeadingRef} next={stepPath} />
+          ) : (
+            <>
+              <PlanStep
+                plan={plan}
+                index={index}
+                done={doneSet}
+                watch={state.watch}
+                onProgress={setWatch}
+                badges={<ItemBadges first={planFirst} level={step.level} entry={step.entry} />}
+                guidance={<SourceLinks item={step.item} onOpen={setOpenSource} done={doneSet} />}
+                footnote={refsFor(step.item).length ? <GuidanceAttribution /> : null}
+              />
+              {sync === 'error' ? (
+                <p className="plan-progress__sync plan-progress__sync--error" role="status">
+                  {SYNC_TEXT.error}
+                </p>
+              ) : null}
+              <SourceDialog target={openSource} onClose={closeSource} />
+            </>
+          )}
+        </div>
+      </main>
+    )
+  }
+
   return (
     <main className="feedback-page" id="main" tabIndex={-1}>
       <section className="feedback-hero" aria-labelledby="feedback-title">
@@ -1254,20 +1344,14 @@ export default function TestPlanner() {
                       <div className="plan-item__head">
                         {planFirst ? (
                           <div>
-                            <h3>{fullLabel(item)}</h3>
+                            <AreaTitle item={item} />
                             <p className="plan-item__plain">{item.plain || item.label}</p>
                           </div>
                         ) : (
-                          <h3>{fullLabel(item)}</h3>
+                          <AreaTitle item={item} />
                         )}
                         <div className="plan-item__badges">
-                          {planFirst ? (
-                            <span className={`badge${level === 'struggling' ? ' badge--struggling' : ''}`}>
-                              {LEVEL_NAMES[level]}
-                            </span>
-                          ) : (
-                            <FaultBadges entry={entry} />
-                          )}
+                          <ItemBadges first={planFirst} level={level} entry={entry} />
                         </div>
                       </div>
                       <p className="plan-item__looking">
@@ -1285,6 +1369,9 @@ export default function TestPlanner() {
                         <VideoCard item={item} module={plan.module} done={doneSet} watch={state.watch} onPlay={setPlaying} />
                         <SourceLinks item={item} onOpen={setOpenSource} done={doneSet} />
                       </div>
+                      <a className="link plan-item__open" href={passPlanStepUrl(item.id)}>
+                        Open full page<span className="visually-hidden">: {fullLabel(item)}</span>
+                      </a>
                     </li>
                   ))}
                 </ol>
@@ -1303,15 +1390,7 @@ export default function TestPlanner() {
                 </TextLink>
                 .
               </p>
-              {plan.items.some(({ item }) => refsFor(item).length) ? (
-                <p className="plan-attribution">
-                  Official guidance links go to gov.uk. Contains public sector information licensed under the{' '}
-                  <TextLink href={OGL_URL} external>
-                    Open Government Licence v3.0
-                  </TextLink>
-                  . © Crown copyright.
-                </p>
-              ) : null}
+              {plan.items.some(({ item }) => refsFor(item).length) ? <GuidanceAttribution /> : null}
               {plan.note ? (
                 <div className="plan-notes">
                   <h3>Your notes</h3>

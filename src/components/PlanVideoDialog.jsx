@@ -35,27 +35,25 @@ function loadApi() {
 }
 
 /**
- * A plan video, played on this site in YouTube's privacy-enhanced player, in an overlay.
+ * A plan video, played on this site in YouTube's privacy-enhanced player.
  * It starts where the member left off and reports how far they've watched, counting only
  * continuous playback: skipping ahead doesn't count, going back and rewatching does. A chapter
  * (a video with `start`) plays to its `end`. The planner ticks it watched once it's finished.
  *
  * @param {object} props
- * @param {null | { key: string, id: string, title: string, start?: number, end?: number, url: string }} props.video
+ * @param {{ key: string, id: string, title: string, start?: number, end?: number, url: string }} props.video
  * @param {{ at: number, len: number } | undefined} props.progress saved progress for this video
  * @param {(key: string, progress: { at: number, len: number }) => void} props.onProgress
- * @param {() => void} props.onClose
  */
-export default function PlanVideoDialog({ video, progress, onProgress, onClose }) {
+export function PlanVideoPlayer({ video, progress, onProgress }) {
   const mountRef = useRef(null)
   const [failed, setFailed] = useState(false)
   const [shown, setShown] = useState(progress ?? null) // live progress for the line under the player
   const reportRef = useRef(onProgress)
   reportRef.current = onProgress
 
-  const key = video?.key ?? ''
+  const { key } = video
   useEffect(() => {
-    if (!video) return undefined
     setFailed(false)
     setShown(progress ?? null)
     const start = video.start || 0
@@ -154,6 +152,37 @@ export default function PlanVideoDialog({ video, progress, onProgress, onClose }
 
   const finished = shown ? isFinished(shown.at, shown.len) : false
   return (
+    <>
+      {/* The player replaces this div's contents, so React renders nothing inside it. */}
+      <div className="video-dialog__frame" ref={mountRef}></div>
+      {failed ? (
+        <p className="source-dialog__status video-dialog__failed">
+          The video couldn’t play here just now.{' '}
+          <a className="link" href={video.url} target="_blank" rel="noopener noreferrer">
+            Watch it on YouTube
+            <span className="visually-hidden"> (opens in new tab)</span>
+          </a>
+          , then come back to carry on.
+        </p>
+      ) : null}
+      <p className="video-dialog__progress" role="status">
+        {finished
+          ? 'Watched. It’s ticked off in your plan.'
+          : shown?.len
+            ? `Watched ${clock(shown.at)} of ${clock(shown.len)}. Watch to the end to tick it off.`
+            : 'Watch to the end to tick it off. Skipping ahead doesn’t count.'}
+      </p>
+    </>
+  )
+}
+
+/**
+ * The player in an overlay, for the plan's list of areas.
+ * @param {object} props see PlanVideoPlayer; `video` is null while closed
+ * @param {() => void} props.onClose
+ */
+export default function PlanVideoDialog({ video, progress, onProgress, onClose }) {
+  return (
     <Dialog
       open={Boolean(video)}
       onClose={onClose}
@@ -174,25 +203,7 @@ export default function PlanVideoDialog({ video, progress, onProgress, onClose }
               <span className="visually-hidden">Close</span>
             </button>
           </header>
-          {/* The player replaces this div's contents, so React renders nothing inside it. */}
-          <div className="video-dialog__frame" ref={mountRef}></div>
-          {failed ? (
-            <p className="source-dialog__status video-dialog__failed">
-              The video couldn’t play here just now.{' '}
-              <a className="link" href={video.url} target="_blank" rel="noopener noreferrer">
-                Watch it on YouTube
-                <span className="visually-hidden"> (opens in new tab)</span>
-              </a>
-              , then come back to carry on.
-            </p>
-          ) : null}
-          <p className="video-dialog__progress" role="status">
-            {finished
-              ? 'Watched. It’s ticked off in your plan.'
-              : shown?.len
-                ? `Watched ${clock(shown.at)} of ${clock(shown.len)}. Watch to the end to tick it off.`
-                : 'Watch to the end to tick it off. Skipping ahead doesn’t count.'}
-          </p>
+          <PlanVideoPlayer key={video.key} video={video} progress={progress} onProgress={onProgress} />
         </div>
       ) : null}
     </Dialog>

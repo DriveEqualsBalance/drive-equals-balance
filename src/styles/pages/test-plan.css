@@ -1356,3 +1356,147 @@
 .plan-item:focus:not(:focus-visible) {
   outline: none;
 }
+
+/* The list's area names open that area's own page. */
+.plan-item__title {
+  color: inherit;
+  text-decoration: none;
+
+  &:is(:hover, :focus-visible) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.plan-item__open {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: var(--target-m);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+/* ——— One area on its own page (/pass-plan/<item id>/, PlanStep.jsx): the whole screen ——— */
+.plan-step {
+  padding-block-start: calc(var(--site-nav-offset) + var(--space-m));
+}
+
+.plan-step__inner {
+  inline-size: min(100%, 90rem);
+  min-block-size: 60dvh;
+  margin-inline: auto;
+}
+
+.plan-step__head {
+  display: grid;
+  gap: var(--space-2xs);
+  justify-items: start;
+  margin-block-end: var(--space-m);
+
+  & h1,
+  & p {
+    margin: 0;
+  }
+}
+
+.plan-step__back {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-m);
+  gap: 0.35rem;
+}
+
+.plan-step__count,
+.plan-step__plain,
+.plan-step__meta,
+.plan-step__loading {
+  color: var(--text-muted);
+}
+
+.plan-step__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs);
+  font-size: var(--step--1);
+}
+
+.plan-step__body {
+  display: grid;
+  gap: var(--space-m) var(--space-l);
+}
+
+.plan-step__video .video-dialog__frame {
+  margin-inline: 0;
+}
+
+.plan-step__video :is(.video-dialog__progress, .video-dialog__failed) {
+  margin: var(--space-2xs) 0 0;
+}
+
+.plan-step__advice {
+  display: grid;
+  gap: var(--space-m);
+  align-content: start;
+
+  & h2 {
+    margin: 0 0 var(--space-2xs);
+    font-size: var(--step-1);
+  }
+
+  & p {
+    margin: 0;
+  }
+
+  & ul {
+    margin: 0;
+    padding-inline-start: 1.2rem;
+  }
+
+  & li + li {
+    margin-block-start: var(--space-2xs);
+  }
+}
+
+@media (min-width: 60rem) {
+  .plan-step__body {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .plan-step__advice {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+
+.plan-step__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  margin-block: var(--space-l) var(--space-m);
+}
+
+@media (min-width: 60rem) {
+  .plan-step__nav [rel='prev'] {
+    margin-inline-end: auto;
+  }
+}
+
+.plan-step__missing {
+  display: grid;
+  gap: var(--space-s);
+
+  & h1,
+  & p {
+    margin: 0;
+  }
+}
+
+@media print {
+  .plan-item__open,
+  .plan-step__back,
+  .plan-step__nav {
+    display: none;
+  }
+}
