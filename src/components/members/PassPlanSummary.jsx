@@ -3,7 +3,7 @@ import { Pie } from '@visx/shape'
 import { builtPlan, normaliseSaved } from '@/lib/pass-plan'
 import { areaProgress, nextTask, planProgress } from '@/lib/pass-plan-progress'
 import { BOOK_LESSON_URL } from '@/lib/site-links'
-import { iconHref, passPlanUrl } from '@/lib/site-urls'
+import { iconHref, passPlanStepUrl, passPlanUrl } from '@/lib/site-urls'
 import { defaultVideo, fullLabel, moduleNames, passRules, reportItems, videoFor, videos } from '@/lib/test-feedback-data'
 import { resultGuideUrls } from '@/lib/test-feedback-sources'
 import ContentCard from './ContentCard'
@@ -236,7 +236,7 @@ export default function PassPlanSummary({ savedState, lessons }) {
           <ol className="area-list">
             {areas.map(({ item, done: areaDone, total: areaTotal, level }) => (
               <li key={item.id} className={`area-row${areaTotal && areaDone === areaTotal ? ' area-row--done' : ''}`}>
-                <a className="area-row__link" href={`${passPlanUrl}#plan-${item.id}`}>
+                <a className="area-row__link" href={passPlanStepUrl(item.id)}>
                   <span className="area-row__name">
                     {fullLabel(item)}
                     {level === 'struggling' ? <span className="badge badge--small badge--struggling">Struggling</span> : null}

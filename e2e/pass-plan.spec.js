@@ -109,6 +109,57 @@ test.describe('Pass Plan and accounts', () => {
     await expect(page.getByRole('checkbox', { name: 'Serious fault for U-turn' })).toBeChecked()
   })
 
+  test('each area has its own page, with the video in place and links to the next area', async ({ page }, testInfo) => {
+    await signIn(page, `pp-step-${testInfo.project.name}-${testInfo.retry}-${testInfo.repeatEachIndex}`)
+    await page.clock.install()
+    await openPage(page, '/pass-plan/')
+    await fakeYouTube(page)
+    await page.getByRole('button', { name: /I’ve done a test before/ }).click()
+    await page.getByRole('checkbox', { name: 'Serious fault for U-turn' }).check()
+    await page.getByRole('checkbox', { name: 'Serious fault for Slow ride' }).check()
+    await page.getByRole('button', { name: 'Build my pass plan' }).click()
+
+    const open = page.getByRole('link', { name: /^Open full page/ })
+    await expect(open).toHaveCount(2)
+    await open.first().click()
+    await expect(page.getByText('Module 1 · Area 1 of 2')).toBeVisible()
+    const title = await page.getByRole('heading', { level: 1 }).textContent()
+
+    const next = page.getByRole('link', { name: /^Next: / })
+    await next.click()
+    await expect(page.getByText('Module 1 · Area 2 of 2')).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(title)
+    await expect(page.getByRole('link', { name: 'Back to my pass plan' })).toBeVisible()
+
+    // The video plays in the page (no overlay) and counts once it's watched to the end.
+    await page.goto('/pass-plan/m1-u-turn/')
+    await page.getByRole('button', { name: /Master the U-turn in 5 minutes/ }).click()
+    await expect(page.locator('main iframe[data-fake-youtube="f2rfOIckHlA"]')).toBeAttached()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await page.clock.runFor(12000)
+    await expect(page.locator('.video-dialog__progress')).toHaveText('Watched. It’s ticked off in your plan.')
+    await expect(page.locator('.plan-step__meta')).toContainText(/^Serious1 of \d done$/)
+  })
+
+  test('an area page without a plan, or signed out, says what to do', async ({ page, browser }, testInfo) => {
+    await openPage(page, '/pass-plan/m1-u-turn/')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('We couldn’t find your pass plan')
+    await expect(page.locator('main').getByRole('link', { name: 'Sign in' })).toHaveAttribute(
+      'href',
+      `/login/?next=${encodeURIComponent('/pass-plan/m1-u-turn/')}`
+    )
+    expect((await page.request.get('/pass-plan/not-an-area/')).status()).toBe(404)
+
+    const other = await browser.newContext()
+    const member = await other.newPage()
+    await signIn(member, `pp-nostep-${testInfo.project.name}-${testInfo.retry}-${testInfo.repeatEachIndex}`)
+    await openPage(member, '/pass-plan/')
+    await buildPlan(member)
+    await member.goto('/pass-plan/m1-slow-ride/')
+    await expect(member.getByRole('heading', { level: 1 })).toHaveText('This area isn’t in your pass plan')
+    await other.close()
+  })
+
   test('signed in: guidance counts as read once its excerpt is opened', async ({ page }, testInfo) => {
     await signIn(page, `pp-read-${testInfo.project.name}-${testInfo.retry}-${testInfo.repeatEachIndex}`)
     await openPage(page, '/pass-plan/')
@@ -148,7 +199,7 @@ test.describe('Pass Plan and accounts', () => {
 
     // Each area, with its own count, links to that area of the plan.
     const areas = page.getByRole('region', { name: 'Your areas' })
-    await expect(areas.getByRole('link', { name: /U-turn/ })).toHaveAttribute('href', '/pass-plan/#plan-m1-u-turn')
+    await expect(areas.getByRole('link', { name: /U-turn/ })).toHaveAttribute('href', '/pass-plan/m1-u-turn/')
     await expect(areas.getByRole('link', { name: /U-turn/ })).toContainText('1 of 4')
 
     // The lesson prompt, what a pass needs, and the member lessons below.
@@ -167,6 +218,10 @@ test.describe('Pass Plan and accounts', () => {
     // The area link lands on that area.
     await openPage(page, '/members/')
     await page.getByRole('region', { name: 'Your areas' }).getByRole('link', { name: /U-turn/ }).click()
+    await expect(page).toHaveURL(/\/pass-plan\/m1-u-turn\/$/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('U-turn')
+    // And back to its place in the list.
+    await page.getByRole('link', { name: 'All areas' }).click()
     await expect(page.locator('#plan-m1-u-turn')).toBeFocused()
   })
 

@@ -22,6 +22,9 @@ export const r1SeriesPageUrl = `${assetBase}r1-series.html`
 
 export const passPlanUrl = `${assetBase}pass-plan/`
 
+/** One area of the pass plan on its own page; `id` is a report item's id. */
+export const passPlanStepUrl = (id) => `${passPlanUrl}${id}/`
+
 /* Member pages (src/app/(members)) and legal pages (src/app/(legal)). */
 /** The one sign-in page (emailed link or Google); signing in the first time creates the account. */
 export const loginUrl = `${assetBase}login/`
