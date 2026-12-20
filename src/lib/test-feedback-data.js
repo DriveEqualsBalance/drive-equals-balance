@@ -38,6 +38,10 @@ export const videos = {
   avoidance: { id: 'uDNUTPWyJFo', title: 'Mod 1: Avoidance explained' },
   counterSteering: { id: 'uDNUTPWyJFo', title: 'Mod 1: Avoidance explained (counter-steering)', start: 10 },
   mod1Observations: { id: 'hT9yL29KX5A', title: 'Mod 1: You’re still being marked' },
+  // Mod 1 course only (src/lib/courses.js)
+  mod1RealTest: { id: 'Y1rD2bHDNos', title: 'Real Mod 1 test failed on a Yamaha R1', start: 49, end: 295 },
+  mod1MockArchie: { id: 'FsaibJXlrG0', title: 'Mod 1 mock test: Lunch on the line' },
+  mod1MockZack: { id: 'YM_sZvys3cE', title: 'Mod 1 mock test: Double or quits' },
   // Controls
   controls: { id: 'zDgrKI7jG9g', title: 'Motorcycle controls explained' },
   throttle: { id: 'yLqY9RBxPM4', title: 'Moto controls: Throttle' },

@@ -7,7 +7,7 @@ import { HINT_RE, useSignedInHint } from '@/hooks/useSignedInHint'
 import { useSiteNav } from '@/hooks/useSiteNav'
 import { loginUrl, membersUrl, r1SeriesPageUrl, passPlanUrl } from '@/lib/site-urls'
 import { BOOK_LESSON_URL } from '@/lib/site-links'
-import AccountMenu from './AccountMenu'
+import MemberNav from './MemberNav'
 import NavGroup from './NavGroup'
 import PublicHomeLink from './PublicHomeLink'
 
@@ -15,7 +15,7 @@ import PublicHomeLink from './PublicHomeLink'
  * Sign-in state for statically prerendered pages: Go sets a display-only, non-HttpOnly
  * `deb_signed_in=1` cookie next to the session cookie (members-api.md §1). It grants nothing;
  * a stale hint only leads to /login/. The inline script below applies it before first paint,
- * so the nav shows the account badge or "Sign in" without a flash; CSS picks the label from
+ * so the right nav shows (this bar or the member nav, MemberNav.jsx) without a flash; CSS picks the label from
  * `<header data-auth>`. After hydration React reads the same cookie, so the two agree.
  * The script and an effect also copy the state to `<html data-auth>`, so page content can switch
  * too: `data-show-when="in"` / `"out"` (src/styles/utilities/auth.css).
@@ -25,18 +25,21 @@ const HINT_SCRIPT = `(function(){var s=document.currentScript;try{if(${HINT_RE}.
 /**
  * Shared fixed site navigation (same links on every page). Project R1 sits under a "Projects"
  * group (NavGroup.jsx). Signed out, the last link is "Sign in";
- * signed in, the first link is My ride and an account badge at the right-hand end opens My ride, Account settings and Sign out.
- * The logo goes to the visitor's home: My ride when signed in, the public home page otherwise.
+ * signed in, the member nav replaces the whole bar.
  * @param {object} props
- * @param {'home' | 'project-r1' | 'pass-plan' | 'members' | 'account' | 'login' | 'privacy' | 'terms'} props.currentPage sets aria-current on the matching link
+ * @param {'home' | 'project-r1' | 'pass-plan' | 'courses' | 'members' | 'account' | 'login' | 'privacy' | 'terms'} props.currentPage sets aria-current on the matching link
  * @param {'dark'} [props.theme] solid dark bar for pages without a hero; pair it with `<body data-nav-theme="dark">`
  * @param {boolean | null} [props.signedIn] set by member pages, which know the session on the server.
  *   Leave it out on static pages: the nav then reads the `deb_signed_in` hint cookie, with an inline
  *   script so it's right before first paint. `null` reads the hint after hydration only (no inline
  *   script), for client-rendered pages under the nonce CSP such as (members)/error.jsx.
- * @param {{ name?: string | null, email?: string } | null} [props.user] the signed-in member, for the account menu
+ * @param {{ name?: string | null, email?: string } | null} [props.user] the signed-in member, shown in the member nav
+ * @param {string} [props.currentCourse] on a course page, its key (for the member sidebar's Courses section)
+ *
+ * Signed in, members get MemberNav (a sidebar on wide screens) in place of this bar. Pages that know
+ * the session render only that; static pages render both and CSS shows one, from the sign-in hint.
  */
-export default function SiteNav({ currentPage, theme, signedIn, user }) {
+export default function SiteNav({ currentPage, theme, signedIn, user, currentCourse }) {
   const navRef = useRef(null)
   const solidDark = theme === 'dark'
   const { menuOpen, onLight, toggleMenu, closeMenu } = useSiteNav(navRef, solidDark)
@@ -62,6 +65,17 @@ export default function SiteNav({ currentPage, theme, signedIn, user }) {
   const logoImage = <Image src={logo} alt="" sizes="48px" />
 
   const current = (page) => (currentPage === page ? 'page' : undefined)
+
+  if (knowsSession && signedIn) {
+    return (
+      <>
+        <a className="skip-link" href="#main">
+          Skip to content
+        </a>
+        <MemberNav currentPage={currentPage} currentCourse={currentCourse} user={user} on />
+      </>
+    )
+  }
 
   return (
     <>
@@ -96,11 +110,6 @@ export default function SiteNav({ currentPage, theme, signedIn, user }) {
         </button>
         <nav className="site-nav__menu" id="site-nav-menu" aria-label="Site">
           <ul className="site-nav__list" onClick={(event) => event.target.closest('a') && closeMenu()}>
-            <li className="site-nav__auth site-nav__auth--in">
-              <a href={membersUrl} aria-current={current('members')}>
-                My ride
-              </a>
-            </li>
             <li>
               <PublicHomeLink hash="#mission">Mission</PublicHomeLink>
             </li>
@@ -129,9 +138,6 @@ export default function SiteNav({ currentPage, theme, signedIn, user }) {
             </li>
           </ul>
         </nav>
-        {knowsSession && !signedIn ? null : (
-          <AccountMenu user={knowsSession ? user : null} currentPage={currentPage} onOpen={closeMenu} />
-        )}
       </div>
       {knowsSession || signedIn === null ? null : (
         // Runs while the HTML is parsed (static pages have no CSP). On the client it is inert
@@ -143,6 +149,7 @@ export default function SiteNav({ currentPage, theme, signedIn, user }) {
         />
       )}
     </header>
+    {knowsSession ? null : <MemberNav currentPage={currentPage} currentCourse={currentCourse} />}
     </>
   )
 }

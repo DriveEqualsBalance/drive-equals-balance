@@ -24,6 +24,7 @@ export const MAX_RIDING = 20
  * @property {string[]} done videos watched to the end, guidance opened and quizzes passed (keys from src/lib/pass-plan-progress.js)
  * @property {Record<string, { at: number, len: number }>} watch how far into each plan video, in seconds
  * @property {Record<string, { score: number, total: number, at: number }>} quiz best result at each quiz (area id or "final"); a pass is also a `q:` key in done
+ * @property {Record<string, { startedAt: number }>} courses courses the member has chosen to start (course id, src/lib/courses.js)
  * @property {null | { path: 'first' | 'retest', module: 'mod1' | 'mod2', at: number }} built the last plan built (when, in ms), reopened on return
  * @property {string} testDate the rider's test date, `YYYY-MM-DD`, or '' (set in the members area)
  * @property {number} savedAt when this copy last changed (ms), to pick the newer of browser and account
@@ -46,6 +47,7 @@ export function emptyState() {
     done: [],
     watch: {},
     quiz: {},
+    courses: {},
     built: null,
     testDate: '',
     savedAt: 0,
@@ -94,6 +96,7 @@ export function normaliseSaved(saved) {
     state.done = normaliseDone(saved.done)
     state.watch = normaliseWatch(saved.watch)
     state.quiz = normaliseQuiz(saved.quiz)
+    state.courses = normaliseCourses(saved.courses)
     const built = saved.built
     if (built && (built.path === 'first' || built.path === 'retest') && MODULES.includes(built.module)) {
       state.built = { path: built.path, module: built.module, at: Number.isFinite(built.at) && built.at > 0 ? built.at : 0 }
@@ -104,6 +107,19 @@ export function normaliseSaved(saved) {
   } catch {
     return emptyState()
   }
+}
+
+/** Saved `courses`, cleaned: `{ [course id]: { startedAt } }`, at most 20. */
+function normaliseCourses(value) {
+  const out = {}
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return out
+  for (const [id, entry] of Object.entries(value)) {
+    if (Object.keys(out).length >= 20) break
+    if (!/^[a-z0-9-]{1,40}$/.test(id) || !entry || typeof entry !== 'object') continue
+    const startedAt = Number(entry.startedAt)
+    out[id] = { startedAt: Number.isFinite(startedAt) && startedAt > 0 ? startedAt : 0 }
+  }
+  return out
 }
 
 const severityRank = (entry) => (entry.dangerous ? 2 : entry.serious ? 1 : 0)
@@ -150,7 +166,7 @@ export function buildPlan(state) {
 /** Does this saved state have anything in it worth keeping? */
 export const hasAnswers = (state) =>
   MODULES.some((mod) => Object.keys(state.entries[mod]).length || Object.keys(state.struggles[mod]).length) ||
-  Boolean(state.notes.trim() || state.firstNotes.trim() || state.done.length)
+  Boolean(state.notes.trim() || state.firstNotes.trim() || state.done.length || Object.keys(state.courses).length)
 
 
 /** The plan last built, if it's for the state's current path and module and has anything in it; else null. */

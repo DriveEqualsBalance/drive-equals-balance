@@ -153,9 +153,10 @@ function MemberLessons({ items }) {
  * The members area's home (/members/): the member's Pass Plan from GET /api/pass-plan's `state`
  * (progress doughnut, next step, areas, test countdown, lesson prompt, more videos, what a pass
  * needs), then the member lessons. Without a built plan, the invitation to make one.
- * @param {{ savedState: object | null, lessons: object[] }} props
+ * @param {{ savedState: object | null, lessons: object[], course?: import('react').ReactNode }} props `course`: the
+ *   course card (CourseSummary), shown after the plan and before the lessons
  */
-export default function PassPlanSummary({ savedState, lessons }) {
+export default function PassPlanSummary({ savedState, lessons, course = null }) {
   const state = savedState ? normaliseSaved(savedState) : null
   const plan = state ? builtPlan(state) : null
 
@@ -174,7 +175,8 @@ export default function PassPlanSummary({ savedState, lessons }) {
             </a>
           </p>
         </section>
-        <MemberLessons items={lessons} />
+        {course}
+      <MemberLessons items={lessons} />
       </>
     )
   }
@@ -308,6 +310,7 @@ export default function PassPlanSummary({ savedState, lessons }) {
         </section>
       ) : null}
 
+      {course}
       <MemberLessons items={lessons} />
     </>
   )

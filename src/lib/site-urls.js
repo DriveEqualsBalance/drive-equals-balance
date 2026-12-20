@@ -29,6 +29,15 @@ export const passPlanQuizUrl = (id) => `${passPlanUrl}${id}/quiz/`
 /** The quiz across the whole plan. */
 export const passPlanFinalQuizUrl = `${passPlanUrl}final-quiz/`
 
+/** A members' course page: /courses/<course>/ (`course` is a key of courses in src/lib/courses.js). */
+export const courseUrl = (course) => `${assetBase}courses/${course}/`
+/** One lesson of a course. */
+export const courseLessonUrl = (course, slug) => `${courseUrl(course)}${slug}/`
+/** An area lesson's quiz. */
+export const courseQuizUrl = (course, slug) => `${courseLessonUrl(course, slug)}quiz/`
+/** A course's final quiz. */
+export const courseFinalQuizUrl = (course) => `${courseUrl(course)}final-quiz/`
+
 /* Member pages (src/app/(members)) and legal pages (src/app/(legal)). */
 /** The one sign-in page (emailed link or Google); signing in the first time creates the account. */
 export const loginUrl = `${assetBase}login/`

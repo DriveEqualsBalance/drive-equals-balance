@@ -60,7 +60,7 @@ test.describe('account page', () => {
     await signIn(page)
     await openPage(page, '/account/')
     await expect(page.getByLabel('First name')).toHaveValue('Sam')
-    await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible()
+    await expect(page.locator('#main').getByRole('button', { name: 'Sign out', exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Sign out everywhere' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Delete account' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Delete my account' })).toBeVisible()
@@ -80,7 +80,7 @@ test.describe('account page', () => {
   test('Sign out ends the Neon session and lands on the home page', async ({ page, request }) => {
     const token = await signIn(page, tag('out'))
     await openPage(page, '/account/')
-    await page.getByRole('button', { name: 'Sign out', exact: true }).click()
+    await page.locator('#main').getByRole('button', { name: 'Sign out', exact: true }).click()
     await page.waitForURL((url) => url.pathname === '/')
     expect(await sessionCookie(page)).toBeUndefined()
     expect((await mockCalls(request, token)).signOut).toHaveLength(1)
