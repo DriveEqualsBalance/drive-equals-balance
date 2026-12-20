@@ -15,7 +15,7 @@ import {
   YOUTUBE_SUBSCRIBE_URL,
   YOUTUBE_VIDEOS_URL,
 } from '@/lib/site-links'
-import { homeUrl } from '@/lib/site-urls'
+import PublicHomeLink from '@/components/PublicHomeLink'
 import { SPONSORS } from '@/lib/sponsors'
 import TextLink from '@/components/TextLink'
 
@@ -82,9 +82,9 @@ export default function R1SeriesPage() {
             </a>
           </li>
           <li>
-            <a href={`${homeUrl}#lessons`} className="button button--secondary">
+            <PublicHomeLink hash="#lessons" className="button button--secondary">
               More free lessons
-            </a>
+            </PublicHomeLink>
           </li>
         </ul>
         <HeroSocial />
@@ -161,9 +161,9 @@ export default function R1SeriesPage() {
           <div className="split__media">
             <YouTubeEmbed id="vMC5i_98EAI" title="R1 Series: introduction" />
             <p className="r1-series__caption">
-              <TextLink href={homeUrl}>
+              <PublicHomeLink className="link">
                 More on the Drive Equals Balance approach
-              </TextLink>
+              </PublicHomeLink>
               .
             </p>
           </div>

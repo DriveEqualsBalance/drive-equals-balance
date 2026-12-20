@@ -25,7 +25,7 @@ export default function PrivacyPage() {
 
         <h2>Who we are</h2>
         <p>
-          Drive Equals Balance (“we”, “us”) makes free motorcycle training videos and runs a free members area on this
+          Drive Equals Balance (“we”, “us”) makes free motorcycle training videos and runs a free members area, called My ride, on this
           website. It’s run by {OPERATOR.name}, a motorcycle instructor and sole trader in the UK, trading as Drive
           Equals Balance. He decides how your personal data is used here, which makes him its controller under UK data
           protection law.{OPERATOR.address ? <> Our postal address is {OPERATOR.address}.</> : null} You can contact us

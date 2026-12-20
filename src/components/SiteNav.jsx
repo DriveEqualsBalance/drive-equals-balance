@@ -1,13 +1,15 @@
 'use client'
 
-import { useEffect, useRef, useSyncExternalStore } from 'react'
+import { useEffect, useRef } from 'react'
 import Image from 'next/image'
 import logo from '@/assets/logo.png'
+import { HINT_RE, useSignedInHint } from '@/hooks/useSignedInHint'
 import { useSiteNav } from '@/hooks/useSiteNav'
-import { homeUrl, loginUrl, r1SeriesPageUrl, passPlanUrl } from '@/lib/site-urls'
+import { loginUrl, membersUrl, r1SeriesPageUrl, passPlanUrl } from '@/lib/site-urls'
 import { BOOK_LESSON_URL } from '@/lib/site-links'
 import AccountMenu from './AccountMenu'
 import NavGroup from './NavGroup'
+import PublicHomeLink from './PublicHomeLink'
 
 /*
  * Sign-in state for statically prerendered pages: Go sets a display-only, non-HttpOnly
@@ -18,16 +20,13 @@ import NavGroup from './NavGroup'
  * The script and an effect also copy the state to `<html data-auth>`, so page content can switch
  * too: `data-show-when="in"` / `"out"` (src/styles/utilities/auth.css).
  */
-const HINT_RE = /(?:^|;\s*)deb_signed_in=1(?:;|$)/
 const HINT_SCRIPT = `(function(){var s=document.currentScript;try{if(${HINT_RE}.test(document.cookie)){s.parentNode.setAttribute('data-auth','in');document.documentElement.setAttribute('data-auth','in')}}catch(e){}})()`
-const noSubscribe = () => () => {}
-const readHint = () => HINT_RE.test(document.cookie)
-const serverHint = () => false
 
 /**
  * Shared fixed site navigation (same links on every page). Project R1 sits under a "Projects"
  * group (NavGroup.jsx). Signed out, the last link is "Sign in";
- * signed in, an account badge at the right-hand end opens Members area, Account settings and Sign out.
+ * signed in, the first link is My ride and an account badge at the right-hand end opens My ride, Account settings and Sign out.
+ * The logo goes to the visitor's home: My ride when signed in, the public home page otherwise.
  * @param {object} props
  * @param {'home' | 'project-r1' | 'pass-plan' | 'members' | 'account' | 'login' | 'privacy' | 'terms'} props.currentPage sets aria-current on the matching link
  * @param {'dark'} [props.theme] solid dark bar for pages without a hero; pair it with `<body data-nav-theme="dark">`
@@ -41,7 +40,7 @@ export default function SiteNav({ currentPage, theme, signedIn, user }) {
   const navRef = useRef(null)
   const solidDark = theme === 'dark'
   const { menuOpen, onLight, toggleMenu, closeMenu } = useSiteNav(navRef, solidDark)
-  const hint = useSyncExternalStore(noSubscribe, readHint, serverHint)
+  const hint = useSignedInHint()
   const knowsSession = typeof signedIn === 'boolean'
   const auth = (knowsSession ? signedIn : hint) ? 'in' : 'out'
 
@@ -59,6 +58,9 @@ export default function SiteNav({ currentPage, theme, signedIn, user }) {
     .filter(Boolean)
     .join(' ')
 
+  // Shown at 44–48px: next/image serves ~96px AVIF for 2× screens, not the 400px master.
+  const logoImage = <Image src={logo} alt="" sizes="48px" />
+
   const current = (page) => (currentPage === page ? 'page' : undefined)
 
   return (
@@ -69,10 +71,15 @@ export default function SiteNav({ currentPage, theme, signedIn, user }) {
     </a>
     <header className={className} ref={navRef} data-auth={auth} suppressHydrationWarning>
       <div className="site-nav__bar">
-        <a href={`${homeUrl}#center`} className="site-nav__brand" aria-label="Drive Equals Balance — top of page">
-          {/* Shown at 44–48px: next/image serves ~96px AVIF for 2× screens, not the 400px master. */}
-          <Image src={logo} alt="" sizes="48px" />
-        </a>
+        {auth === 'in' ? (
+          <a href={membersUrl} className="site-nav__brand" aria-label="Drive Equals Balance — My ride">
+            {logoImage}
+          </a>
+        ) : (
+          <PublicHomeLink hash="#center" className="site-nav__brand" aria-label="Drive Equals Balance — top of page">
+            {logoImage}
+          </PublicHomeLink>
+        )}
         <button
           type="button"
           className="site-nav__toggle"
@@ -89,11 +96,16 @@ export default function SiteNav({ currentPage, theme, signedIn, user }) {
         </button>
         <nav className="site-nav__menu" id="site-nav-menu" aria-label="Site">
           <ul className="site-nav__list" onClick={(event) => event.target.closest('a') && closeMenu()}>
-            <li>
-              <a href={`${homeUrl}#mission`}>Mission</a>
+            <li className="site-nav__auth site-nav__auth--in">
+              <a href={membersUrl} aria-current={current('members')}>
+                My ride
+              </a>
             </li>
             <li>
-              <a href={`${homeUrl}#lessons`}>Lessons</a>
+              <PublicHomeLink hash="#mission">Mission</PublicHomeLink>
+            </li>
+            <li>
+              <PublicHomeLink hash="#lessons">Lessons</PublicHomeLink>
             </li>
             <NavGroup
               label="Projects"

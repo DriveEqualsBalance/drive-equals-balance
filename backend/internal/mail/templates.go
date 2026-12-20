@@ -27,7 +27,7 @@ func SignInLinkExpiring(to, link string, expiresIn time.Duration) Message {
 	return Message{To: to, Kind: KindSignInLink, Subject: "Your sign-in link for Drive Equals Balance",
 		Heading: "Sign in to Drive Equals Balance",
 		Paras: []string{
-			"Use the button below to sign in to the Drive Equals Balance members area.",
+			"Use the button below to sign in to My ride at Drive Equals Balance.",
 			"The link works once and expires " + expiry + ".",
 		},
 		Link: link, Button: "Sign in",
@@ -38,7 +38,7 @@ func InviteOnly(to string) Message {
 	return Message{To: to, Kind: KindInviteOnly, Subject: "Drive Equals Balance members: invite only for now",
 		Heading: "Members sign-up is invite-only for now",
 		Paras: []string{
-			"Thanks for your interest in the Drive Equals Balance members area.",
+			"Thanks for your interest in My ride, the Drive Equals Balance members area.",
 			"Sign-up is invite-only at the moment. We’ll email you when it opens to everyone.",
 		}}
 }

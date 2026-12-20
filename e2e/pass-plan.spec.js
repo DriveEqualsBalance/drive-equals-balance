@@ -88,6 +88,27 @@ test.describe('Pass Plan and accounts', () => {
     await other.close()
   })
 
+  test('the form is collapsed on returning to a built plan, and opens to edit it', async ({ page }, testInfo) => {
+    await signIn(page, `pp-collapse-${testInfo.project.name}-${testInfo.retry}-${testInfo.repeatEachIndex}`)
+    await openPage(page, '/pass-plan/')
+    await buildPlan(page)
+    const form = page.locator('#report-form')
+    await expect(form).toBeVisible() // still open on the visit that built it
+    await expect(page.locator('.plan-progress').getByRole('status')).toHaveText('Saved to your account.')
+
+    await page.reload()
+    await expect(page.getByRole('heading', { name: 'Your Module 1 pass plan' })).toBeVisible()
+    await expect(form).toHaveCount(0)
+    expect(await page.evaluate(() => window.scrollY)).toBe(0) // not stranded at the old position
+    await expect(page.getByText('Module 1: retest')).toBeVisible()
+
+    await page.locator('#open-form').click()
+    await expect(form).toBeVisible()
+    await expect(page.locator('#open-form')).toHaveCount(0)
+    await expect(page.locator('#report-checklist :focus')).toHaveCount(1)
+    await expect(page.getByRole('checkbox', { name: 'Serious fault for U-turn' })).toBeChecked()
+  })
+
   test('signed in: guidance counts as read once its excerpt is opened', async ({ page }, testInfo) => {
     await signIn(page, `pp-read-${testInfo.project.name}-${testInfo.retry}-${testInfo.repeatEachIndex}`)
     await openPage(page, '/pass-plan/')
