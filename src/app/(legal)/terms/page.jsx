@@ -20,7 +20,7 @@ export default function TermsPage() {
 
         <h2>About these terms</h2>
         <p>
-          These terms cover your use of the Drive Equals Balance website, including the free members area. The site is
+          These terms cover your use of the Drive Equals Balance website, including My ride, its free members area. The site is
           run by {OPERATOR.name}, a sole trader in the UK, trading as Drive Equals Balance (“we”, “us”).
           {OPERATOR.address ? <> Our postal address is {OPERATOR.address}.</> : null} By using the site, or by creating
           an account, you agree to these terms. Our <TextLink href={privacyUrl}>privacy policy</TextLink> explains how we use
