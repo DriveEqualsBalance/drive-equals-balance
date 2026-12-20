@@ -54,8 +54,36 @@ function CourseGate({ courseKey, next, children }) {
   )
 }
 
-/** The lessons of each unit, as rows with progress (or plain, signed out). */
-function CourseUnits({ course, courseKey, done, signedIn }) {
+/** A signed-in member on a lesson of a course they haven't started: start it here to open the lesson. */
+function StartGate({ course, courseKey, title, done, onStart, starting }) {
+  const progress = courseProgress(course, done)
+  return (
+    <div className="plan-gate course-gate">
+      <h1 id="step-title">{title}</h1>
+      <p className="plan-gate__lede">
+        This lesson is part of the {course.title}. Start the course to open its lessons.
+        {progress.lessons.done
+          ? ` You’ve already done ${progress.lessons.done} of its ${progress.lessons.total} lessons in your Pass Plan or another course, and they count here.`
+          : ''}
+      </p>
+      <div className="results-actions">
+        <button type="button" className="button button--primary" onClick={onStart} disabled={starting}>
+          {starting ? 'Starting…' : 'Start the course'}
+        </button>
+        <a className="button button--secondary" href={courseUrl(courseKey)}>
+          See the course
+        </a>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * The lessons of each unit, as rows. Signed in, each shows its progress (shared with the Pass Plan
+ * and other courses); the rows open the lessons only once the member has started the course.
+ */
+function CourseUnits({ course, courseKey, done, signedIn, started }) {
+  const open = signedIn && started
   const finalDone = done.has(courseFinalKey(course))
   const finalOpen = courseFinalUnlocked(course, done)
   const lessons = courseLessons(course)
@@ -104,7 +132,7 @@ function CourseUnits({ course, courseKey, done, signedIn }) {
                 )
                 return (
                   <li className={`plan-row${signedIn && progress.complete ? ' plan-row--done' : ''}`} key={lesson.slug}>
-                    {signedIn ? (
+                    {open ? (
                       <a className="plan-row__link" id={`lesson-${lesson.slug}`} href={courseLessonUrl(courseKey, lesson.slug)}>
                         {inner}
                         <span className="plan-row__chevron" aria-hidden="true">
@@ -112,7 +140,9 @@ function CourseUnits({ course, courseKey, done, signedIn }) {
                         </span>
                       </a>
                     ) : (
-                      <div className="plan-row__link course-row--static">{inner}</div>
+                      <div className="plan-row__link course-row--static" id={`lesson-${lesson.slug}`}>
+                        {inner}
+                      </div>
                     )}
                   </li>
                 )
@@ -129,10 +159,12 @@ function CourseUnits({ course, courseKey, done, signedIn }) {
             <p>
               {finalQuizSize(courseAreas(course).length)} questions across the whole course. You pass with{' '}
               {passMark(finalQuizSize(courseAreas(course).length))} or more right
-              {signedIn ? (finalOpen ? '.' : ', once every lesson is done.') : ', and get a badge on your members page.'}
+              {open ? (finalOpen ? '.' : ', once every lesson is done.') : ', and get a badge on your members page.'}
             </p>
           </div>
-          {!signedIn ? null : finalDone ? (
+          {!signedIn ? null : !started ? (
+            <span className="plan-step__quiz-lock">{finalDone ? 'Passed' : 'Start the course to take it'}</span>
+          ) : finalDone ? (
             <a className="button button--secondary" href={courseFinalQuizUrl(courseKey)}>
               Take it again
             </a>
@@ -528,12 +560,13 @@ export default function Course({ courseKey, view, slug }) {
   const [openSource, setOpenSource] = useState(null)
   const closeSource = useCallback(() => setOpenSource(null), [])
 
-  // Opening a text lesson is reading it; opening a guidance excerpt is reading that.
+  // Opening a text lesson is reading it (once the course is started); opening a guidance excerpt is reading that.
   const signedIn = account === 'in'
+  const started = Boolean(plan.state.courses[course.id])
   useEffect(() => {
-    if (signedIn && view === 'lesson' && lesson?.kind === 'text') markDone(lessonReadKey(lesson))
+    if (signedIn && started && view === 'lesson' && lesson?.kind === 'text') markDone(lessonReadKey(lesson))
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [signedIn, view, lesson?.slug])
+  }, [signedIn, started, view, lesson?.slug])
   useEffect(() => {
     if (!openSource) return
     const ref = itemRefs[openSource.itemId]?.[openSource.index]
@@ -541,15 +574,21 @@ export default function Course({ courseKey, view, slug }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openSource])
 
-  const started = Boolean(plan.state.courses[course.id])
   const [starting, setStarting] = useState(false)
 
-  /** Start the course (the member's choice), save it, and go to the first lesson not yet done. */
+  /**
+   * Start the course (the member's choice) and save it. From the course page, go on to the first
+   * lesson not yet done; from a lesson, stay on it (it opens once started).
+   */
   async function start() {
     if (starting) return
     setStarting(true)
     const next = startCourse(course.id)
     await flush()
+    if (view !== 'overview') {
+      setStarting(false)
+      return
+    }
     const lesson = nextLesson(course, new Set(next.done))
     window.location.assign(lesson ? courseLessonUrl(courseKey, lesson.slug) : courseUrl(courseKey))
   }
@@ -600,7 +639,7 @@ export default function Course({ courseKey, view, slug }) {
             </CourseGate>
           )}
           {ready && account !== 'checking' ? (
-            <CourseUnits course={course} courseKey={courseKey} done={done} signedIn={signedIn} />
+            <CourseUnits course={course} courseKey={courseKey} done={done} signedIn={signedIn} started={started} />
           ) : null}
           <p className="feedback-disclaimer">
             Use this course alongside lessons with your instructor. It doesn’t replace their advice or the DVSA’s.
@@ -626,6 +665,15 @@ export default function Course({ courseKey, view, slug }) {
               This lesson is part of the {course.title}, free for members. Sign up free or sign in to carry on.
             </p>
           </CourseGate>
+        ) : !started ? (
+          <StartGate
+            course={course}
+            courseKey={courseKey}
+            title={view === 'final' ? `${course.title}: final quiz` : view === 'quiz' ? `Quiz: ${lesson.title}` : lesson.title}
+            done={done}
+            onStart={start}
+            starting={starting}
+          />
         ) : view === 'final' ? (
           <FinalQuizPage course={course} courseKey={courseKey} plan={plan} />
         ) : view === 'quiz' ? (

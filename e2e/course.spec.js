@@ -252,4 +252,45 @@ test.describe('Module 2 and CBT courses', () => {
     await expect(page.getByRole('heading', { name: 'Question 1 of 40' })).toBeVisible()
     expect((await mockCalls(request, token)).quiz.at(-1).scope).toBe('final')
   })
+
+  test('lessons stay locked until the course is started, but progress from elsewhere still counts', async ({ page }, testInfo) => {
+    await signIn(page, tagFor('locked', testInfo))
+    // The throttle area, done in the Module 1 course; the CBT course isn't started.
+    const mod1 = courses.mod1
+    const throttle = courseLessons(mod1).find((lesson) => lesson.slug === 'm1-control-throttle')
+    const done = lessonTasks(mod1, throttle).map((task) => task.key)
+    await page.addInitScript(
+      ([key, value]) => {
+        if (!localStorage.getItem(key)) localStorage.setItem(key, value)
+      },
+      [STORAGE_KEY, JSON.stringify({ done, courses: { 'course-mod1': { startedAt: Date.now() } }, savedAt: Date.now() })]
+    )
+    await page.clock.install()
+
+    // The overview counts it, but no lesson opens yet.
+    await openPage(page, '/courses/cbt/')
+    await expect(page.locator('#lesson-m1-control-throttle')).toContainText('Done')
+    await expect(page.locator('.course-list a')).toHaveCount(0)
+    await expect(page.locator('.course-unit').last()).toContainText('Start the course to take it')
+
+    // A lesson page offers to start the course instead; opening it doesn't count as reading it.
+    for (const path of ['/courses/cbt/what-cbt-is/', '/courses/cbt/m1-u-turn/quiz/', '/courses/cbt/final-quiz/']) {
+      await openPage(page, path)
+      await expect(page.locator('.course-gate')).toContainText('Start the course to open its lessons.')
+      await expect(page.locator('.plan-video, .quiz')).toHaveCount(0)
+    }
+    await openPage(page, '/courses/cbt/what-cbt-is/')
+    await expect(page.locator('.course-gate')).toContainText('You’ve already done 1 of its')
+    await page.clock.runFor(2000)
+    const before = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), STORAGE_KEY)
+    expect(before.done).not.toContain('c:what-cbt-is')
+
+    // Starting here opens this lesson, and now it counts.
+    await page.getByRole('button', { name: 'Start the course' }).click()
+    await expect(page.locator('.plan-step__meta')).toContainText('Done')
+    await expect(page.getByRole('heading', { name: 'The five parts' })).toBeVisible()
+    await savedWith(page, 'c:what-cbt-is')
+    await openPage(page, '/courses/cbt/')
+    await expect(page.locator('#lesson-what-cbt-is')).toHaveAttribute('href', '/courses/cbt/what-cbt-is/')
+  })
 })
