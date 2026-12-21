@@ -1,7 +1,7 @@
 import Course from '@/components/Course'
 import SiteFooter from '@/components/SiteFooter'
 import SiteNav from '@/components/SiteNav'
-import { COURSE_IDS, courseLessons, courses, findLesson } from '@/lib/courses'
+import { COURSE_IDS, courseLessons, courseRobots, courses, findLesson } from '@/lib/courses'
 import { pageMetadata } from '@/lib/page-metadata'
 
 /** One static page per lesson; anything else is a 404. */
@@ -16,6 +16,7 @@ export async function generateMetadata({ params }) {
     title: `${found.title} — ${courses[course].title} — Drive Equals Balance`,
     description: found.summary,
     path: `courses/${course}/${lesson}/`,
+    ...courseRobots(courses[course]),
     robots: { index: false },
   })
 }

@@ -124,7 +124,7 @@ export const cbtCourse = {
   id: 'course-cbt',
   module: 'cbt',
   title: courseMeta('cbt').title,
-  beta: courseMeta('cbt').beta,
+  stage: courseMeta('cbt').stage,
   blurb: 'Get ready for your CBT: the controls, the practice pad and your first road ride.',
   lede: 'Get ready for your compulsory basic training, in the order of the day: the bike, the practice pad and your first road ride. It prepares you for CBT; it doesn’t replace it. Do the lessons in any order.',
   units: [

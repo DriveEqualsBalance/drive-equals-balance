@@ -154,7 +154,7 @@ func TestMe(t *testing.T) {
 	h.expect(me, 200, "")
 	u := me.body["user"].(map[string]any)
 	if u["email"] != "Rider@Example.com" || u["emailVerified"] != true || uuid.Validate(u["id"].(string)) != nil ||
-		u["name"] != "Sam Rider" || u["createdAt"] != api.Time(h.clock.Now()) || fmt.Sprint(me.body["tiers"]) != "[member]" {
+		u["name"] != "Sam Rider" || u["alpha"] != false || u["createdAt"] != api.Time(h.clock.Now()) || fmt.Sprint(me.body["tiers"]) != "[member]" {
 		t.Fatalf("me %s", me.Body)
 	}
 	if c := me.Header().Values("Set-Cookie"); len(c) != 0 {
@@ -162,6 +162,33 @@ func TestMe(t *testing.T) {
 	}
 	if v, present := me.body["reauthUntil"]; !present || v != nil {
 		t.Fatalf("reauthUntil = %v (present %v), want null", v, present)
+	}
+}
+
+// GET /api/me: user.alpha is true only when the Neon Auth role includes alpha. Better Auth keeps
+// several roles comma-separated; any spacing or case. The role is a display label: nothing else
+// reads it.
+func TestMeAlpha(t *testing.T) {
+	h := newHarness(t)
+	for _, c := range []struct {
+		role any
+		want bool
+	}{
+		{nil, false},
+		{"user", false},
+		{"admin", false},
+		{"alphabet", false},
+		{"alpha", true},
+		{"user, Alpha", true},
+		{"admin,alpha", true},
+	} {
+		uid := h.neonUser(t, fmt.Sprintf("rider-%v@example.com", c.role))
+		h.exec(`UPDATE neon_auth."user" SET role = $2 WHERE id = $1`, uid, c.role)
+		me := h.do("GET", "/api/me", h.token(uid), nil)
+		h.expect(me, 200, "")
+		if got := me.body["user"].(map[string]any)["alpha"]; got != c.want {
+			t.Errorf("role %v: alpha = %v, want %v", c.role, got, c.want)
+		}
 	}
 }
 

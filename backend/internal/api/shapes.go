@@ -13,7 +13,9 @@ type User struct {
 	Email         string  `json:"email"`
 	Name          *string `json:"name"`
 	EmailVerified bool    `json:"emailVerified"`
-	CreatedAt     string  `json:"createdAt"`
+	// Alpha: in the alpha group (Neon Auth role alpha), so the site shows Alpha features. Display only.
+	Alpha     bool   `json:"alpha"`
+	CreatedAt string `json:"createdAt"`
 }
 
 // ContentSummary is one catalogue entry. It never carries bodies or media keys.

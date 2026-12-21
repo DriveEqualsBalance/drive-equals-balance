@@ -1,7 +1,7 @@
 import Course from '@/components/Course'
 import SiteFooter from '@/components/SiteFooter'
 import SiteNav from '@/components/SiteNav'
-import { COURSE_IDS, courses } from '@/lib/courses'
+import { COURSE_IDS, courseRobots, courses } from '@/lib/courses'
 import { pageMetadata } from '@/lib/page-metadata'
 
 /** One static page per course; anything else is a 404. Signed in or not is checked in the browser. */
@@ -14,6 +14,7 @@ export async function generateMetadata({ params }) {
     title: `${courses[course].title} — Drive Equals Balance`,
     description: courses[course].lede,
     path: `courses/${course}/`,
+    ...courseRobots(courses[course]),
   })
 }
 

@@ -4,7 +4,8 @@
  *   <span class="badge badge--danger">Dangerous</span>
  *
  * Colours: default (faint white), --serious (--signal-ink), --danger (--lplate), --muted
- * (locked), --success (done), --beta (signal, dark text, the site's one uppercase label). --small is the size used
+ * (locked), --success (done), --beta (signal, dark text, the site's one uppercase label), --alpha (the same, outlined: signal on
+ * tarmac 6.4:1). --small is the size used
  * inline with text (the Beta tag, content-card states).
  */
 .badge {
@@ -64,4 +65,13 @@
     background: none;
     color: var(--black);
   }
+}
+
+/* Alpha: Beta's label, outlined, for features only the alpha group sees. */
+.badge--alpha {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--signal);
+  color: var(--signal);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }

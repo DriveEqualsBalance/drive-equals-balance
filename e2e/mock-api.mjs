@@ -221,8 +221,10 @@ const names = new Map()
 
 /** The member as this session sees it: no name for a `noname` tag until update-user sets one. */
 function userFor(token) {
-  if (names.has(token)) return { ...USER, name: names.get(token) }
-  return token.includes('noname') ? { ...USER, name: null } : USER
+  // A tag with `alpha` is in the alpha group (Neon Auth role alpha): the site shows Alpha features.
+  const alpha = token.includes('alpha')
+  if (names.has(token)) return { ...USER, name: names.get(token), alpha }
+  return token.includes('noname') ? { ...USER, name: null, alpha } : { ...USER, alpha }
 }
 
 /** When the session was created (signed in): see the tags above. */

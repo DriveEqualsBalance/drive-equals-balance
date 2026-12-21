@@ -21,6 +21,20 @@ type neonUser struct {
 	ID, Email     string
 	Name          *string
 	EmailVerified bool
+	// Alpha: the Neon Auth role includes alpha (testers, added in the Neon console). A display
+	// label for the site (Alpha courses): nothing here allows or refuses an action by it.
+	Alpha bool
+}
+
+// hasRole reports whether a Better Auth role value (several roles are comma-separated) includes
+// want, ignoring spaces and case.
+func hasRole(roles, want string) bool {
+	for _, r := range strings.Split(roles, ",") {
+		if strings.EqualFold(strings.TrimSpace(r), want) {
+			return true
+		}
+	}
+	return false
 }
 
 // neonUser loads a Neon Auth user by id; nil if there is none (never signed up, or deleted). It,
@@ -29,7 +43,7 @@ type neonUser struct {
 // Neon's ids are uuid but ours are text, so every comparison is on id::text: a sub that is not a
 // uuid then matches nothing (no such user) instead of failing the query.
 func (s *Server) neonUser(ctx context.Context, id string) (*neonUser, error) {
-	rows, err := s.ent.QueryContext(ctx, `SELECT id::text, email, name, "emailVerified" FROM neon_auth."user" WHERE id::text = $1`, id)
+	rows, err := s.ent.QueryContext(ctx, `SELECT id::text, email, name, "emailVerified", role FROM neon_auth."user" WHERE id::text = $1`, id)
 	if err != nil {
 		return nil, err
 	}
@@ -38,10 +52,11 @@ func (s *Server) neonUser(ctx context.Context, id string) (*neonUser, error) {
 		return nil, rows.Err()
 	}
 	var u neonUser
-	var name sql.NullString
-	if err := rows.Scan(&u.ID, &u.Email, &name, &u.EmailVerified); err != nil {
+	var name, role sql.NullString
+	if err := rows.Scan(&u.ID, &u.Email, &name, &u.EmailVerified, &role); err != nil {
 		return nil, err
 	}
+	u.Alpha = role.Valid && hasRole(role.String, "alpha")
 	if name.Valid && name.String != "" {
 		u.Name = &name.String
 	}
