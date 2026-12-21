@@ -30,7 +30,7 @@ export default async function MembersPage({ searchParams }) {
         <h1 id="members-title">{user.name ? `${greeting}, ${user.name}` : greeting}</h1>
         <p className="member-hero__lede">Your pass plan, how far through it you are, and what to do next.</p>
       </header>
-      <PassPlanSummary savedState={savedState} lessons={lessons} course={<CourseCards savedState={savedState} />} />
+      <PassPlanSummary savedState={savedState} lessons={lessons} course={<CourseCards savedState={savedState} alpha={user.alpha === true} />} />
     </PageShell>
   )
 }

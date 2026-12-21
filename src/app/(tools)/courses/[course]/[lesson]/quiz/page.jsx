@@ -1,7 +1,7 @@
 import Course from '@/components/Course'
 import SiteFooter from '@/components/SiteFooter'
 import SiteNav from '@/components/SiteNav'
-import { COURSE_IDS, courseLessons, courses, findLesson } from '@/lib/courses'
+import { COURSE_IDS, courseLessons, courseRobots, courses, findLesson } from '@/lib/courses'
 import { pageMetadata } from '@/lib/page-metadata'
 
 /** One static quiz page per lesson that has a quiz (a Pass Plan area); anything else is a 404. */
@@ -20,6 +20,7 @@ export async function generateMetadata({ params }) {
     title: `Quiz: ${found.title} — ${courses[course].title} — Drive Equals Balance`,
     description: 'Ten questions on one lesson of the course.',
     path: `courses/${course}/${lesson}/quiz/`,
+    ...courseRobots(courses[course]),
     robots: { index: false },
   })
 }

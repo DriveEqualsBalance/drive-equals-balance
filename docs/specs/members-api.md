@@ -56,7 +56,7 @@ Status: frozen 2026-12-10 for the v1 local build. Source: the engineering-manage
 ```json
 // User
 { "id": "usr_…", "email": "rider@example.com", "name": "Sam" | null,
-  "emailVerified": true, "createdAt": "…" }
+  "emailVerified": true, "alpha": false, "createdAt": "…" }
 
 // ContentSummary
 { "slug": "roundabouts-101", "title": "…", "summary": "…",
@@ -128,7 +128,7 @@ Paths have no trailing slash.
 | `POST /api/quiz/attempts/{id}/answers` | session | `{"question": "<id>", "choice": 0-3}`, the option index as shown in this attempt | 200 `{"correct", "answer" (right option's index as shown), "explain", "source", "score", "answered", "total", "finished", "passed"}`; pass mark is 80%, rounded up | 400 `invalid_request` (question not in the attempt, bad choice), 401, 404 (not the member's attempt), 409 `already_answered`, 410 `quiz_changed` (question removed by a re-seed) |
 | `GET /api/internal/cleanup` | cron (`Authorization: Bearer <CRON_SECRET>`) | none | 204 | 401 |
 
-`User` is v1's shape with the Neon user id as `id` and `emailVerified` from Neon. `reauthUntil` is always `null` (a JWT's `iat` moves on refresh, so it can't prove a recent sign-in). Removed since v1: every `/api/auth/*` route, `POST /api/account/reauth`, `POST /api/account/password`, `PATCH /api/account` (the name is edited in Neon from Next), `DELETE /api/account/sessions`, `DELETE /api/account` (now `/api/account/data`).
+`User` is v1's shape with the Neon user id as `id` and `emailVerified` from Neon. `alpha` is true when the Neon Auth role includes `alpha` (the testers who see Alpha features; set in the Neon console). It is a display label only: no route allows or refuses anything by it. `reauthUntil` is always `null` (a JWT's `iat` moves on refresh, so it can't prove a recent sign-in). Removed since v1: every `/api/auth/*` route, `POST /api/account/reauth`, `POST /api/account/password`, `PATCH /api/account` (the name is edited in Neon from Next), `DELETE /api/account/sessions`, `DELETE /api/account` (now `/api/account/data`).
 
 **Public allowlist** (exactly): `GET /api/health`, `GET /api/me`, `POST /api/webhooks/neon`.
 

@@ -95,7 +95,7 @@ export const mod2Course = {
   id: 'course-mod2',
   module: 'mod2',
   title: courseMeta('mod2').title,
-  beta: courseMeta('mod2').beta,
+  stage: courseMeta('mod2').stage,
   blurb: 'Every part of the Module 2 road test, with Dan’s videos, the official guidance and a quiz.',
   lede: 'Everything the examiner marks on the Module 2 road test, grouped the way you’ll meet it: Dan’s video, what the examiner looks for, how to practise and a quiz for each. Do the lessons in any order.',
   units: [

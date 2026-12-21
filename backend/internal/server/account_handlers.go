@@ -70,7 +70,7 @@ func (s *Server) Me(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	api.WriteJSON(w, http.StatusOK, map[string]any{
-		"user":        api.User{ID: u.ID, Email: u.Email, Name: u.Name, EmailVerified: u.EmailVerified, CreatedAt: api.Time(m.CreatedAt)},
+		"user":        api.User{ID: u.ID, Email: u.Email, Name: u.Name, EmailVerified: u.EmailVerified, Alpha: u.Alpha, CreatedAt: api.Time(m.CreatedAt)},
 		"tiers":       tiers,
 		"reauthUntil": nil,
 	})

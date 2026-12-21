@@ -81,7 +81,8 @@ CREATE TABLE neon_auth."user" (
 	email text NOT NULL,
 	name text,
 	"emailVerified" boolean NOT NULL DEFAULT false,
-	"createdAt" timestamptz NOT NULL DEFAULT now()
+	"createdAt" timestamptz NOT NULL DEFAULT now(),
+	role text
 );
 CREATE TABLE neon_auth.session (
 	id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

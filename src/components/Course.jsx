@@ -5,7 +5,10 @@ import DoneMark from '@/components/DoneMark'
 import { GuidanceAttribution, SourceDialog, SourceLinks, refsFor } from '@/components/PlanGuidance'
 import PlanQuiz from '@/components/PlanQuiz'
 import { StepVideo } from '@/components/PlanStep'
+import StageBadge from '@/components/StageBadge'
 import usePlanState from '@/components/usePlanState'
+import { useAlpha } from '@/hooks/useAlpha'
+import { coursesFor, stageOpen } from '@/lib/course-list'
 import { loginRedirectUrl } from '@/lib/api'
 import {
   courseFinalKey,
@@ -21,7 +24,7 @@ import {
 import { courseAreas, courseLessons, courses, findLesson } from '@/lib/courses'
 import { FINAL_QUIZ, guideKey, quizKey, videoKey } from '@/lib/pass-plan-progress'
 import { AREA_QUIZ_SIZE, finalQuizSize, passMark } from '@/lib/pass-plan-quiz'
-import { courseFinalQuizUrl, courseLessonUrl, courseQuizUrl, courseUrl } from '@/lib/site-urls'
+import { courseFinalQuizUrl, courseLessonUrl, courseQuizUrl, courseUrl, membersUrl } from '@/lib/site-urls'
 import { itemRefs, sources } from '@/lib/test-feedback-sources'
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
@@ -51,6 +54,33 @@ function CourseGate({ courseKey, next, children }) {
         </a>
       </div>
     </div>
+  )
+}
+
+/**
+ * An Alpha course for someone outside the alpha group (or signed out): it isn't shown anywhere
+ * else, so a link to it just says it isn't open yet, and points members to My Ride and everyone
+ * else to the first open course.
+ */
+function NotOpen({ signedIn }) {
+  const open = coursesFor(false)[0]
+  return (
+    <main className="feedback-page plan-step" id="main" tabIndex={-1} aria-labelledby="step-title">
+      <div className="plan-step__inner">
+        <div className="plan-gate course-gate">
+          <h1 id="step-title">This course isn’t open yet</h1>
+          <p className="plan-gate__lede">
+            It’s still being tried out.{' '}
+            {signedIn ? 'Your Pass Plan and the open courses are on My Ride.' : `The ${open.title} is open to members now.`}
+          </p>
+          <div className="results-actions">
+            <a className="button button--primary" href={signedIn ? membersUrl : courseUrl(open.key)}>
+              {signedIn ? 'Go to My Ride' : `See the ${open.title}`}
+            </a>
+          </div>
+        </div>
+      </div>
+    </main>
   )
 }
 
@@ -563,10 +593,14 @@ export default function Course({ courseKey, view, slug }) {
   // Opening a text lesson is reading it (once the course is started); opening a guidance excerpt is reading that.
   const signedIn = account === 'in'
   const started = Boolean(plan.state.courses[course.id])
+  // An Alpha course is only for the alpha group: null while that's being checked.
+  const alpha = useAlpha()
+  const isAlpha = course.stage === 'alpha'
+  const open = stageOpen(course.stage, alpha)
   useEffect(() => {
-    if (signedIn && started && view === 'lesson' && lesson?.kind === 'text') markDone(lessonReadKey(lesson))
+    if (open && signedIn && started && view === 'lesson' && lesson?.kind === 'text') markDone(lessonReadKey(lesson))
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [signedIn, started, view, lesson?.slug])
+  }, [open, signedIn, started, view, lesson?.slug])
   useEffect(() => {
     if (!openSource) return
     const ref = itemRefs[openSource.itemId]?.[openSource.index]
@@ -595,11 +629,24 @@ export default function Course({ courseKey, view, slug }) {
 
   // "Start the course" on the members page comes here with #start: that click was the choice.
   useEffect(() => {
-    if (!signedIn || view !== 'overview' || window.location.hash !== '#start') return
+    if (!signedIn || !open || view !== 'overview' || window.location.hash !== '#start') return
     window.history.replaceState(null, '', window.location.pathname)
     if (!started) start()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [signedIn])
+  }, [signedIn, open])
+
+  if (isAlpha && alpha === false) return <NotOpen signedIn={signedIn} />
+  if (isAlpha && alpha === null) {
+    return (
+      <main className="feedback-page plan-step" id="main" tabIndex={-1}>
+        <div className="plan-step__inner">
+          <p className="plan-step__loading" role="status">
+            Opening the course…
+          </p>
+        </div>
+      </main>
+    )
+  }
 
   if (view === 'overview') {
     return (
@@ -607,7 +654,7 @@ export default function Course({ courseKey, view, slug }) {
         <section className="feedback-hero feedback-hero--compact course-hero" aria-labelledby="course-title">
           <p className="feedback-hero__tag">
             <span className="badge badge--small">Members</span>{' '}
-            {course.beta ? <span className="badge badge--small badge--beta">Beta</span> : null}
+            <StageBadge stage={course.stage} />
           </p>
           <h1 id="course-title">{course.title}</h1>
           <p className="feedback-hero__lede">{course.lede}</p>

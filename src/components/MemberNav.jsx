@@ -3,23 +3,27 @@
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import logo from '@/assets/logo.png'
-import { courseList } from '@/lib/course-list'
+import { coursesFor } from '@/lib/course-list'
+import { useAlpha } from '@/hooks/useAlpha'
 import { BOOK_LESSON_URL } from '@/lib/site-links'
 import { accountUrl, courseUrl, homeUrl, membersUrl, passPlanUrl } from '@/lib/site-urls'
 import { signOutHere } from './members/load-auth-client'
+import StageBadge from './StageBadge'
 
 /**
  * The signed-in member's navigation, in place of the top bar (SiteNav): a sidebar down the left
  * from 1024px wide, and on narrower screens a bar with a Menu button that opens the same links.
  * Sections: My Ride and the Pass Plan, Courses, Book a lesson, then the account. The public site's
  * links (Mission, Lessons, Project R1) aren't here: they're for visitors, not members.
+ * Alpha courses are listed only for the alpha group (useAlpha); until that's known they're left out.
  * Static pages render it for everyone and CSS shows it only when signed in (`<html data-auth="in">`);
  * member pages that know the session render it alone (`on`).
  *
  * @param {object} props
  * @param {string} [props.currentPage] as SiteNav's; marks the matching link with aria-current
  * @param {string} [props.currentCourse] the course page this is (its key), for aria-current
- * @param {{ name?: string | null, email?: string } | null} [props.user] shown above the account links when known
+ * @param {{ name?: string | null, email?: string, alpha?: boolean } | null} [props.user] shown above the account
+ *   links when known; its `alpha` (member pages) saves asking /api/me
  * @param {boolean} [props.on] the page knows the member is signed in, so it's always shown
  */
 export default function MemberNav({ currentPage, currentCourse, user, on = false }) {
@@ -27,6 +31,7 @@ export default function MemberNav({ currentPage, currentCourse, user, on = false
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
   const toggleRef = useRef(null)
+  const alpha = useAlpha(user?.alpha)
 
   useEffect(() => {
     if (!open) return
@@ -108,14 +113,14 @@ export default function MemberNav({ currentPage, currentCourse, user, on = false
           Courses
         </h2>
         <ul className="member-nav__list" aria-labelledby="member-nav-courses">
-          {courseList.map((course) => (
+          {coursesFor(alpha).map((course) => (
             <li key={course.key}>
               <a
                 href={courseUrl(course.key)}
                 aria-current={currentPage === 'courses' && currentCourse === course.key ? 'page' : undefined}
               >
                 <span>{course.title}</span>
-                {course.beta ? <span className="badge badge--small badge--beta">Beta</span> : null}
+                <StageBadge stage={course.stage} />
               </a>
             </li>
           ))}

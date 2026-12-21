@@ -34,7 +34,7 @@ import { mod2Course } from './courses-mod2'
  * @property {string} id also its URL segment and its final quiz's scope (`q:<id>`)
  * @property {'mod1' | 'mod2' | 'cbt'} module what it prepares for (areas come from either module: areaModule)
  * @property {string} title
- * @property {boolean} beta shown with a Beta tag while it's being tried out
+ * @property {'alpha' | 'beta'} stage Beta (every member, tagged) or Alpha (the alpha group only): src/lib/course-list.js
  * @property {string} lede
  * @property {string} blurb one or two sentences for the members page card
  * @property {Unit[]} units
@@ -141,7 +141,7 @@ export const courses = {
     id: 'course-mod1',
     module: 'mod1',
     title: courseMeta('mod1').title,
-    beta: courseMeta('mod1').beta,
+    stage: courseMeta('mod1').stage,
     blurb: 'Every Module 1 exercise in test order, each with Dan’s video and a quiz.',
     lede: 'Every Module 1 exercise in test order: Dan’s video, what the examiner looks for, how to practise and a quiz for each. Do the lessons in any order.',
     units: [
@@ -278,3 +278,6 @@ export const areaModule = (area) => (area.startsWith('m2-') ? 'mod2' : 'mod1')
 /** The Pass Plan areas a course's lessons cover (its final quiz draws from these). */
 export const courseAreas = (course) =>
   courseLessons(course).flatMap((lesson) => (lesson.kind === 'area' ? [lesson.area] : []))
+
+/** Search engines leave Alpha courses out: only the alpha group sees them (src/lib/course-list.js). */
+export const courseRobots = (course) => (course.stage === 'alpha' ? { robots: { index: false, follow: false } } : {})

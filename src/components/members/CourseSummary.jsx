@@ -1,5 +1,6 @@
 import { courseProgress, nextLesson } from '@/lib/course-progress'
-import { courseList } from '@/lib/course-list'
+import { coursesFor } from '@/lib/course-list'
+import StageBadge from '@/components/StageBadge'
 import { courses } from '@/lib/courses'
 import { normaliseSaved } from '@/lib/pass-plan'
 import { courseLessonUrl, courseUrl } from '@/lib/site-urls'
@@ -50,7 +51,7 @@ function CourseSummary({ savedState, courseKey }) {
           <BadgeIcon />
           <div className="course-card__text">
             <h3 id={titleId}>
-              {course.title} complete {course.beta ? <span className="badge badge--small badge--beta">Beta</span> : null}
+              {course.title} complete <StageBadge stage={course.stage} />
             </h3>
             <p className="course-card__meta">
               {[when ? `Passed ${when}` : 'Passed', result ? `final quiz ${result.score} of ${result.total}` : '']
@@ -72,7 +73,7 @@ function CourseSummary({ savedState, courseKey }) {
     <section className="course-card" aria-labelledby={titleId}>
       <div className="course-card__text">
         <h3 id={titleId}>
-          {course.title} {course.beta ? <span className="badge badge--small badge--beta">Beta</span> : null}
+          {course.title} <StageBadge stage={course.stage} />
         </h3>
         {started ? (
           <>
@@ -107,17 +108,17 @@ function CourseSummary({ savedState, courseKey }) {
 
 /**
  * The members page's Courses block: a card per course, the ones started or finished first, then the
- * rest in the nav's order (src/lib/course-list.js).
- * @param {{ savedState: object | null }} props
+ * rest in the nav's order (src/lib/course-list.js). Alpha courses only for the alpha group.
+ * @param {{ savedState: object | null, alpha: boolean }} props
  */
-export default function CourseCards({ savedState }) {
+export default function CourseCards({ savedState, alpha }) {
   const state = normaliseSaved(savedState)
   const rank = (key) => {
     const course = courses[key]
     if (state.courses[course.id]) return 0
     return courseProgress(course, new Set(state.done)).finished ? 0 : 1
   }
-  const keys = courseList.map((course) => course.key).filter((key) => courses[key])
+  const keys = coursesFor(alpha).map((course) => course.key).filter((key) => courses[key])
   const ordered = [...keys].sort((a, b) => rank(a) - rank(b))
   return (
     <section className="member-block course-cards" aria-labelledby="member-courses-title">

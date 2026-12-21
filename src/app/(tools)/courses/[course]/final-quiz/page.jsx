@@ -1,7 +1,7 @@
 import Course from '@/components/Course'
 import SiteFooter from '@/components/SiteFooter'
 import SiteNav from '@/components/SiteNav'
-import { COURSE_IDS, courses } from '@/lib/courses'
+import { COURSE_IDS, courseRobots, courses } from '@/lib/courses'
 import { pageMetadata } from '@/lib/page-metadata'
 
 export const dynamicParams = false
@@ -13,6 +13,7 @@ export async function generateMetadata({ params }) {
     title: `Final quiz — ${courses[course].title} — Drive Equals Balance`,
     description: 'Questions across every lesson of the course.',
     path: `courses/${course}/final-quiz/`,
+    ...courseRobots(courses[course]),
     robots: { index: false },
   })
 }
