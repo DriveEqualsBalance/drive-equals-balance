@@ -1,0 +1,288 @@
+[
+  {
+    "id": "doc-001",
+    "topic": "documents",
+    "q": "What's the minimum insurance cover you must have to ride on public roads?",
+    "a": [
+      "Third party",
+      "Fully comprehensive",
+      "Third party, fire and theft",
+      "Personal accident cover"
+    ],
+    "why": "The law requires at least third-party cover, which pays for injury or damage you cause to others.",
+    "src": "The Highway Code, Annex 3"
+  },
+  {
+    "id": "doc-002",
+    "topic": "documents",
+    "q": "How long is a compulsory basic training (CBT) certificate valid for?",
+    "a": [
+      "2 years",
+      "1 year",
+      "3 years",
+      "5 years"
+    ],
+    "why": "If you don't pass your full test within 2 years, you'll have to take CBT again.",
+    "src": "GOV.UK, Riding a motorcycle, moped or motor tricycle"
+  },
+  {
+    "id": "doc-003",
+    "topic": "documents",
+    "q": "You have a provisional licence and a CBT certificate. What's the largest motorcycle you can ride as a learner?",
+    "a": [
+      "Up to 125 cc with a power output of up to 11 kW",
+      "Up to 250 cc",
+      "Up to 500 cc with a restrictor",
+      "Any size if supervised"
+    ],
+    "why": "Learners with CBT may ride a motorcycle up to 125 cc and 11 kW, with L plates.",
+    "src": "GOV.UK, Riding a motorcycle, moped or motor tricycle"
+  },
+  {
+    "id": "doc-004",
+    "topic": "documents",
+    "q": "As a learner rider, when may you carry a pillion passenger?",
+    "a": [
+      "Never",
+      "Once you've passed CBT",
+      "If the passenger has a full licence",
+      "On roads with a 30 mph limit"
+    ],
+    "why": "Learners must not carry a passenger, even with a CBT certificate.",
+    "src": "The Highway Code, Annex 2"
+  },
+  {
+    "id": "doc-005",
+    "topic": "documents",
+    "q": "When does a motorcycle first need an MOT test in Great Britain?",
+    "a": [
+      "When it's 3 years old",
+      "When it's 1 year old",
+      "When it's 5 years old",
+      "Every year from new"
+    ],
+    "why": "Motorcycles need their first MOT at three years old and then every year.",
+    "src": "GOV.UK, Getting an MOT"
+  },
+  {
+    "id": "doc-006",
+    "topic": "documents",
+    "q": "You've just bought a used motorcycle. What must you do before you ride it home?",
+    "a": [
+      "Tax it in your name",
+      "Nothing: the seller's tax carries over to you",
+      "Wait for the new logbook (V5C) before taxing it",
+      "Get a new MOT certificate"
+    ],
+    "why": "Vehicle tax doesn't pass to a new keeper. Tax the bike before you ride it, using the new keeper slip from the logbook; it's the seller who tells DVLA about the sale. You also need insurance in your name.",
+    "src": "GOV.UK, Vehicle tax: buying a vehicle"
+  },
+  {
+    "id": "doc-007",
+    "topic": "documents",
+    "q": "What's a Statutory Off Road Notification (SORN) for?",
+    "a": [
+      "To tell DVLA a vehicle isn't being used on the road",
+      "To register a new motorcycle",
+      "To renew your licence",
+      "To report a motorcycle stolen"
+    ],
+    "why": "A SORN means you don't pay vehicle tax, but you mustn't keep or use the vehicle on a public road.",
+    "src": "GOV.UK, Make a SORN"
+  },
+  {
+    "id": "doc-008",
+    "topic": "documents",
+    "q": "What happens if you get 6 or more penalty points within 2 years of passing your first test?",
+    "a": [
+      "Your licence will be revoked",
+      "You'll get a fine only",
+      "You'll have to retake CBT",
+      "Nothing extra happens"
+    ],
+    "why": "Under the New Drivers Act, 6 points in the first 2 years means your licence is revoked and you must reapply and retake your tests.",
+    "src": "The Highway Code, Annex 5"
+  },
+  {
+    "id": "doc-009",
+    "topic": "documents",
+    "q": "Your address has changed. Who must you tell about your driving licence?",
+    "a": [
+      "DVLA",
+      "Your local police station",
+      "Your insurance company only",
+      "The council"
+    ],
+    "why": "You must tell DVLA when you change your name or address. It's free.",
+    "src": "GOV.UK, Change the address on your driving licence"
+  },
+  {
+    "id": "doc-010",
+    "topic": "documents",
+    "q": "What does an MOT certificate show?",
+    "a": [
+      "The vehicle met the minimum road safety and environmental standards on the day of the test",
+      "The vehicle will be roadworthy for a year",
+      "The vehicle is insured",
+      "The vehicle tax is paid"
+    ],
+    "why": "An MOT only shows the bike met the standards on the day. You must keep it roadworthy at all times.",
+    "src": "GOV.UK, Getting an MOT"
+  },
+  {
+    "id": "doc-011",
+    "topic": "documents",
+    "q": "When must you display L plates on a motorcycle?",
+    "a": [
+      "Whenever you're riding as a learner",
+      "Only on motorways",
+      "Only for the first month",
+      "Only when carrying a passenger"
+    ],
+    "why": "Learners must show L plates (or D plates in Wales) on the front and back.",
+    "src": "The Highway Code, rule 204"
+  },
+  {
+    "id": "doc-012",
+    "topic": "documents",
+    "q": "What document shows who is the registered keeper of a motorcycle?",
+    "a": [
+      "The vehicle registration certificate (V5C)",
+      "The MOT certificate",
+      "The insurance certificate",
+      "The driving licence"
+    ],
+    "why": "The V5C (log book) records the registered keeper, not necessarily the owner.",
+    "src": "GOV.UK, Vehicle registration certificate (V5C)"
+  },
+  {
+    "id": "doc-013",
+    "topic": "documents",
+    "q": "Which motorcycles can you ride on the road after passing CBT, if you hold a provisional licence?",
+    "a": [
+      "Up to 125 cc and 11 kW, with L plates, for up to two years",
+      "Any motorcycle, with L plates",
+      "Only mopeds",
+      "Up to 125 cc, without L plates"
+    ],
+    "why": "CBT lets a learner ride a motorcycle up to 125 cc and 11 kW, showing L plates, for up to two years.",
+    "src": "The Highway Code, Annex 2"
+  },
+  {
+    "id": "doc-014",
+    "topic": "documents",
+    "q": "What can happen if you ride without insurance?",
+    "a": [
+      "You can get a fine, penalty points or be disqualified, and the bike can be seized",
+      "Nothing if you don't crash",
+      "A warning letter only",
+      "Your MOT is cancelled"
+    ],
+    "why": "Riding uninsured is a serious offence. The police can seize and destroy uninsured vehicles.",
+    "src": "GOV.UK, Vehicle insurance"
+  },
+  {
+    "id": "doc-015",
+    "topic": "documents",
+    "q": "What's the youngest age at which you can ride a moped (up to 50 cc) after CBT?",
+    "a": [
+      "16",
+      "15",
+      "17",
+      "18"
+    ],
+    "why": "At 16 you can take CBT and ride a moped with a top speed of 28 mph (45 km/h).",
+    "src": "GOV.UK, Riding a motorcycle, moped or motor tricycle"
+  },
+  {
+    "id": "doc-016",
+    "topic": "documents",
+    "q": "Who's responsible for making sure a motorcycle is roadworthy?",
+    "a": [
+      "The rider",
+      "The MOT tester",
+      "The previous owner",
+      "The insurance company"
+    ],
+    "why": "Whoever rides it is responsible for it being safe and legal.",
+    "src": "The Highway Code, Annex 6"
+  },
+  {
+    "id": "doc-017",
+    "topic": "documents",
+    "q": "Your motorcycle's MOT has run out. When may you ride it on the road?",
+    "a": [
+      "Only to a pre-booked MOT test or to have repairs done for the test",
+      "Any time within 14 days",
+      "Never",
+      "Only in daylight"
+    ],
+    "why": "Without a current MOT you may only ride to a booked test or to repairs needed for it.",
+    "src": "GOV.UK, Getting an MOT"
+  },
+  {
+    "id": "doc-018",
+    "topic": "documents",
+    "q": "What does the vehicle tax pay for?",
+    "a": [
+      "Being allowed to keep and use the vehicle on the public road",
+      "Insurance",
+      "The MOT",
+      "Breakdown cover"
+    ],
+    "why": "You must tax a vehicle before using it on the road, unless it's exempt.",
+    "src": "GOV.UK, Vehicle tax"
+  },
+  {
+    "id": "doc-019",
+    "topic": "documents",
+    "q": "What information do you need to exchange after a collision that causes damage?",
+    "a": [
+      "Your name and address, the vehicle owner's name and address, and the registration number",
+      "Only your phone number",
+      "Only your insurance company's name",
+      "Nothing if no one is hurt"
+    ],
+    "why": "If you're involved in a collision causing damage or injury, you must stop and give these details to anyone with reasonable grounds to ask.",
+    "src": "The Highway Code, rule 286"
+  },
+  {
+    "id": "doc-020",
+    "topic": "documents",
+    "q": "What does 'third party' insurance cover?",
+    "a": [
+      "Damage and injury you cause to other people and their property",
+      "Damage to your own motorcycle",
+      "Theft of your motorcycle",
+      "Your own medical costs"
+    ],
+    "why": "Third-party cover is the legal minimum and doesn't cover your own bike.",
+    "src": "The Highway Code, Annex 3"
+  },
+  {
+    "id": "doc-021",
+    "topic": "documents",
+    "q": "You've passed your motorcycle theory test. How long is the pass certificate valid?",
+    "a": [
+      "2 years",
+      "1 year",
+      "3 years",
+      "Until you pass the practical test, however long"
+    ],
+    "why": "You must pass your practical test within 2 years of passing the theory test.",
+    "src": "GOV.UK, Theory test: motorcycles and mopeds"
+  },
+  {
+    "id": "doc-022",
+    "topic": "documents",
+    "q": "What must you have before you can book a motorcycle practical test?",
+    "a": [
+      "A valid theory test pass certificate and CBT certificate",
+      "A full car licence",
+      "Fully comprehensive insurance",
+      "A V5C in your name"
+    ],
+    "why": "You need to have passed your theory test and hold a valid CBT certificate.",
+    "src": "GOV.UK, Riding a motorcycle, moped or motor tricycle"
+  }
+]

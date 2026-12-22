@@ -34,6 +34,12 @@ func (okEndpoints) GetPassPlan(w http.ResponseWriter, r *http.Request)       { o
 func (okEndpoints) PutPassPlan(w http.ResponseWriter, r *http.Request)       { ok(w, r) }
 func (okEndpoints) StartQuiz(w http.ResponseWriter, r *http.Request)         { ok(w, r) }
 func (okEndpoints) AnswerQuiz(w http.ResponseWriter, r *http.Request)        { ok(w, r) }
+func (okEndpoints) StartTheory(w http.ResponseWriter, r *http.Request)       { ok(w, r) }
+func (okEndpoints) CurrentTheory(w http.ResponseWriter, r *http.Request)     { ok(w, r) }
+func (okEndpoints) LatestTheory(w http.ResponseWriter, r *http.Request)      { ok(w, r) }
+func (okEndpoints) SaveTheoryAnswer(w http.ResponseWriter, r *http.Request)  { ok(w, r) }
+func (okEndpoints) FinishTheory(w http.ResponseWriter, r *http.Request)      { ok(w, r) }
+func (okEndpoints) StudyTheory(w http.ResponseWriter, r *http.Request)       { ok(w, r) }
 
 // cookieResolver signs in when the test cookie "s" is present. (The real resolver reads a Bearer
 // token; the router only cares whether a Principal comes back.)
@@ -290,6 +296,12 @@ func (e bodyLenEndpoints) GetPassPlan(w http.ResponseWriter, r *http.Request)   
 func (e bodyLenEndpoints) PutPassPlan(w http.ResponseWriter, r *http.Request)       { e.read(w, r) }
 func (e bodyLenEndpoints) StartQuiz(w http.ResponseWriter, r *http.Request)         { e.read(w, r) }
 func (e bodyLenEndpoints) AnswerQuiz(w http.ResponseWriter, r *http.Request)        { e.read(w, r) }
+func (e bodyLenEndpoints) StartTheory(w http.ResponseWriter, r *http.Request)       { e.read(w, r) }
+func (e bodyLenEndpoints) CurrentTheory(w http.ResponseWriter, r *http.Request)     { e.read(w, r) }
+func (e bodyLenEndpoints) LatestTheory(w http.ResponseWriter, r *http.Request)      { e.read(w, r) }
+func (e bodyLenEndpoints) SaveTheoryAnswer(w http.ResponseWriter, r *http.Request)  { e.read(w, r) }
+func (e bodyLenEndpoints) FinishTheory(w http.ResponseWriter, r *http.Request)      { e.read(w, r) }
+func (e bodyLenEndpoints) StudyTheory(w http.ResponseWriter, r *http.Request)       { e.read(w, r) }
 
 func TestSecurityHeadersOnEveryResponse(t *testing.T) {
 	h := testRouter()

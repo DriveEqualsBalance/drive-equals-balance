@@ -23,7 +23,10 @@ import (
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/progress"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/quizattempt"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/quizquestion"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/theoryattempt"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/theoryquestion"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/webhookevent"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/theory"
 )
 
 const (
@@ -35,17 +38,19 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
-	TypeAuditLog     = "AuditLog"
-	TypeContent      = "Content"
-	TypeEmailSend    = "EmailSend"
-	TypeEntitlement  = "Entitlement"
-	TypeInvite       = "Invite"
-	TypeMember       = "Member"
-	TypePassPlan     = "PassPlan"
-	TypeProgress     = "Progress"
-	TypeQuizAttempt  = "QuizAttempt"
-	TypeQuizQuestion = "QuizQuestion"
-	TypeWebhookEvent = "WebhookEvent"
+	TypeAuditLog       = "AuditLog"
+	TypeContent        = "Content"
+	TypeEmailSend      = "EmailSend"
+	TypeEntitlement    = "Entitlement"
+	TypeInvite         = "Invite"
+	TypeMember         = "Member"
+	TypePassPlan       = "PassPlan"
+	TypeProgress       = "Progress"
+	TypeQuizAttempt    = "QuizAttempt"
+	TypeQuizQuestion   = "QuizQuestion"
+	TypeTheoryAttempt  = "TheoryAttempt"
+	TypeTheoryQuestion = "TheoryQuestion"
+	TypeWebhookEvent   = "WebhookEvent"
 )
 
 // AuditLogMutation represents an operation that mutates the AuditLog nodes in the graph.
@@ -5741,6 +5746,1622 @@ func (m *QuizQuestionMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *QuizQuestionMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown QuizQuestion edge %s", name)
+}
+
+// TheoryAttemptMutation represents an operation that mutates the TheoryAttempt nodes in the graph.
+type TheoryAttemptMutation struct {
+	config
+	op                 Op
+	typ                string
+	id                 *string
+	user_id            *string
+	questions          *[]theory.Shown
+	appendquestions    []theory.Shown
+	answers            *map[string]int
+	flags              *[]string
+	appendflags        []string
+	started_at         *time.Time
+	deadline           *time.Time
+	finished_at        *time.Time
+	score              *int
+	addscore           *int
+	topic_scores       *[]theory.TopicScore
+	appendtopic_scores []theory.TopicScore
+	clearedFields      map[string]struct{}
+	done               bool
+	oldValue           func(context.Context) (*TheoryAttempt, error)
+	predicates         []predicate.TheoryAttempt
+}
+
+var _ ent.Mutation = (*TheoryAttemptMutation)(nil)
+
+// theoryattemptOption allows management of the mutation configuration using functional options.
+type theoryattemptOption func(*TheoryAttemptMutation)
+
+// newTheoryAttemptMutation creates new mutation for the TheoryAttempt entity.
+func newTheoryAttemptMutation(c config, op Op, opts ...theoryattemptOption) *TheoryAttemptMutation {
+	m := &TheoryAttemptMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeTheoryAttempt,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withTheoryAttemptID sets the ID field of the mutation.
+func withTheoryAttemptID(id string) theoryattemptOption {
+	return func(m *TheoryAttemptMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *TheoryAttempt
+		)
+		m.oldValue = func(ctx context.Context) (*TheoryAttempt, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().TheoryAttempt.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withTheoryAttempt sets the old TheoryAttempt of the mutation.
+func withTheoryAttempt(node *TheoryAttempt) theoryattemptOption {
+	return func(m *TheoryAttemptMutation) {
+		m.oldValue = func(context.Context) (*TheoryAttempt, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m TheoryAttemptMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m TheoryAttemptMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of TheoryAttempt entities.
+func (m *TheoryAttemptMutation) SetID(id string) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *TheoryAttemptMutation) ID() (id string, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *TheoryAttemptMutation) IDs(ctx context.Context) ([]string, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []string{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().TheoryAttempt.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetUserID sets the "user_id" field.
+func (m *TheoryAttemptMutation) SetUserID(s string) {
+	m.user_id = &s
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *TheoryAttemptMutation) UserID() (r string, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the TheoryAttempt entity.
+// If the TheoryAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TheoryAttemptMutation) OldUserID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *TheoryAttemptMutation) ResetUserID() {
+	m.user_id = nil
+}
+
+// SetQuestions sets the "questions" field.
+func (m *TheoryAttemptMutation) SetQuestions(t []theory.Shown) {
+	m.questions = &t
+	m.appendquestions = nil
+}
+
+// Questions returns the value of the "questions" field in the mutation.
+func (m *TheoryAttemptMutation) Questions() (r []theory.Shown, exists bool) {
+	v := m.questions
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldQuestions returns the old "questions" field's value of the TheoryAttempt entity.
+// If the TheoryAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TheoryAttemptMutation) OldQuestions(ctx context.Context) (v []theory.Shown, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldQuestions is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldQuestions requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldQuestions: %w", err)
+	}
+	return oldValue.Questions, nil
+}
+
+// AppendQuestions adds t to the "questions" field.
+func (m *TheoryAttemptMutation) AppendQuestions(t []theory.Shown) {
+	m.appendquestions = append(m.appendquestions, t...)
+}
+
+// AppendedQuestions returns the list of values that were appended to the "questions" field in this mutation.
+func (m *TheoryAttemptMutation) AppendedQuestions() ([]theory.Shown, bool) {
+	if len(m.appendquestions) == 0 {
+		return nil, false
+	}
+	return m.appendquestions, true
+}
+
+// ResetQuestions resets all changes to the "questions" field.
+func (m *TheoryAttemptMutation) ResetQuestions() {
+	m.questions = nil
+	m.appendquestions = nil
+}
+
+// SetAnswers sets the "answers" field.
+func (m *TheoryAttemptMutation) SetAnswers(value map[string]int) {
+	m.answers = &value
+}
+
+// Answers returns the value of the "answers" field in the mutation.
+func (m *TheoryAttemptMutation) Answers() (r map[string]int, exists bool) {
+	v := m.answers
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAnswers returns the old "answers" field's value of the TheoryAttempt entity.
+// If the TheoryAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TheoryAttemptMutation) OldAnswers(ctx context.Context) (v map[string]int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAnswers is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAnswers requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAnswers: %w", err)
+	}
+	return oldValue.Answers, nil
+}
+
+// ResetAnswers resets all changes to the "answers" field.
+func (m *TheoryAttemptMutation) ResetAnswers() {
+	m.answers = nil
+}
+
+// SetFlags sets the "flags" field.
+func (m *TheoryAttemptMutation) SetFlags(s []string) {
+	m.flags = &s
+	m.appendflags = nil
+}
+
+// Flags returns the value of the "flags" field in the mutation.
+func (m *TheoryAttemptMutation) Flags() (r []string, exists bool) {
+	v := m.flags
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFlags returns the old "flags" field's value of the TheoryAttempt entity.
+// If the TheoryAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TheoryAttemptMutation) OldFlags(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFlags is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFlags requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFlags: %w", err)
+	}
+	return oldValue.Flags, nil
+}
+
+// AppendFlags adds s to the "flags" field.
+func (m *TheoryAttemptMutation) AppendFlags(s []string) {
+	m.appendflags = append(m.appendflags, s...)
+}
+
+// AppendedFlags returns the list of values that were appended to the "flags" field in this mutation.
+func (m *TheoryAttemptMutation) AppendedFlags() ([]string, bool) {
+	if len(m.appendflags) == 0 {
+		return nil, false
+	}
+	return m.appendflags, true
+}
+
+// ResetFlags resets all changes to the "flags" field.
+func (m *TheoryAttemptMutation) ResetFlags() {
+	m.flags = nil
+	m.appendflags = nil
+}
+
+// SetStartedAt sets the "started_at" field.
+func (m *TheoryAttemptMutation) SetStartedAt(t time.Time) {
+	m.started_at = &t
+}
+
+// StartedAt returns the value of the "started_at" field in the mutation.
+func (m *TheoryAttemptMutation) StartedAt() (r time.Time, exists bool) {
+	v := m.started_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStartedAt returns the old "started_at" field's value of the TheoryAttempt entity.
+// If the TheoryAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TheoryAttemptMutation) OldStartedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStartedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStartedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStartedAt: %w", err)
+	}
+	return oldValue.StartedAt, nil
+}
+
+// ResetStartedAt resets all changes to the "started_at" field.
+func (m *TheoryAttemptMutation) ResetStartedAt() {
+	m.started_at = nil
+}
+
+// SetDeadline sets the "deadline" field.
+func (m *TheoryAttemptMutation) SetDeadline(t time.Time) {
+	m.deadline = &t
+}
+
+// Deadline returns the value of the "deadline" field in the mutation.
+func (m *TheoryAttemptMutation) Deadline() (r time.Time, exists bool) {
+	v := m.deadline
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeadline returns the old "deadline" field's value of the TheoryAttempt entity.
+// If the TheoryAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TheoryAttemptMutation) OldDeadline(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeadline is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeadline requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeadline: %w", err)
+	}
+	return oldValue.Deadline, nil
+}
+
+// ResetDeadline resets all changes to the "deadline" field.
+func (m *TheoryAttemptMutation) ResetDeadline() {
+	m.deadline = nil
+}
+
+// SetFinishedAt sets the "finished_at" field.
+func (m *TheoryAttemptMutation) SetFinishedAt(t time.Time) {
+	m.finished_at = &t
+}
+
+// FinishedAt returns the value of the "finished_at" field in the mutation.
+func (m *TheoryAttemptMutation) FinishedAt() (r time.Time, exists bool) {
+	v := m.finished_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFinishedAt returns the old "finished_at" field's value of the TheoryAttempt entity.
+// If the TheoryAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TheoryAttemptMutation) OldFinishedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFinishedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFinishedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFinishedAt: %w", err)
+	}
+	return oldValue.FinishedAt, nil
+}
+
+// ClearFinishedAt clears the value of the "finished_at" field.
+func (m *TheoryAttemptMutation) ClearFinishedAt() {
+	m.finished_at = nil
+	m.clearedFields[theoryattempt.FieldFinishedAt] = struct{}{}
+}
+
+// FinishedAtCleared returns if the "finished_at" field was cleared in this mutation.
+func (m *TheoryAttemptMutation) FinishedAtCleared() bool {
+	_, ok := m.clearedFields[theoryattempt.FieldFinishedAt]
+	return ok
+}
+
+// ResetFinishedAt resets all changes to the "finished_at" field.
+func (m *TheoryAttemptMutation) ResetFinishedAt() {
+	m.finished_at = nil
+	delete(m.clearedFields, theoryattempt.FieldFinishedAt)
+}
+
+// SetScore sets the "score" field.
+func (m *TheoryAttemptMutation) SetScore(i int) {
+	m.score = &i
+	m.addscore = nil
+}
+
+// Score returns the value of the "score" field in the mutation.
+func (m *TheoryAttemptMutation) Score() (r int, exists bool) {
+	v := m.score
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldScore returns the old "score" field's value of the TheoryAttempt entity.
+// If the TheoryAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TheoryAttemptMutation) OldScore(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldScore is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldScore requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldScore: %w", err)
+	}
+	return oldValue.Score, nil
+}
+
+// AddScore adds i to the "score" field.
+func (m *TheoryAttemptMutation) AddScore(i int) {
+	if m.addscore != nil {
+		*m.addscore += i
+	} else {
+		m.addscore = &i
+	}
+}
+
+// AddedScore returns the value that was added to the "score" field in this mutation.
+func (m *TheoryAttemptMutation) AddedScore() (r int, exists bool) {
+	v := m.addscore
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetScore resets all changes to the "score" field.
+func (m *TheoryAttemptMutation) ResetScore() {
+	m.score = nil
+	m.addscore = nil
+}
+
+// SetTopicScores sets the "topic_scores" field.
+func (m *TheoryAttemptMutation) SetTopicScores(ts []theory.TopicScore) {
+	m.topic_scores = &ts
+	m.appendtopic_scores = nil
+}
+
+// TopicScores returns the value of the "topic_scores" field in the mutation.
+func (m *TheoryAttemptMutation) TopicScores() (r []theory.TopicScore, exists bool) {
+	v := m.topic_scores
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTopicScores returns the old "topic_scores" field's value of the TheoryAttempt entity.
+// If the TheoryAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TheoryAttemptMutation) OldTopicScores(ctx context.Context) (v []theory.TopicScore, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTopicScores is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTopicScores requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTopicScores: %w", err)
+	}
+	return oldValue.TopicScores, nil
+}
+
+// AppendTopicScores adds ts to the "topic_scores" field.
+func (m *TheoryAttemptMutation) AppendTopicScores(ts []theory.TopicScore) {
+	m.appendtopic_scores = append(m.appendtopic_scores, ts...)
+}
+
+// AppendedTopicScores returns the list of values that were appended to the "topic_scores" field in this mutation.
+func (m *TheoryAttemptMutation) AppendedTopicScores() ([]theory.TopicScore, bool) {
+	if len(m.appendtopic_scores) == 0 {
+		return nil, false
+	}
+	return m.appendtopic_scores, true
+}
+
+// ClearTopicScores clears the value of the "topic_scores" field.
+func (m *TheoryAttemptMutation) ClearTopicScores() {
+	m.topic_scores = nil
+	m.appendtopic_scores = nil
+	m.clearedFields[theoryattempt.FieldTopicScores] = struct{}{}
+}
+
+// TopicScoresCleared returns if the "topic_scores" field was cleared in this mutation.
+func (m *TheoryAttemptMutation) TopicScoresCleared() bool {
+	_, ok := m.clearedFields[theoryattempt.FieldTopicScores]
+	return ok
+}
+
+// ResetTopicScores resets all changes to the "topic_scores" field.
+func (m *TheoryAttemptMutation) ResetTopicScores() {
+	m.topic_scores = nil
+	m.appendtopic_scores = nil
+	delete(m.clearedFields, theoryattempt.FieldTopicScores)
+}
+
+// Where appends a list predicates to the TheoryAttemptMutation builder.
+func (m *TheoryAttemptMutation) Where(ps ...predicate.TheoryAttempt) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the TheoryAttemptMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *TheoryAttemptMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.TheoryAttempt, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *TheoryAttemptMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *TheoryAttemptMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (TheoryAttempt).
+func (m *TheoryAttemptMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *TheoryAttemptMutation) Fields() []string {
+	fields := make([]string, 0, 9)
+	if m.user_id != nil {
+		fields = append(fields, theoryattempt.FieldUserID)
+	}
+	if m.questions != nil {
+		fields = append(fields, theoryattempt.FieldQuestions)
+	}
+	if m.answers != nil {
+		fields = append(fields, theoryattempt.FieldAnswers)
+	}
+	if m.flags != nil {
+		fields = append(fields, theoryattempt.FieldFlags)
+	}
+	if m.started_at != nil {
+		fields = append(fields, theoryattempt.FieldStartedAt)
+	}
+	if m.deadline != nil {
+		fields = append(fields, theoryattempt.FieldDeadline)
+	}
+	if m.finished_at != nil {
+		fields = append(fields, theoryattempt.FieldFinishedAt)
+	}
+	if m.score != nil {
+		fields = append(fields, theoryattempt.FieldScore)
+	}
+	if m.topic_scores != nil {
+		fields = append(fields, theoryattempt.FieldTopicScores)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *TheoryAttemptMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case theoryattempt.FieldUserID:
+		return m.UserID()
+	case theoryattempt.FieldQuestions:
+		return m.Questions()
+	case theoryattempt.FieldAnswers:
+		return m.Answers()
+	case theoryattempt.FieldFlags:
+		return m.Flags()
+	case theoryattempt.FieldStartedAt:
+		return m.StartedAt()
+	case theoryattempt.FieldDeadline:
+		return m.Deadline()
+	case theoryattempt.FieldFinishedAt:
+		return m.FinishedAt()
+	case theoryattempt.FieldScore:
+		return m.Score()
+	case theoryattempt.FieldTopicScores:
+		return m.TopicScores()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *TheoryAttemptMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case theoryattempt.FieldUserID:
+		return m.OldUserID(ctx)
+	case theoryattempt.FieldQuestions:
+		return m.OldQuestions(ctx)
+	case theoryattempt.FieldAnswers:
+		return m.OldAnswers(ctx)
+	case theoryattempt.FieldFlags:
+		return m.OldFlags(ctx)
+	case theoryattempt.FieldStartedAt:
+		return m.OldStartedAt(ctx)
+	case theoryattempt.FieldDeadline:
+		return m.OldDeadline(ctx)
+	case theoryattempt.FieldFinishedAt:
+		return m.OldFinishedAt(ctx)
+	case theoryattempt.FieldScore:
+		return m.OldScore(ctx)
+	case theoryattempt.FieldTopicScores:
+		return m.OldTopicScores(ctx)
+	}
+	return nil, fmt.Errorf("unknown TheoryAttempt field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *TheoryAttemptMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case theoryattempt.FieldUserID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case theoryattempt.FieldQuestions:
+		v, ok := value.([]theory.Shown)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetQuestions(v)
+		return nil
+	case theoryattempt.FieldAnswers:
+		v, ok := value.(map[string]int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAnswers(v)
+		return nil
+	case theoryattempt.FieldFlags:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFlags(v)
+		return nil
+	case theoryattempt.FieldStartedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStartedAt(v)
+		return nil
+	case theoryattempt.FieldDeadline:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeadline(v)
+		return nil
+	case theoryattempt.FieldFinishedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFinishedAt(v)
+		return nil
+	case theoryattempt.FieldScore:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetScore(v)
+		return nil
+	case theoryattempt.FieldTopicScores:
+		v, ok := value.([]theory.TopicScore)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTopicScores(v)
+		return nil
+	}
+	return fmt.Errorf("unknown TheoryAttempt field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *TheoryAttemptMutation) AddedFields() []string {
+	var fields []string
+	if m.addscore != nil {
+		fields = append(fields, theoryattempt.FieldScore)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *TheoryAttemptMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case theoryattempt.FieldScore:
+		return m.AddedScore()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *TheoryAttemptMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case theoryattempt.FieldScore:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddScore(v)
+		return nil
+	}
+	return fmt.Errorf("unknown TheoryAttempt numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *TheoryAttemptMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(theoryattempt.FieldFinishedAt) {
+		fields = append(fields, theoryattempt.FieldFinishedAt)
+	}
+	if m.FieldCleared(theoryattempt.FieldTopicScores) {
+		fields = append(fields, theoryattempt.FieldTopicScores)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *TheoryAttemptMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *TheoryAttemptMutation) ClearField(name string) error {
+	switch name {
+	case theoryattempt.FieldFinishedAt:
+		m.ClearFinishedAt()
+		return nil
+	case theoryattempt.FieldTopicScores:
+		m.ClearTopicScores()
+		return nil
+	}
+	return fmt.Errorf("unknown TheoryAttempt nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *TheoryAttemptMutation) ResetField(name string) error {
+	switch name {
+	case theoryattempt.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case theoryattempt.FieldQuestions:
+		m.ResetQuestions()
+		return nil
+	case theoryattempt.FieldAnswers:
+		m.ResetAnswers()
+		return nil
+	case theoryattempt.FieldFlags:
+		m.ResetFlags()
+		return nil
+	case theoryattempt.FieldStartedAt:
+		m.ResetStartedAt()
+		return nil
+	case theoryattempt.FieldDeadline:
+		m.ResetDeadline()
+		return nil
+	case theoryattempt.FieldFinishedAt:
+		m.ResetFinishedAt()
+		return nil
+	case theoryattempt.FieldScore:
+		m.ResetScore()
+		return nil
+	case theoryattempt.FieldTopicScores:
+		m.ResetTopicScores()
+		return nil
+	}
+	return fmt.Errorf("unknown TheoryAttempt field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *TheoryAttemptMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *TheoryAttemptMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *TheoryAttemptMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *TheoryAttemptMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *TheoryAttemptMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *TheoryAttemptMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *TheoryAttemptMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown TheoryAttempt unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *TheoryAttemptMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown TheoryAttempt edge %s", name)
+}
+
+// TheoryQuestionMutation represents an operation that mutates the TheoryQuestion nodes in the graph.
+type TheoryQuestionMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *string
+	topic         *string
+	prompt        *string
+	options       *[]string
+	appendoptions []string
+	explain       *string
+	source        *string
+	sign          *string
+	alt           *string
+	updated_at    *time.Time
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*TheoryQuestion, error)
+	predicates    []predicate.TheoryQuestion
+}
+
+var _ ent.Mutation = (*TheoryQuestionMutation)(nil)
+
+// theoryquestionOption allows management of the mutation configuration using functional options.
+type theoryquestionOption func(*TheoryQuestionMutation)
+
+// newTheoryQuestionMutation creates new mutation for the TheoryQuestion entity.
+func newTheoryQuestionMutation(c config, op Op, opts ...theoryquestionOption) *TheoryQuestionMutation {
+	m := &TheoryQuestionMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeTheoryQuestion,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withTheoryQuestionID sets the ID field of the mutation.
+func withTheoryQuestionID(id string) theoryquestionOption {
+	return func(m *TheoryQuestionMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *TheoryQuestion
+		)
+		m.oldValue = func(ctx context.Context) (*TheoryQuestion, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().TheoryQuestion.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withTheoryQuestion sets the old TheoryQuestion of the mutation.
+func withTheoryQuestion(node *TheoryQuestion) theoryquestionOption {
+	return func(m *TheoryQuestionMutation) {
+		m.oldValue = func(context.Context) (*TheoryQuestion, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m TheoryQuestionMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m TheoryQuestionMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of TheoryQuestion entities.
+func (m *TheoryQuestionMutation) SetID(id string) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *TheoryQuestionMutation) ID() (id string, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *TheoryQuestionMutation) IDs(ctx context.Context) ([]string, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []string{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().TheoryQuestion.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetTopic sets the "topic" field.
+func (m *TheoryQuestionMutation) SetTopic(s string) {
+	m.topic = &s
+}
+
+// Topic returns the value of the "topic" field in the mutation.
+func (m *TheoryQuestionMutation) Topic() (r string, exists bool) {
+	v := m.topic
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTopic returns the old "topic" field's value of the TheoryQuestion entity.
+// If the TheoryQuestion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TheoryQuestionMutation) OldTopic(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTopic is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTopic requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTopic: %w", err)
+	}
+	return oldValue.Topic, nil
+}
+
+// ResetTopic resets all changes to the "topic" field.
+func (m *TheoryQuestionMutation) ResetTopic() {
+	m.topic = nil
+}
+
+// SetPrompt sets the "prompt" field.
+func (m *TheoryQuestionMutation) SetPrompt(s string) {
+	m.prompt = &s
+}
+
+// Prompt returns the value of the "prompt" field in the mutation.
+func (m *TheoryQuestionMutation) Prompt() (r string, exists bool) {
+	v := m.prompt
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPrompt returns the old "prompt" field's value of the TheoryQuestion entity.
+// If the TheoryQuestion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TheoryQuestionMutation) OldPrompt(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPrompt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPrompt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPrompt: %w", err)
+	}
+	return oldValue.Prompt, nil
+}
+
+// ResetPrompt resets all changes to the "prompt" field.
+func (m *TheoryQuestionMutation) ResetPrompt() {
+	m.prompt = nil
+}
+
+// SetOptions sets the "options" field.
+func (m *TheoryQuestionMutation) SetOptions(s []string) {
+	m.options = &s
+	m.appendoptions = nil
+}
+
+// Options returns the value of the "options" field in the mutation.
+func (m *TheoryQuestionMutation) Options() (r []string, exists bool) {
+	v := m.options
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOptions returns the old "options" field's value of the TheoryQuestion entity.
+// If the TheoryQuestion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TheoryQuestionMutation) OldOptions(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOptions is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOptions requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOptions: %w", err)
+	}
+	return oldValue.Options, nil
+}
+
+// AppendOptions adds s to the "options" field.
+func (m *TheoryQuestionMutation) AppendOptions(s []string) {
+	m.appendoptions = append(m.appendoptions, s...)
+}
+
+// AppendedOptions returns the list of values that were appended to the "options" field in this mutation.
+func (m *TheoryQuestionMutation) AppendedOptions() ([]string, bool) {
+	if len(m.appendoptions) == 0 {
+		return nil, false
+	}
+	return m.appendoptions, true
+}
+
+// ResetOptions resets all changes to the "options" field.
+func (m *TheoryQuestionMutation) ResetOptions() {
+	m.options = nil
+	m.appendoptions = nil
+}
+
+// SetExplain sets the "explain" field.
+func (m *TheoryQuestionMutation) SetExplain(s string) {
+	m.explain = &s
+}
+
+// Explain returns the value of the "explain" field in the mutation.
+func (m *TheoryQuestionMutation) Explain() (r string, exists bool) {
+	v := m.explain
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExplain returns the old "explain" field's value of the TheoryQuestion entity.
+// If the TheoryQuestion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TheoryQuestionMutation) OldExplain(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExplain is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExplain requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExplain: %w", err)
+	}
+	return oldValue.Explain, nil
+}
+
+// ResetExplain resets all changes to the "explain" field.
+func (m *TheoryQuestionMutation) ResetExplain() {
+	m.explain = nil
+}
+
+// SetSource sets the "source" field.
+func (m *TheoryQuestionMutation) SetSource(s string) {
+	m.source = &s
+}
+
+// Source returns the value of the "source" field in the mutation.
+func (m *TheoryQuestionMutation) Source() (r string, exists bool) {
+	v := m.source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSource returns the old "source" field's value of the TheoryQuestion entity.
+// If the TheoryQuestion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TheoryQuestionMutation) OldSource(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSource: %w", err)
+	}
+	return oldValue.Source, nil
+}
+
+// ResetSource resets all changes to the "source" field.
+func (m *TheoryQuestionMutation) ResetSource() {
+	m.source = nil
+}
+
+// SetSign sets the "sign" field.
+func (m *TheoryQuestionMutation) SetSign(s string) {
+	m.sign = &s
+}
+
+// Sign returns the value of the "sign" field in the mutation.
+func (m *TheoryQuestionMutation) Sign() (r string, exists bool) {
+	v := m.sign
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSign returns the old "sign" field's value of the TheoryQuestion entity.
+// If the TheoryQuestion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TheoryQuestionMutation) OldSign(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSign is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSign requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSign: %w", err)
+	}
+	return oldValue.Sign, nil
+}
+
+// ResetSign resets all changes to the "sign" field.
+func (m *TheoryQuestionMutation) ResetSign() {
+	m.sign = nil
+}
+
+// SetAlt sets the "alt" field.
+func (m *TheoryQuestionMutation) SetAlt(s string) {
+	m.alt = &s
+}
+
+// Alt returns the value of the "alt" field in the mutation.
+func (m *TheoryQuestionMutation) Alt() (r string, exists bool) {
+	v := m.alt
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAlt returns the old "alt" field's value of the TheoryQuestion entity.
+// If the TheoryQuestion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TheoryQuestionMutation) OldAlt(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAlt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAlt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAlt: %w", err)
+	}
+	return oldValue.Alt, nil
+}
+
+// ResetAlt resets all changes to the "alt" field.
+func (m *TheoryQuestionMutation) ResetAlt() {
+	m.alt = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *TheoryQuestionMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *TheoryQuestionMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the TheoryQuestion entity.
+// If the TheoryQuestion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TheoryQuestionMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *TheoryQuestionMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the TheoryQuestionMutation builder.
+func (m *TheoryQuestionMutation) Where(ps ...predicate.TheoryQuestion) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the TheoryQuestionMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *TheoryQuestionMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.TheoryQuestion, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *TheoryQuestionMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *TheoryQuestionMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (TheoryQuestion).
+func (m *TheoryQuestionMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *TheoryQuestionMutation) Fields() []string {
+	fields := make([]string, 0, 8)
+	if m.topic != nil {
+		fields = append(fields, theoryquestion.FieldTopic)
+	}
+	if m.prompt != nil {
+		fields = append(fields, theoryquestion.FieldPrompt)
+	}
+	if m.options != nil {
+		fields = append(fields, theoryquestion.FieldOptions)
+	}
+	if m.explain != nil {
+		fields = append(fields, theoryquestion.FieldExplain)
+	}
+	if m.source != nil {
+		fields = append(fields, theoryquestion.FieldSource)
+	}
+	if m.sign != nil {
+		fields = append(fields, theoryquestion.FieldSign)
+	}
+	if m.alt != nil {
+		fields = append(fields, theoryquestion.FieldAlt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, theoryquestion.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *TheoryQuestionMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case theoryquestion.FieldTopic:
+		return m.Topic()
+	case theoryquestion.FieldPrompt:
+		return m.Prompt()
+	case theoryquestion.FieldOptions:
+		return m.Options()
+	case theoryquestion.FieldExplain:
+		return m.Explain()
+	case theoryquestion.FieldSource:
+		return m.Source()
+	case theoryquestion.FieldSign:
+		return m.Sign()
+	case theoryquestion.FieldAlt:
+		return m.Alt()
+	case theoryquestion.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *TheoryQuestionMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case theoryquestion.FieldTopic:
+		return m.OldTopic(ctx)
+	case theoryquestion.FieldPrompt:
+		return m.OldPrompt(ctx)
+	case theoryquestion.FieldOptions:
+		return m.OldOptions(ctx)
+	case theoryquestion.FieldExplain:
+		return m.OldExplain(ctx)
+	case theoryquestion.FieldSource:
+		return m.OldSource(ctx)
+	case theoryquestion.FieldSign:
+		return m.OldSign(ctx)
+	case theoryquestion.FieldAlt:
+		return m.OldAlt(ctx)
+	case theoryquestion.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown TheoryQuestion field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *TheoryQuestionMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case theoryquestion.FieldTopic:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTopic(v)
+		return nil
+	case theoryquestion.FieldPrompt:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPrompt(v)
+		return nil
+	case theoryquestion.FieldOptions:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOptions(v)
+		return nil
+	case theoryquestion.FieldExplain:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExplain(v)
+		return nil
+	case theoryquestion.FieldSource:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSource(v)
+		return nil
+	case theoryquestion.FieldSign:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSign(v)
+		return nil
+	case theoryquestion.FieldAlt:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAlt(v)
+		return nil
+	case theoryquestion.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown TheoryQuestion field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *TheoryQuestionMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *TheoryQuestionMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *TheoryQuestionMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown TheoryQuestion numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *TheoryQuestionMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *TheoryQuestionMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *TheoryQuestionMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown TheoryQuestion nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *TheoryQuestionMutation) ResetField(name string) error {
+	switch name {
+	case theoryquestion.FieldTopic:
+		m.ResetTopic()
+		return nil
+	case theoryquestion.FieldPrompt:
+		m.ResetPrompt()
+		return nil
+	case theoryquestion.FieldOptions:
+		m.ResetOptions()
+		return nil
+	case theoryquestion.FieldExplain:
+		m.ResetExplain()
+		return nil
+	case theoryquestion.FieldSource:
+		m.ResetSource()
+		return nil
+	case theoryquestion.FieldSign:
+		m.ResetSign()
+		return nil
+	case theoryquestion.FieldAlt:
+		m.ResetAlt()
+		return nil
+	case theoryquestion.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown TheoryQuestion field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *TheoryQuestionMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *TheoryQuestionMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *TheoryQuestionMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *TheoryQuestionMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *TheoryQuestionMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *TheoryQuestionMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *TheoryQuestionMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown TheoryQuestion unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *TheoryQuestionMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown TheoryQuestion edge %s", name)
 }
 
 // WebhookEventMutation represents an operation that mutates the WebhookEvent nodes in the graph.

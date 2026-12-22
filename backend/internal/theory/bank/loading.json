@@ -1,0 +1,288 @@
+[
+  {
+    "id": "lod-001",
+    "topic": "loading",
+    "q": "What must a pillion passenger do?",
+    "a": [
+      "Sit astride the machine on a proper seat with their feet on footrests",
+      "Sit side-saddle",
+      "Hold on to the rider's shoulders",
+      "Lean the opposite way to the rider in bends"
+    ],
+    "why": "Passengers must sit astride on a proper seat facing forward, with both feet on footrests, and wear a helmet.",
+    "src": "The Highway Code, rule 85"
+  },
+  {
+    "id": "lod-002",
+    "topic": "loading",
+    "q": "You're carrying a pillion passenger. What should you adjust?",
+    "a": [
+      "Tyre pressures, suspension and headlight aim, following the manufacturer's advice",
+      "The chain only",
+      "The gearbox oil",
+      "Nothing"
+    ],
+    "why": "The extra weight changes handling and aim. Check the handbook.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "lod-003",
+    "topic": "loading",
+    "q": "Carrying a passenger will usually make your motorcycle do what?",
+    "a": [
+      "Take longer to stop",
+      "Stop faster",
+      "Use less fuel",
+      "Lean more easily"
+    ],
+    "why": "The extra weight means longer stopping distances and slower acceleration.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "lod-004",
+    "topic": "loading",
+    "q": "What should you tell a passenger who has never ridden pillion before?",
+    "a": [
+      "To lean with you in bends and keep still",
+      "To lean the opposite way in bends",
+      "To put their feet down when you stop",
+      "To get off whenever you stop"
+    ],
+    "why": "Brief your passenger: hold on, sit still, lean with the bike and keep their feet on the footrests.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "lod-005",
+    "topic": "loading",
+    "q": "What's the maximum width of a trailer a motorcycle may tow?",
+    "a": [
+      "1 metre",
+      "1.5 metres",
+      "2 metres",
+      "50 centimetres"
+    ],
+    "why": "A motorcycle trailer must be no more than 1 metre wide.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "lod-006",
+    "topic": "loading",
+    "q": "Who may tow a trailer with a motorcycle?",
+    "a": [
+      "A rider with a full licence and a motorcycle over 125 cc",
+      "Any rider with CBT",
+      "Any rider on a moped",
+      "A learner with a passenger"
+    ],
+    "why": "You need a full motorcycle licence (learners must not tow) and an engine over 125 cc.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "lod-007",
+    "topic": "loading",
+    "q": "What's the maximum laden weight of a motorcycle trailer?",
+    "a": [
+      "150 kg, or two-thirds of the motorcycle's kerbside weight, whichever is less",
+      "250 kg",
+      "500 kg",
+      "Twice the motorcycle's weight"
+    ],
+    "why": "The laden weight mustn't exceed 150 kg or two-thirds of the kerbside weight, whichever is less.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "lod-008",
+    "topic": "loading",
+    "q": "How should a load be carried on a motorcycle?",
+    "a": [
+      "Low down and evenly balanced",
+      "High up for stability",
+      "Mostly on one side",
+      "On the handlebars"
+    ],
+    "why": "Keep loads low, central and balanced, and secure them so they can't move or fall off.",
+    "src": "The Highway Code, Annex 6"
+  },
+  {
+    "id": "lod-009",
+    "topic": "loading",
+    "q": "You're using panniers. What should you check?",
+    "a": [
+      "That they're loaded evenly and securely fastened",
+      "That they're full to the top",
+      "That only one is used",
+      "That they're as wide as possible"
+    ],
+    "why": "Uneven or loose panniers can make the bike unstable.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "lod-010",
+    "topic": "loading",
+    "q": "Why should a heavy load be kept forward of the rear axle?",
+    "a": [
+      "Weight behind the axle can make the front wheel light and the steering unstable",
+      "It's easier to reach",
+      "It looks better",
+      "It keeps the load cooler"
+    ],
+    "why": "Weight far back lifts the front, reducing steering control.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "lod-011",
+    "topic": "loading",
+    "q": "A heavy top box is fitted. What could it affect?",
+    "a": [
+      "The motorcycle's handling and stability",
+      "Only fuel use",
+      "Only the paintwork",
+      "Nothing"
+    ],
+    "why": "Weight high up and at the back can cause weaving at speed.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "lod-012",
+    "topic": "loading",
+    "q": "Who's responsible for making sure a load is secure?",
+    "a": [
+      "The rider",
+      "The person who packed it",
+      "The passenger",
+      "The shop that sold it"
+    ],
+    "why": "Whoever rides is responsible for the load being safe.",
+    "src": "The Highway Code, Annex 6"
+  },
+  {
+    "id": "lod-013",
+    "topic": "loading",
+    "q": "When towing a trailer, how should you change your riding?",
+    "a": [
+      "Allow more time and room to stop and corner",
+      "Ride faster to keep the trailer stable",
+      "Brake harder",
+      "Use only the rear brake"
+    ],
+    "why": "A trailer adds weight and length. Take bends wider and slower, and leave more room.",
+    "src": "The Highway Code, rule 98"
+  },
+  {
+    "id": "lod-014",
+    "topic": "loading",
+    "q": "What should you do if a trailer starts to snake?",
+    "a": [
+      "Ease off the throttle gently until it's stable",
+      "Brake hard",
+      "Accelerate",
+      "Steer sharply against it"
+    ],
+    "why": "Gentle deceleration usually brings a snaking trailer back under control.",
+    "src": "The Highway Code, rule 98"
+  },
+  {
+    "id": "lod-015",
+    "topic": "loading",
+    "q": "A passenger must wear what?",
+    "a": [
+      "A safety helmet that meets the legal standard",
+      "Bright clothing",
+      "Gloves",
+      "Boots"
+    ],
+    "why": "Passengers must wear a helmet just like the rider. Protective clothing is strongly advised too.",
+    "src": "The Highway Code, rule 85"
+  },
+  {
+    "id": "lod-016",
+    "topic": "loading",
+    "q": "What's the safest way to carry a child as a pillion passenger?",
+    "a": [
+      "Only if they can reach the footrests and wear a properly fitting helmet",
+      "In front of the rider",
+      "On the fuel tank",
+      "In a backpack"
+    ],
+    "why": "Passengers must be able to reach the footrests and sit astride properly.",
+    "src": "The Highway Code, rule 85"
+  },
+  {
+    "id": "lod-017",
+    "topic": "loading",
+    "q": "How can an overloaded motorcycle affect you?",
+    "a": [
+      "It can make steering, braking and handling worse",
+      "It'll make the bike quicker",
+      "It'll improve grip",
+      "It won't affect anything"
+    ],
+    "why": "Never exceed the bike's maximum load. Check the handbook.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "lod-018",
+    "topic": "loading",
+    "q": "What's the distance limit between a motorcycle's rear axle and the rear of a trailer it tows?",
+    "a": [
+      "2.5 metres",
+      "1.5 metres",
+      "3.5 metres",
+      "5 metres"
+    ],
+    "why": "The distance from the motorcycle's rear axle to the rear of the trailer must not exceed 2.5 metres.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "lod-019",
+    "topic": "loading",
+    "q": "Where's the best place to find the correct tyre pressures for carrying a passenger?",
+    "a": [
+      "In the motorcycle's handbook",
+      "On the tyre sidewall",
+      "From the petrol station",
+      "From the passenger"
+    ],
+    "why": "Manufacturers give pressures for solo riding and for carrying a passenger.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "lod-020",
+    "topic": "loading",
+    "q": "Why must a trailer be marked clearly at night?",
+    "a": [
+      "So other road users can see its full size",
+      "It's only for decoration",
+      "To light the road",
+      "To show it's empty"
+    ],
+    "why": "Trailers need proper lights and reflectors so others can see them.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "lod-021",
+    "topic": "loading",
+    "q": "A passenger keeps shifting about on the seat. What will this do?",
+    "a": [
+      "Upset the bike's balance and steering",
+      "Help you lean",
+      "Improve grip",
+      "Make the bike quicker"
+    ],
+    "why": "A still passenger is a safe passenger. Ask them to sit still and lean with you.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "lod-022",
+    "topic": "loading",
+    "q": "What should you check before riding with a sidecar?",
+    "a": [
+      "That you understand how it changes steering and braking",
+      "That the sidecar has no lights",
+      "That the passenger sits on the rear seat",
+      "That you can lean the bike as normal"
+    ],
+    "why": "Sidecars steer differently: the bike won't lean, and braking can pull the outfit to one side.",
+    "src": "Riding: the essential skills"
+  }
+]

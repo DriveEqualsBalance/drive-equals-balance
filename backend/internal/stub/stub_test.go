@@ -9,6 +9,7 @@ import (
 
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/api"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/quiz"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/theory"
 )
 
 func call(h http.Handler, method, target string, signedIn bool, hdr map[string]string, body string) *httptest.ResponseRecorder {
@@ -32,9 +33,10 @@ func TestStubServesTheWholeContract(t *testing.T) {
 	s := New()
 	h := s.Handler("http://localhost:3000")
 	bodies := map[string]string{
-		"PUT /api/progress/{slug}": `{"completed":true}`,
-		"PUT /api/pass-plan":       `{"state":{"path":"first"}}`,
-		"POST /api/quiz/attempts":  `{"scope":"m1-u-turn"}`,
+		"PUT /api/progress/{slug}":  `{"completed":true}`,
+		"PUT /api/pass-plan":        `{"state":{"path":"first"}}`,
+		"POST /api/quiz/attempts":   `{"scope":"m1-u-turn"}`,
+		"POST /api/theory/attempts": `{}`,
 	}
 	for _, rt := range api.Routes(s) {
 		target := rt.Path
@@ -49,6 +51,27 @@ func TestStubServesTheWholeContract(t *testing.T) {
 			}
 			target = "/api/quiz/attempts/" + started.ID + "/answers"
 			bodies[rt.Key()] = `{"question":"` + started.Questions[0].ID + `","choice":0}`
+		}
+		if strings.HasPrefix(rt.Key(), "PUT /api/theory/attempts/") || strings.HasPrefix(rt.Key(), "POST /api/theory/attempts/{id}") || rt.Key() == "GET /api/theory/attempts/latest" {
+			// Saving, finishing and the latest result need a real test: start one and answer it all
+			// (and finish it, for latest).
+			var started api.TheoryAttempt
+			if err := json.Unmarshal(call(h, "POST", "/api/theory/attempts", true, nil, `{}`).Body.Bytes(), &started); err != nil || len(started.Questions) == 0 {
+				t.Fatalf("start theory test: %v %+v", err, started)
+			}
+			for _, q := range started.Questions {
+				call(h, "PUT", "/api/theory/attempts/"+started.ID+"/answers/"+q.ID, true, nil, `{"choice":0,"flagged":false}`)
+			}
+			target = "/api/theory/attempts/" + started.ID + "/finish"
+			bodies[rt.Key()] = ""
+			if rt.Method == "PUT" {
+				target = "/api/theory/attempts/" + started.ID + "/answers/" + started.Questions[0].ID
+				bodies[rt.Key()] = `{"choice":0,"flagged":false}`
+			}
+			if rt.Method == "GET" {
+				call(h, "POST", target, true, nil, "")
+				target = rt.Path
+			}
 		}
 		rec := call(h, rt.Method, target, true, nil, bodies[rt.Key()])
 		if rt.Access == api.Cron {
@@ -168,5 +191,71 @@ func TestStubDeleteAccountDataScenarios(t *testing.T) {
 	}
 	if rec := call(h, "GET", "/api/content", true, nil, ""); !strings.Contains(rec.Body.String(), `"completed":true`) {
 		t.Errorf("a scenario reset the demo state: %s", rec.Body)
+	}
+}
+
+// The stub's theory test round-trips like the real server: start, save, resume, finish, latest.
+func TestStubTheory(t *testing.T) {
+	h := New().Handler("http://localhost:3000")
+	if rec := call(h, "GET", "/api/theory/topics/loading", true, nil, ""); rec.Code != 200 {
+		t.Fatalf("study = %d", rec.Code)
+	} else {
+		var st api.TheoryStudy
+		if err := json.Unmarshal(rec.Body.Bytes(), &st); err != nil || st.Topic != "loading" || len(st.Questions) < theory.MinPerTopic || st.Questions[0].Explain == "" {
+			t.Fatalf("study: %v %+v", err, st)
+		}
+	}
+	if rec := call(h, "GET", "/api/theory/topics/nope", true, nil, ""); rec.Code != 404 {
+		t.Fatalf("study an unknown topic = %d", rec.Code)
+	}
+	if rec := call(h, "GET", "/api/theory/attempts/current", true, nil, ""); rec.Code != 404 {
+		t.Fatalf("current before start = %d", rec.Code)
+	}
+	rec := call(h, "POST", "/api/theory/attempts", true, nil, `{}`)
+	var a api.TheoryAttempt
+	if err := json.Unmarshal(rec.Body.Bytes(), &a); err != nil || rec.Code != 201 || len(a.Questions) != 50 || a.PassMark != 43 {
+		t.Fatalf("start: %d %v %+v", rec.Code, err, a)
+	}
+	if strings.Contains(rec.Body.String(), `"answer"`) {
+		t.Fatal("start leaks answers")
+	}
+	put := func(q, body string) int {
+		return call(h, "PUT", "/api/theory/attempts/"+a.ID+"/answers/"+q, true, nil, body).Code
+	}
+	if c := put(a.Questions[0].ID, `{"choice":4,"flagged":false}`); c != 400 {
+		t.Fatalf("bad choice = %d", c)
+	}
+	if c := put("nope", `{"choice":0,"flagged":false}`); c != 400 {
+		t.Fatalf("bad question = %d", c)
+	}
+	if c := put(a.Questions[0].ID, `{"choice":1,"flagged":true}`); c != 204 {
+		t.Fatalf("save = %d", c)
+	}
+	if rec := call(h, "POST", "/api/theory/attempts/"+a.ID+"/finish", true, nil, ""); rec.Code != 409 || !strings.Contains(rec.Body.String(), "unanswered") {
+		t.Fatalf("early finish = %d %s", rec.Code, rec.Body)
+	}
+	var cur api.TheoryAttempt
+	_ = json.Unmarshal(call(h, "GET", "/api/theory/attempts/current", true, nil, "").Body.Bytes(), &cur)
+	if cur.ID != a.ID || cur.Answers[a.Questions[0].ID] != 1 || len(cur.Flags) != 1 {
+		t.Fatalf("current: %+v", cur)
+	}
+	for _, q := range a.Questions {
+		if c := put(q.ID, `{"choice":0,"flagged":false}`); c != 204 {
+			t.Fatalf("save %s = %d", q.ID, c)
+		}
+	}
+	rec = call(h, "POST", "/api/theory/attempts/"+a.ID+"/finish", true, nil, "")
+	var res api.TheoryResult
+	if err := json.Unmarshal(rec.Body.Bytes(), &res); err != nil || rec.Code != 200 || res.Total != 50 || len(res.Questions) != 50 {
+		t.Fatalf("finish: %d %v %+v", rec.Code, err, res)
+	}
+	if c := put(a.Questions[0].ID, `{"choice":0,"flagged":false}`); c != 409 {
+		t.Fatalf("save after finish = %d", c)
+	}
+	if rec := call(h, "GET", "/api/theory/attempts/latest", true, nil, ""); rec.Code != 200 || !strings.Contains(rec.Body.String(), a.ID) {
+		t.Fatalf("latest = %d", rec.Code)
+	}
+	if rec := call(h, "GET", "/api/theory/attempts/current", true, nil, ""); rec.Code != 404 {
+		t.Fatalf("current after finish = %d", rec.Code)
 	}
 }

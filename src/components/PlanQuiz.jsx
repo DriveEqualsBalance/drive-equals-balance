@@ -14,8 +14,12 @@ const ERRORS = {
 const errorText = (error) =>
   ERRORS[error instanceof ApiError ? error.code : ''] || 'Something went wrong. Please try again.'
 
-/** One question: four options as radios, then whether the answer was right, the right answer and why. */
-function Question({ question, index, count, result, pending, onAnswer, onNext, finishing }) {
+/**
+ * One question: four options as radios, then whether the answer was right, the right answer and why.
+ * Also the theory test's topic study (src/components/theory/TheoryStudy.jsx), which passes a sign
+ * image as `figure` and its own label for the last button as `finishLabel`.
+ */
+export function QuizQuestion({ question, index, count, result, pending, onAnswer, onNext, finishing, figure = null, finishLabel = 'See your result' }) {
   const [choice, setChoice] = useState(null)
   const headingRef = useRef(null)
   const feedbackRef = useRef(null)
@@ -30,6 +34,7 @@ function Question({ question, index, count, result, pending, onAnswer, onNext, f
   return (
     <form
       className="quiz__question"
+      data-question={question.id}
       onSubmit={(event) => {
         event.preventDefault()
         if (result) onNext()
@@ -41,6 +46,7 @@ function Question({ question, index, count, result, pending, onAnswer, onNext, f
       </h2>
       <fieldset className="quiz__fieldset" disabled={Boolean(result)}>
         <legend className="quiz__prompt">{question.prompt}</legend>
+        {figure}
         <div className="quiz__options">
           {question.options.map((option, i) => {
             const right = result && i === result.answer
@@ -78,7 +84,7 @@ function Question({ question, index, count, result, pending, onAnswer, onNext, f
       <div className="quiz__actions">
         {result ? (
           <button type="submit" className="button button--primary">
-            {finishing ? 'See your result' : 'Next question'}
+            {finishing ? finishLabel : 'Next question'}
           </button>
         ) : (
           <button type="submit" className="button button--primary" disabled={choice === null || pending} aria-disabled={choice === null}>
@@ -182,7 +188,7 @@ export default function PlanQuiz({ scope, areas, size, intro, locked, best, pass
       ) : null}
 
       {phase === 'question' && question ? (
-        <Question
+        <QuizQuestion
           key={question.id}
           question={question}
           index={index}

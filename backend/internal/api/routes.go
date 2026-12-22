@@ -58,6 +58,12 @@ type Endpoints interface {
 	PutPassPlan(http.ResponseWriter, *http.Request)
 	StartQuiz(http.ResponseWriter, *http.Request)
 	AnswerQuiz(http.ResponseWriter, *http.Request)
+	StartTheory(http.ResponseWriter, *http.Request)
+	CurrentTheory(http.ResponseWriter, *http.Request)
+	LatestTheory(http.ResponseWriter, *http.Request)
+	SaveTheoryAnswer(http.ResponseWriter, *http.Request)
+	FinishTheory(http.ResponseWriter, *http.Request)
+	StudyTheory(http.ResponseWriter, *http.Request)
 	ScheduledCleanup(http.ResponseWriter, *http.Request)
 }
 
@@ -83,6 +89,16 @@ func Routes(e Endpoints) []Route {
 		// Pass Plan quizzes: start one (questions without answers), then answer one question at a time.
 		{Method: "POST", Path: "/api/quiz/attempts", Access: Session, Handler: e.StartQuiz},
 		{Method: "POST", Path: "/api/quiz/attempts/{id}/answers", Access: Session, Example: "/api/quiz/attempts/qa_example/answers", Handler: e.AnswerQuiz},
+
+		// Practice theory test: start one (questions without answers), save answers and flags as the
+		// member goes, resume after a reload, finish (marks it), and fetch the latest result.
+		{Method: "POST", Path: "/api/theory/attempts", Access: Session, Handler: e.StartTheory},
+		{Method: "GET", Path: "/api/theory/attempts/current", Access: Session, Handler: e.CurrentTheory},
+		{Method: "GET", Path: "/api/theory/attempts/latest", Access: Session, Handler: e.LatestTheory},
+		{Method: "PUT", Path: "/api/theory/attempts/{id}/answers/{question}", Access: Session, Example: "/api/theory/attempts/ta_example/answers/alt-001", Handler: e.SaveTheoryAnswer},
+		{Method: "POST", Path: "/api/theory/attempts/{id}/finish", Access: Session, Example: "/api/theory/attempts/ta_example/finish", Handler: e.FinishTheory},
+		// Study one topic: all its questions with answers, for practice with instant feedback.
+		{Method: "GET", Path: "/api/theory/topics/{topic}", Access: Session, Example: "/api/theory/topics/signs", Handler: e.StudyTheory},
 
 		// GET because that's what the scheduler sends without an Origin header; the bearer token,
 		// not the method, is what protects it.

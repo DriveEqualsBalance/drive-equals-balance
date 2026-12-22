@@ -24,12 +24,13 @@ go run .                  # real server on :8080 (refuses to start while a migra
 go run . -stub            # fixtures only, no database, on :8090: for frontend work
 go run . seed             # re-seed the content catalogue (upsert by slug)
 go run . seed-quiz        # upsert the Pass Plan quiz bank (internal/quiz/bank) and drop removed questions
+go run . seed-theory      # upsert the theory test bank (internal/theory/bank) and drop removed questions
 go run . invite a@b.com   # add an address to the invite list (SIGNUP_MODE=invite)
 go run . preview-mail     # render every email to HTML + text files and print the folder (no database, nothing sent)
 go test -race ./...       # all tests, against local Postgres (TEST_DATABASE_URL)
 ```
 
-`npm run dev` at the repo root starts Next and the API together (`dev:api` runs `go run . migrate && go run .`). `npm run test:api` runs `go vet` and `go test -race ./...`.
+`npm run dev` at the repo root starts Next and the API together (`dev:api` runs `go run . migrate && go run . seed-quiz && go run . seed-theory && go run .`, as a deploy does, so a fresh database has its quiz and theory questions). `npm run test:api` runs `go vet` and `go test -race ./...`.
 
 The server never changes the schema itself: only `go run . migrate` does. Each migration runs in its own transaction, is recorded in `schema_migrations`, and runs under a Postgres advisory lock, so two `migrate` runs at once can't both apply it.
 

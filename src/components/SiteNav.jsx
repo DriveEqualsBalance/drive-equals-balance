@@ -3,11 +3,12 @@
 import { useEffect, useRef } from 'react'
 import Image from 'next/image'
 import logo from '@/assets/logo.png'
+import { ALPHA_KEY } from '@/hooks/useAlpha'
 import { HINT_RE, useSignedInHint } from '@/hooks/useSignedInHint'
 import { useSiteNav } from '@/hooks/useSiteNav'
 import { loginUrl, membersUrl, r1SeriesPageUrl, passPlanUrl } from '@/lib/site-urls'
 import { BOOK_LESSON_URL } from '@/lib/site-links'
-import MemberNav from './MemberNav'
+import MemberNav, { TOPICS_KEY } from './MemberNav'
 import NavGroup from './NavGroup'
 import PublicHomeLink from './PublicHomeLink'
 
@@ -19,15 +20,19 @@ import PublicHomeLink from './PublicHomeLink'
  * `<header data-auth>`. After hydration React reads the same cookie, so the two agree.
  * The script and an effect also copy the state to `<html data-auth>`, so page content can switch
  * too: `data-show-when="in"` / `"out"` (src/styles/utilities/auth.css).
+ * Signed in, it also applies before first paint what this tab already knows, so the member nav
+ * doesn't jump when React loads: `<html data-alpha="1">` if the tab has learned the member is in
+ * the alpha group (useAlpha), and `<html data-nav-topics>` for the theory topics the member opened
+ * or closed (MemberNav). CSS reads both (member-nav.css).
  */
-const HINT_SCRIPT = `(function(){var s=document.currentScript;try{if(${HINT_RE}.test(document.cookie)){s.parentNode.setAttribute('data-auth','in');document.documentElement.setAttribute('data-auth','in')}}catch(e){}})()`
+const HINT_SCRIPT = `(function(){var s=document.currentScript,h=document.documentElement;try{if(${HINT_RE}.test(document.cookie)){s.parentNode.setAttribute('data-auth','in');h.setAttribute('data-auth','in');if(sessionStorage.getItem('${ALPHA_KEY}')==='1')h.setAttribute('data-alpha','1');var t=localStorage.getItem('${TOPICS_KEY}');if(t==='open'||t==='closed')h.setAttribute('data-nav-topics',t)}}catch(e){}})()`
 
 /**
  * Shared fixed site navigation (same links on every page). Project R1 sits under a "Projects"
  * group (NavGroup.jsx). Signed out, the last link is "Sign in";
  * signed in, the member nav replaces the whole bar.
  * @param {object} props
- * @param {'home' | 'project-r1' | 'pass-plan' | 'courses' | 'members' | 'account' | 'login' | 'privacy' | 'terms'} props.currentPage sets aria-current on the matching link
+ * @param {'home' | 'project-r1' | 'pass-plan' | 'theory-test' | 'courses' | 'members' | 'account' | 'login' | 'privacy' | 'terms'} props.currentPage sets aria-current on the matching link
  * @param {'dark'} [props.theme] solid dark bar for pages without a hero; pair it with `<body data-nav-theme="dark">`
  * @param {boolean | null} [props.signedIn] set by member pages, which know the session on the server.
  *   Leave it out on static pages: the nav then reads the `deb_signed_in` hint cookie, with an inline
@@ -35,11 +40,12 @@ const HINT_SCRIPT = `(function(){var s=document.currentScript;try{if(${HINT_RE}.
  *   script), for client-rendered pages under the nonce CSP such as (members)/error.jsx.
  * @param {{ name?: string | null, email?: string } | null} [props.user] the signed-in member, shown in the member nav
  * @param {string} [props.currentCourse] on a course page, its key (for the member sidebar's Courses section)
+ * @param {string} [props.currentTopic] on a theory test topic page, its id (for the member sidebar)
  *
  * Signed in, members get MemberNav (a sidebar on wide screens) in place of this bar. Pages that know
  * the session render only that; static pages render both and CSS shows one, from the sign-in hint.
  */
-export default function SiteNav({ currentPage, theme, signedIn, user, currentCourse }) {
+export default function SiteNav({ currentPage, theme, signedIn, user, currentCourse, currentTopic }) {
   const navRef = useRef(null)
   const solidDark = theme === 'dark'
   const { menuOpen, onLight, toggleMenu, closeMenu } = useSiteNav(navRef, solidDark)
@@ -72,7 +78,7 @@ export default function SiteNav({ currentPage, theme, signedIn, user, currentCou
         <a className="skip-link" href="#main">
           Skip to content
         </a>
-        <MemberNav currentPage={currentPage} currentCourse={currentCourse} user={user} on />
+        <MemberNav currentPage={currentPage} currentCourse={currentCourse} currentTopic={currentTopic} user={user} on />
       </>
     )
   }
@@ -149,7 +155,7 @@ export default function SiteNav({ currentPage, theme, signedIn, user, currentCou
         />
       )}
     </header>
-    {knowsSession ? null : <MemberNav currentPage={currentPage} currentCourse={currentCourse} />}
+    {knowsSession ? null : <MemberNav currentPage={currentPage} currentCourse={currentCourse} currentTopic={currentTopic} />}
     </>
   )
 }

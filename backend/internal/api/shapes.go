@@ -3,6 +3,8 @@ package api
 import (
 	"encoding/json"
 	"time"
+
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/theory"
 )
 
 // JSON shapes from members-api.md §2.
@@ -98,4 +100,57 @@ type QuizResult struct {
 	Total    int    `json:"total"`
 	Finished bool   `json:"finished"`
 	Passed   bool   `json:"passed"`
+}
+
+// TheoryQuestion is a theory test question as shown during a test: no answer key.
+type TheoryQuestion struct {
+	ID      string   `json:"id"`
+	Topic   string   `json:"topic"`
+	Prompt  string   `json:"prompt"`
+	Options []string `json:"options"`
+	Sign    string   `json:"sign,omitempty"`
+	Alt     string   `json:"alt,omitempty"`
+}
+
+// TheoryStudy is one topic to study (GET /api/theory/topics/{topic}): every question in it, in a
+// random order with its options shuffled, each with its answer, why and source, so the page can
+// say straight away whether a choice was right. Nothing is saved.
+type TheoryStudy struct {
+	Topic     string         `json:"topic"`
+	Title     string         `json:"title"`
+	Questions []theory.Shown `json:"questions"`
+}
+
+// TheoryAttempt is a theory test in progress (POST /api/theory/attempts, GET .../current). Now is
+// the server's clock, so the browser can show the time left whatever its own clock says.
+type TheoryAttempt struct {
+	ID        string           `json:"id"`
+	StartedAt time.Time        `json:"startedAt"`
+	Deadline  time.Time        `json:"deadline"`
+	Now       time.Time        `json:"now"`
+	PassMark  int              `json:"passMark"`
+	Questions []TheoryQuestion `json:"questions"`
+	Answers   map[string]int   `json:"answers"`
+	Flags     []string         `json:"flags"`
+}
+
+// TheoryReview is one question of a finished test: as shown, with the answer, why and what the
+// member chose (null if unanswered).
+type TheoryReview struct {
+	theory.Shown
+	Choice *int `json:"choice"`
+}
+
+// TheoryResult is a finished theory test (POST .../finish, GET .../latest). TimedOut: finished at
+// or after the deadline.
+type TheoryResult struct {
+	ID         string              `json:"id"`
+	Score      int                 `json:"score"`
+	Total      int                 `json:"total"`
+	PassMark   int                 `json:"passMark"`
+	Passed     bool                `json:"passed"`
+	TimedOut   bool                `json:"timedOut"`
+	FinishedAt time.Time           `json:"finishedAt"`
+	Topics     []theory.TopicScore `json:"topics"`
+	Questions  []TheoryReview      `json:"questions"`
 }

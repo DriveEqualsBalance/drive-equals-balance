@@ -76,7 +76,7 @@ func TestMigrateAppliesOnceAndReportsPending(t *testing.T) {
 		t.Fatal(err)
 	}
 	var tables string
-	const want = "audit_log content email_sends entitlements invites member pass_plans progress quiz_attempts quiz_questions webhook_event"
+	const want = "audit_log content email_sends entitlements invites member pass_plans progress quiz_attempts quiz_questions theory_attempts theory_questions webhook_event"
 	if err := conn.QueryRow(`SELECT string_agg(table_name, ' ' ORDER BY table_name) FROM information_schema.tables
 		WHERE table_schema = 'public' AND table_name <> 'schema_migrations'`).Scan(&tables); err != nil || tables != want {
 		t.Fatalf("tables %q, %v; want %q", tables, err, want)

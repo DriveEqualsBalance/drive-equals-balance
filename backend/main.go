@@ -5,6 +5,7 @@
 //	go run . migrate         apply pending Postgres migrations (migrations/) to DATABASE_URL
 //	go run . seed            upsert the content catalogue
 //	go run . seed-quiz       upsert the Pass Plan quiz bank
+//	go run . seed-theory     upsert the theory test bank
 //	go run . invite <email>  add an address to the invite list (SIGNUP_MODE=invite)
 //	go run . preview-mail [dir]  render every email to HTML and text files (no database, no sending)
 //

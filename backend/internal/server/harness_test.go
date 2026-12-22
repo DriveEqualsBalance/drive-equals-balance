@@ -107,6 +107,9 @@ func newHarness(t *testing.T, mutate ...func(*config.Config)) *harness {
 	if _, err := s.SeedQuiz(context.Background()); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := s.SeedTheory(context.Background()); err != nil {
+		t.Fatal(err)
+	}
 	return &harness{t: t, s: s, h: s.Handler(), ent: client, pool: conn, mail: mem, clock: clk, iss: iss, neon: neon, ip: "192.0.2.10"}
 }
 

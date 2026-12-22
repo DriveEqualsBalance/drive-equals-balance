@@ -1,0 +1,288 @@
+[
+  {
+    "id": "ovh-001",
+    "topic": "other-vehicles",
+    "q": "You're following a large goods vehicle. How can you tell if the driver can see you?",
+    "a": [
+      "You can see the driver's face in their mirrors",
+      "The vehicle's hazard lights are on",
+      "The driver flashes the headlights",
+      "You're in the centre of the lane"
+    ],
+    "why": "If you can't see their mirrors, the driver can't see you.",
+    "src": "The Highway Code, rule 222"
+  },
+  {
+    "id": "ovh-002",
+    "topic": "other-vehicles",
+    "q": "Why should you take extra care when overtaking a long vehicle?",
+    "a": [
+      "It takes longer to pass, so you need a longer clear stretch of road",
+      "Long vehicles always speed up when overtaken",
+      "They're not allowed to be overtaken",
+      "They're usually turning right"
+    ],
+    "why": "A long vehicle needs a lot of road to pass. Make sure you can see well ahead and can get back in safely.",
+    "src": "The Highway Code, rule 164"
+  },
+  {
+    "id": "ovh-003",
+    "topic": "other-vehicles",
+    "q": "What should you do when a high-sided vehicle passes you on a windy day?",
+    "a": [
+      "Expect to be buffeted and keep a firm hold",
+      "Ride closer to it to shelter",
+      "Brake hard as it passes",
+      "Accelerate to keep up with it"
+    ],
+    "why": "Large vehicles disturb the air and can shield you from wind, then suddenly expose you to it.",
+    "src": "The Highway Code, rule 232"
+  },
+  {
+    "id": "ovh-004",
+    "topic": "other-vehicles",
+    "q": "A bus ahead is stopped at a bus stop and signals right. What should you do?",
+    "a": [
+      "Give way if you can do so safely",
+      "Overtake quickly before it pulls out",
+      "Sound your horn",
+      "Flash your headlight to stop it"
+    ],
+    "why": "Let buses pull out from stops when it's safe to.",
+    "src": "The Highway Code, rule 223"
+  },
+  {
+    "id": "ovh-005",
+    "topic": "other-vehicles",
+    "q": "Why should you keep well back from a lorry at a roundabout?",
+    "a": [
+      "It may need to use more than one lane to get round",
+      "It may stop suddenly",
+      "Its driver can't use indicators",
+      "It must give way to you"
+    ],
+    "why": "Long vehicles may take an unusual course and swing across lanes. Give them room.",
+    "src": "The Highway Code, rule 187"
+  },
+  {
+    "id": "ovh-006",
+    "topic": "other-vehicles",
+    "q": "What should you look for when following a tram?",
+    "a": [
+      "That it may stop at places other than the road edge, and its rails",
+      "That it may reverse",
+      "That it can't brake",
+      "That it will pull into a lay-by"
+    ],
+    "why": "Trams can't steer to avoid you, and the rails are slippery, especially when wet. Cross them at a right angle.",
+    "src": "The Highway Code, rule 223"
+  },
+  {
+    "id": "ovh-007",
+    "topic": "other-vehicles",
+    "q": "How should you cross tram rails?",
+    "a": [
+      "At a right angle, or as close to it as you can",
+      "At a shallow angle",
+      "Along the line of the rails",
+      "While braking"
+    ],
+    "why": "Crossing at a shallow angle can trap or slide the front wheel.",
+    "src": "The Highway Code, rule 306"
+  },
+  {
+    "id": "ovh-008",
+    "topic": "other-vehicles",
+    "q": "You're behind a vehicle that's flashing amber lights on its roof. What is it?",
+    "a": [
+      "A slow-moving vehicle",
+      "A police vehicle",
+      "A fire engine",
+      "A doctor on call"
+    ],
+    "why": "Flashing amber beacons warn of slow vehicles, such as road maintenance or gritters.",
+    "src": "The Highway Code, rule 225"
+  },
+  {
+    "id": "ovh-009",
+    "topic": "other-vehicles",
+    "q": "A vehicle with a green flashing light is behind you. What is it likely to be?",
+    "a": [
+      "A doctor attending an emergency",
+      "A police car",
+      "A gritter",
+      "A breakdown truck"
+    ],
+    "why": "Green flashing lights are used by doctors on emergency calls. Give way if you can do so safely.",
+    "src": "The Highway Code, rule 219"
+  },
+  {
+    "id": "ovh-010",
+    "topic": "other-vehicles",
+    "q": "Why should you be cautious when overtaking a gritter?",
+    "a": [
+      "Salt or grit may be thrown up from it",
+      "It'll move into the centre of the road",
+      "It may reverse",
+      "It's usually travelling fast"
+    ],
+    "why": "Gritters spread material that can hit you. Keep back, and only pass when it's safe.",
+    "src": "The Highway Code, rule 225"
+  },
+  {
+    "id": "ovh-011",
+    "topic": "other-vehicles",
+    "q": "A long vehicle is waiting to turn left from the right-hand lane. What should you do?",
+    "a": [
+      "Stay behind it and don't pass on the left",
+      "Overtake on the left",
+      "Sound your horn to hurry it",
+      "Ride alongside its cab"
+    ],
+    "why": "The vehicle may need the extra room to make the turn. Passing on the left puts you where it's about to go.",
+    "src": "The Highway Code, rule 221"
+  },
+  {
+    "id": "ovh-012",
+    "topic": "other-vehicles",
+    "q": "A car is towing a caravan in front of you. What should you expect?",
+    "a": [
+      "It may sway, especially in wind or when overtaken",
+      "It'll be travelling faster than other traffic",
+      "It can't stop as quickly as you",
+      "It'll always keep to the left lane"
+    ],
+    "why": "Caravans can snake or sway. Leave room, and take care when overtaking.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "ovh-013",
+    "topic": "other-vehicles",
+    "q": "You see an approaching vehicle with flashing blue lights. What should you do?",
+    "a": [
+      "Look for a safe place to let it pass",
+      "Stop immediately wherever you are",
+      "Speed up so you're not in its way",
+      "Ignore it if it's on the other side of the road"
+    ],
+    "why": "Don't panic. Consider where it's going, and help it get past without endangering anyone.",
+    "src": "The Highway Code, rule 219"
+  },
+  {
+    "id": "ovh-014",
+    "topic": "other-vehicles",
+    "q": "Large vehicles turning right may need to do what?",
+    "a": [
+      "Use the left lane or swing wide",
+      "Reverse into the road",
+      "Stop in the middle of the junction",
+      "Always use the right-hand lane"
+    ],
+    "why": "Long vehicles may take an unusual line to get round a corner.",
+    "src": "The Highway Code, rule 221"
+  },
+  {
+    "id": "ovh-015",
+    "topic": "other-vehicles",
+    "q": "Why are buses and lorries slow to accelerate?",
+    "a": [
+      "They're heavy and may be carrying a load",
+      "They have small engines",
+      "Their drivers are required to ride slowly",
+      "They're limited to 30 mph"
+    ],
+    "why": "Heavy vehicles take longer to speed up and stop.",
+    "src": "The Highway Code, rule 164"
+  },
+  {
+    "id": "ovh-016",
+    "topic": "other-vehicles",
+    "q": "You're riding behind a cyclist and a large vehicle on a narrow road. Who may need the most room?",
+    "a": [
+      "The cyclist, if the large vehicle's wind pushes them",
+      "The large vehicle",
+      "You",
+      "Neither, because they're on the left"
+    ],
+    "why": "Wind from large vehicles can push cyclists sideways. Give everyone plenty of room.",
+    "src": "The Highway Code, rule 211"
+  },
+  {
+    "id": "ovh-017",
+    "topic": "other-vehicles",
+    "q": "What should you do if a large vehicle is reversing out of a driveway?",
+    "a": [
+      "Wait and give the driver plenty of room",
+      "Ride past it quickly",
+      "Sound your horn and pass behind it",
+      "Overtake it on the pavement"
+    ],
+    "why": "The driver's view behind may be limited. Wait until it's finished.",
+    "src": "The Highway Code, rule 202"
+  },
+  {
+    "id": "ovh-018",
+    "topic": "other-vehicles",
+    "q": "Why must you be careful when overtaking a bus in a bus lane?",
+    "a": [
+      "People may step out from in front of it",
+      "Bus lanes are slippery",
+      "The bus will speed up",
+      "You're not allowed to overtake buses"
+    ],
+    "why": "Passengers may walk out from in front of a stopped bus.",
+    "src": "The Highway Code, rule 223"
+  },
+  {
+    "id": "ovh-019",
+    "topic": "other-vehicles",
+    "q": "What should you do when you see a vehicle with a 'long vehicle' sign at the rear?",
+    "a": [
+      "Allow extra room and expect it to need extra space at junctions",
+      "Overtake as soon as you can",
+      "Use your horn",
+      "Stay close to read the number plate"
+    ],
+    "why": "Long vehicles need more room to turn and longer to pass.",
+    "src": "The Highway Code, rule 164"
+  },
+  {
+    "id": "ovh-020",
+    "topic": "other-vehicles",
+    "q": "Some motorcycles are fitted with ABS. What do they help with?",
+    "a": [
+      "Stopping the wheels locking under heavy braking",
+      "Making the engine smoother",
+      "Reducing fuel use",
+      "Making the steering lighter"
+    ],
+    "why": "ABS helps keep the wheels turning so you can steer while braking hard.",
+    "src": "The Highway Code, rule 120"
+  },
+  {
+    "id": "ovh-021",
+    "topic": "other-vehicles",
+    "q": "A motorhome is moving slowly up a steep hill. What should you do?",
+    "a": [
+      "Be patient and only overtake if it's safe",
+      "Overtake immediately on the hill",
+      "Sound your horn to get it to pull over",
+      "Ride alongside it"
+    ],
+    "why": "Slow vehicles on hills often pull in when they can. Don't take risks to pass.",
+    "src": "The Highway Code, rule 162"
+  },
+  {
+    "id": "ovh-022",
+    "topic": "other-vehicles",
+    "q": "Why should you not overtake a vehicle that's about to turn into a junction on its left?",
+    "a": [
+      "It may cut across you as it turns",
+      "You'll be in its blind spot",
+      "You'll miss the junction",
+      "It's illegal"
+    ],
+    "why": "Overtaking near junctions is dangerous; the vehicle may turn across your path.",
+    "src": "The Highway Code, rule 167"
+  }
+]

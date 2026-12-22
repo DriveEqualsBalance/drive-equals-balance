@@ -1,0 +1,392 @@
+/* ——— The practice theory test (TheoryTest.jsx): start, practice, question, review and results ——— */
+
+.theory__inner {
+  display: grid;
+  gap: var(--space-m);
+  max-inline-size: 46rem;
+
+  & p {
+    margin: 0;
+  }
+}
+
+.theory__title {
+  margin: 0;
+  font-size: var(--step-3);
+  line-height: var(--leading-display);
+}
+
+.theory__subtitle {
+  margin: var(--space-s) 0 0;
+  font-size: var(--step-1);
+}
+
+.theory__lede {
+  font-size: var(--step-1);
+}
+
+.theory__note {
+  color: var(--text-muted);
+}
+
+.theory-rules {
+  display: grid;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding-inline-start: 1.2rem;
+}
+
+/* Question and review screens: the heading with the clock beside it. */
+.theory-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-m);
+}
+
+.theory-clock {
+  padding: var(--space-3xs) var(--space-s);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  font-family: var(--font-mono);
+  font-size: var(--step-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.theory-clock__label {
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: var(--step--1);
+}
+
+.theory-clock--low {
+  border-color: var(--danger-border-on-dark);
+  color: var(--danger-on-dark);
+}
+
+.theory-question {
+  display: grid;
+  gap: var(--space-s);
+}
+
+.theory-sign {
+  display: block;
+  inline-size: min(10rem, 40vw);
+  block-size: auto;
+  border-radius: var(--radius-s);
+  background: var(--white);
+}
+
+.theory-sign-figure {
+  margin: 0 0 var(--space-s);
+
+  & figcaption {
+    margin-block-start: var(--space-3xs);
+    color: var(--text-muted);
+    font-size: var(--step--1);
+  }
+}
+
+.theory-save {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  min-block-size: var(--target-m);
+}
+
+.theory-save__text {
+  color: var(--text-muted);
+  font-size: var(--step--1);
+}
+
+.theory-save__text--error {
+  color: var(--danger-on-dark);
+  font-weight: 600;
+}
+
+.theory-controls,
+.theory-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+}
+
+/* Review: a numbered grid, answered filled, flagged marked. */
+.theory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--target-l), 1fr));
+  gap: var(--space-3xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.theory-grid__item {
+  position: relative;
+  inline-size: 100%;
+  min-block-size: var(--target-l);
+  border: 1px solid var(--white-a30);
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.theory-grid__item--answered {
+  border-color: var(--white-a55);
+  background: var(--white-a16);
+}
+
+.theory-grid__item--flagged::after {
+  position: absolute;
+  inset-block-start: var(--space-3xs);
+  inset-inline-end: var(--space-3xs);
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  background: var(--signal);
+  content: '';
+}
+
+.theory-error {
+  color: var(--danger-on-dark);
+  font-weight: 600;
+}
+
+.theory-notice {
+  padding: var(--space-s) var(--space-m);
+  border-inline-start: 3px solid var(--signal);
+  border-radius: 0 var(--radius-m) var(--radius-m) 0;
+  background: var(--surface-0);
+}
+
+/* Results */
+.theory-score {
+  font-size: var(--step-1);
+}
+
+.theory-topics {
+  display: grid;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(4rem, 8rem) 3rem;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
+  & meter {
+    inline-size: 100%;
+  }
+}
+
+.theory-topics__score {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.theory-answers {
+  display: grid;
+  gap: var(--space-s);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.theory-answer {
+  display: grid;
+  gap: var(--space-2xs);
+  padding: var(--space-s) var(--space-m);
+  border-inline-start: 3px solid var(--danger-border-on-dark);
+  border-radius: 0 var(--radius-m) var(--radius-m) 0;
+  background: var(--surface-0);
+}
+
+.theory-answer--right {
+  border-inline-start-color: var(--success-border);
+}
+
+.theory-answer__head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-s);
+  color: var(--text-muted);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.theory-answer__prompt {
+  font-weight: 700;
+}
+
+.theory-answer__label {
+  color: var(--text-muted);
+}
+
+.theory-answer__source {
+  color: var(--text-muted);
+  font-size: var(--step--1);
+}
+
+@media (max-width: 37.5rem) {
+  .theory-topics li {
+    grid-template-columns: minmax(0, 1fr) 3rem;
+  }
+
+  .theory-topics meter {
+    display: none;
+  }
+}
+
+.theory-hazard-link {
+  padding-block-start: var(--space-s);
+  border-block-start: 1px solid var(--line);
+}
+
+/* ——— Hazard perception (HazardPerception.jsx): the 16:9 clip, flags, and the replay timeline ——— */
+
+.hazard .theory__inner {
+  max-inline-size: 64rem;
+}
+
+.hazard-instructions {
+  display: grid;
+  gap: var(--space-m);
+}
+
+.hazard-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-m);
+  background: var(--black);
+  aspect-ratio: 16 / 9;
+}
+
+.hazard-stage--hidden {
+  display: none;
+}
+
+/* While the clip plays, the instructions are gone and the clip takes the page. */
+.hazard--playing .hazard-stage {
+  cursor: crosshair;
+}
+
+.hazard-canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* A flag for each response, along the bottom as in the real test. */
+.hazard-flags {
+  position: absolute;
+  inset-inline: var(--space-s);
+  inset-block-end: var(--space-s);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+
+  & li {
+    inline-size: 0.9rem;
+    block-size: 1.2rem;
+    border-inline-start: 2px solid var(--white);
+    background: linear-gradient(var(--signal), var(--signal)) no-repeat 0 0 / 100% 55%;
+  }
+}
+
+.hazard-replay {
+  display: grid;
+  gap: var(--space-s);
+}
+
+.hazard-timeline {
+  position: relative;
+  block-size: 2.25rem;
+  border-radius: var(--radius-s);
+  background: var(--surface-0);
+}
+
+.hazard-timeline__window {
+  position: absolute;
+  inset-block: 0;
+  display: flex;
+}
+
+.hazard-timeline__band {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  color: var(--text-on-signal);
+  font-size: var(--step--1);
+  font-weight: 700;
+}
+
+.hazard-timeline__band--5 {
+  background: var(--success-border);
+}
+
+.hazard-timeline__band--4 {
+  background: var(--green-400);
+}
+
+.hazard-timeline__band--3 {
+  background: var(--green-200);
+}
+
+.hazard-timeline__band--2 {
+  background: var(--coral-200);
+}
+
+.hazard-timeline__band--1 {
+  background: var(--signal);
+}
+
+.hazard-timeline__click {
+  position: absolute;
+  inset-block: calc(-1 * var(--space-3xs));
+  inline-size: 3px;
+  margin-inline-start: -1px;
+  background: var(--white);
+  box-shadow: 0 0 0 1px var(--black);
+}
+
+.hazard-timeline__at {
+  position: absolute;
+  inset-block: 0;
+  inline-size: 2px;
+  background: var(--danger-on-dark);
+}
+
+.hazard-scrub {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 4rem;
+  align-items: center;
+  gap: var(--space-s);
+
+  & input {
+    inline-size: 100%;
+    accent-color: var(--chalk);
+  }
+
+  & output {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+}
+
+/* A question whose save failed: sent again when the member finishes. */
+.theory-grid__item--unsaved {
+  border-style: dashed;
+  border-color: var(--danger-on-dark);
+}

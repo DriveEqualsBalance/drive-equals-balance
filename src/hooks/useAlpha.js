@@ -14,7 +14,8 @@ import { loadBrowserToken } from '@/components/members/load-auth-client'
  * nav shows Alpha items at once on the next page and doesn't flicker; the page's own answer then
  * replaces it. No signed-in hint: false, without loading the auth client, and the tab forgets.
  */
-const STORE_KEY = 'deb.alpha.v1'
+export const ALPHA_KEY = 'deb.alpha.v1'
+const STORE_KEY = ALPHA_KEY
 
 /** @type {Promise<boolean> | null} */
 let asked = null
@@ -29,6 +30,9 @@ function remembered() {
 }
 
 function remember(value) {
+  // <html data-alpha="1"> shows the nav's Alpha items before React loads on the next page too (SiteNav's script).
+  if (value === true) document.documentElement.setAttribute('data-alpha', '1')
+  else document.documentElement.removeAttribute('data-alpha')
   try {
     if (value === null) window.sessionStorage.removeItem(STORE_KEY)
     else window.sessionStorage.setItem(STORE_KEY, value ? '1' : '0')

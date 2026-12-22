@@ -1,0 +1,288 @@
+[
+  {
+    "id": "mwy-001",
+    "topic": "motorway-rules",
+    "q": "Who isn't allowed to ride on a motorway?",
+    "a": [
+      "Learner motorcyclists",
+      "Riders with a full motorcycle licence",
+      "Riders with passengers",
+      "Riders of motorcycles over 125 cc"
+    ],
+    "why": "Learner riders aren't allowed on motorways, nor are motorcycles under 50 cc.",
+    "src": "The Highway Code, rule 253"
+  },
+  {
+    "id": "mwy-002",
+    "topic": "motorway-rules",
+    "q": "What's the national speed limit for motorcycles on a motorway?",
+    "a": [
+      "70 mph",
+      "60 mph",
+      "50 mph",
+      "80 mph"
+    ],
+    "why": "Motorcycles have the same 70 mph limit as cars on motorways.",
+    "src": "The Highway Code, rule 124"
+  },
+  {
+    "id": "mwy-003",
+    "topic": "motorway-rules",
+    "q": "When joining a motorway from a slip road, what should you do?",
+    "a": [
+      "Give way to traffic already on the motorway and match its speed",
+      "Join at a slow speed",
+      "Stop at the end of the slip road",
+      "Expect traffic to move over for you"
+    ],
+    "why": "Use the slip road to build up speed, find a safe gap and join without forcing anyone to change course.",
+    "src": "The Highway Code, rule 259"
+  },
+  {
+    "id": "mwy-004",
+    "topic": "motorway-rules",
+    "q": "Which lane should you normally ride in on a three-lane motorway?",
+    "a": [
+      "The left-hand lane, unless you're overtaking",
+      "The middle lane",
+      "The right-hand lane",
+      "Whichever lane is emptiest"
+    ],
+    "why": "Keep to the left lane unless overtaking. Return to it when it's safe after passing.",
+    "src": "The Highway Code, rule 264"
+  },
+  {
+    "id": "mwy-005",
+    "topic": "motorway-rules",
+    "q": "When may you use the hard shoulder of a motorway?",
+    "a": [
+      "Only in an emergency or when directed to by signs or officials",
+      "To overtake slow traffic",
+      "To take a phone call",
+      "To rest when tired"
+    ],
+    "why": "The hard shoulder is for emergencies only, unless signs open it as a running lane.",
+    "src": "The Highway Code, rule 269"
+  },
+  {
+    "id": "mwy-006",
+    "topic": "motorway-rules",
+    "q": "What does a red cross shown above a motorway lane mean?",
+    "a": [
+      "Don't use that lane",
+      "The lane is for emergency vehicles only",
+      "Speed limit of 40 mph",
+      "Lane ends in 1 mile"
+    ],
+    "why": "A red X means the lane is closed. Move out of it safely and don't use it until it's cleared.",
+    "src": "The Highway Code, rule 258"
+  },
+  {
+    "id": "mwy-007",
+    "topic": "motorway-rules",
+    "q": "What colour are the reflective studs between the left lane and the hard shoulder?",
+    "a": [
+      "Red",
+      "White",
+      "Amber",
+      "Green"
+    ],
+    "why": "Red marks the left edge, amber the central reservation, white the lane lines and green slip road entries and exits.",
+    "src": "The Highway Code, rule 132"
+  },
+  {
+    "id": "mwy-008",
+    "topic": "motorway-rules",
+    "q": "What colour are the reflective studs next to the central reservation?",
+    "a": [
+      "Amber",
+      "Red",
+      "White",
+      "Green"
+    ],
+    "why": "Amber studs mark the edge of the carriageway next to the central reservation.",
+    "src": "The Highway Code, rule 132"
+  },
+  {
+    "id": "mwy-009",
+    "topic": "motorway-rules",
+    "q": "What colour are the reflective studs at motorway slip roads and lay-bys?",
+    "a": [
+      "Green",
+      "Amber",
+      "Red",
+      "Blue"
+    ],
+    "why": "Green studs mark slip roads and lay-bys, where you can leave or join.",
+    "src": "The Highway Code, rule 132"
+  },
+  {
+    "id": "mwy-010",
+    "topic": "motorway-rules",
+    "q": "You break down on a motorway. Where's the safest place to wait?",
+    "a": [
+      "Behind the safety barrier, well away from the traffic, if it's safe to get there",
+      "On the hard shoulder next to your bike",
+      "Sitting on your bike",
+      "In front of your bike"
+    ],
+    "why": "Get behind the barrier and away from traffic, then call for help.",
+    "src": "The Highway Code, rule 275"
+  },
+  {
+    "id": "mwy-011",
+    "topic": "motorway-rules",
+    "q": "You've missed your exit on the motorway. What should you do?",
+    "a": [
+      "Carry on to the next exit",
+      "Reverse along the hard shoulder",
+      "Make a U-turn at the next gap",
+      "Stop and wait on the hard shoulder"
+    ],
+    "why": "You must never reverse, cross the central reservation or ride against the traffic on a motorway.",
+    "src": "The Highway Code, rule 263"
+  },
+  {
+    "id": "mwy-012",
+    "topic": "motorway-rules",
+    "q": "What should you do when you see a 'Queue ahead' sign on a motorway?",
+    "a": [
+      "Slow down and be ready to stop",
+      "Move to the right-hand lane",
+      "Speed up to pass the queue",
+      "Leave at the next exit"
+    ],
+    "why": "Watch for slow or stopped traffic and use your hazard lights briefly to warn those behind.",
+    "src": "The Highway Code, rule 116"
+  },
+  {
+    "id": "mwy-013",
+    "topic": "motorway-rules",
+    "q": "When may you briefly use hazard warning lights while moving on a motorway?",
+    "a": [
+      "To warn traffic behind of a hazard or queue ahead",
+      "When riding slowly in the left lane",
+      "When riding in fog",
+      "When overtaking"
+    ],
+    "why": "On motorways and unrestricted dual carriageways you may switch them on briefly to warn of a hazard ahead.",
+    "src": "The Highway Code, rule 116"
+  },
+  {
+    "id": "mwy-014",
+    "topic": "motorway-rules",
+    "q": "On a motorway, when may you overtake on the left?",
+    "a": [
+      "When traffic is moving slowly in queues and the right lane is slower",
+      "Whenever the left lane is clear",
+      "When you're running late",
+      "Never"
+    ],
+    "why": "In congested traffic, you may keep up with traffic in your lane even if it's going faster than lanes to your right.",
+    "src": "The Highway Code, rule 268"
+  },
+  {
+    "id": "mwy-015",
+    "topic": "motorway-rules",
+    "q": "Why should you be extra careful on a motorway at night?",
+    "a": [
+      "It's harder to judge the speed and distance of other traffic",
+      "Lorries are banned at night",
+      "Speed limits are lower",
+      "There are fewer emergency phones"
+    ],
+    "why": "Darkness makes it harder to see and judge. Keep a safe gap.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "mwy-016",
+    "topic": "motorway-rules",
+    "q": "You see an overhead signal showing a lower speed limit in a red ring. What does it mean?",
+    "a": [
+      "It's a mandatory speed limit you must keep to",
+      "It's advice only",
+      "It applies to lorries only",
+      "It's the minimum speed"
+    ],
+    "why": "A speed limit in a red ring is mandatory and may be enforced.",
+    "src": "The Highway Code, rule 261"
+  },
+  {
+    "id": "mwy-017",
+    "topic": "motorway-rules",
+    "q": "What's an emergency area on a smart motorway?",
+    "a": [
+      "A marked area for use in an emergency, where there's no hard shoulder",
+      "A place to rest when tired",
+      "A lane for emergency vehicles",
+      "A lay-by for breakdowns on any road"
+    ],
+    "why": "Emergency areas are marked by blue signs with an orange SOS phone symbol. Use one only in an emergency.",
+    "src": "The Highway Code, rule 270"
+  },
+  {
+    "id": "mwy-018",
+    "topic": "motorway-rules",
+    "q": "When joining a motorway, what should you never do?",
+    "a": [
+      "Ride onto the hard shoulder",
+      "Use your mirrors",
+      "Signal right",
+      "Look over your right shoulder"
+    ],
+    "why": "Don't use the hard shoulder to join, and don't cut in front of traffic.",
+    "src": "The Highway Code, rule 259"
+  },
+  {
+    "id": "mwy-019",
+    "topic": "motorway-rules",
+    "q": "Why should you avoid riding in a lorry's blind spot on a motorway?",
+    "a": [
+      "The driver may change lanes without seeing you",
+      "Lorries can't brake",
+      "Lorries create spray all the time",
+      "It's illegal"
+    ],
+    "why": "Large vehicles have big blind spots. Either drop back or pass, but don't linger.",
+    "src": "The Highway Code, rule 267"
+  },
+  {
+    "id": "mwy-020",
+    "topic": "motorway-rules",
+    "q": "You've been riding on a motorway for a long time. Why should you check your speed when you leave?",
+    "a": [
+      "You may be going faster than you think",
+      "Your speedometer will be wrong",
+      "The slip road speed limit is 30 mph",
+      "You may run out of fuel"
+    ],
+    "why": "After a long time at speed, slower speeds feel slower than they are: 50 mph may feel like 30 mph.",
+    "src": "The Highway Code, rule 274"
+  },
+  {
+    "id": "mwy-021",
+    "topic": "motorway-rules",
+    "q": "What does a flashing amber light above the motorway with an arrow mean?",
+    "a": [
+      "Change lanes in the direction of the arrow",
+      "The lane is open",
+      "Stop",
+      "Speed up"
+    ],
+    "why": "Signals with flashing amber lights warn of a hazard ahead; an arrow tells you to move lanes.",
+    "src": "The Highway Code, rule 257"
+  },
+  {
+    "id": "mwy-022",
+    "topic": "motorway-rules",
+    "q": "A motorway lane has a solid white line separating it from the main carriageway. What's it?",
+    "a": [
+      "A lane leading to an exit or a separate route",
+      "An overtaking lane",
+      "A hard shoulder",
+      "A crawler lane for lorries"
+    ],
+    "why": "Lanes separated by a solid line often lead off the motorway. Read the signs and get in lane early.",
+    "src": "The Highway Code, rule 266"
+  }
+]

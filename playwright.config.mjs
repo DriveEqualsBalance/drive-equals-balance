@@ -54,6 +54,8 @@ export default defineConfig({
         API_ORIGIN: `http://127.0.0.1:${MOCK_API_PORT}`,
         NEON_AUTH_BASE_URL: `http://127.0.0.1:${MOCK_API_PORT}/neon-auth`,
         NEON_AUTH_COOKIE_SECRET: 'e2e-only-cookie-secret-not-used-anywhere-else',
+        // Lets tests start the hazard clip part-way and speed it up (?t0=&speed=); off in real builds.
+        NEXT_PUBLIC_E2E: '1',
       },
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,

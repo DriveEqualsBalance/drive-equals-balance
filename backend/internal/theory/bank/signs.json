@@ -1,0 +1,600 @@
+[
+  {
+    "id": "sgn-001",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "No entry for vehicular traffic",
+      "No through road",
+      "No stopping",
+      "One-way street"
+    ],
+    "why": "A red circle with a white bar means no entry. You'll see it at the 'wrong' end of one-way streets.",
+    "src": "Know Your Traffic Signs",
+    "sign": "616-no-entry.jpg",
+    "alt": "Red circle with a white horizontal bar across the middle"
+  },
+  {
+    "id": "sgn-002",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "Stop and give way",
+      "Give way to traffic on the major road",
+      "Stop only if traffic is coming",
+      "No stopping"
+    ],
+    "why": "The octagonal stop sign means you must stop at the line, even if the road looks clear.",
+    "src": "The Highway Code, rule 171",
+    "sign": "601.1-stop.jpg",
+    "alt": "Red octagon with the word STOP in white"
+  },
+  {
+    "id": "sgn-003",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "Give way to traffic on the major road",
+      "Stop at the line",
+      "No entry",
+      "Road narrows ahead"
+    ],
+    "why": "An upside-down triangle means give way. It's the only triangular sign that points down.",
+    "src": "The Highway Code, rule 172",
+    "sign": "602-give-way.jpg",
+    "alt": "Downward-pointing triangle with a red border and the words GIVE WAY"
+  },
+  {
+    "id": "sgn-004",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "No motor vehicles",
+      "No cars or motorcycles overtaking",
+      "Parking for cars and motorcycles",
+      "Car and motorcycle lane"
+    ],
+    "why": "A red circle shows what's prohibited. Here, all motor vehicles are banned.",
+    "src": "Know Your Traffic Signs",
+    "sign": "619-no-motor-vehicles.jpg",
+    "alt": "Red circle showing a car and a motorcycle"
+  },
+  {
+    "id": "sgn-005",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "No motorcycles",
+      "Motorcycle parking",
+      "Motorcycles only",
+      "Motorcycle training area"
+    ],
+    "why": "Red circles prohibit. This one bans solo motorcycles.",
+    "src": "Know Your Traffic Signs",
+    "sign": "619.2-no-motorcycles.jpg",
+    "alt": "Red circle showing a motorcycle"
+  },
+  {
+    "id": "sgn-006",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "No overtaking",
+      "Two-way traffic",
+      "Cars only",
+      "Priority over oncoming vehicles"
+    ],
+    "why": "The red car on the right and black car on the left in a red circle means you mustn't overtake.",
+    "src": "Know Your Traffic Signs",
+    "sign": "632-no-overtaking.jpg",
+    "alt": "Red circle showing a black car and a red car side by side"
+  },
+  {
+    "id": "sgn-007",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "No U-turns",
+      "Hairpin bend ahead",
+      "Turn round at the next junction",
+      "Road closed ahead"
+    ],
+    "why": "A U-shaped arrow crossed through in a red circle bans U-turns.",
+    "src": "Know Your Traffic Signs",
+    "sign": "614-no-u-turns.jpg",
+    "alt": "Red circle with a U-shaped arrow crossed through"
+  },
+  {
+    "id": "sgn-008",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "No right turn",
+      "Turn right ahead",
+      "Bend to the right",
+      "Right-hand lane closed"
+    ],
+    "why": "Red circle with a crossed-through right-turn arrow: you mustn't turn right.",
+    "src": "Know Your Traffic Signs",
+    "sign": "612-no-right-turn.jpg",
+    "alt": "Red circle with an arrow turning right, crossed through"
+  },
+  {
+    "id": "sgn-009",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "Keep left",
+      "No left turn",
+      "Turn left ahead",
+      "Lane closing on the left"
+    ],
+    "why": "Blue circles give orders. A downward-left arrow means pass on the left of an island or obstruction.",
+    "src": "Know Your Traffic Signs",
+    "sign": "610-keep-left.jpg",
+    "alt": "Blue circle with a white arrow pointing down and to the left"
+  },
+  {
+    "id": "sgn-010",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "Turn left ahead",
+      "No left turn",
+      "Keep left",
+      "One-way street to the left"
+    ],
+    "why": "Blue circles are mandatory. You must turn left ahead.",
+    "src": "Know Your Traffic Signs",
+    "sign": "609-turn-left-ahead.jpg",
+    "alt": "Blue circle with a white arrow bending to the left"
+  },
+  {
+    "id": "sgn-011",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "One-way traffic",
+      "Ahead only for buses",
+      "Dual carriageway ahead",
+      "Motorway ahead"
+    ],
+    "why": "A white arrow on a blue rectangle shows the direction of one-way traffic.",
+    "src": "Know Your Traffic Signs",
+    "sign": "652-one-way.jpg",
+    "alt": "Blue rectangle with a white arrow pointing up"
+  },
+  {
+    "id": "sgn-012",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "Give priority to vehicles from the opposite direction",
+      "You have priority over oncoming vehicles",
+      "Two-way traffic straight ahead",
+      "No overtaking"
+    ],
+    "why": "In a red circle the red arrow is yours, so you give way to oncoming traffic.",
+    "src": "Know Your Traffic Signs",
+    "sign": "615-priority-oncoming.jpg",
+    "alt": "Red circle with a small red arrow pointing up and a larger black arrow pointing down"
+  },
+  {
+    "id": "sgn-013",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "Maximum speed 30 mph",
+      "Minimum speed 30 mph",
+      "End of 30 mph limit",
+      "Recommended speed 30 mph"
+    ],
+    "why": "A number in a red circle is a maximum speed limit.",
+    "src": "Know Your Traffic Signs",
+    "sign": "670V30-max-30.jpg",
+    "alt": "Red circle with the number 30"
+  },
+  {
+    "id": "sgn-014",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "The national speed limit applies",
+      "No stopping",
+      "End of all restrictions for buses",
+      "Clearway"
+    ],
+    "why": "A white circle with a black diagonal band means the national speed limit for the road and vehicle applies.",
+    "src": "The Highway Code, rule 124",
+    "sign": "671-national-speed-limit.jpg",
+    "alt": "White circle with a black diagonal stripe"
+  },
+  {
+    "id": "sgn-015",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "Minimum speed 30 mph",
+      "Maximum speed 30 mph",
+      "Speed camera ahead",
+      "30 mph zone ends"
+    ],
+    "why": "A number on a blue circle is a minimum speed: you mustn't ride slower unless it's unsafe to go faster.",
+    "src": "Know Your Traffic Signs",
+    "sign": "672-minimum-30.jpg",
+    "alt": "Blue circle with the number 30 in white"
+  },
+  {
+    "id": "sgn-016",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "End of minimum speed",
+      "End of 30 mph limit",
+      "No vehicles over 30 tonnes",
+      "30 mph zone starts"
+    ],
+    "why": "A red diagonal across a blue minimum speed sign shows where the minimum limit ends.",
+    "src": "Know Your Traffic Signs",
+    "sign": "673-end-minimum-30.jpg",
+    "alt": "Blue circle with the number 30 and a red diagonal line across it"
+  },
+  {
+    "id": "sgn-017",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "Crossroads",
+      "Hospital ahead",
+      "No through road",
+      "Roundabout ahead"
+    ],
+    "why": "Red triangles warn. This one shows a crossroads ahead.",
+    "src": "Know Your Traffic Signs",
+    "sign": "504.1-crossroads.jpg",
+    "alt": "Red triangle with a black cross shape"
+  },
+  {
+    "id": "sgn-018",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "T-junction",
+      "Road ahead closed",
+      "Dead end",
+      "Crossroads"
+    ],
+    "why": "A T shape in a warning triangle means a T-junction ahead. The thicker line shows priority.",
+    "src": "Know Your Traffic Signs",
+    "sign": "505.1-t-junction.jpg",
+    "alt": "Red triangle with a black T shape"
+  },
+  {
+    "id": "sgn-019",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "Roundabout ahead",
+      "Mini-roundabout ahead",
+      "One-way system",
+      "Turn round"
+    ],
+    "why": "A circle of arrows in a red triangle warns of a roundabout. A blue circle with arrows is a mini-roundabout.",
+    "src": "Know Your Traffic Signs",
+    "sign": "510-roundabout.jpg",
+    "alt": "Red triangle with three black arrows in a circle"
+  },
+  {
+    "id": "sgn-020",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "Double bend, first to the left",
+      "Double bend, first to the right",
+      "Road narrows",
+      "Slippery road"
+    ],
+    "why": "The symbol shows the shape of the road ahead: bending left first, then right.",
+    "src": "Know Your Traffic Signs",
+    "sign": "513-double-bend.jpg",
+    "alt": "Red triangle with a black S-shaped road bending left first"
+  },
+  {
+    "id": "sgn-021",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "Road narrows on both sides",
+      "Dual carriageway ends",
+      "Two-way traffic",
+      "Lane closed"
+    ],
+    "why": "Both edges coming in mean the road gets narrower from both sides.",
+    "src": "Know Your Traffic Signs",
+    "sign": "516-road-narrows.jpg",
+    "alt": "Red triangle with two black lines curving inward"
+  },
+  {
+    "id": "sgn-022",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "Two-way traffic straight ahead",
+      "One-way street",
+      "No overtaking",
+      "Give way to oncoming traffic"
+    ],
+    "why": "Warning that you're leaving a one-way road or dual carriageway and traffic will be coming towards you.",
+    "src": "Know Your Traffic Signs",
+    "sign": "521-two-way-traffic.jpg",
+    "alt": "Red triangle with an arrow pointing up and an arrow pointing down"
+  },
+  {
+    "id": "sgn-023",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "Steep hill downwards",
+      "Steep hill upwards",
+      "Uneven road",
+      "Road liable to subside"
+    ],
+    "why": "The slope falls to the right and the percentage shows how steep. Use a lower gear.",
+    "src": "Know Your Traffic Signs",
+    "sign": "523.1-steep-hill-down.jpg",
+    "alt": "Red triangle with a black slope falling to the right marked 10%"
+  },
+  {
+    "id": "sgn-024",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "Slippery road",
+      "Bendy road",
+      "Soft verges",
+      "Car crash ahead"
+    ],
+    "why": "A car with snaking skid marks warns that the surface may be slippery.",
+    "src": "Know Your Traffic Signs",
+    "sign": "557-slippery-road.jpg",
+    "alt": "Red triangle with a car and wavy skid marks behind it"
+  },
+  {
+    "id": "sgn-025",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "Other danger ahead",
+      "Information point",
+      "Road closed",
+      "Breakdown ahead"
+    ],
+    "why": "An exclamation mark warns of a hazard. A plate below usually says what it is.",
+    "src": "Know Your Traffic Signs",
+    "sign": "562-other-danger.jpg",
+    "alt": "Red triangle with a black exclamation mark"
+  },
+  {
+    "id": "sgn-026",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "Children going to or from school",
+      "Playground ahead",
+      "Pedestrian zone",
+      "No pedestrians"
+    ],
+    "why": "Warning of children crossing near a school. It may have flashing amber lights at school times.",
+    "src": "The Highway Code, rule 208",
+    "sign": "545-school-children.jpg",
+    "alt": "Red triangle with two children running"
+  },
+  {
+    "id": "sgn-027",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "Pedestrians crossing ahead",
+      "No pedestrians",
+      "Pedestrian zone",
+      "Footpath ends"
+    ],
+    "why": "Warning of a pedestrian crossing ahead. Be ready to stop.",
+    "src": "Know Your Traffic Signs",
+    "sign": "544-pedestrian-crossing.jpg",
+    "alt": "Red triangle with a person walking over a striped crossing"
+  },
+  {
+    "id": "sgn-028",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "Accompanied horses or ponies",
+      "Riding school ahead",
+      "No horses",
+      "Bridleway"
+    ],
+    "why": "Warning that horses with riders may be on the road. Pass slowly and wide.",
+    "src": "The Highway Code, rule 215",
+    "sign": "550.1-horse-riders.jpg",
+    "alt": "Red triangle with a horse and rider"
+  },
+  {
+    "id": "sgn-029",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "Risk of ice",
+      "Air conditioning available",
+      "Snow gates ahead",
+      "Cold weather shelter"
+    ],
+    "why": "A snowflake in a triangle warns that the road may be icy.",
+    "src": "The Highway Code, rule 230",
+    "sign": "554.2-ice.jpg",
+    "alt": "Red triangle with a black snowflake"
+  },
+  {
+    "id": "sgn-030",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "Uneven road",
+      "Speed humps",
+      "Hump bridge",
+      "Hill ahead"
+    ],
+    "why": "A bumpy line warns that the road surface is uneven. Slow down and keep the bike upright.",
+    "src": "Know Your Traffic Signs",
+    "sign": "556-uneven-road.jpg",
+    "alt": "Red triangle with a bumpy black line"
+  },
+  {
+    "id": "sgn-031",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "Side winds",
+      "Airport ahead",
+      "Road works",
+      "Weather station"
+    ],
+    "why": "A windsock warns of strong crosswinds, which can blow a motorcycle off line.",
+    "src": "The Highway Code, rule 232",
+    "sign": "581-side-winds.jpg",
+    "alt": "Red triangle with a windsock blowing to the side"
+  },
+  {
+    "id": "sgn-032",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "Falling or fallen rocks",
+      "Quarry ahead",
+      "Uneven road",
+      "Road liable to subside"
+    ],
+    "why": "Watch for rocks on the road, especially around bends and after bad weather.",
+    "src": "Know Your Traffic Signs",
+    "sign": "559-falling-rocks.jpg",
+    "alt": "Red triangle with rocks falling down a slope"
+  },
+  {
+    "id": "sgn-033",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "Level crossing with a barrier or gate ahead",
+      "Level crossing without a barrier ahead",
+      "Cattle grid",
+      "Road closed by a gate"
+    ],
+    "why": "A gate symbol in a triangle warns of a level crossing with barriers.",
+    "src": "The Highway Code, rule 291",
+    "sign": "770-level-crossing-barrier.jpg",
+    "alt": "Red triangle with a black gate or fence"
+  },
+  {
+    "id": "sgn-034",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "Level crossing without a barrier or gate ahead",
+      "Heritage railway",
+      "Train station ahead",
+      "Level crossing with barriers"
+    ],
+    "why": "A steam train symbol warns of a level crossing with no barriers or gates.",
+    "src": "The Highway Code, rule 291",
+    "sign": "771-level-crossing-no-barrier.jpg",
+    "alt": "Red triangle with a steam train"
+  },
+  {
+    "id": "sgn-035",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "End of motorway",
+      "No motorway ahead",
+      "Motorway closed",
+      "Start of motorway"
+    ],
+    "why": "A red diagonal across the motorway symbol shows where motorway regulations end.",
+    "src": "Know Your Traffic Signs",
+    "sign": "2931-end-of-motorway.jpg",
+    "alt": "Blue rectangle with the white motorway symbol crossed by a red diagonal line"
+  },
+  {
+    "id": "sgn-036",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "Road works",
+      "Men at work in a quarry",
+      "Soft verges",
+      "Gardening ahead"
+    ],
+    "why": "A person digging warns of road works. Slow down and follow any temporary signs.",
+    "src": "The Highway Code, rule 288",
+    "sign": "7001-road-works.jpg",
+    "alt": "Red triangle with a person digging with a shovel"
+  },
+  {
+    "id": "sgn-037",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "Hump bridge",
+      "Speed hump",
+      "Tunnel ahead",
+      "Uneven road"
+    ],
+    "why": "A hump bridge can hide what's beyond it and lift the bike. Slow down.",
+    "src": "Know Your Traffic Signs",
+    "sign": "528-hump-bridge.jpg",
+    "alt": "Red triangle with a black arched bridge shape"
+  },
+  {
+    "id": "sgn-038",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "Traffic signals ahead",
+      "Level crossing lights ahead",
+      "Pedestrian crossing lights",
+      "Roadworks traffic lights only"
+    ],
+    "why": "A set of traffic lights in a triangle warns of signals ahead. Be ready to stop.",
+    "src": "Know Your Traffic Signs",
+    "sign": "543-traffic-signals.jpg",
+    "alt": "Red triangle with a red, amber and green traffic light"
+  },
+  {
+    "id": "sgn-039",
+    "topic": "signs",
+    "q": "What does this sign mean?",
+    "a": [
+      "Wild animals",
+      "Deer park ahead",
+      "Zoo ahead",
+      "No animals"
+    ],
+    "why": "A leaping deer warns that wild animals may run onto the road, especially at dawn and dusk.",
+    "src": "Know Your Traffic Signs",
+    "sign": "551-wild-animals.jpg",
+    "alt": "Red triangle with a leaping deer"
+  },
+  {
+    "id": "sgn-040",
+    "topic": "signs",
+    "q": "Which type of sign gives an order?",
+    "a": [
+      "A circular sign",
+      "A triangular sign",
+      "A rectangular sign",
+      "A diamond-shaped sign"
+    ],
+    "why": "Circles give orders, triangles warn and rectangles inform.",
+    "src": "Know Your Traffic Signs"
+  }
+]
