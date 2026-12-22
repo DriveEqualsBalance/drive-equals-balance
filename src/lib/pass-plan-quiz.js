@@ -34,6 +34,14 @@ export async function answerQuestion(attemptId, questionId, choice) {
   })
 }
 
+/**
+ * The member's finished quizzes at a scope (an area id or "final"), newest first.
+ * @returns {Promise<{ attempts: Array<{ id: string, score: number, total: number, passed: boolean, finishedAt: string }> }>}
+ */
+export async function quizHistory(scope) {
+  return api('GET', `/api/quiz/attempts?scope=${encodeURIComponent(scope)}`, undefined, { token: await token() })
+}
+
 /** The final quiz's length for a plan of `areas` areas: 3 per area, 10 to 40 (as the API). */
 export const finalQuizSize = (areas) => Math.min(Math.max(3 * areas, 10), 40)
 

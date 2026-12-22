@@ -194,6 +194,7 @@ func (s *Server) FinishTheory(w http.ResponseWriter, r *http.Request) {
 		t.finishedAt = &now
 		t.score, t.topics = theory.Mark(t.questions, t.answers)
 		s.theoryLast, s.theoryCurrent = t, nil
+		s.theoryDone = append([]*stubTheory{t}, s.theoryDone...)
 	}
 	api.WriteJSON(w, http.StatusOK, t.result())
 }

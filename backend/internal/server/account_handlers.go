@@ -17,6 +17,7 @@ import (
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/progress"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/quizattempt"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/theoryattempt"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/theoryquiz"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/api"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/mail"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/neonauth"
@@ -202,6 +203,9 @@ func (s *Server) deleteOurData(ctx context.Context, userID, email string) error 
 			return err
 		}
 		if _, err := tx.TheoryAttempt.Delete().Where(theoryattempt.UserID(userID)).Exec(ctx); err != nil {
+			return err
+		}
+		if _, err := tx.TheoryQuiz.Delete().Where(theoryquiz.UserID(userID)).Exec(ctx); err != nil {
 			return err
 		}
 		if _, err := tx.Entitlement.Delete().Where(entitlement.UserID(userID)).Exec(ctx); err != nil {

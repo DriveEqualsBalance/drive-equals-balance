@@ -355,6 +355,13 @@ test.describe('Pass Plan and accounts', () => {
     }
     await expect(page.getByRole('heading', { name: 'You passed' })).toBeFocused()
     await expect(page.locator('.quiz__score')).toHaveText('9 of 10 right · pass mark 8')
+    // The quiz is kept in the member's history, shown under it here and when they come back.
+    const history = page.getByRole('region', { name: 'Your quizzes' }).locator('.quiz-history__item')
+    await expect(history).toHaveCount(1)
+    await expect(history.first()).toContainText('9 of 10')
+    await expect(history.first()).toContainText('Passed')
+    await page.reload()
+    await expect(page.getByRole('region', { name: 'Your quizzes' }).locator('.quiz-history__item')).toHaveCount(1)
 
     // Counted: the area is done, and the final quiz is next.
     await page.goto('/pass-plan/m1-u-turn/')

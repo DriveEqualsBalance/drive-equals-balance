@@ -24,6 +24,7 @@ import (
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/quizquestion"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/theoryattempt"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/theoryquestion"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/theoryquiz"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/webhookevent"
 )
 
@@ -97,6 +98,7 @@ func checkColumn(t, c string) error {
 			quizquestion.Table:   quizquestion.ValidColumn,
 			theoryattempt.Table:  theoryattempt.ValidColumn,
 			theoryquestion.Table: theoryquestion.ValidColumn,
+			theoryquiz.Table:     theoryquiz.ValidColumn,
 			webhookevent.Table:   webhookevent.ValidColumn,
 		})
 	})

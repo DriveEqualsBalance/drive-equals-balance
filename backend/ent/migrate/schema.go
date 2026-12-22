@@ -246,6 +246,30 @@ var (
 		Columns:    TheoryQuestionsColumns,
 		PrimaryKey: []*schema.Column{TheoryQuestionsColumns[0]},
 	}
+	// TheoryQuizzesColumns holds the columns for the "theory_quizzes" table.
+	TheoryQuizzesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 2147483647},
+		{Name: "user_id", Type: field.TypeString, Size: 2147483647},
+		{Name: "topic", Type: field.TypeString, Size: 2147483647},
+		{Name: "questions", Type: field.TypeJSON, SchemaType: map[string]string{"postgres": "jsonb"}},
+		{Name: "answers", Type: field.TypeJSON, SchemaType: map[string]string{"postgres": "jsonb"}},
+		{Name: "score", Type: field.TypeInt, Default: 0},
+		{Name: "started_at", Type: field.TypeTime},
+		{Name: "finished_at", Type: field.TypeTime, Nullable: true},
+	}
+	// TheoryQuizzesTable holds the schema information for the "theory_quizzes" table.
+	TheoryQuizzesTable = &schema.Table{
+		Name:       "theory_quizzes",
+		Columns:    TheoryQuizzesColumns,
+		PrimaryKey: []*schema.Column{TheoryQuizzesColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "theoryquiz_user_id_topic_started_at",
+				Unique:  false,
+				Columns: []*schema.Column{TheoryQuizzesColumns[1], TheoryQuizzesColumns[2], TheoryQuizzesColumns[6]},
+			},
+		},
+	}
 	// WebhookEventColumns holds the columns for the "webhook_event" table.
 	WebhookEventColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString, Size: 2147483647},
@@ -279,6 +303,7 @@ var (
 		QuizQuestionsTable,
 		TheoryAttemptsTable,
 		TheoryQuestionsTable,
+		TheoryQuizzesTable,
 		WebhookEventTable,
 	}
 )
@@ -323,6 +348,9 @@ func init() {
 	}
 	TheoryQuestionsTable.Annotation = &entsql.Annotation{
 		Table: "theory_questions",
+	}
+	TheoryQuizzesTable.Annotation = &entsql.Annotation{
+		Table: "theory_quizzes",
 	}
 	WebhookEventTable.Annotation = &entsql.Annotation{
 		Table: "webhook_event",

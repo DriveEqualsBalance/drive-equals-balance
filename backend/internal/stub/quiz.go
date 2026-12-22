@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"slices"
 	"strconv"
+	"time"
 
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/api"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/quiz"
@@ -16,6 +17,8 @@ type stubAttempt struct {
 	questions []quiz.Question
 	answers   map[string]int
 	score     int
+	startedAt time.Time
+	finished  *time.Time
 }
 
 // StartQuiz draws from the embedded bank, with the real server's checks.
@@ -50,7 +53,12 @@ func (s *Server) StartQuiz(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	s.attemptSeq++
 	id := "qa_stub" + strconv.Itoa(s.attemptSeq)
-	s.attempts[id] = &stubAttempt{scope: in.Scope, questions: drawn, answers: map[string]int{}}
+	for old, a := range s.attempts { // an unfinished attempt at this scope is replaced
+		if a.scope == in.Scope && a.finished == nil {
+			delete(s.attempts, old)
+		}
+	}
+	s.attempts[id] = &stubAttempt{scope: in.Scope, questions: drawn, answers: map[string]int{}, startedAt: s.now()}
 	s.mu.Unlock()
 	out := api.QuizAttempt{ID: id, Scope: in.Scope, PassMark: quiz.PassMark(n)}
 	for _, q := range drawn {
@@ -99,6 +107,10 @@ func (s *Server) AnswerQuiz(w http.ResponseWriter, r *http.Request) {
 		a.score++
 	}
 	finished := len(a.answers) == len(a.questions)
+	if finished {
+		now := s.now()
+		a.finished = &now
+	}
 	api.WriteJSON(w, http.StatusOK, api.QuizResult{
 		Correct: *in.Choice == right, Answer: right, Explain: q.Explain, Source: q.Source,
 		Score: a.score, Answered: len(a.answers), Total: len(a.questions),

@@ -16,6 +16,7 @@ import (
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/schema"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/theoryattempt"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/theoryquestion"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/theoryquiz"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/webhookevent"
 )
 
@@ -143,6 +144,24 @@ func init() {
 	theoryquestionDescID := theoryquestionFields[0].Descriptor()
 	// theoryquestion.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	theoryquestion.IDValidator = theoryquestionDescID.Validators[0].(func(string) error)
+	theoryquizFields := schema.TheoryQuiz{}.Fields()
+	_ = theoryquizFields
+	// theoryquizDescUserID is the schema descriptor for user_id field.
+	theoryquizDescUserID := theoryquizFields[1].Descriptor()
+	// theoryquiz.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	theoryquiz.UserIDValidator = theoryquizDescUserID.Validators[0].(func(string) error)
+	// theoryquizDescTopic is the schema descriptor for topic field.
+	theoryquizDescTopic := theoryquizFields[2].Descriptor()
+	// theoryquiz.TopicValidator is a validator for the "topic" field. It is called by the builders before save.
+	theoryquiz.TopicValidator = theoryquizDescTopic.Validators[0].(func(string) error)
+	// theoryquizDescScore is the schema descriptor for score field.
+	theoryquizDescScore := theoryquizFields[5].Descriptor()
+	// theoryquiz.DefaultScore holds the default value on creation for the score field.
+	theoryquiz.DefaultScore = theoryquizDescScore.Default.(int)
+	// theoryquizDescID is the schema descriptor for id field.
+	theoryquizDescID := theoryquizFields[0].Descriptor()
+	// theoryquiz.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	theoryquiz.IDValidator = theoryquizDescID.Validators[0].(func(string) error)
 	webhookeventFields := schema.WebhookEvent{}.Fields()
 	_ = webhookeventFields
 	// webhookeventDescID is the schema descriptor for id field.

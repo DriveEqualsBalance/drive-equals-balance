@@ -10,8 +10,8 @@ import (
 )
 
 // QuizAttempt is one member's go at a Pass Plan quiz: an area's quiz (scope = the area id) or the
-// final quiz (scope "final"). Starting a quiz replaces the member's earlier attempt at that scope,
-// so there's at most one per scope. No foreign key on user_id (Neon owns neon_auth); deleted with
+// final quiz (scope "final"). Finished attempts are kept as the member's history; starting a quiz
+// replaces an unfinished one at that scope. No foreign key on user_id (Neon owns neon_auth); deleted with
 // the member's data.
 type QuizAttempt struct{ ent.Schema }
 

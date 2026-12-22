@@ -54,7 +54,7 @@ test.describe('Hazard perception trial clip (Alpha)', () => {
   test('is linked from the theory test, and a click on the instructions screen isn’t counted', async ({ page }, testInfo) => {
     await signIn(page, tagFor('instructions', testInfo))
     await openPage(page, '/theory-test/')
-    await expect(page.getByRole('link', { name: /Try the hazard perception clip/ })).toHaveAttribute('href', PATH)
+    await expect(page.getByRole('link', { name: 'Try the clip' })).toHaveAttribute('href', PATH)
     // Start inside the window: if the instructions click or the Start click counted, it would score.
     await openPage(page, `${PATH}?t0=33.2&speed=20`)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hazard perception')

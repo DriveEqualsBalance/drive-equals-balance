@@ -38,6 +38,8 @@ type Tx struct {
 	TheoryAttempt *TheoryAttemptClient
 	// TheoryQuestion is the client for interacting with the TheoryQuestion builders.
 	TheoryQuestion *TheoryQuestionClient
+	// TheoryQuiz is the client for interacting with the TheoryQuiz builders.
+	TheoryQuiz *TheoryQuizClient
 	// WebhookEvent is the client for interacting with the WebhookEvent builders.
 	WebhookEvent *WebhookEventClient
 
@@ -183,6 +185,7 @@ func (tx *Tx) init() {
 	tx.QuizQuestion = NewQuizQuestionClient(tx.config)
 	tx.TheoryAttempt = NewTheoryAttemptClient(tx.config)
 	tx.TheoryQuestion = NewTheoryQuestionClient(tx.config)
+	tx.TheoryQuiz = NewTheoryQuizClient(tx.config)
 	tx.WebhookEvent = NewWebhookEventClient(tx.config)
 }
 

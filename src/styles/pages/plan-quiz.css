@@ -240,3 +240,13 @@
     display: none;
   }
 }
+
+/* The member's finished quizzes at this scope (PlanQuiz.jsx; list styles in theory.css) */
+.quiz__history {
+  margin-block-start: var(--space-m);
+}
+
+.quiz__history-title {
+  margin: 0 0 var(--space-2xs);
+  font-size: var(--step-0);
+}

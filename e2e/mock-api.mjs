@@ -38,6 +38,12 @@
  *   `theory` with its answer key (question id -> right option as shown). POST
  *   /e2e/theory-clock?token=<session>&ms=<n> moves that session's clock n ms on, so a test can
  *   run the clock out.
+ * - GET /api/quiz/attempts?scope=<scope>: that scope's finished quizzes, newest first.
+ * - POST /api/theory/quizzes and /api/theory/quizzes/<id>/answers: 10-question topic quizzes
+ *   (Go's StartTopicQuiz, AnswerTopicQuiz: 9 to pass, one that can't be passed counts as a fail).
+ *   Each start is recorded as `topicQuiz` with its answer key.
+ * - GET /api/theory/progress (each topic's run, Go's theory.Streak, and finished tests) and GET
+ *   /api/theory/attempts/<id> (one finished test).
  * - GET /api/theory/topics/<topic>: every question in a topic, with answers, in a random order
  *   (Go's StudyTheory). Each is recorded as `theoryStudy` with its answer key, as for a test.
  * - Anything else answers 404, so a page that calls an unexpected endpoint fails visibly.
@@ -256,6 +262,16 @@ function presentTheory(q) {
   return shown
 }
 
+/** Topic quizzes per session, newest first; each { id, topic, questions (with answer), answers, score, startedAt, finishedAt }. */
+const topicQuizzes = new Map()
+/** Go's theory.QuizSize, QuizPassMark and ProficientRun. */
+const TOPIC_QUIZ = { size: 10, passMark: 9, run: 10 }
+/** Go's theory.QuizOutcome: passed once finished with 9 right; failed as soon as 9 can't be reached. */
+function topicQuizOutcome(q) {
+  const answered = Object.keys(q.answers).length
+  return { passed: answered >= TOPIC_QUIZ.size && q.score >= TOPIC_QUIZ.passMark, failed: answered - q.score > TOPIC_QUIZ.size - TOPIC_QUIZ.passMark }
+}
+
 /** Go's theory.Topics titles, for the study endpoint. */
 const THEORY_TITLES = {
   alertness: 'Alertness', attitude: 'Attitude', 'safety-motorcycle': 'Safety and your motorcycle', 'safety-margins': 'Safety margins',
@@ -434,7 +450,8 @@ const server = http.createServer(async (request, response) => {
     if (!drawn) return send(response, 400, { error: 'invalid_request' })
     const id = `qa_e2e${++attemptSeq}`
     const questions = drawn.map((q) => ({ q, order: shuffled([0, 1, 2, 3]) }))
-    attempts.set(id, { member, questions, answers: {}, score: 0 })
+    for (const [old, a] of attempts) if (a.member === member && a.scope === body.scope && !a.finishedAt) attempts.delete(old)
+    attempts.set(id, { member, scope: body.scope, questions, answers: {}, score: 0, startedAt: Date.now(), finishedAt: null })
     const answers = Object.fromEntries(questions.map(({ q, order }) => [q.id, order.indexOf(0)]))
     record(member, 'quiz', { id, scope: body.scope, answers })
     const passMark = Math.ceil((drawn.length * 4) / 5)
@@ -460,6 +477,7 @@ const server = http.createServer(async (request, response) => {
     const answered = Object.keys(attempt.answers).length
     const total = attempt.questions.length
     const finished = answered === total
+    if (finished) attempt.finishedAt = Date.now()
     return send(response, 200, {
       correct: choice === answer,
       answer,
@@ -472,7 +490,75 @@ const server = http.createServer(async (request, response) => {
       passed: finished && attempt.score >= Math.ceil((total * 4) / 5),
     })
   }
+  if (request.method === 'GET' && pathname === '/api/quiz/attempts') {
+    const scope = searchParams.get('scope')
+    if (scope !== 'final' && !AREAS.includes(scope)) return send(response, 400, { error: 'invalid_request' })
+    const list = [...attempts.entries()]
+      .filter(([, a]) => a.member === member && a.scope === scope && a.finishedAt)
+      .sort(([, x], [, y]) => y.finishedAt - x.finishedAt)
+      .map(([id, a]) => {
+        const total = a.questions.length
+        return { id, score: a.score, total, answered: total, passed: a.score >= Math.ceil((total * 4) / 5), finished: true, startedAt: iso(a.startedAt), finishedAt: iso(a.finishedAt) }
+      })
+    return send(response, 200, { attempts: list })
+  }
+  const quizzes = topicQuizzes.get(member) || []
+  if (request.method === 'POST' && pathname === '/api/theory/quizzes') {
+    const body = await readBody(request)
+    const topic = body?.topic
+    if (!THEORY_TITLES[topic]) return send(response, 404, { error: 'not_found' })
+    const id = `tq_e2e${++attemptSeq}`
+    const questions = shuffled(THEORY_BANK.filter((q) => q.topic === topic)).slice(0, TOPIC_QUIZ.size).map(presentTheory)
+    const kept = quizzes.filter((q) => q.topic !== topic || q.finishedAt || topicQuizOutcome(q).failed)
+    topicQuizzes.set(member, [{ id, topic, questions, answers: {}, score: 0, startedAt: theoryNow(member), finishedAt: null }, ...kept])
+    record(member, 'topicQuiz', { id, topic, answers: Object.fromEntries(questions.map((q) => [q.id, q.answer])) })
+    return send(response, 201, {
+      id, topic, title: THEORY_TITLES[topic], passMark: TOPIC_QUIZ.passMark,
+      questions: questions.map(({ answer, explain, source, ...q }) => q),
+    })
+  }
+  const quizAnswering = pathname.match(/^\/api\/theory\/quizzes\/([^/]+)\/answers$/)
+  if (request.method === 'POST' && quizAnswering) {
+    const body = await readBody(request)
+    const q = quizzes.find((x) => x.id === decodeURIComponent(quizAnswering[1]))
+    if (!q) return send(response, 404, { error: 'not_found' })
+    const choice = body?.choice
+    const asked = q.questions.find((x) => x.id === body?.question)
+    if (!asked || !Number.isInteger(choice) || choice < 0 || choice > 3) return send(response, 400, { error: 'invalid_request' })
+    if (asked.id in q.answers) return send(response, 409, { error: 'already_answered' })
+    q.answers[asked.id] = choice
+    if (choice === asked.answer) q.score++
+    const answered = Object.keys(q.answers).length
+    const finished = answered === q.questions.length
+    if (finished) q.finishedAt = theoryNow(member)
+    return send(response, 200, {
+      correct: choice === asked.answer, answer: asked.answer, explain: asked.explain, source: asked.source,
+      score: q.score, answered, total: q.questions.length, finished, passed: topicQuizOutcome(q).passed,
+    })
+  }
   const tests = theory.get(member) || {}
+  if (request.method === 'GET' && pathname === '/api/theory/progress') {
+    const topics = THEORY_TOPICS.map((topic) => {
+      const list = quizzes
+        .filter((q) => q.topic === topic && (q.finishedAt || topicQuizOutcome(q).failed))
+        .map((q) => ({
+          id: q.id, score: q.score, total: q.questions.length, answered: Object.keys(q.answers).length,
+          passed: topicQuizOutcome(q).passed, finished: Boolean(q.finishedAt),
+          startedAt: iso(q.startedAt), finishedAt: q.finishedAt ? iso(q.finishedAt) : null,
+        }))
+      const firstFail = list.findIndex((q) => !q.passed)
+      const streak = firstFail < 0 ? list.length : firstFail
+      return {
+        topic, title: THEORY_TITLES[topic], streak, target: TOPIC_QUIZ.run, proficient: streak >= TOPIC_QUIZ.run,
+        taken: list.length, passed: list.filter((q) => q.passed).length, quizzes: list.slice(0, 20),
+      }
+    })
+    const done = (tests.done || []).map((t) => ({
+      id: t.id, score: t.score, total: t.questions.length, passed: t.score >= THEORY.passMark,
+      timedOut: t.finishedAt >= t.deadline, finishedAt: iso(t.finishedAt),
+    }))
+    return send(response, 200, { topics, tests: done })
+  }
   if (request.method === 'POST' && pathname === '/api/theory/attempts') {
     const now = theoryNow(member)
     const id = `ta_e2e${++attemptSeq}`
@@ -529,8 +615,14 @@ const server = http.createServer(async (request, response) => {
       }).filter((ts) => ts.total)
       tests.last = t
       tests.current = null
+      tests.done = [t, ...(tests.done || [])]
     }
     return send(response, 200, theoryResult(t))
+  }
+  const oneTest = pathname.match(/^\/api\/theory\/attempts\/([^/]+)$/)
+  if (request.method === 'GET' && oneTest) {
+    const t = (tests.done || []).find((x) => x.id === decodeURIComponent(oneTest[1]))
+    return t ? send(response, 200, theoryResult(t)) : send(response, 404, { error: 'not_found' })
   }
   const progress = pathname.match(/^\/api\/progress\/([^/]+)$/)
   if (request.method === 'PUT' && progress) {
