@@ -1,0 +1,301 @@
+[
+  {
+    "id": "vru-001",
+    "topic": "vulnerable-road-users",
+    "q": "Which road users need the most care when you're riding?",
+    "a": [
+      "Pedestrians, cyclists, horse riders and other motorcyclists",
+      "Car drivers",
+      "Bus drivers",
+      "Lorry drivers"
+    ],
+    "why": "Those least protected are most likely to be hurt. Those who can do the most harm have the most responsibility.",
+    "src": "The Highway Code, rule H1"
+  },
+  {
+    "id": "vru-002",
+    "topic": "vulnerable-road-users",
+    "q": "You're turning left into a side road and a cyclist is alongside you on the left. What should you do?",
+    "a": [
+      "Let the cyclist go ahead before you turn",
+      "Turn in front of the cyclist",
+      "Sound your horn and turn",
+      "Speed up to get ahead of the cyclist"
+    ],
+    "why": "Don't cut across cyclists going ahead. Wait until it's safe to turn.",
+    "src": "The Highway Code, rule 182"
+  },
+  {
+    "id": "vru-003",
+    "topic": "vulnerable-road-users",
+    "q": "What's an advanced stop line at traffic lights for?",
+    "a": [
+      "To let cyclists wait ahead of other traffic",
+      "To let motorcyclists stop in front",
+      "To give buses priority",
+      "To show where pedestrians cross"
+    ],
+    "why": "Motorcyclists and drivers must stop at the first white line when the lights are red, leaving the box for cyclists.",
+    "src": "The Highway Code, rule 178"
+  },
+  {
+    "id": "vru-004",
+    "topic": "vulnerable-road-users",
+    "q": "You're behind a cyclist approaching a roundabout. What should you expect?",
+    "a": [
+      "They may stay in the left-hand lane even if they're going right",
+      "They'll always take the right-hand lane",
+      "They'll stop at the entrance",
+      "They'll give way to you"
+    ],
+    "why": "Cyclists may keep to the left on a roundabout while signalling right. Give them plenty of room.",
+    "src": "The Highway Code, rule 187"
+  },
+  {
+    "id": "vru-005",
+    "topic": "vulnerable-road-users",
+    "q": "Why might a cyclist move out into the middle of the lane?",
+    "a": [
+      "To make themselves seen or to avoid hazards like drains or parked cars",
+      "To annoy drivers",
+      "Because they're about to stop",
+      "Because they're riding illegally"
+    ],
+    "why": "Cyclists may ride in the centre of the lane on quiet roads, slower streets, at junctions or to avoid hazards. Be patient.",
+    "src": "The Highway Code, rule 72"
+  },
+  {
+    "id": "vru-006",
+    "topic": "vulnerable-road-users",
+    "q": "You're riding past a horse and rider. What's the safest thing to do?",
+    "a": [
+      "Pass slowly and wide, at no more than 10 mph and at least 2 metres away",
+      "Pass quickly to get it over with",
+      "Sound your horn to warn the rider",
+      "Rev your engine so they hear you coming"
+    ],
+    "why": "Horses are easily scared. Pass slowly and give plenty of room.",
+    "src": "The Highway Code, rule 215"
+  },
+  {
+    "id": "vru-007",
+    "topic": "vulnerable-road-users",
+    "q": "You see a pedestrian with a guide dog waiting to cross. What should you do?",
+    "a": [
+      "Be ready to stop and give them time",
+      "Sound your horn to let them know you're there",
+      "Wave them across",
+      "Keep going because they're waiting"
+    ],
+    "why": "Someone using a guide dog may not see you. Give them all the time they need.",
+    "src": "The Highway Code, rule 207"
+  },
+  {
+    "id": "vru-008",
+    "topic": "vulnerable-road-users",
+    "q": "What should you do when riding through a 'home zone' or 'quiet lane'?",
+    "a": [
+      "Ride slowly and be ready for people using the whole road",
+      "Ride as usual because it's a public road",
+      "Sound your horn at junctions",
+      "Keep to the centre to be seen"
+    ],
+    "why": "In these areas people may walk, play or cycle in the road. Ride very slowly.",
+    "src": "The Highway Code, rule 218"
+  },
+  {
+    "id": "vru-009",
+    "topic": "vulnerable-road-users",
+    "q": "A pedestrian is already crossing at a pelican crossing when the amber light starts flashing. What should you do?",
+    "a": [
+      "Give way to the pedestrian",
+      "Go, because amber means go",
+      "Sound your horn",
+      "Go if they're near the far side"
+    ],
+    "why": "A flashing amber light means you must give way to anyone still on the crossing.",
+    "src": "The Highway Code, rule 196"
+  },
+  {
+    "id": "vru-010",
+    "topic": "vulnerable-road-users",
+    "q": "What's a toucan crossing?",
+    "a": [
+      "A crossing that cyclists and pedestrians can use together",
+      "A crossing for horse riders",
+      "A crossing with a lollipop patrol",
+      "A crossing with no lights"
+    ],
+    "why": "At a toucan crossing ('two can cross'), cyclists are allowed to ride across with pedestrians.",
+    "src": "The Highway Code, rule 199"
+  },
+  {
+    "id": "vru-011",
+    "topic": "vulnerable-road-users",
+    "q": "A school crossing patrol shows a 'Stop for children' sign. What must you do?",
+    "a": [
+      "Stop",
+      "Slow down and pass with care",
+      "Sound your horn",
+      "Wait only if children are crossing"
+    ],
+    "why": "You must stop when a school crossing patrol shows the sign.",
+    "src": "The Highway Code, rule 210"
+  },
+  {
+    "id": "vru-012",
+    "topic": "vulnerable-road-users",
+    "q": "You're about to emerge from a junction and a cyclist is coming along the main road. What should you do?",
+    "a": [
+      "Wait until the cyclist has passed",
+      "Pull out quickly before they arrive",
+      "Sound your horn and pull out",
+      "Pull out and let them pass you on the right"
+    ],
+    "why": "Cyclists are easy to miss and often faster than they look. Wait until they've passed.",
+    "src": "The Highway Code, rule 170"
+  },
+  {
+    "id": "vru-013",
+    "topic": "vulnerable-road-users",
+    "q": "Why are older drivers sometimes a hazard?",
+    "a": [
+      "Their reactions may be slower",
+      "They always ride too fast",
+      "They don't use indicators",
+      "They don't hold licences"
+    ],
+    "why": "Some older drivers have slower reactions or limited vision. Be patient and give them room.",
+    "src": "The Highway Code, rule 216"
+  },
+  {
+    "id": "vru-014",
+    "topic": "vulnerable-road-users",
+    "q": "Learner drivers in front are likely to do what?",
+    "a": [
+      "Make mistakes, such as stalling or stopping suddenly",
+      "Always ride fast",
+      "Overtake without looking",
+      "Ignore traffic lights"
+    ],
+    "why": "Be patient and leave space. Learners and new drivers may lack experience.",
+    "src": "The Highway Code, rule 204"
+  },
+  {
+    "id": "vru-015",
+    "topic": "vulnerable-road-users",
+    "q": "You're riding on a road with a shared cycle and pedestrian path next to it. What should you watch for?",
+    "a": [
+      "Cyclists rejoining the road or crossing junctions",
+      "Pedestrians walking in the road",
+      "Buses stopping",
+      "Horses on the path"
+    ],
+    "why": "Cyclists may leave the path at junctions or rejoin the road with little warning.",
+    "src": "The Highway Code, rule 211"
+  },
+  {
+    "id": "vru-016",
+    "topic": "vulnerable-road-users",
+    "q": "You see a child running alongside the road near a sign for a playground. What should you do?",
+    "a": [
+      "Slow down and be ready to stop",
+      "Sound your horn and keep your speed",
+      "Move out to the centre and keep going",
+      "Flash your headlight"
+    ],
+    "why": "Children can dart into the road without warning.",
+    "src": "The Highway Code, rule 206"
+  },
+  {
+    "id": "vru-017",
+    "topic": "vulnerable-road-users",
+    "q": "What should you do when turning into a road where pedestrians are crossing?",
+    "a": [
+      "Give way to them",
+      "Sound your horn",
+      "Wait for them to get out of your way",
+      "Ride round them"
+    ],
+    "why": "Pedestrians crossing a road you're turning into have priority.",
+    "src": "The Highway Code, rule 170"
+  },
+  {
+    "id": "vru-018",
+    "topic": "vulnerable-road-users",
+    "q": "You're overtaking a horse-drawn vehicle. How should you pass?",
+    "a": [
+      "Slowly and wide, at no more than 10 mph",
+      "As quickly as you can",
+      "Close to it so you're on the road for a shorter time",
+      "Only after sounding your horn"
+    ],
+    "why": "Treat horse-drawn vehicles like horse riders: slow and wide.",
+    "src": "The Highway Code, rule 215"
+  },
+  {
+    "id": "vru-019",
+    "topic": "vulnerable-road-users",
+    "q": "A disabled person is using a mobility scooter on the road. What should you remember?",
+    "a": [
+      "It may be slow and hard to see",
+      "It's not allowed on the road",
+      "It must keep to the cycle lane",
+      "It always has right of way"
+    ],
+    "why": "Powered mobility vehicles are slow, low and easy to miss. Take care when overtaking.",
+    "src": "The Highway Code, rule 220"
+  },
+  {
+    "id": "vru-020",
+    "topic": "vulnerable-road-users",
+    "q": "Why should you take extra care near cyclists in windy weather?",
+    "a": [
+      "They can be blown off course",
+      "They ride faster",
+      "They signal less",
+      "They must use cycle lanes"
+    ],
+    "why": "Gusts can push cyclists sideways. Give them more room than usual.",
+    "src": "The Highway Code, rule 232"
+  },
+  {
+    "id": "vru-021",
+    "topic": "vulnerable-road-users",
+    "q": "Who has priority at a zebra crossing once they've stepped onto it?",
+    "a": [
+      "The pedestrian",
+      "The rider",
+      "Whoever arrives first",
+      "Traffic from the right"
+    ],
+    "why": "You must give way when someone has moved onto a zebra crossing.",
+    "src": "The Highway Code, rule 195"
+  },
+  {
+    "id": "vru-022",
+    "topic": "vulnerable-road-users",
+    "q": "Cyclists are riding two abreast on a narrow road. What should you do?",
+    "a": [
+      "Wait behind until it's safe to overtake with plenty of room",
+      "Sound your horn so they move into single file",
+      "Overtake between them",
+      "Ride close behind so they let you pass"
+    ],
+    "why": "Riding two abreast can be safer for groups, and is allowed. Overtake only when you can give them room.",
+    "src": "The Highway Code, rule 66"
+  },
+  {
+    "id": "vru-023",
+    "topic": "vulnerable-road-users",
+    "q": "You're riding behind a horse rider who signals to turn right. What should you expect?",
+    "a": [
+      "The horse may stay close to the left until the turn",
+      "The horse to move to the centre straight away",
+      "The rider to stop and dismount",
+      "The horse to speed up"
+    ],
+    "why": "Horse riders often keep left even when turning right. Hang back until they've turned.",
+    "src": "The Highway Code, rule 55"
+  }
+]

@@ -146,6 +146,88 @@
   }
 }
 
+/* A link with a button beside it that opens its sub-list (Theory test and its topics). */
+.member-nav__row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+
+  & > a {
+    flex: 1;
+    min-inline-size: 0;
+    white-space: nowrap;
+  }
+
+  /* Overrides .member-nav__list button: the row's height, narrower so the label keeps to one line
+     (2rem is still above WCAG 2.2's 24px minimum). */
+  & > .member-nav__expand {
+    flex: none;
+    justify-content: center;
+    inline-size: 2rem;
+    padding: 0;
+    color: var(--text-muted);
+  }
+
+  & > .member-nav__expand svg {
+    transition: transform var(--dur-fast) ease;
+  }
+
+  &[data-default-open] > .member-nav__expand svg {
+    transform: rotate(180deg);
+  }
+}
+
+/* The theory test's topics, nested under it (MemberNav); opened and closed by .member-nav__expand. */
+.member-nav__sublist {
+  gap: 2px; /* shown as a grid when open, below */
+  margin: 2px 0 var(--space-2xs) var(--space-s);
+  padding: 0 0 0 var(--space-2xs);
+  border-inline-start: 1px solid var(--line);
+  list-style: none;
+
+  /* Same row as the list above it (.member-nav__list a, still a 44px target), a step smaller. */
+  & a {
+    padding-block: 0.3rem;
+    color: var(--text-muted);
+    font-size: var(--step--1);
+  }
+
+  & a[aria-current='page'] {
+    color: var(--text);
+  }
+}
+
+/*
+ * Open or closed, decided by CSS so it's right in the first paint (before React loads): closed,
+ * open by default on the theory pages (data-default-open), and the member's own choice, which
+ * SiteNav's inline script puts on <html> (data-nav-topics), over both.
+ */
+.member-nav__sublist {
+  display: none;
+}
+
+.member-nav__row[data-default-open] + .member-nav__sublist,
+:root[data-nav-topics='open'] .member-nav__sublist {
+  display: grid;
+}
+
+:root[data-nav-topics='closed'] .member-nav__sublist {
+  display: none;
+}
+
+:root[data-nav-topics='open'] .member-nav__expand svg {
+  transform: rotate(180deg);
+}
+
+:root[data-nav-topics='closed'] .member-nav__expand svg {
+  transform: none;
+}
+
+/* Alpha items before this page knows (MemberNav): shown only if the tab already knew (useAlpha). */
+:root:not([data-alpha='1']) .member-nav [data-alpha-pending] {
+  display: none;
+}
+
 .member-nav__cta {
   display: flex;
   margin: var(--space-m) var(--space-m) 0;

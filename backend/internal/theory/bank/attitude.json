@@ -1,0 +1,314 @@
+[
+  {
+    "id": "att-001",
+    "topic": "attitude",
+    "q": "A driver pulls out in front of you and you have to brake. What should you do?",
+    "a": [
+      "Stay calm and keep riding safely",
+      "Sound your horn and stay close behind them",
+      "Overtake and cut in to show them",
+      "Flash your headlight and gesture"
+    ],
+    "why": "Everyone makes mistakes. Reacting angrily makes another incident more likely. Let it go.",
+    "src": "The Highway Code, rule 147"
+  },
+  {
+    "id": "att-002",
+    "topic": "attitude",
+    "q": "What's the 'two-second rule' for?",
+    "a": [
+      "Keeping a safe gap behind the vehicle in front on a dry road",
+      "Timing how long to signal for",
+      "Waiting at a junction before pulling out",
+      "Knowing how long to look over your shoulder"
+    ],
+    "why": "Pick a fixed point. You should pass it at least two seconds after the vehicle in front does. Double the gap in the wet.",
+    "src": "The Highway Code, rule 126"
+  },
+  {
+    "id": "att-003",
+    "topic": "attitude",
+    "q": "A vehicle behind is following you too closely. What should you do?",
+    "a": [
+      "Gradually increase the gap between you and the vehicle in front",
+      "Brake sharply to warn the driver",
+      "Speed up to get away",
+      "Wave the driver past"
+    ],
+    "why": "A bigger gap in front gives you room to slow gently if you need to, so the tailgater has time to react too.",
+    "src": "The Highway Code, rule 126"
+  },
+  {
+    "id": "att-004",
+    "topic": "attitude",
+    "q": "When should you flash your headlight at other road users?",
+    "a": [
+      "Only to let them know you're there",
+      "To tell them they can go",
+      "To show you're annoyed",
+      "To ask them to move over"
+    ],
+    "why": "A flashed headlight means only 'I'm here'. Don't use it to give priority or show annoyance; it can be misread.",
+    "src": "The Highway Code, rule 110"
+  },
+  {
+    "id": "att-005",
+    "topic": "attitude",
+    "q": "When should you use your horn?",
+    "a": [
+      "Only when your vehicle is moving and you need to warn others you're there",
+      "To greet a friend",
+      "To show you're annoyed",
+      "At any time when you're stationary"
+    ],
+    "why": "The horn is a warning, not a rebuke. Don't use it while stationary, or between 11.30 pm and 7 am in a built-up area, unless another vehicle poses a danger.",
+    "src": "The Highway Code, rule 112"
+  },
+  {
+    "id": "att-006",
+    "topic": "attitude",
+    "q": "A bus is signalling to pull out from a bus stop ahead. What should you do?",
+    "a": [
+      "Give way to it if it's safe to do so",
+      "Speed up to get past before it moves",
+      "Flash your headlight to tell the driver to stay",
+      "Sound your horn and keep going"
+    ],
+    "why": "Give way to buses pulling out when you can do so safely, especially in town.",
+    "src": "The Highway Code, rule 223"
+  },
+  {
+    "id": "att-007",
+    "topic": "attitude",
+    "q": "You're waiting to turn right and a driver flashes their headlights at you. What should you do?",
+    "a": [
+      "Make sure it's safe and that the signal was meant for you before you go",
+      "Go straight away",
+      "Flash your headlight back and go",
+      "Ignore it and wait for the driver to pass"
+    ],
+    "why": "A flash may not be meant for you, or may not mean what you think. Check it's safe for yourself before you move.",
+    "src": "The Highway Code, rule 111"
+  },
+  {
+    "id": "att-008",
+    "topic": "attitude",
+    "q": "What should you do when a pedestrian is waiting at a zebra crossing?",
+    "a": [
+      "Be ready to slow down and stop to let them cross",
+      "Wave them across",
+      "Sound your horn so they wait",
+      "Speed up to pass before they step out"
+    ],
+    "why": "You must give way once someone is on the crossing, and should be ready to stop for people waiting. Don't wave them across; another vehicle may not stop.",
+    "src": "The Highway Code, rule 195"
+  },
+  {
+    "id": "att-009",
+    "topic": "attitude",
+    "q": "Another rider wants to race you away from the lights. What should you do?",
+    "a": [
+      "Ignore them and ride at a safe speed",
+      "Race them briefly then slow down",
+      "Let them go, then catch up",
+      "Rev your engine to show you're not interested"
+    ],
+    "why": "Racing on public roads is dangerous and illegal. Don't let others pressure you into riding beyond your limits.",
+    "src": "The Highway Code, rule 147"
+  },
+  {
+    "id": "att-010",
+    "topic": "attitude",
+    "q": "A slow tractor is holding up traffic on a narrow road. What should you do?",
+    "a": [
+      "Be patient and only overtake where it's safe",
+      "Overtake on the next bend",
+      "Ride very close to it to show you want to pass",
+      "Sound your horn until the driver pulls in"
+    ],
+    "why": "Slow vehicles often pull in when they can. Overtake only where you can see well ahead and the road is clear.",
+    "src": "The Highway Code, rule 162"
+  },
+  {
+    "id": "att-011",
+    "topic": "attitude",
+    "q": "You're riding in a group of motorcyclists. What's the best way to ride?",
+    "a": [
+      "Ride at your own pace and keep a safe gap",
+      "Ride side by side to keep together",
+      "Keep up with the leader whatever their speed",
+      "Follow the rider in front closely so you don't get lost"
+    ],
+    "why": "Riding beyond your ability to keep up with others is a common cause of crashes. Agree routes and meeting points instead.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "att-012",
+    "topic": "attitude",
+    "q": "Why should you not ride on the pavement?",
+    "a": [
+      "It's illegal and dangerous to pedestrians",
+      "It damages the pavement",
+      "It's only allowed for mopeds",
+      "It's allowed if the road is blocked"
+    ],
+    "why": "You must not ride on a footway except to get to a property, and you must give way to pedestrians.",
+    "src": "The Highway Code, rule 145"
+  },
+  {
+    "id": "att-013",
+    "topic": "attitude",
+    "q": "A driver behind is trying to overtake you. What should you do?",
+    "a": [
+      "Keep a steady course and speed, and slow down if needed to let them pass",
+      "Speed up to stop them",
+      "Move to the centre of the road",
+      "Brake hard to warn them off"
+    ],
+    "why": "Don't make it harder for them. Hold your line, and drop back if they need room to pull in.",
+    "src": "The Highway Code, rule 168"
+  },
+  {
+    "id": "att-014",
+    "topic": "attitude",
+    "q": "When are you allowed to overtake on the left?",
+    "a": [
+      "When the vehicle in front is signalling to turn right and there's room",
+      "When you're in a hurry",
+      "Whenever there's space",
+      "On a motorway when the right lane is busy"
+    ],
+    "why": "Normally overtake on the right. You may pass on the left if a vehicle is waiting to turn right, or in slow-moving queues where the left lane moves faster.",
+    "src": "The Highway Code, rule 163"
+  },
+  {
+    "id": "att-015",
+    "topic": "attitude",
+    "q": "You're filtering through slow traffic. What should you look out for?",
+    "a": [
+      "Vehicles changing lanes, doors opening and pedestrians crossing between vehicles",
+      "Only the vehicle directly in front",
+      "Overtaking vehicles from behind only",
+      "Nothing, because traffic is slow"
+    ],
+    "why": "Filtering puts you where drivers don't expect you. Go slowly and watch for gaps where people or vehicles may appear.",
+    "src": "The Highway Code, rule 88"
+  },
+  {
+    "id": "att-016",
+    "topic": "attitude",
+    "q": "Why is it wrong to sit very close behind another vehicle to put pressure on it?",
+    "a": [
+      "You won't have time to stop if it brakes suddenly",
+      "You'll get tired faster",
+      "Your engine will overheat",
+      "It wastes fuel"
+    ],
+    "why": "Tailgating removes your safety margin. If it stops sharply, you'll hit it.",
+    "src": "The Highway Code, rule 126"
+  },
+  {
+    "id": "att-017",
+    "topic": "attitude",
+    "q": "A learner driver ahead stalls at a junction. What should you do?",
+    "a": [
+      "Be patient and wait",
+      "Sound your horn to hurry them",
+      "Overtake them at the junction",
+      "Ride close behind to show you're waiting"
+    ],
+    "why": "Learners need time. Pressure makes mistakes more likely.",
+    "src": "The Highway Code, rule 204"
+  },
+  {
+    "id": "att-018",
+    "topic": "attitude",
+    "q": "Who is most at risk of being hurt in a collision on the road?",
+    "a": [
+      "Pedestrians, cyclists, horse riders and motorcyclists",
+      "Drivers of large vehicles",
+      "Bus passengers",
+      "Drivers of cars"
+    ],
+    "why": "The hierarchy of road users: those who can do the most harm have the most responsibility to reduce the danger to others.",
+    "src": "The Highway Code, rule H1"
+  },
+  {
+    "id": "att-019",
+    "topic": "attitude",
+    "q": "At a junction, a pedestrian is waiting to cross the side road you want to turn into. What should you do?",
+    "a": [
+      "Give way to them",
+      "Turn in front of them because you have priority",
+      "Sound your horn and turn",
+      "Wave them across before you turn"
+    ],
+    "why": "Since 2022 you should give way to pedestrians crossing or waiting to cross a road you're turning into.",
+    "src": "The Highway Code, rule H2"
+  },
+  {
+    "id": "att-020",
+    "topic": "attitude",
+    "q": "You've made a mistake and another driver is angry with you. What should you do?",
+    "a": [
+      "Stay calm, don't react, and concentrate on your riding",
+      "Stop and explain",
+      "Shout back",
+      "Follow them to sort it out"
+    ],
+    "why": "Arguing on the road can escalate. Acknowledge the mistake if it's safe, and carry on calmly.",
+    "src": "The Highway Code, rule 147"
+  },
+  {
+    "id": "att-021",
+    "topic": "attitude",
+    "q": "An ambulance with flashing blue lights is behind you. What should you do?",
+    "a": [
+      "Pull over to let it pass when it's safe and legal to do so",
+      "Stop immediately where you are",
+      "Speed up to keep ahead of it",
+      "Mount the pavement to make room"
+    ],
+    "why": "Look for a safe place to let it through. Don't break the law, such as going through a red light, to make room.",
+    "src": "The Highway Code, rule 219"
+  },
+  {
+    "id": "att-022",
+    "topic": "attitude",
+    "q": "What should you do when you meet a horse on a narrow road?",
+    "a": [
+      "Slow down to no more than 10 mph and pass wide, at least 2 metres away, if it's safe",
+      "Rev your engine so the rider knows you're there",
+      "Pass quickly to get past the horse",
+      "Sound your horn to warn the rider"
+    ],
+    "why": "Horses can be startled by noise. Pass slowly and wide, and be ready to stop.",
+    "src": "The Highway Code, rule 215"
+  },
+  {
+    "id": "att-023",
+    "topic": "attitude",
+    "q": "Why should you avoid revving your engine near horses?",
+    "a": [
+      "The noise can frighten them",
+      "It wastes fuel",
+      "It can damage the engine",
+      "It annoys the rider"
+    ],
+    "why": "A frightened horse may bolt or throw its rider into your path.",
+    "src": "The Highway Code, rule 214"
+  },
+  {
+    "id": "att-024",
+    "topic": "attitude",
+    "q": "A long vehicle is turning left at a junction and moves out to the right first. What should you do?",
+    "a": [
+      "Stay well back and don't try to pass on its left",
+      "Pass on its left while it's moved out",
+      "Sound your horn so it moves back",
+      "Overtake it on the right quickly"
+    ],
+    "why": "Long vehicles swing out to get round the corner. If you go up the inside, you can be crushed as it turns.",
+    "src": "The Highway Code, rule 221"
+  }
+]

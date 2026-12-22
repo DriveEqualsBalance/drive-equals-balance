@@ -32,6 +32,14 @@
  *   (backend/internal/quiz/bank), with Go's checks, sizes and pass mark. Options are shuffled; each
  *   start is recorded as `quiz` with its answer key (`answers`: question id -> right option as
  *   shown), so a test can answer right or wrong on purpose.
+ * - /api/theory/attempts (start, current, latest, answers/<question>, finish): practice theory
+ *   tests drawn from the real bank (backend/internal/theory/bank), with Go's sizes (50, 3 or 4 per
+ *   topic), 57 minutes, the 30-second grace and a pass mark of 43. Each start is recorded as
+ *   `theory` with its answer key (question id -> right option as shown). POST
+ *   /e2e/theory-clock?token=<session>&ms=<n> moves that session's clock n ms on, so a test can
+ *   run the clock out.
+ * - GET /api/theory/topics/<topic>: every question in a topic, with answers, in a random order
+ *   (Go's StudyTheory). Each is recorded as `theoryStudy` with its answer key, as for a test.
  * - Anything else answers 404, so a page that calls an unexpected endpoint fails visibly.
  *
  * Fixed dates and names keep screenshots stable.
@@ -213,6 +221,72 @@ function drawQuiz(scope, areas) {
   return out
 }
 
+/** The theory test bank, as Go seeds it, by topic (Go's theory.Topics order). */
+const THEORY_DIR = new URL('../backend/internal/theory/bank/', import.meta.url)
+const THEORY_TOPICS = [
+  'alertness', 'attitude', 'safety-motorcycle', 'safety-margins', 'hazard-awareness', 'vulnerable-road-users',
+  'other-vehicles', 'road-conditions', 'motorway-rules', 'rules-of-the-road', 'signs', 'documents', 'incidents', 'loading',
+]
+const THEORY_BANK = readdirSync(THEORY_DIR)
+  .filter((name) => name.endsWith('.json'))
+  .flatMap((name) => JSON.parse(readFileSync(new URL(name, THEORY_DIR), 'utf8')))
+const THEORY = { size: 50, passMark: 43, duration: 57 * 60_000, grace: 30_000 }
+/** Theory tests per session: { current, last }; each { id, questions (as shown, with answer), answers, flags, startedAt, deadline, finishedAt, score, topics }. */
+const theory = new Map()
+const theoryClock = new Map()
+const theoryNow = (member) => Date.now() + (theoryClock.get(member) || 0)
+
+/** Go's theory.Draw: 3 per topic, 4 for 8 of them, fresh questions before the last test's. */
+function drawTheory(avoid) {
+  const fours = new Set(shuffled(THEORY_TOPICS).slice(0, THEORY.size - 3 * THEORY_TOPICS.length))
+  const out = []
+  for (const topic of THEORY_TOPICS) {
+    const pool = shuffled(THEORY_BANK.filter((q) => q.topic === topic))
+    const ordered = [...pool.filter((q) => !avoid.has(q.id)), ...pool.filter((q) => avoid.has(q.id))]
+    out.push(...ordered.slice(0, fours.has(topic) ? 4 : 3))
+  }
+  return shuffled(out).map(presentTheory)
+}
+
+/** Go's theory.Present: a question as shown, options shuffled, with its answer. */
+function presentTheory(q) {
+  const order = shuffled([0, 1, 2, 3])
+  const shown = { id: q.id, topic: q.topic, prompt: q.q, options: order.map((i) => q.a[i]), answer: order.indexOf(0), explain: q.why, source: q.src }
+  if (q.sign) Object.assign(shown, { sign: q.sign, alt: q.alt })
+  return shown
+}
+
+/** Go's theory.Topics titles, for the study endpoint. */
+const THEORY_TITLES = {
+  alertness: 'Alertness', attitude: 'Attitude', 'safety-motorcycle': 'Safety and your motorcycle', 'safety-margins': 'Safety margins',
+  'hazard-awareness': 'Hazard awareness', 'vulnerable-road-users': 'Vulnerable road users', 'other-vehicles': 'Other types of vehicle',
+  'road-conditions': 'Road conditions and motorcycle handling', 'motorway-rules': 'Motorway rules', 'rules-of-the-road': 'Rules of the road',
+  signs: 'Road and traffic signs', documents: 'Essential documents', incidents: 'Incidents, accidents and emergencies', loading: 'Motorcycle loading',
+}
+
+const iso = (ms) => new Date(ms).toISOString()
+const theoryAttempt = (t, member) => ({
+  id: t.id,
+  startedAt: iso(t.startedAt),
+  deadline: iso(t.deadline),
+  now: iso(theoryNow(member)),
+  passMark: THEORY.passMark,
+  questions: t.questions.map(({ answer, explain, source, ...q }) => q),
+  answers: { ...t.answers },
+  flags: [...t.flags],
+})
+const theoryResult = (t) => ({
+  id: t.id,
+  score: t.score,
+  total: t.questions.length,
+  passMark: THEORY.passMark,
+  passed: t.score >= THEORY.passMark,
+  timedOut: t.finishedAt >= t.deadline,
+  finishedAt: iso(t.finishedAt),
+  topics: t.topics,
+  questions: t.questions.map((q) => ({ ...q, choice: q.id in t.answers ? t.answers[q.id] : null })),
+})
+
 /** Saved Pass Plans (GET/PUT /api/pass-plan), per session token. */
 const passPlans = new Map()
 
@@ -267,6 +341,11 @@ const server = http.createServer(async (request, response) => {
 
   if (request.method === 'GET' && pathname === '/e2e/calls') {
     return send(response, 200, calls.get(searchParams.get('token')) || {})
+  }
+  if (request.method === 'POST' && pathname === '/e2e/theory-clock') {
+    const token = searchParams.get('token')
+    theoryClock.set(token, (theoryClock.get(token) || 0) + Number(searchParams.get('ms') || 0))
+    return send(response, 200, { offset: theoryClock.get(token) })
   }
 
   if (request.method === 'GET' && pathname === '/neon-auth/get-session') {
@@ -392,6 +471,66 @@ const server = http.createServer(async (request, response) => {
       finished,
       passed: finished && attempt.score >= Math.ceil((total * 4) / 5),
     })
+  }
+  const tests = theory.get(member) || {}
+  if (request.method === 'POST' && pathname === '/api/theory/attempts') {
+    const now = theoryNow(member)
+    const id = `ta_e2e${++attemptSeq}`
+    const questions = drawTheory(new Set((tests.last?.questions || []).map((q) => q.id)))
+    tests.current = { id, questions, answers: {}, flags: [], startedAt: now, deadline: now + THEORY.duration, finishedAt: null, score: 0, topics: [] }
+    theory.set(member, tests)
+    record(member, 'theory', { id, answers: Object.fromEntries(questions.map((q) => [q.id, q.answer])) })
+    return send(response, 201, theoryAttempt(tests.current, member))
+  }
+  if (request.method === 'GET' && pathname === '/api/theory/attempts/current') {
+    return tests.current ? send(response, 200, theoryAttempt(tests.current, member)) : send(response, 404, { error: 'not_found' })
+  }
+  if (request.method === 'GET' && pathname === '/api/theory/attempts/latest') {
+    return tests.last ? send(response, 200, theoryResult(tests.last)) : send(response, 404, { error: 'not_found' })
+  }
+  const studying = pathname.match(/^\/api\/theory\/topics\/([^/]+)$/)
+  if (request.method === 'GET' && studying) {
+    const topic = decodeURIComponent(studying[1])
+    if (!THEORY_TITLES[topic]) return send(response, 404, { error: 'not_found' })
+    const questions = shuffled(THEORY_BANK.filter((q) => q.topic === topic)).map(presentTheory)
+    record(member, 'theoryStudy', { topic, answers: Object.fromEntries(questions.map((q) => [q.id, q.answer])) })
+    return send(response, 200, { topic, title: THEORY_TITLES[topic], questions })
+  }
+  const theoryTest = (id) => [tests.current, tests.last].find((t) => t && t.id === decodeURIComponent(id))
+  const saving = pathname.match(/^\/api\/theory\/attempts\/([^/]+)\/answers\/([^/]+)$/)
+  if (request.method === 'PUT' && saving) {
+    const body = await readBody(request)
+    const t = theoryTest(saving[1])
+    const qid = decodeURIComponent(saving[2])
+    const choice = body?.choice
+    if (choice !== null && !(Number.isInteger(choice) && choice >= 0 && choice <= 3)) return send(response, 400, { error: 'invalid_request' })
+    if (!t) return send(response, 404, { error: 'not_found' })
+    if (!t.questions.some((q) => q.id === qid)) return send(response, 400, { error: 'invalid_request' })
+    if (t.finishedAt !== null || theoryNow(member) > t.deadline + THEORY.grace) return send(response, 409, { error: 'test_over' })
+    if (choice === null) delete t.answers[qid]
+    else t.answers[qid] = choice
+    t.flags = t.flags.filter((f) => f !== qid)
+    if (body?.flagged) t.flags.push(qid)
+    response.writeHead(204)
+    return response.end()
+  }
+  const finishing = pathname.match(/^\/api\/theory\/attempts\/([^/]+)\/finish$/)
+  if (request.method === 'POST' && finishing) {
+    const t = theoryTest(finishing[1])
+    if (!t) return send(response, 404, { error: 'not_found' })
+    if (t.finishedAt === null) {
+      const now = theoryNow(member)
+      if (Object.keys(t.answers).length < t.questions.length && now < t.deadline) return send(response, 409, { error: 'unanswered' })
+      t.finishedAt = now
+      t.score = t.questions.filter((q) => t.answers[q.id] === q.answer).length
+      t.topics = THEORY_TOPICS.map((topic) => {
+        const qs = t.questions.filter((q) => q.topic === topic)
+        return { topic, right: qs.filter((q) => t.answers[q.id] === q.answer).length, total: qs.length }
+      }).filter((ts) => ts.total)
+      tests.last = t
+      tests.current = null
+    }
+    return send(response, 200, theoryResult(t))
   }
   const progress = pathname.match(/^\/api\/progress\/([^/]+)$/)
   if (request.method === 'PUT' && progress) {

@@ -38,6 +38,15 @@ export const courseQuizUrl = (course, slug) => `${courseLessonUrl(course, slug)}
 /** A course's final quiz. */
 export const courseFinalQuizUrl = (course) => `${courseUrl(course)}final-quiz/`
 
+/** The practice theory test (Alpha). */
+export const theoryTestUrl = `${assetBase}theory-test/`
+/** The hazard perception trial clip (Alpha). */
+export const hazardPerceptionUrl = `${theoryTestUrl}hazard-perception/`
+/** Studying one theory test topic (Alpha), by its id (TOPIC_TITLES in src/lib/theory-test.js). */
+export const theoryTopicUrl = (topic) => `${theoryTestUrl}topics/${topic}/`
+/** A sign image from the theory test bank (public/theory/signs/). */
+export const theorySignUrl = (file) => `${assetBase}theory/signs/${encodeURIComponent(file)}`
+
 /* Member pages (src/app/(members)) and legal pages (src/app/(legal)). */
 /** The one sign-in page (emailed link or Google); signing in the first time creates the account. */
 export const loginUrl = `${assetBase}login/`

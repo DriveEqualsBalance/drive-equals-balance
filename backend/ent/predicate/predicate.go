@@ -36,5 +36,11 @@ type QuizAttempt func(*sql.Selector)
 // QuizQuestion is the predicate function for quizquestion builders.
 type QuizQuestion func(*sql.Selector)
 
+// TheoryAttempt is the predicate function for theoryattempt builders.
+type TheoryAttempt func(*sql.Selector)
+
+// TheoryQuestion is the predicate function for theoryquestion builders.
+type TheoryQuestion func(*sql.Selector)
+
 // WebhookEvent is the predicate function for webhookevent builders.
 type WebhookEvent func(*sql.Selector)

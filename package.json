@@ -6,14 +6,14 @@
   "scripts": {
     "dev": "concurrently --names web,api --prefix-colors cyan,magenta --kill-others-on-fail \"npm:dev:web\" \"npm:dev:api\"",
     "dev:web": "next dev",
-    "dev:api": "cd backend && go run . migrate && go run .",
+    "dev:api": "cd backend && go run . migrate && go run . seed-quiz && go run . seed-theory && go run .",
     "dev:api:stub": "cd backend && go run . -stub",
     "build": "next build",
     "build:api": "cd backend && go build -o bin/server .",
     "seed:api": "cd backend && go run . seed",
     "start": "next start",
     "test:api": "cd backend && go vet ./... && go test -race ./...",
-    "test:scripts": "node --test scripts/*.test.mjs",
+    "test:scripts": "node --test scripts/*.test.mjs src/lib/*.test.mjs",
     "check:members": "test ! -e src/app/api && ! grep -rlE \"^['\\\"]use server['\\\"]\" src && ! grep -rlE 'googletagmanager|contentsquare|<script src' 'src/app/(members)' 'src/app/(legal)' src/components/members && echo 'members checks passed'",
     "test:e2e": "playwright test",
     "test:e2e:update": "playwright test --update-snapshots",
@@ -27,7 +27,8 @@
     "next": "16.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "sanitize-html": "^2.18.2"
+    "sanitize-html": "^2.18.2",
+    "three": "0.188.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

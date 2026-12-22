@@ -25,6 +25,8 @@ import (
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/progress"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/quizattempt"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/quizquestion"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/theoryattempt"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/theoryquestion"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/webhookevent"
 
 	stdsql "database/sql"
@@ -55,6 +57,10 @@ type Client struct {
 	QuizAttempt *QuizAttemptClient
 	// QuizQuestion is the client for interacting with the QuizQuestion builders.
 	QuizQuestion *QuizQuestionClient
+	// TheoryAttempt is the client for interacting with the TheoryAttempt builders.
+	TheoryAttempt *TheoryAttemptClient
+	// TheoryQuestion is the client for interacting with the TheoryQuestion builders.
+	TheoryQuestion *TheoryQuestionClient
 	// WebhookEvent is the client for interacting with the WebhookEvent builders.
 	WebhookEvent *WebhookEventClient
 }
@@ -78,6 +84,8 @@ func (c *Client) init() {
 	c.Progress = NewProgressClient(c.config)
 	c.QuizAttempt = NewQuizAttemptClient(c.config)
 	c.QuizQuestion = NewQuizQuestionClient(c.config)
+	c.TheoryAttempt = NewTheoryAttemptClient(c.config)
+	c.TheoryQuestion = NewTheoryQuestionClient(c.config)
 	c.WebhookEvent = NewWebhookEventClient(c.config)
 }
 
@@ -169,19 +177,21 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	cfg := c.config
 	cfg.driver = tx
 	return &Tx{
-		ctx:          ctx,
-		config:       cfg,
-		AuditLog:     NewAuditLogClient(cfg),
-		Content:      NewContentClient(cfg),
-		EmailSend:    NewEmailSendClient(cfg),
-		Entitlement:  NewEntitlementClient(cfg),
-		Invite:       NewInviteClient(cfg),
-		Member:       NewMemberClient(cfg),
-		PassPlan:     NewPassPlanClient(cfg),
-		Progress:     NewProgressClient(cfg),
-		QuizAttempt:  NewQuizAttemptClient(cfg),
-		QuizQuestion: NewQuizQuestionClient(cfg),
-		WebhookEvent: NewWebhookEventClient(cfg),
+		ctx:            ctx,
+		config:         cfg,
+		AuditLog:       NewAuditLogClient(cfg),
+		Content:        NewContentClient(cfg),
+		EmailSend:      NewEmailSendClient(cfg),
+		Entitlement:    NewEntitlementClient(cfg),
+		Invite:         NewInviteClient(cfg),
+		Member:         NewMemberClient(cfg),
+		PassPlan:       NewPassPlanClient(cfg),
+		Progress:       NewProgressClient(cfg),
+		QuizAttempt:    NewQuizAttemptClient(cfg),
+		QuizQuestion:   NewQuizQuestionClient(cfg),
+		TheoryAttempt:  NewTheoryAttemptClient(cfg),
+		TheoryQuestion: NewTheoryQuestionClient(cfg),
+		WebhookEvent:   NewWebhookEventClient(cfg),
 	}, nil
 }
 
@@ -199,19 +209,21 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	cfg := c.config
 	cfg.driver = &txDriver{tx: tx, drv: c.driver}
 	return &Tx{
-		ctx:          ctx,
-		config:       cfg,
-		AuditLog:     NewAuditLogClient(cfg),
-		Content:      NewContentClient(cfg),
-		EmailSend:    NewEmailSendClient(cfg),
-		Entitlement:  NewEntitlementClient(cfg),
-		Invite:       NewInviteClient(cfg),
-		Member:       NewMemberClient(cfg),
-		PassPlan:     NewPassPlanClient(cfg),
-		Progress:     NewProgressClient(cfg),
-		QuizAttempt:  NewQuizAttemptClient(cfg),
-		QuizQuestion: NewQuizQuestionClient(cfg),
-		WebhookEvent: NewWebhookEventClient(cfg),
+		ctx:            ctx,
+		config:         cfg,
+		AuditLog:       NewAuditLogClient(cfg),
+		Content:        NewContentClient(cfg),
+		EmailSend:      NewEmailSendClient(cfg),
+		Entitlement:    NewEntitlementClient(cfg),
+		Invite:         NewInviteClient(cfg),
+		Member:         NewMemberClient(cfg),
+		PassPlan:       NewPassPlanClient(cfg),
+		Progress:       NewProgressClient(cfg),
+		QuizAttempt:    NewQuizAttemptClient(cfg),
+		QuizQuestion:   NewQuizQuestionClient(cfg),
+		TheoryAttempt:  NewTheoryAttemptClient(cfg),
+		TheoryQuestion: NewTheoryQuestionClient(cfg),
+		WebhookEvent:   NewWebhookEventClient(cfg),
 	}, nil
 }
 
@@ -242,7 +254,8 @@ func (c *Client) Close() error {
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.AuditLog, c.Content, c.EmailSend, c.Entitlement, c.Invite, c.Member,
-		c.PassPlan, c.Progress, c.QuizAttempt, c.QuizQuestion, c.WebhookEvent,
+		c.PassPlan, c.Progress, c.QuizAttempt, c.QuizQuestion, c.TheoryAttempt,
+		c.TheoryQuestion, c.WebhookEvent,
 	} {
 		n.Use(hooks...)
 	}
@@ -253,7 +266,8 @@ func (c *Client) Use(hooks ...Hook) {
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.AuditLog, c.Content, c.EmailSend, c.Entitlement, c.Invite, c.Member,
-		c.PassPlan, c.Progress, c.QuizAttempt, c.QuizQuestion, c.WebhookEvent,
+		c.PassPlan, c.Progress, c.QuizAttempt, c.QuizQuestion, c.TheoryAttempt,
+		c.TheoryQuestion, c.WebhookEvent,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -282,6 +296,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.QuizAttempt.mutate(ctx, m)
 	case *QuizQuestionMutation:
 		return c.QuizQuestion.mutate(ctx, m)
+	case *TheoryAttemptMutation:
+		return c.TheoryAttempt.mutate(ctx, m)
+	case *TheoryQuestionMutation:
+		return c.TheoryQuestion.mutate(ctx, m)
 	case *WebhookEventMutation:
 		return c.WebhookEvent.mutate(ctx, m)
 	default:
@@ -1651,6 +1669,272 @@ func (c *QuizQuestionClient) mutate(ctx context.Context, m *QuizQuestionMutation
 	}
 }
 
+// TheoryAttemptClient is a client for the TheoryAttempt schema.
+type TheoryAttemptClient struct {
+	config
+}
+
+// NewTheoryAttemptClient returns a client for the TheoryAttempt from the given config.
+func NewTheoryAttemptClient(c config) *TheoryAttemptClient {
+	return &TheoryAttemptClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `theoryattempt.Hooks(f(g(h())))`.
+func (c *TheoryAttemptClient) Use(hooks ...Hook) {
+	c.hooks.TheoryAttempt = append(c.hooks.TheoryAttempt, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `theoryattempt.Intercept(f(g(h())))`.
+func (c *TheoryAttemptClient) Intercept(interceptors ...Interceptor) {
+	c.inters.TheoryAttempt = append(c.inters.TheoryAttempt, interceptors...)
+}
+
+// Create returns a builder for creating a TheoryAttempt entity.
+func (c *TheoryAttemptClient) Create() *TheoryAttemptCreate {
+	mutation := newTheoryAttemptMutation(c.config, OpCreate)
+	return &TheoryAttemptCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of TheoryAttempt entities.
+func (c *TheoryAttemptClient) CreateBulk(builders ...*TheoryAttemptCreate) *TheoryAttemptCreateBulk {
+	return &TheoryAttemptCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *TheoryAttemptClient) MapCreateBulk(slice any, setFunc func(*TheoryAttemptCreate, int)) *TheoryAttemptCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &TheoryAttemptCreateBulk{err: fmt.Errorf("calling to TheoryAttemptClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*TheoryAttemptCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &TheoryAttemptCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for TheoryAttempt.
+func (c *TheoryAttemptClient) Update() *TheoryAttemptUpdate {
+	mutation := newTheoryAttemptMutation(c.config, OpUpdate)
+	return &TheoryAttemptUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *TheoryAttemptClient) UpdateOne(_m *TheoryAttempt) *TheoryAttemptUpdateOne {
+	mutation := newTheoryAttemptMutation(c.config, OpUpdateOne, withTheoryAttempt(_m))
+	return &TheoryAttemptUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *TheoryAttemptClient) UpdateOneID(id string) *TheoryAttemptUpdateOne {
+	mutation := newTheoryAttemptMutation(c.config, OpUpdateOne, withTheoryAttemptID(id))
+	return &TheoryAttemptUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for TheoryAttempt.
+func (c *TheoryAttemptClient) Delete() *TheoryAttemptDelete {
+	mutation := newTheoryAttemptMutation(c.config, OpDelete)
+	return &TheoryAttemptDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *TheoryAttemptClient) DeleteOne(_m *TheoryAttempt) *TheoryAttemptDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *TheoryAttemptClient) DeleteOneID(id string) *TheoryAttemptDeleteOne {
+	builder := c.Delete().Where(theoryattempt.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &TheoryAttemptDeleteOne{builder}
+}
+
+// Query returns a query builder for TheoryAttempt.
+func (c *TheoryAttemptClient) Query() *TheoryAttemptQuery {
+	return &TheoryAttemptQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeTheoryAttempt},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a TheoryAttempt entity by its id.
+func (c *TheoryAttemptClient) Get(ctx context.Context, id string) (*TheoryAttempt, error) {
+	return c.Query().Where(theoryattempt.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *TheoryAttemptClient) GetX(ctx context.Context, id string) *TheoryAttempt {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *TheoryAttemptClient) Hooks() []Hook {
+	return c.hooks.TheoryAttempt
+}
+
+// Interceptors returns the client interceptors.
+func (c *TheoryAttemptClient) Interceptors() []Interceptor {
+	return c.inters.TheoryAttempt
+}
+
+func (c *TheoryAttemptClient) mutate(ctx context.Context, m *TheoryAttemptMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&TheoryAttemptCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&TheoryAttemptUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&TheoryAttemptUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&TheoryAttemptDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown TheoryAttempt mutation op: %q", m.Op())
+	}
+}
+
+// TheoryQuestionClient is a client for the TheoryQuestion schema.
+type TheoryQuestionClient struct {
+	config
+}
+
+// NewTheoryQuestionClient returns a client for the TheoryQuestion from the given config.
+func NewTheoryQuestionClient(c config) *TheoryQuestionClient {
+	return &TheoryQuestionClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `theoryquestion.Hooks(f(g(h())))`.
+func (c *TheoryQuestionClient) Use(hooks ...Hook) {
+	c.hooks.TheoryQuestion = append(c.hooks.TheoryQuestion, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `theoryquestion.Intercept(f(g(h())))`.
+func (c *TheoryQuestionClient) Intercept(interceptors ...Interceptor) {
+	c.inters.TheoryQuestion = append(c.inters.TheoryQuestion, interceptors...)
+}
+
+// Create returns a builder for creating a TheoryQuestion entity.
+func (c *TheoryQuestionClient) Create() *TheoryQuestionCreate {
+	mutation := newTheoryQuestionMutation(c.config, OpCreate)
+	return &TheoryQuestionCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of TheoryQuestion entities.
+func (c *TheoryQuestionClient) CreateBulk(builders ...*TheoryQuestionCreate) *TheoryQuestionCreateBulk {
+	return &TheoryQuestionCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *TheoryQuestionClient) MapCreateBulk(slice any, setFunc func(*TheoryQuestionCreate, int)) *TheoryQuestionCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &TheoryQuestionCreateBulk{err: fmt.Errorf("calling to TheoryQuestionClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*TheoryQuestionCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &TheoryQuestionCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for TheoryQuestion.
+func (c *TheoryQuestionClient) Update() *TheoryQuestionUpdate {
+	mutation := newTheoryQuestionMutation(c.config, OpUpdate)
+	return &TheoryQuestionUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *TheoryQuestionClient) UpdateOne(_m *TheoryQuestion) *TheoryQuestionUpdateOne {
+	mutation := newTheoryQuestionMutation(c.config, OpUpdateOne, withTheoryQuestion(_m))
+	return &TheoryQuestionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *TheoryQuestionClient) UpdateOneID(id string) *TheoryQuestionUpdateOne {
+	mutation := newTheoryQuestionMutation(c.config, OpUpdateOne, withTheoryQuestionID(id))
+	return &TheoryQuestionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for TheoryQuestion.
+func (c *TheoryQuestionClient) Delete() *TheoryQuestionDelete {
+	mutation := newTheoryQuestionMutation(c.config, OpDelete)
+	return &TheoryQuestionDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *TheoryQuestionClient) DeleteOne(_m *TheoryQuestion) *TheoryQuestionDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *TheoryQuestionClient) DeleteOneID(id string) *TheoryQuestionDeleteOne {
+	builder := c.Delete().Where(theoryquestion.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &TheoryQuestionDeleteOne{builder}
+}
+
+// Query returns a query builder for TheoryQuestion.
+func (c *TheoryQuestionClient) Query() *TheoryQuestionQuery {
+	return &TheoryQuestionQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeTheoryQuestion},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a TheoryQuestion entity by its id.
+func (c *TheoryQuestionClient) Get(ctx context.Context, id string) (*TheoryQuestion, error) {
+	return c.Query().Where(theoryquestion.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *TheoryQuestionClient) GetX(ctx context.Context, id string) *TheoryQuestion {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *TheoryQuestionClient) Hooks() []Hook {
+	return c.hooks.TheoryQuestion
+}
+
+// Interceptors returns the client interceptors.
+func (c *TheoryQuestionClient) Interceptors() []Interceptor {
+	return c.inters.TheoryQuestion
+}
+
+func (c *TheoryQuestionClient) mutate(ctx context.Context, m *TheoryQuestionMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&TheoryQuestionCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&TheoryQuestionUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&TheoryQuestionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&TheoryQuestionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown TheoryQuestion mutation op: %q", m.Op())
+	}
+}
+
 // WebhookEventClient is a client for the WebhookEvent schema.
 type WebhookEventClient struct {
 	config
@@ -1788,11 +2072,13 @@ func (c *WebhookEventClient) mutate(ctx context.Context, m *WebhookEventMutation
 type (
 	hooks struct {
 		AuditLog, Content, EmailSend, Entitlement, Invite, Member, PassPlan, Progress,
-		QuizAttempt, QuizQuestion, WebhookEvent []ent.Hook
+		QuizAttempt, QuizQuestion, TheoryAttempt, TheoryQuestion,
+		WebhookEvent []ent.Hook
 	}
 	inters struct {
 		AuditLog, Content, EmailSend, Entitlement, Invite, Member, PassPlan, Progress,
-		QuizAttempt, QuizQuestion, WebhookEvent []ent.Interceptor
+		QuizAttempt, QuizQuestion, TheoryAttempt, TheoryQuestion,
+		WebhookEvent []ent.Interceptor
 	}
 )
 

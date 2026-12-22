@@ -16,6 +16,7 @@ import (
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/passplan"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/progress"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/quizattempt"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/theoryattempt"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/api"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/mail"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/neonauth"
@@ -183,7 +184,7 @@ func (s *Server) alreadyDeleted(w http.ResponseWriter, r *http.Request, userID s
 	api.NoContent(w)
 }
 
-// deleteOurData deletes, in one transaction, the user's progress, saved Pass Plan, quiz attempts, entitlements and member row and,
+// deleteOurData deletes, in one transaction, the user's progress, saved Pass Plan, quiz and theory test attempts, entitlements and member row and,
 // if email is known, the mail-quota rows for that address; audit rows are kept but anonymised
 // (user_id and user_agent cleared). Deleting what is already gone changes nothing.
 func (s *Server) deleteOurData(ctx context.Context, userID, email string) error {
@@ -198,6 +199,9 @@ func (s *Server) deleteOurData(ctx context.Context, userID, email string) error 
 			return err
 		}
 		if _, err := tx.QuizAttempt.Delete().Where(quizattempt.UserID(userID)).Exec(ctx); err != nil {
+			return err
+		}
+		if _, err := tx.TheoryAttempt.Delete().Where(theoryattempt.UserID(userID)).Exec(ctx); err != nil {
 			return err
 		}
 		if _, err := tx.Entitlement.Delete().Where(entitlement.UserID(userID)).Exec(ctx); err != nil {

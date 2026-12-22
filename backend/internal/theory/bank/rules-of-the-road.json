@@ -1,0 +1,327 @@
+[
+  {
+    "id": "rot-001",
+    "topic": "rules-of-the-road",
+    "q": "What's the national speed limit for motorcycles on a single carriageway road?",
+    "a": [
+      "60 mph",
+      "50 mph",
+      "70 mph",
+      "40 mph"
+    ],
+    "why": "The national speed limit for cars and motorcycles is 60 mph on single carriageways and 70 mph on dual carriageways and motorways.",
+    "src": "The Highway Code, rule 124"
+  },
+  {
+    "id": "rot-002",
+    "topic": "rules-of-the-road",
+    "q": "What's the speed limit in a built-up area with street lights, unless signs show otherwise?",
+    "a": [
+      "30 mph",
+      "20 mph",
+      "40 mph",
+      "25 mph"
+    ],
+    "why": "Roads with street lights are usually 30 mph unless signs say otherwise. In Wales most of these roads are now 20 mph.",
+    "src": "The Highway Code, rule 124"
+  },
+  {
+    "id": "rot-003",
+    "topic": "rules-of-the-road",
+    "q": "What's the national speed limit for motorcycles on a dual carriageway?",
+    "a": [
+      "70 mph",
+      "60 mph",
+      "50 mph",
+      "80 mph"
+    ],
+    "why": "Motorcycles have a 70 mph limit on dual carriageways, the same as cars.",
+    "src": "The Highway Code, rule 124"
+  },
+  {
+    "id": "rot-004",
+    "topic": "rules-of-the-road",
+    "q": "At a roundabout, who normally has priority?",
+    "a": [
+      "Traffic coming from the right",
+      "Traffic coming from the left",
+      "Traffic already waiting to join",
+      "Larger vehicles"
+    ],
+    "why": "Give way to traffic on your right unless signs or markings say otherwise.",
+    "src": "The Highway Code, rule 185"
+  },
+  {
+    "id": "rot-005",
+    "topic": "rules-of-the-road",
+    "q": "You want to turn right at a roundabout. Where should you normally position?",
+    "a": [
+      "In the right-hand lane, signalling right as you approach",
+      "In the left-hand lane",
+      "In whichever lane is clearest",
+      "Close to the kerb"
+    ],
+    "why": "Signal right and approach in the right-hand lane unless signs or markings show otherwise.",
+    "src": "The Highway Code, rule 186"
+  },
+  {
+    "id": "rot-006",
+    "topic": "rules-of-the-road",
+    "q": "When may you enter a box junction with yellow criss-cross lines?",
+    "a": [
+      "When your exit is clear, or when turning right and only oncoming traffic is stopping you",
+      "Whenever the lights are green",
+      "When traffic is moving slowly",
+      "Only when signalled by a police officer"
+    ],
+    "why": "Don't enter unless your exit is clear. You may wait in the box to turn right if you're blocked only by oncoming traffic.",
+    "src": "The Highway Code, rule 174"
+  },
+  {
+    "id": "rot-007",
+    "topic": "rules-of-the-road",
+    "q": "What does a flashing amber light at a pelican crossing mean?",
+    "a": [
+      "Give way to pedestrians on the crossing, then go if it's clear",
+      "Stop and wait",
+      "Go, because pedestrians must wait",
+      "The lights are faulty"
+    ],
+    "why": "During the flashing amber phase you may go only if no one is still crossing.",
+    "src": "The Highway Code, rule 196"
+  },
+  {
+    "id": "rot-008",
+    "topic": "rules-of-the-road",
+    "q": "What must you do at a stop sign?",
+    "a": [
+      "Stop at the line, even if the road is clear",
+      "Slow down and go if clear",
+      "Stop only if traffic is coming",
+      "Give way to traffic from the right only"
+    ],
+    "why": "A stop sign means you must come to a complete stop at the line.",
+    "src": "The Highway Code, rule 171"
+  },
+  {
+    "id": "rot-009",
+    "topic": "rules-of-the-road",
+    "q": "What does a single solid white line along the centre of the road mean when it's on your side?",
+    "a": [
+      "You mustn't cross or straddle it, except in certain circumstances",
+      "You may overtake if it's clear",
+      "The road is one-way",
+      "You may park on it"
+    ],
+    "why": "You must not cross a solid line on your side except to turn, enter premises or pass a stationary vehicle, or certain slow road users at 10 mph or less.",
+    "src": "The Highway Code, rule 129"
+  },
+  {
+    "id": "rot-010",
+    "topic": "rules-of-the-road",
+    "q": "Where mustn't you park?",
+    "a": [
+      "Within 10 metres of a junction",
+      "On a quiet residential street",
+      "In a marked parking bay",
+      "On a road with no markings in daylight"
+    ],
+    "why": "Don't park within 10 metres of a junction except in an authorised space; it blocks the view and gets in the way of turning traffic.",
+    "src": "The Highway Code, rule 243"
+  },
+  {
+    "id": "rot-011",
+    "topic": "rules-of-the-road",
+    "q": "You're on a one-way street and want to turn right. Where should you position?",
+    "a": [
+      "In the right-hand lane",
+      "In the left-hand lane",
+      "In the middle of the road",
+      "Next to the kerb on the left"
+    ],
+    "why": "On one-way streets, choose the correct lane early: right-hand lane to turn right.",
+    "src": "The Highway Code, rule 143"
+  },
+  {
+    "id": "rot-012",
+    "topic": "rules-of-the-road",
+    "q": "What should you do at an unmarked crossroads?",
+    "a": [
+      "Treat it with great care; no one has priority",
+      "Carry on because you have priority",
+      "Sound your horn and go",
+      "Give way only to larger vehicles"
+    ],
+    "why": "With no markings, no one has priority. Look carefully and be ready to give way.",
+    "src": "The Highway Code, rule 146"
+  },
+  {
+    "id": "rot-013",
+    "topic": "rules-of-the-road",
+    "q": "What does a green filter arrow mean at traffic lights?",
+    "a": [
+      "You may go in that direction, whatever other lights are showing",
+      "Go only if the main light is green",
+      "The lights are about to change",
+      "Stop for traffic going that way"
+    ],
+    "why": "A green arrow lets you filter in its direction even if the main light isn't green.",
+    "src": "The Highway Code, rule 177"
+  },
+  {
+    "id": "rot-014",
+    "topic": "rules-of-the-road",
+    "q": "When is it legal to ride in a bus lane?",
+    "a": [
+      "When signs say motorcycles may use it, or outside its times of operation",
+      "Whenever traffic is slow",
+      "When you're turning left",
+      "Never"
+    ],
+    "why": "Check the signs. Some bus lanes allow motorcycles; others only outside the times shown.",
+    "src": "The Highway Code, rule 141"
+  },
+  {
+    "id": "rot-015",
+    "topic": "rules-of-the-road",
+    "q": "What should you do at a junction with a 'Give way' sign?",
+    "a": [
+      "Give way to traffic on the major road",
+      "Stop at the line in all cases",
+      "Go if traffic is slow",
+      "Signal and pull out"
+    ],
+    "why": "You must give way to traffic on the road you're joining. Stop only if you need to.",
+    "src": "The Highway Code, rule 172"
+  },
+  {
+    "id": "rot-016",
+    "topic": "rules-of-the-road",
+    "q": "When can you overtake where there's a broken white centre line?",
+    "a": [
+      "When it's safe and you can see the road ahead is clear",
+      "Never",
+      "Only at night",
+      "Only when another vehicle signals you to"
+    ],
+    "why": "Broken lines let you cross to overtake if the road is clear well ahead.",
+    "src": "The Highway Code, rule 127"
+  },
+  {
+    "id": "rot-017",
+    "topic": "rules-of-the-road",
+    "q": "Who has priority on a narrow road with a passing place on your left?",
+    "a": [
+      "Pull in or wait so oncoming traffic can pass",
+      "You do, because you're on the main road",
+      "The faster vehicle",
+      "Whoever sounds their horn first"
+    ],
+    "why": "Use passing places to let others go by and to let following traffic overtake.",
+    "src": "The Highway Code, rule 155"
+  },
+  {
+    "id": "rot-018",
+    "topic": "rules-of-the-road",
+    "q": "When must you stop at a level crossing?",
+    "a": [
+      "When the amber light shows, unless you've already crossed the stop line",
+      "Only when the barrier is down",
+      "Only when you see a train",
+      "When the green light is on"
+    ],
+    "why": "Once the amber light shows, you must stop unless you've crossed the line or are too close to stop safely.",
+    "src": "The Highway Code, rule 293"
+  },
+  {
+    "id": "rot-019",
+    "topic": "rules-of-the-road",
+    "q": "Where should you position when riding normally on a two-lane road?",
+    "a": [
+      "Where you can see and be seen, usually around the centre of your lane",
+      "Close to the kerb",
+      "Next to the centre line at all times",
+      "In the gutter"
+    ],
+    "why": "Choose a position that gives a good view and keeps you away from hazards like drains, debris and parked car doors.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "rot-020",
+    "topic": "rules-of-the-road",
+    "q": "You're at a junction and want to turn right onto a busy main road. What's the safest thing to do?",
+    "a": [
+      "Wait for a safe gap in both directions",
+      "Turn right into the nearest lane, then cross",
+      "Pull out to the centre and wait there",
+      "Follow a car turning left"
+    ],
+    "why": "Wait until it's clear both ways. Pulling halfway out can leave you stranded.",
+    "src": "The Highway Code, rule 170"
+  },
+  {
+    "id": "rot-021",
+    "topic": "rules-of-the-road",
+    "q": "When may you sound your horn between 11.30 pm and 7.00 am in a built-up area?",
+    "a": [
+      "Only when another road user poses a danger",
+      "To greet a friend",
+      "When you're leaving home",
+      "When traffic lights change"
+    ],
+    "why": "Don't use your horn at night in a built-up area unless there's danger from another vehicle.",
+    "src": "The Highway Code, rule 112"
+  },
+  {
+    "id": "rot-022",
+    "topic": "rules-of-the-road",
+    "q": "You want to park at night on a road with a 30 mph limit. When can you park without lights?",
+    "a": [
+      "When the vehicle is parked facing the direction of traffic",
+      "Never",
+      "On any road with street lights",
+      "Only in a parking bay"
+    ],
+    "why": "On roads with a limit of 30 mph or less, you may park without lights if you face the direction of traffic flow and are away from junctions.",
+    "src": "The Highway Code, rule 249"
+  },
+  {
+    "id": "rot-023",
+    "topic": "rules-of-the-road",
+    "q": "What does an 'L' plate on a motorcycle mean?",
+    "a": [
+      "The rider is a learner with limited experience",
+      "The rider is a licensed instructor",
+      "The bike is a lightweight model",
+      "The rider is local"
+    ],
+    "why": "Learner riders must display L plates (or D plates in Wales) front and back. Give them extra room.",
+    "src": "The Highway Code, rule 204"
+  },
+  {
+    "id": "rot-024",
+    "topic": "rules-of-the-road",
+    "q": "A mini-roundabout is ahead. How should you deal with it?",
+    "a": [
+      "Treat it like a normal roundabout, giving way to traffic from the right",
+      "Ride over the centre circle",
+      "Ignore it if the road is clear",
+      "Always stop before entering"
+    ],
+    "why": "All vehicles must pass round the central markings except long vehicles that physically can't.",
+    "src": "The Highway Code, rule 188"
+  },
+  {
+    "id": "rot-025",
+    "topic": "rules-of-the-road",
+    "q": "When may you cross a double white line where the line nearest you is solid?",
+    "a": [
+      "To pass a stationary vehicle, or certain slow road users going at 10 mph or less",
+      "To overtake a slow lorry",
+      "Whenever the road ahead is clear",
+      "Never"
+    ],
+    "why": "There are only a few exceptions, such as passing a stopped vehicle or a cyclist, horse or road works vehicle at 10 mph or less.",
+    "src": "The Highway Code, rule 129"
+  }
+]

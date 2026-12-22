@@ -129,6 +129,30 @@ func (f QuizQuestionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.QuizQuestionMutation", m)
 }
 
+// The TheoryAttemptFunc type is an adapter to allow the use of ordinary
+// function as TheoryAttempt mutator.
+type TheoryAttemptFunc func(context.Context, *ent.TheoryAttemptMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f TheoryAttemptFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.TheoryAttemptMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.TheoryAttemptMutation", m)
+}
+
+// The TheoryQuestionFunc type is an adapter to allow the use of ordinary
+// function as TheoryQuestion mutator.
+type TheoryQuestionFunc func(context.Context, *ent.TheoryQuestionMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f TheoryQuestionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.TheoryQuestionMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.TheoryQuestionMutation", m)
+}
+
 // The WebhookEventFunc type is an adapter to allow the use of ordinary
 // function as WebhookEvent mutator.
 type WebhookEventFunc func(context.Context, *ent.WebhookEventMutation) (ent.Value, error)

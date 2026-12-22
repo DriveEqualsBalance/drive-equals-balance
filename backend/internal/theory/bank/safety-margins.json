@@ -1,0 +1,327 @@
+[
+  {
+    "id": "smg-001",
+    "topic": "safety-margins",
+    "q": "What's the shortest overall stopping distance at 30 mph on a dry road?",
+    "a": [
+      "23 metres (75 feet)",
+      "12 metres (40 feet)",
+      "36 metres (118 feet)",
+      "53 metres (175 feet)"
+    ],
+    "why": "At 30 mph: 9 m thinking plus 14 m braking, 23 m in all.",
+    "src": "The Highway Code, rule 126"
+  },
+  {
+    "id": "smg-002",
+    "topic": "safety-margins",
+    "q": "What's the shortest overall stopping distance at 50 mph on a dry road?",
+    "a": [
+      "53 metres (175 feet)",
+      "36 metres (118 feet)",
+      "73 metres (240 feet)",
+      "38 metres (125 feet)"
+    ],
+    "why": "At 50 mph: 15 m thinking plus 38 m braking, 53 m in all.",
+    "src": "The Highway Code, rule 126"
+  },
+  {
+    "id": "smg-003",
+    "topic": "safety-margins",
+    "q": "What's the shortest overall stopping distance at 70 mph on a dry road?",
+    "a": [
+      "96 metres (315 feet)",
+      "73 metres (240 feet)",
+      "53 metres (175 feet)",
+      "75 metres (246 feet)"
+    ],
+    "why": "At 70 mph: 21 m thinking plus 75 m braking, 96 m in all.",
+    "src": "The Highway Code, rule 126"
+  },
+  {
+    "id": "smg-004",
+    "topic": "safety-margins",
+    "q": "What's the thinking distance at 30 mph?",
+    "a": [
+      "9 metres (30 feet)",
+      "6 metres (20 feet)",
+      "12 metres (40 feet)",
+      "14 metres (46 feet)"
+    ],
+    "why": "Thinking distance is the distance you travel before you start braking: 9 m at 30 mph.",
+    "src": "The Highway Code, rule 126"
+  },
+  {
+    "id": "smg-005",
+    "topic": "safety-margins",
+    "q": "What's the shortest overall stopping distance at 40 mph on a dry road?",
+    "a": [
+      "36 metres (118 feet)",
+      "23 metres (75 feet)",
+      "53 metres (175 feet)",
+      "24 metres (80 feet)"
+    ],
+    "why": "At 40 mph: 12 m thinking plus 24 m braking, 36 m in all.",
+    "src": "The Highway Code, rule 126"
+  },
+  {
+    "id": "smg-006",
+    "topic": "safety-margins",
+    "q": "How much bigger should your gap to the vehicle in front be on a wet road?",
+    "a": [
+      "At least double",
+      "The same",
+      "One and a half times",
+      "Ten times"
+    ],
+    "why": "Stopping distances at least double on wet roads, so leave at least a four-second gap.",
+    "src": "The Highway Code, rule 126"
+  },
+  {
+    "id": "smg-007",
+    "topic": "safety-margins",
+    "q": "By how much can stopping distances increase on icy roads?",
+    "a": [
+      "Up to ten times",
+      "Up to twice",
+      "Up to three times",
+      "Up to five times"
+    ],
+    "why": "On ice, braking distances can be ten times longer than on a dry road.",
+    "src": "The Highway Code, rule 126"
+  },
+  {
+    "id": "smg-008",
+    "topic": "safety-margins",
+    "q": "Riding in the rain, what's the minimum gap you should keep from the vehicle in front?",
+    "a": [
+      "Four seconds",
+      "Two seconds",
+      "One second",
+      "Three seconds"
+    ],
+    "why": "Double the dry-road two-second gap to at least four seconds in the wet.",
+    "src": "The Highway Code, rule 126"
+  },
+  {
+    "id": "smg-009",
+    "topic": "safety-margins",
+    "q": "You're riding on a road covered in snow. How should you brake?",
+    "a": [
+      "Gently and in good time, using both brakes",
+      "Hard with the front brake only",
+      "Hard with the rear brake only",
+      "Only with the engine"
+    ],
+    "why": "Any harsh braking on snow can lock a wheel. Brake gently, early and smoothly, keeping the bike upright.",
+    "src": "The Highway Code, rule 231"
+  },
+  {
+    "id": "smg-010",
+    "topic": "safety-margins",
+    "q": "What's the main risk of using only the front brake on a slippery road?",
+    "a": [
+      "The front wheel may lock and the bike fall",
+      "The rear wheel may lift",
+      "The engine may stall",
+      "Your stopping distance will be shorter"
+    ],
+    "why": "Locking the front wheel takes away steering and balance. Use both brakes gently on slippery surfaces.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "smg-011",
+    "topic": "safety-margins",
+    "q": "What's 'aquaplaning'?",
+    "a": [
+      "A layer of water building up between the tyres and the road",
+      "Riding through a ford",
+      "Water getting into the engine",
+      "Brakes losing grip after a puddle"
+    ],
+    "why": "At speed on standing water, tyres can ride on a film of water and lose grip. Slow down in heavy rain.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "smg-012",
+    "topic": "safety-margins",
+    "q": "Your brakes feel weak after riding through deep water. What should you do?",
+    "a": [
+      "Ride slowly while gently applying the brakes to dry them",
+      "Brake hard to clear the water",
+      "Stop and wait for them to dry",
+      "Ride fast to blow the water out"
+    ],
+    "why": "Gentle braking while riding slowly dries the brakes. Test them before riding normally.",
+    "src": "The Highway Code, rule 121"
+  },
+  {
+    "id": "smg-013",
+    "topic": "safety-margins",
+    "q": "Why should you take extra care on a road that's just started to rain after a long dry spell?",
+    "a": [
+      "Oil and rubber on the surface make it very slippery",
+      "Puddles hide potholes",
+      "The rain makes your tyres too cold",
+      "Visibility is usually worse"
+    ],
+    "why": "The first rain lifts oil and dirt into a greasy film until heavier rain washes it away.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "smg-014",
+    "topic": "safety-margins",
+    "q": "What's the safest way to deal with a bend?",
+    "a": [
+      "Slow down before the bend and use gentle throttle through it",
+      "Brake hard while leaning in the bend",
+      "Change down a gear in the middle of the bend",
+      "Speed up before the bend"
+    ],
+    "why": "Get your speed right before you lean. Braking hard while leant over can make the bike lose grip.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "smg-015",
+    "topic": "safety-margins",
+    "q": "How can you avoid skidding on an icy road?",
+    "a": [
+      "Ride slowly and make all your actions gentle",
+      "Ride in a low gear at high revs",
+      "Brake firmly and early",
+      "Keep to the gutter where it's less icy"
+    ],
+    "why": "Gentle throttle, braking and steering, with lower speed and bigger gaps, keep the tyres gripping.",
+    "src": "The Highway Code, rule 231"
+  },
+  {
+    "id": "smg-016",
+    "topic": "safety-margins",
+    "q": "You're overtaking a cyclist at about 30 mph. How much room should you give them?",
+    "a": [
+      "At least 1.5 metres",
+      "At least 50 centimetres",
+      "At least 1 metre",
+      "At least 3 metres"
+    ],
+    "why": "Leave at least 1.5 metres at speeds up to 30 mph, and more at higher speeds.",
+    "src": "The Highway Code, rule 163"
+  },
+  {
+    "id": "smg-017",
+    "topic": "safety-margins",
+    "q": "You're following a long vehicle. Why should you stay well back?",
+    "a": [
+      "So you can see past it and the driver can see you in their mirrors",
+      "To stay out of its fumes",
+      "Because it might reverse",
+      "To let others overtake you"
+    ],
+    "why": "Too close behind, you can't see ahead and the driver can't see you.",
+    "src": "The Highway Code, rule 164"
+  },
+  {
+    "id": "smg-018",
+    "topic": "safety-margins",
+    "q": "What should you do when riding in strong crosswinds?",
+    "a": [
+      "Slow down and be ready for gusts, especially when passing gaps and high-sided vehicles",
+      "Lean into the wind and speed up",
+      "Ride close to the kerb",
+      "Use only the rear brake"
+    ],
+    "why": "Gusts can push you off line, especially on exposed roads, bridges and when a large vehicle passes.",
+    "src": "The Highway Code, rule 232"
+  },
+  {
+    "id": "smg-019",
+    "topic": "safety-margins",
+    "q": "What should you do in fog when visibility is less than 100 metres?",
+    "a": [
+      "Use dipped headlights and slow down",
+      "Use full beam",
+      "Follow the tail lights of the vehicle in front closely",
+      "Use hazard lights while riding"
+    ],
+    "why": "Use dipped headlights (and fog lights if fitted) when you can't see more than 100 metres, and ride slowly enough to stop in the distance you can see.",
+    "src": "The Highway Code, rule 226"
+  },
+  {
+    "id": "smg-020",
+    "topic": "safety-margins",
+    "q": "Your ABS warning light stays on after starting. What does this mean?",
+    "a": [
+      "There may be a fault with the anti-lock brakes",
+      "The brakes are working normally",
+      "The fuel is low",
+      "The side stand is down"
+    ],
+    "why": "Most ABS lights go out after a short distance. If it stays on, the ABS may not be working; have it checked.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "smg-021",
+    "topic": "safety-margins",
+    "q": "Do anti-lock brakes (ABS) mean you can brake later?",
+    "a": [
+      "No, they help you keep control but don't always shorten your stopping distance",
+      "Yes, they always stop you sooner",
+      "Yes, on wet roads only",
+      "Yes, but only at low speed"
+    ],
+    "why": "ABS helps stop the wheels locking, so you can keep control. It doesn't change the laws of physics or make up for leaving it late.",
+    "src": "The Highway Code, rule 120"
+  },
+  {
+    "id": "smg-022",
+    "topic": "safety-margins",
+    "q": "What should you do before going downhill on a long, steep road?",
+    "a": [
+      "Select a lower gear to help control your speed",
+      "Coast in neutral",
+      "Pull in the clutch to save fuel",
+      "Rely on the rear brake only"
+    ],
+    "why": "A lower gear uses engine braking so you don't overheat the brakes. Never coast downhill.",
+    "src": "The Highway Code, rule 122"
+  },
+  {
+    "id": "smg-023",
+    "topic": "safety-margins",
+    "q": "Why is coasting dangerous?",
+    "a": [
+      "You have less control because there's no engine braking",
+      "It uses more fuel",
+      "It damages the gearbox",
+      "It makes the exhaust noisier"
+    ],
+    "why": "Coasting (clutch in or in neutral) reduces control and can let speed build, especially downhill.",
+    "src": "The Highway Code, rule 122"
+  },
+  {
+    "id": "smg-024",
+    "topic": "safety-margins",
+    "q": "When should you use the 'two-second rule'?",
+    "a": [
+      "To check you have a safe gap from the vehicle in front in good conditions",
+      "To check how long to wait at a junction",
+      "To time your signals",
+      "To measure your stopping distance in the wet"
+    ],
+    "why": "Two seconds is the minimum gap on a fast, dry road. Increase it in the wet or when grip is poor.",
+    "src": "The Highway Code, rule 126"
+  },
+  {
+    "id": "smg-025",
+    "topic": "safety-margins",
+    "q": "On a single-track road, where should you pull in to let oncoming traffic pass?",
+    "a": [
+      "Into a passing place on your left, or wait opposite one on your right",
+      "Onto the verge on your right",
+      "Anywhere it's wide enough on either side",
+      "You shouldn't pull in; they should reverse"
+    ],
+    "why": "Use passing places to let others pass. Don't park in them.",
+    "src": "The Highway Code, rule 155"
+  }
+]

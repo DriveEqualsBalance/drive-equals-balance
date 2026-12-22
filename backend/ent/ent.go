@@ -22,6 +22,8 @@ import (
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/progress"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/quizattempt"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/quizquestion"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/theoryattempt"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/theoryquestion"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/webhookevent"
 )
 
@@ -83,17 +85,19 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			auditlog.Table:     auditlog.ValidColumn,
-			content.Table:      content.ValidColumn,
-			emailsend.Table:    emailsend.ValidColumn,
-			entitlement.Table:  entitlement.ValidColumn,
-			invite.Table:       invite.ValidColumn,
-			member.Table:       member.ValidColumn,
-			passplan.Table:     passplan.ValidColumn,
-			progress.Table:     progress.ValidColumn,
-			quizattempt.Table:  quizattempt.ValidColumn,
-			quizquestion.Table: quizquestion.ValidColumn,
-			webhookevent.Table: webhookevent.ValidColumn,
+			auditlog.Table:       auditlog.ValidColumn,
+			content.Table:        content.ValidColumn,
+			emailsend.Table:      emailsend.ValidColumn,
+			entitlement.Table:    entitlement.ValidColumn,
+			invite.Table:         invite.ValidColumn,
+			member.Table:         member.ValidColumn,
+			passplan.Table:       passplan.ValidColumn,
+			progress.Table:       progress.ValidColumn,
+			quizattempt.Table:    quizattempt.ValidColumn,
+			quizquestion.Table:   quizquestion.ValidColumn,
+			theoryattempt.Table:  theoryattempt.ValidColumn,
+			theoryquestion.Table: theoryquestion.ValidColumn,
+			webhookevent.Table:   webhookevent.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

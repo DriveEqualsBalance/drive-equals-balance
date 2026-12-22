@@ -58,17 +58,18 @@ function CourseGate({ courseKey, next, children }) {
 }
 
 /**
- * An Alpha course for someone outside the alpha group (or signed out): it isn't shown anywhere
+ * An Alpha course (or the theory test, with its own `title`) for someone outside the alpha group
+ * (or signed out): it isn't shown anywhere
  * else, so a link to it just says it isn't open yet, and points members to My Ride and everyone
  * else to the first open course.
  */
-function NotOpen({ signedIn }) {
+export function NotOpen({ signedIn, title = 'This course isn’t open yet' }) {
   const open = coursesFor(false)[0]
   return (
     <main className="feedback-page plan-step" id="main" tabIndex={-1} aria-labelledby="step-title">
       <div className="plan-step__inner">
         <div className="plan-gate course-gate">
-          <h1 id="step-title">This course isn’t open yet</h1>
+          <h1 id="step-title">{title}</h1>
           <p className="plan-gate__lede">
             It’s still being tried out.{' '}
             {signedIn ? 'Your Pass Plan and the open courses are on My Ride.' : `The ${open.title} is open to members now.`}

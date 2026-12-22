@@ -367,6 +367,8 @@ test.describe('Pass Plan and accounts', () => {
     // The final quiz: 10 questions for a one-area plan, all right this time.
     await expect(page).toHaveURL(/\/pass-plan\/final-quiz\/$/)
     await page.getByRole('button', { name: 'Start the quiz' }).click()
+    // Once question 1 shows, the start has reached the mock (reading it sooner can find the last quiz).
+    await expect(page.getByRole('heading', { name: 'Question 1 of 10' })).toBeVisible()
     const final = (await mockCalls(request, token)).quiz.at(-1)
     expect(final.scope).toBe('final')
     expect(Object.keys(final.answers)).toHaveLength(10)

@@ -202,6 +202,50 @@ var (
 		Columns:    QuizQuestionsColumns,
 		PrimaryKey: []*schema.Column{QuizQuestionsColumns[0]},
 	}
+	// TheoryAttemptsColumns holds the columns for the "theory_attempts" table.
+	TheoryAttemptsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 2147483647},
+		{Name: "user_id", Type: field.TypeString, Size: 2147483647},
+		{Name: "questions", Type: field.TypeJSON, SchemaType: map[string]string{"postgres": "jsonb"}},
+		{Name: "answers", Type: field.TypeJSON, SchemaType: map[string]string{"postgres": "jsonb"}},
+		{Name: "flags", Type: field.TypeJSON, SchemaType: map[string]string{"postgres": "jsonb"}},
+		{Name: "started_at", Type: field.TypeTime},
+		{Name: "deadline", Type: field.TypeTime},
+		{Name: "finished_at", Type: field.TypeTime, Nullable: true},
+		{Name: "score", Type: field.TypeInt, Default: 0},
+		{Name: "topic_scores", Type: field.TypeJSON, Nullable: true, SchemaType: map[string]string{"postgres": "jsonb"}},
+	}
+	// TheoryAttemptsTable holds the schema information for the "theory_attempts" table.
+	TheoryAttemptsTable = &schema.Table{
+		Name:       "theory_attempts",
+		Columns:    TheoryAttemptsColumns,
+		PrimaryKey: []*schema.Column{TheoryAttemptsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "theoryattempt_user_id_finished_at",
+				Unique:  false,
+				Columns: []*schema.Column{TheoryAttemptsColumns[1], TheoryAttemptsColumns[7]},
+			},
+		},
+	}
+	// TheoryQuestionsColumns holds the columns for the "theory_questions" table.
+	TheoryQuestionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 2147483647},
+		{Name: "topic", Type: field.TypeString, Size: 2147483647},
+		{Name: "prompt", Type: field.TypeString, Size: 2147483647},
+		{Name: "options", Type: field.TypeJSON, SchemaType: map[string]string{"postgres": "jsonb"}},
+		{Name: "explain", Type: field.TypeString, Size: 2147483647},
+		{Name: "source", Type: field.TypeString, Size: 2147483647},
+		{Name: "sign", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "alt", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// TheoryQuestionsTable holds the schema information for the "theory_questions" table.
+	TheoryQuestionsTable = &schema.Table{
+		Name:       "theory_questions",
+		Columns:    TheoryQuestionsColumns,
+		PrimaryKey: []*schema.Column{TheoryQuestionsColumns[0]},
+	}
 	// WebhookEventColumns holds the columns for the "webhook_event" table.
 	WebhookEventColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString, Size: 2147483647},
@@ -233,6 +277,8 @@ var (
 		ProgressTable,
 		QuizAttemptsTable,
 		QuizQuestionsTable,
+		TheoryAttemptsTable,
+		TheoryQuestionsTable,
 		WebhookEventTable,
 	}
 )
@@ -271,6 +317,12 @@ func init() {
 	}
 	QuizQuestionsTable.Annotation = &entsql.Annotation{
 		Table: "quiz_questions",
+	}
+	TheoryAttemptsTable.Annotation = &entsql.Annotation{
+		Table: "theory_attempts",
+	}
+	TheoryQuestionsTable.Annotation = &entsql.Annotation{
+		Table: "theory_questions",
 	}
 	WebhookEventTable.Annotation = &entsql.Annotation{
 		Table: "webhook_event",

@@ -1,0 +1,288 @@
+[
+  {
+    "id": "inc-001",
+    "topic": "incidents",
+    "q": "You arrive at the scene of a crash. What should you do first?",
+    "a": [
+      "Make sure you're safe and warn other traffic",
+      "Move the injured people",
+      "Remove the injured motorcyclist's helmet",
+      "Give everyone a drink"
+    ],
+    "why": "Protect yourself and warn traffic first, for example with hazard lights, then call 999 or 112.",
+    "src": "The Highway Code, rule 283"
+  },
+  {
+    "id": "inc-002",
+    "topic": "incidents",
+    "q": "An injured motorcyclist is lying in the road. When should you remove their helmet?",
+    "a": [
+      "Only if it's essential to keep them breathing",
+      "Straight away",
+      "When they ask you to",
+      "Never under any circumstances"
+    ],
+    "why": "Removing a helmet can make a neck injury worse. Only remove it if it's essential.",
+    "src": "The Highway Code, rule 283"
+  },
+  {
+    "id": "inc-003",
+    "topic": "incidents",
+    "q": "At a crash, what does 'DR ABC' stand for?",
+    "a": [
+      "Danger, Response, Airway, Breathing, Compressions",
+      "Drive, Reverse, Assist, Brake, Call",
+      "Doctor, Rescue, Ambulance, Bandage, Care",
+      "Danger, Rest, Alert, Breathe, Call"
+    ],
+    "why": "It's the order for checking a casualty: danger, response, airway, breathing, then CPR compressions if needed.",
+    "src": "The Highway Code, Annex 7"
+  },
+  {
+    "id": "inc-004",
+    "topic": "incidents",
+    "q": "When giving CPR to an adult, how deep should chest compressions be?",
+    "a": [
+      "5 to 6 centimetres",
+      "1 to 2 centimetres",
+      "10 to 12 centimetres",
+      "As deep as you can push"
+    ],
+    "why": "Press down hard and fast in the centre of the chest, about 5 to 6 cm, about twice a second.",
+    "src": "The Highway Code, Annex 7"
+  },
+  {
+    "id": "inc-005",
+    "topic": "incidents",
+    "q": "How fast should you give chest compressions during CPR on an adult?",
+    "a": [
+      "About twice a second",
+      "About once every 2 seconds",
+      "About once every 5 seconds",
+      "As fast as you possibly can"
+    ],
+    "why": "Press hard and fast in the centre of the chest, about twice a second, until they breathe or help takes over.",
+    "src": "The Highway Code, Annex 7"
+  },
+  {
+    "id": "inc-006",
+    "topic": "incidents",
+    "q": "Someone at a crash is bleeding heavily from a wound. What should you do?",
+    "a": [
+      "Press firmly on the wound with a clean pad, without pressing on any object in it",
+      "Give them a drink",
+      "Raise their head",
+      "Leave the wound uncovered"
+    ],
+    "why": "Firm pressure helps stop bleeding. Don't press on anything stuck in the wound.",
+    "src": "The Highway Code, Annex 7"
+  },
+  {
+    "id": "inc-007",
+    "topic": "incidents",
+    "q": "A casualty has a burn. What should you do?",
+    "a": [
+      "Cool it with plenty of clean, cool water for at least 20 minutes",
+      "Put butter on it",
+      "Burst any blisters",
+      "Remove anything stuck to the burn"
+    ],
+    "why": "Cool the burn for at least 20 minutes, cover it with cling film if you have some, and don't remove anything stuck to it.",
+    "src": "The Highway Code, Annex 7"
+  },
+  {
+    "id": "inc-008",
+    "topic": "incidents",
+    "q": "A casualty is unconscious but breathing. What should you do?",
+    "a": [
+      "Keep their airway open and watch their breathing",
+      "Give them something to drink",
+      "Move them to a car",
+      "Leave them alone"
+    ],
+    "why": "Keep checking breathing. Move them only if they're in danger.",
+    "src": "The Highway Code, Annex 7"
+  },
+  {
+    "id": "inc-009",
+    "topic": "incidents",
+    "q": "You've broken down on a two-way road. How far back should you place a warning triangle?",
+    "a": [
+      "At least 45 metres (147 feet)",
+      "At least 10 metres (33 feet)",
+      "At least 25 metres (82 feet)",
+      "At least 100 metres (328 feet)"
+    ],
+    "why": "Place a warning triangle at least 45 metres behind on the same side of the road. Never use one on a motorway.",
+    "src": "The Highway Code, rule 276"
+  },
+  {
+    "id": "inc-010",
+    "topic": "incidents",
+    "q": "You're involved in a collision and someone is injured. What must you do?",
+    "a": [
+      "Stop, and if you don't give your insurance details at the scene, report it to the police within 24 hours",
+      "Leave if you're not to blame",
+      "Report it to your insurer only",
+      "Stop only if the police are there"
+    ],
+    "why": "You must stop. If anyone is hurt and you don't produce your insurance at the time, report it to the police as soon as possible and within 24 hours.",
+    "src": "The Highway Code, rule 287"
+  },
+  {
+    "id": "inc-011",
+    "topic": "incidents",
+    "q": "You see a crash happen and no one has called for help. What should you do?",
+    "a": [
+      "Call 999 or 112 and give the exact location",
+      "Ride on, because someone will call",
+      "Take photos first",
+      "Move all the vehicles"
+    ],
+    "why": "Give the emergency services the location, how many vehicles are involved and any injuries.",
+    "src": "The Highway Code, rule 283"
+  },
+  {
+    "id": "inc-012",
+    "topic": "incidents",
+    "q": "At a crash, someone is in shock. What should you do?",
+    "a": [
+      "Reassure them and keep them warm",
+      "Give them a hot drink",
+      "Walk them around",
+      "Leave them alone so they can recover"
+    ],
+    "why": "Keep them calm and warm, but don't give them anything to eat or drink.",
+    "src": "The Highway Code, Annex 7"
+  },
+  {
+    "id": "inc-013",
+    "topic": "incidents",
+    "q": "A vehicle at a crash is displaying a hazard warning plate. What should you do?",
+    "a": [
+      "Keep well away and give the emergency services as much detail as you can about the plate",
+      "Try to move the vehicle",
+      "Open the containers to check them",
+      "Smoke near it to check for fumes"
+    ],
+    "why": "Dangerous goods vehicles may carry harmful substances. Stay clear and pass on the details.",
+    "src": "The Highway Code, rule 284"
+  },
+  {
+    "id": "inc-014",
+    "topic": "incidents",
+    "q": "You're the first at a crash. Why should you switch off the engines of the vehicles involved?",
+    "a": [
+      "To reduce the risk of fire",
+      "To save fuel",
+      "To make it quieter",
+      "So the emergency services can find them"
+    ],
+    "why": "Switching off engines and not smoking reduces the risk of fire.",
+    "src": "The Highway Code, rule 283"
+  },
+  {
+    "id": "inc-015",
+    "topic": "incidents",
+    "q": "A motorcyclist has fallen and is lying still. Why shouldn't you move them?",
+    "a": [
+      "They may have a spinal or neck injury",
+      "The police need to see where they fell",
+      "They're too heavy",
+      "They'll get cold"
+    ],
+    "why": "Don't move casualties unless they're in further danger.",
+    "src": "The Highway Code, rule 283"
+  },
+  {
+    "id": "inc-016",
+    "topic": "incidents",
+    "q": "You've broken down on a level crossing. What should you do first?",
+    "a": [
+      "Get everyone out and clear of the crossing",
+      "Try to start the motorcycle",
+      "Push the bike along the rails",
+      "Wait for the barriers"
+    ],
+    "why": "Get clear first, then use the railway phone to tell the signal operator.",
+    "src": "The Highway Code, rule 299"
+  },
+  {
+    "id": "inc-017",
+    "topic": "incidents",
+    "q": "Your motorcycle catches fire. What should you do?",
+    "a": [
+      "Get clear of it and call the fire service",
+      "Open the fuel tank to check",
+      "Try to put it out with water",
+      "Ride it to a garage"
+    ],
+    "why": "Move away and call 999. Don't put yourself at risk.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "inc-018",
+    "topic": "incidents",
+    "q": "You've had a crash and are shaken but unhurt. What should you do?",
+    "a": [
+      "Get to a safe place and don't ride until you've recovered",
+      "Carry on riding to calm down",
+      "Leave the scene quickly",
+      "Ride faster to get home"
+    ],
+    "why": "Shock can affect you even if you feel fine. Make sure you're fit before you ride on.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "inc-019",
+    "topic": "incidents",
+    "q": "Why should you not give a casualty anything to drink?",
+    "a": [
+      "They may need an operation and it could make that dangerous",
+      "It might be too hot",
+      "They might spill it",
+      "They might not like it"
+    ],
+    "why": "Food or drink can complicate treatment. Keep them comfortable and wait for help.",
+    "src": "The Highway Code, Annex 7"
+  },
+  {
+    "id": "inc-020",
+    "topic": "incidents",
+    "q": "When do you need to use a warning triangle?",
+    "a": [
+      "When your vehicle has broken down on a road and is a hazard, but not on a motorway",
+      "Always on motorways",
+      "Only at night",
+      "Only when someone is hurt"
+    ],
+    "why": "Use a triangle on other roads if it's safe. On motorways, get behind the barrier instead.",
+    "src": "The Highway Code, rule 276"
+  },
+  {
+    "id": "inc-021",
+    "topic": "incidents",
+    "q": "You arrive at a crash where an ambulance is already present. What should you do?",
+    "a": [
+      "Ride on carefully unless you're asked to stop and help",
+      "Stop to watch",
+      "Sound your horn so they know you're there",
+      "Ride slowly to look at what's happened"
+    ],
+    "why": "Slowing to look causes further crashes. Keep your eyes on the road.",
+    "src": "The Highway Code, rule 283"
+  },
+  {
+    "id": "inc-022",
+    "topic": "incidents",
+    "q": "You're approaching a crashed vehicle to help. What should you watch out for?",
+    "a": [
+      "Spilt fuel or oil and broken glass",
+      "The vehicle's registration number",
+      "Whether the radio is on",
+      "The colour of the vehicle"
+    ],
+    "why": "Approach with care: further collisions and fire are the main dangers after a crash.",
+    "src": "The Highway Code, Annex 7"
+  }
+]

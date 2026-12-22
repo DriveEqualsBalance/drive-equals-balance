@@ -1,0 +1,327 @@
+[
+  {
+    "id": "haz-001",
+    "topic": "hazard-awareness",
+    "q": "You must be able to read a car number plate in good daylight from what distance?",
+    "a": [
+      "20 metres (66 feet)",
+      "10 metres (33 feet)",
+      "30 metres (98 feet)",
+      "45 metres (148 feet)"
+    ],
+    "why": "You must be able to read a new-style number plate from 20 metres, with glasses or contact lenses if you need them.",
+    "src": "The Highway Code, rule 92"
+  },
+  {
+    "id": "haz-002",
+    "topic": "hazard-awareness",
+    "q": "Your doctor gives you medicine that might make you drowsy. What should you do?",
+    "a": [
+      "Check with your doctor or pharmacist before riding",
+      "Ride only short distances",
+      "Ride only in daylight",
+      "Drink strong coffee before riding"
+    ],
+    "why": "Some medicines affect your ability to ride safely. Ask, and don't ride if you're unsure.",
+    "src": "The Highway Code, rule 96"
+  },
+  {
+    "id": "haz-003",
+    "topic": "hazard-awareness",
+    "q": "What's the legal blood alcohol limit for riding in England and Wales?",
+    "a": [
+      "80 milligrams per 100 millilitres of blood",
+      "50 milligrams per 100 millilitres of blood",
+      "100 milligrams per 100 millilitres of blood",
+      "There's no legal limit"
+    ],
+    "why": "The limit is 80 mg in England, Wales and Northern Ireland; 50 mg in Scotland. Any alcohol affects your riding, so the safest choice is none.",
+    "src": "GOV.UK, The drink drive limit"
+  },
+  {
+    "id": "haz-004",
+    "topic": "hazard-awareness",
+    "q": "How does alcohol affect your riding?",
+    "a": [
+      "It slows your reactions and makes you overconfident",
+      "It sharpens your concentration",
+      "It improves your judgement of speed",
+      "It has no effect in small amounts"
+    ],
+    "why": "Even small amounts reduce coordination and judgement while making you feel more capable.",
+    "src": "The Highway Code, rule 95"
+  },
+  {
+    "id": "haz-005",
+    "topic": "hazard-awareness",
+    "q": "You had a lot of alcohol last night. What should you do this morning?",
+    "a": [
+      "Remember you may still be over the limit and unfit to ride",
+      "Ride if you feel all right",
+      "Have a strong coffee and ride",
+      "Ride slowly"
+    ],
+    "why": "Alcohol takes many hours to leave the body. You can still be over the limit the next morning.",
+    "src": "The Highway Code, rule 95"
+  },
+  {
+    "id": "haz-006",
+    "topic": "hazard-awareness",
+    "q": "You're approaching a parked ice-cream van. What should you do?",
+    "a": [
+      "Slow down and watch for children",
+      "Sound your horn and keep going",
+      "Pass close by quickly",
+      "Speed up to get past"
+    ],
+    "why": "Children may run out from behind the van without looking.",
+    "src": "The Highway Code, rule 206"
+  },
+  {
+    "id": "haz-007",
+    "topic": "hazard-awareness",
+    "q": "You see a pedestrian with a white stick that has a red band. What does this mean?",
+    "a": [
+      "The person is deaf and blind",
+      "The person is blind only",
+      "The person is elderly",
+      "The person is a guide"
+    ],
+    "why": "A white stick shows someone is blind or partially sighted; a red band means they're also deaf.",
+    "src": "The Highway Code, rule 207"
+  },
+  {
+    "id": "haz-008",
+    "topic": "hazard-awareness",
+    "q": "What should you do when you see an older person crossing slowly ahead?",
+    "a": [
+      "Be patient and allow them plenty of time",
+      "Sound your horn",
+      "Ride round them",
+      "Rev your engine so they hurry"
+    ],
+    "why": "Older pedestrians may misjudge your speed or be slower to cross.",
+    "src": "The Highway Code, rule 207"
+  },
+  {
+    "id": "haz-009",
+    "topic": "hazard-awareness",
+    "q": "You're riding past a school at home time. What should you expect?",
+    "a": [
+      "Children crossing or running out without looking",
+      "Parked cars only",
+      "Buses overtaking you",
+      "Empty roads"
+    ],
+    "why": "Children are hard to see and can act unpredictably. Slow down near schools.",
+    "src": "The Highway Code, rule 208"
+  },
+  {
+    "id": "haz-010",
+    "topic": "hazard-awareness",
+    "q": "A school bus has stopped ahead with its hazard lights on. What should you do?",
+    "a": [
+      "Slow down and be ready to stop for children",
+      "Overtake quickly",
+      "Sound your horn as you pass",
+      "Keep going at the same speed"
+    ],
+    "why": "Buses showing a school bus sign may have children getting on and off. Pass slowly with great care.",
+    "src": "The Highway Code, rule 209"
+  },
+  {
+    "id": "haz-011",
+    "topic": "hazard-awareness",
+    "q": "Why should you be especially careful near a road where you see a ball or a bicycle on the pavement?",
+    "a": [
+      "A child may be nearby and step into the road",
+      "The road may be closed",
+      "It's a sign of road works",
+      "Pedestrians have right of way there"
+    ],
+    "why": "Signs of children playing are clues to a hazard you can't yet see.",
+    "src": "The Highway Code, rule 206"
+  },
+  {
+    "id": "haz-012",
+    "topic": "hazard-awareness",
+    "q": "What's the main hazard when riding past a bus that has stopped at a bus stop?",
+    "a": [
+      "Pedestrians stepping out from in front of it",
+      "The bus reversing",
+      "The bus's hazard lights",
+      "Its exhaust fumes"
+    ],
+    "why": "People who've just got off may cross in front of the bus without seeing you.",
+    "src": "The Highway Code, rule 223"
+  },
+  {
+    "id": "haz-013",
+    "topic": "hazard-awareness",
+    "q": "You're riding at night and see a pedestrian wearing dark clothing. Why do they need extra care?",
+    "a": [
+      "They're hard to see until you're close",
+      "They have right of way",
+      "They may be drunk",
+      "They walk faster at night"
+    ],
+    "why": "Dark clothing makes people very hard to see. Ride at a speed that lets you stop in the distance you can see.",
+    "src": "The Highway Code, rule 126"
+  },
+  {
+    "id": "haz-014",
+    "topic": "hazard-awareness",
+    "q": "You've been given a medicine whose label says 'may cause drowsiness'. What does that mean for riding?",
+    "a": [
+      "You shouldn't ride if it affects you",
+      "You can ride but only with a passenger",
+      "It doesn't apply to motorcyclists",
+      "You can ride if you open your visor"
+    ],
+    "why": "It's an offence to ride while impaired by legal drugs as well as illegal ones.",
+    "src": "The Highway Code, rule 96"
+  },
+  {
+    "id": "haz-015",
+    "topic": "hazard-awareness",
+    "q": "Why are motorcyclists particularly at risk at junctions?",
+    "a": [
+      "Drivers may not see them or may misjudge their speed",
+      "Motorcycles can't brake well",
+      "They can't use the right-hand lane",
+      "They have to give way to everyone"
+    ],
+    "why": "'Sorry, I didn't see you' is a common cause of crashes at junctions. Position to be seen and be ready to act.",
+    "src": "The Highway Code, rule 211"
+  },
+  {
+    "id": "haz-016",
+    "topic": "hazard-awareness",
+    "q": "You're approaching a junction where a car is waiting to pull out. What should you do?",
+    "a": [
+      "Be ready to slow down or stop in case the driver pulls out",
+      "Sound your horn and keep your speed",
+      "Flash your headlight",
+      "Speed up to pass the junction quickly"
+    ],
+    "why": "Assume the driver may not have seen you, and cover your brakes until you're sure.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "haz-017",
+    "topic": "hazard-awareness",
+    "q": "What should you do when you see diesel on the road surface?",
+    "a": [
+      "Avoid it if you can, or ride over it upright with no sudden actions",
+      "Brake hard on it",
+      "Accelerate over it",
+      "Lean further over to get round it"
+    ],
+    "why": "Diesel is extremely slippery, especially in the wet. Look for the rainbow sheen, and stay upright and smooth over it.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "haz-018",
+    "topic": "hazard-awareness",
+    "q": "What can you tell from a vehicle's reversing lights coming on?",
+    "a": [
+      "It's about to move backwards",
+      "It's about to park forwards",
+      "Its brakes are on",
+      "It's about to turn left"
+    ],
+    "why": "White lights at the rear mean the vehicle is in reverse.",
+    "src": "The Highway Code, rule 202"
+  },
+  {
+    "id": "haz-019",
+    "topic": "hazard-awareness",
+    "q": "You see a car's front wheels start to turn while it's waiting at a side road. What might it be about to do?",
+    "a": [
+      "Pull out",
+      "Reverse",
+      "Switch off",
+      "Stay put"
+    ],
+    "why": "Moving wheels or a creeping bonnet are early clues that a driver is about to pull out.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "haz-020",
+    "topic": "hazard-awareness",
+    "q": "What's the first thing to do when you see a hazard developing ahead?",
+    "a": [
+      "Check your mirrors and get ready to slow down",
+      "Sound your horn",
+      "Brake hard straight away",
+      "Flash your headlight"
+    ],
+    "why": "Know what's behind, then adjust your speed and position early and smoothly.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "haz-021",
+    "topic": "hazard-awareness",
+    "q": "A car ahead is being driven erratically. What should you do?",
+    "a": [
+      "Keep well back, because the driver may be unwell or impaired",
+      "Overtake it straight away",
+      "Ride close to read its number plate",
+      "Sound your horn continuously"
+    ],
+    "why": "Give an unpredictable driver lots of room. If you need to report it, stop somewhere safe first.",
+    "src": "The Highway Code, rule 147"
+  },
+  {
+    "id": "haz-022",
+    "topic": "hazard-awareness",
+    "q": "You see a sign warning of a level crossing ahead. What should you do?",
+    "a": [
+      "Slow down and be ready to stop",
+      "Speed up to cross before a train comes",
+      "Keep the same speed",
+      "Sound your horn"
+    ],
+    "why": "Approach level crossings at a speed that lets you stop if the lights or barriers come on.",
+    "src": "The Highway Code, rule 291"
+  },
+  {
+    "id": "haz-023",
+    "topic": "hazard-awareness",
+    "q": "Riding through a town, you see a delivery van stopped with its hazard lights on. What should you expect?",
+    "a": [
+      "The driver getting out, or people crossing near the van",
+      "The van to move off quickly",
+      "The van to reverse at speed",
+      "Nothing, because the van is parked"
+    ],
+    "why": "Delivery drivers often step out or cross the road. Give the van plenty of room.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "haz-024",
+    "topic": "hazard-awareness",
+    "q": "Why should you take extra care when the sun is low in the sky?",
+    "a": [
+      "Glare can stop you, and others, seeing clearly",
+      "The road gets hotter",
+      "Your engine may overheat",
+      "Traffic lights are switched off"
+    ],
+    "why": "Low sun can dazzle you and hide you from drivers facing into it. Slow down and keep your visor clean.",
+    "src": "The Highway Code, rule 93"
+  },
+  {
+    "id": "haz-025",
+    "topic": "hazard-awareness",
+    "q": "What should you do if you feel your concentration slipping?",
+    "a": [
+      "Stop somewhere safe and take a break",
+      "Ride faster to finish sooner",
+      "Open your visor",
+      "Turn up your music"
+    ],
+    "why": "Loss of concentration is a sign of tiredness. Stop and rest.",
+    "src": "The Highway Code, rule 91"
+  }
+]

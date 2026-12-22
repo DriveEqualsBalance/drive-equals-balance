@@ -1,0 +1,314 @@
+[
+  {
+    "id": "rdc-001",
+    "topic": "road-conditions",
+    "q": "Which surface is most likely to be slippery when wet?",
+    "a": [
+      "Painted road markings and metal drain covers",
+      "Rough tarmac",
+      "Concrete with grooves",
+      "Dry gravel"
+    ],
+    "why": "Paint, metal covers and tar banding give little grip in the wet. Avoid braking or leaning on them.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "rdc-002",
+    "topic": "road-conditions",
+    "q": "Why should you take care on roads covered in wet leaves?",
+    "a": [
+      "They're slippery and can hide hazards",
+      "They make your tyres wear faster",
+      "They can block your exhaust",
+      "They make it harder to see signs"
+    ],
+    "why": "Wet leaves reduce grip and may hide potholes or drains. Slow down and avoid sudden actions.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "rdc-003",
+    "topic": "road-conditions",
+    "q": "When are roads most slippery after rain starts?",
+    "a": [
+      "In the first few minutes, especially after a dry spell",
+      "After several hours of heavy rain",
+      "When the rain has stopped",
+      "Only at night"
+    ],
+    "why": "The first rain mixes with oil and rubber to make a greasy film.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "rdc-004",
+    "topic": "road-conditions",
+    "q": "You're about to ride over a pothole. What should you do?",
+    "a": [
+      "Avoid it if it's safe, or slow down and keep the bike upright",
+      "Brake hard as you go over it",
+      "Accelerate to jump it",
+      "Lean the bike to go round it at speed"
+    ],
+    "why": "Potholes can damage wheels and throw you off line. Look well ahead so you can avoid them safely.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "rdc-005",
+    "topic": "road-conditions",
+    "q": "What should you do when riding on a road with loose gravel?",
+    "a": [
+      "Slow down and avoid sudden braking or steering",
+      "Speed up to get through quickly",
+      "Use only the front brake",
+      "Lean further into bends"
+    ],
+    "why": "Loose chippings give little grip. Keep your actions gentle and ride upright where you can.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "rdc-006",
+    "topic": "road-conditions",
+    "q": "Why is ice especially dangerous for motorcyclists?",
+    "a": [
+      "Two-wheeled vehicles can lose grip and fall with no warning",
+      "It makes the engine run badly",
+      "It freezes the brakes",
+      "It makes the tyres hard"
+    ],
+    "why": "On ice, there's almost no grip. Consider not riding; if you must, be extremely gentle.",
+    "src": "The Highway Code, rule 230"
+  },
+  {
+    "id": "rdc-007",
+    "topic": "road-conditions",
+    "q": "Where are you likely to find black ice?",
+    "a": [
+      "In shaded areas, under bridges and on exposed roads in cold weather",
+      "On roads in direct sunlight",
+      "On wet roads in summer",
+      "Only on motorways"
+    ],
+    "why": "Black ice is hard to see. Watch for shaded and exposed places where frost lingers.",
+    "src": "The Highway Code, rule 230"
+  },
+  {
+    "id": "rdc-008",
+    "topic": "road-conditions",
+    "q": "You're riding in heavy rain on a motorway. What should you do?",
+    "a": [
+      "Slow down and increase your gap to the vehicle in front",
+      "Ride in the spray of the vehicle in front",
+      "Keep the same speed",
+      "Use your hazard lights while moving"
+    ],
+    "why": "Spray reduces visibility and stopping distances double. Slow down and leave more room.",
+    "src": "The Highway Code, rule 227"
+  },
+  {
+    "id": "rdc-009",
+    "topic": "road-conditions",
+    "q": "What's a good way to keep control in a bend?",
+    "a": [
+      "Slow down before the bend and use a steady throttle through it",
+      "Brake in the middle of the bend",
+      "Change gear as you lean",
+      "Close the throttle sharply in the bend"
+    ],
+    "why": "A steady throttle keeps the bike stable. Get your speed right before you lean.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "rdc-010",
+    "topic": "road-conditions",
+    "q": "What's 'countersteering'?",
+    "a": [
+      "Pressing the handlebar on the side you want to turn towards, so the bike leans that way",
+      "Steering against a skid",
+      "Turning the handlebars the opposite way at low speed",
+      "Using the rear brake to steer"
+    ],
+    "why": "At speed, a push forward on the left grip leans the bike left, and on the right grip leans it right.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "rdc-011",
+    "topic": "road-conditions",
+    "q": "You're riding through a ford. What should you do afterwards?",
+    "a": [
+      "Test your brakes",
+      "Rev the engine",
+      "Ride faster to dry off",
+      "Check your tyre pressures"
+    ],
+    "why": "Water reduces braking power. Test the brakes gently as soon as it's safe.",
+    "src": "The Highway Code, rule 121"
+  },
+  {
+    "id": "rdc-012",
+    "topic": "road-conditions",
+    "q": "Why should you take care when riding over a level crossing?",
+    "a": [
+      "The rails can be slippery, especially when wet",
+      "Trains always have priority",
+      "The crossing may be closed",
+      "The road is usually narrower"
+    ],
+    "why": "Rails are slippery. Cross straight and avoid braking or accelerating on them.",
+    "src": "The Highway Code, rule 306"
+  },
+  {
+    "id": "rdc-013",
+    "topic": "road-conditions",
+    "q": "On a hot day, what can happen to some road surfaces?",
+    "a": [
+      "The tar can melt and become slippery",
+      "They become rougher and give more grip",
+      "Road markings disappear",
+      "Potholes form instantly"
+    ],
+    "why": "Melting tar can be soft and greasy. Take extra care in hot weather.",
+    "src": "The Highway Code, rule 237"
+  },
+  {
+    "id": "rdc-014",
+    "topic": "road-conditions",
+    "q": "Riding in fog, why should you not follow close behind another vehicle's tail lights?",
+    "a": [
+      "It gives a false sense of security and too little time to stop",
+      "Their fog lights may dazzle you",
+      "They'll slow down",
+      "You'll lose your way"
+    ],
+    "why": "Keep a safe gap, even if it means losing sight of the lights ahead.",
+    "src": "The Highway Code, rule 235"
+  },
+  {
+    "id": "rdc-015",
+    "topic": "road-conditions",
+    "q": "What's the main hazard of riding on a road just after it's been gritted?",
+    "a": [
+      "Loose grit can reduce grip",
+      "It's very slippery like ice",
+      "Your tyres will puncture",
+      "Your brakes will overheat"
+    ],
+    "why": "Grit helps prevent ice, but loose grit can make the surface slippery for two wheels.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "rdc-016",
+    "topic": "road-conditions",
+    "q": "You're riding in snow. Which gear should you use to move off?",
+    "a": [
+      "A higher gear than usual, with gentle throttle",
+      "First gear with high revs",
+      "Neutral",
+      "The highest gear available"
+    ],
+    "why": "A higher gear and gentle throttle reduce wheel spin.",
+    "src": "The Highway Code, rule 231"
+  },
+  {
+    "id": "rdc-017",
+    "topic": "road-conditions",
+    "q": "Why is riding in strong winds a particular risk for motorcyclists?",
+    "a": [
+      "Gusts can blow the bike off its line",
+      "The wind cools the engine",
+      "Wind makes your helmet noisy",
+      "Your fuel use drops"
+    ],
+    "why": "Watch for gaps in hedges, bridges and large vehicles where gusts catch you.",
+    "src": "The Highway Code, rule 232"
+  },
+  {
+    "id": "rdc-018",
+    "topic": "road-conditions",
+    "q": "How should you ride over a cattle grid?",
+    "a": [
+      "Slowly, keeping the bike upright",
+      "Fast, so you skim over it",
+      "Leaning into the turn after it",
+      "While braking hard"
+    ],
+    "why": "Metal grids can be slippery. Stay upright and smooth.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "rdc-019",
+    "topic": "road-conditions",
+    "q": "What should you do when you see a 'Loose chippings' sign?",
+    "a": [
+      "Slow down and keep well back from the vehicle in front",
+      "Overtake the vehicle in front",
+      "Keep to the centre of the road",
+      "Use your horn"
+    ],
+    "why": "Chippings thrown up by others can hit you, and they reduce grip.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "rdc-020",
+    "topic": "road-conditions",
+    "q": "You're riding in the wet. How should you brake?",
+    "a": [
+      "Earlier and more gently than in the dry",
+      "Harder than in the dry",
+      "With the rear brake only",
+      "With the engine only"
+    ],
+    "why": "Grip is lower in the wet, so start braking sooner and more smoothly.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "rdc-021",
+    "topic": "road-conditions",
+    "q": "What does a road surface with a rainbow-coloured sheen often mean?",
+    "a": [
+      "Fuel or oil has been spilled and it's slippery",
+      "The surface is new",
+      "There's ice",
+      "It has been gritted"
+    ],
+    "why": "A rainbow sheen is often diesel or oil, which is extremely slippery.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "rdc-022",
+    "topic": "road-conditions",
+    "q": "At night on an unlit country road, when should you use full beam?",
+    "a": [
+      "When it won't dazzle oncoming traffic or anyone ahead",
+      "All the time",
+      "Only on motorways",
+      "Never"
+    ],
+    "why": "Use full beam to see further, but dip it for oncoming traffic and when following others.",
+    "src": "The Highway Code, rule 114"
+  },
+  {
+    "id": "rdc-023",
+    "topic": "road-conditions",
+    "q": "You're riding down a steep hill. What should you do?",
+    "a": [
+      "Use a lower gear and control your speed with the brakes",
+      "Pull in the clutch and coast",
+      "Change to neutral",
+      "Use the rear brake only"
+    ],
+    "why": "A lower gear gives engine braking and stops the brakes overheating.",
+    "src": "The Highway Code, rule 122"
+  },
+  {
+    "id": "rdc-024",
+    "topic": "road-conditions",
+    "q": "Where on a rural road might you find mud in autumn?",
+    "a": [
+      "Near farm entrances and field gateways",
+      "On motorway slip roads",
+      "Near bus stops",
+      "On bridges only"
+    ],
+    "why": "Farm vehicles carry mud onto the road. It's slippery, especially when wet.",
+    "src": "Riding: the essential skills"
+  }
+]

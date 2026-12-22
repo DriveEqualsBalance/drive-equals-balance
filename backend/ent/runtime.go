@@ -14,6 +14,8 @@ import (
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/quizattempt"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/quizquestion"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/schema"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/theoryattempt"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/theoryquestion"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/webhookevent"
 )
 
@@ -113,6 +115,34 @@ func init() {
 	quizquestionDescID := quizquestionFields[0].Descriptor()
 	// quizquestion.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	quizquestion.IDValidator = quizquestionDescID.Validators[0].(func(string) error)
+	theoryattemptFields := schema.TheoryAttempt{}.Fields()
+	_ = theoryattemptFields
+	// theoryattemptDescUserID is the schema descriptor for user_id field.
+	theoryattemptDescUserID := theoryattemptFields[1].Descriptor()
+	// theoryattempt.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	theoryattempt.UserIDValidator = theoryattemptDescUserID.Validators[0].(func(string) error)
+	// theoryattemptDescScore is the schema descriptor for score field.
+	theoryattemptDescScore := theoryattemptFields[8].Descriptor()
+	// theoryattempt.DefaultScore holds the default value on creation for the score field.
+	theoryattempt.DefaultScore = theoryattemptDescScore.Default.(int)
+	// theoryattemptDescID is the schema descriptor for id field.
+	theoryattemptDescID := theoryattemptFields[0].Descriptor()
+	// theoryattempt.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	theoryattempt.IDValidator = theoryattemptDescID.Validators[0].(func(string) error)
+	theoryquestionFields := schema.TheoryQuestion{}.Fields()
+	_ = theoryquestionFields
+	// theoryquestionDescSign is the schema descriptor for sign field.
+	theoryquestionDescSign := theoryquestionFields[6].Descriptor()
+	// theoryquestion.DefaultSign holds the default value on creation for the sign field.
+	theoryquestion.DefaultSign = theoryquestionDescSign.Default.(string)
+	// theoryquestionDescAlt is the schema descriptor for alt field.
+	theoryquestionDescAlt := theoryquestionFields[7].Descriptor()
+	// theoryquestion.DefaultAlt holds the default value on creation for the alt field.
+	theoryquestion.DefaultAlt = theoryquestionDescAlt.Default.(string)
+	// theoryquestionDescID is the schema descriptor for id field.
+	theoryquestionDescID := theoryquestionFields[0].Descriptor()
+	// theoryquestion.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	theoryquestion.IDValidator = theoryquestionDescID.Validators[0].(func(string) error)
 	webhookeventFields := schema.WebhookEvent{}.Fields()
 	_ = webhookeventFields
 	// webhookeventDescID is the schema descriptor for id field.

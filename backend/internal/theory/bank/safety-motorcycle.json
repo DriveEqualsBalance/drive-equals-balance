@@ -1,0 +1,314 @@
+[
+  {
+    "id": "sfm-001",
+    "topic": "safety-motorcycle",
+    "q": "What's the legal minimum tread depth for a motorcycle over 50 cc?",
+    "a": [
+      "1 mm across at least three-quarters of the tread's width, with visible tread on the rest",
+      "1.6 mm across the whole tread",
+      "2 mm across the centre",
+      "Visible tread across the whole width"
+    ],
+    "why": "For motorcycles over 50 cc the law is 1 mm across at least three-quarters of the breadth, with visible tread on the remaining quarter.",
+    "src": "Riding: the essential skills; Road Vehicles (Construction and Use) Regulations"
+  },
+  {
+    "id": "sfm-002",
+    "topic": "safety-motorcycle",
+    "q": "When should you check your tyre pressures?",
+    "a": [
+      "When the tyres are cold",
+      "After a long ride",
+      "Only when they look flat",
+      "Once a year at the MOT"
+    ],
+    "why": "Riding warms tyres and raises the pressure, giving a false reading. Check them cold.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "sfm-003",
+    "topic": "safety-motorcycle",
+    "q": "Your motorcycle's chain is very slack. What could happen?",
+    "a": [
+      "It could come off and lock the rear wheel",
+      "The bike will use less fuel",
+      "The front brake will wear faster",
+      "The steering will feel heavier"
+    ],
+    "why": "A slack chain can jump off the sprockets and jam the rear wheel. Adjust and lubricate it regularly.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "sfm-004",
+    "topic": "safety-motorcycle",
+    "q": "What must you wear by law when riding a motorcycle on the road?",
+    "a": [
+      "A safety helmet that meets the legal standard",
+      "Leather gloves",
+      "A high-visibility jacket",
+      "Motorcycle boots"
+    ],
+    "why": "A helmet meeting the British Standard or UNECE regulation is the law (unless you're a Sikh wearing a turban). Other protective clothing is strongly advised.",
+    "src": "The Highway Code, rule 83"
+  },
+  {
+    "id": "sfm-005",
+    "topic": "safety-motorcycle",
+    "q": "What should you do with a helmet that's been dropped onto a hard surface?",
+    "a": [
+      "Have it checked or replace it, because it may be damaged inside",
+      "Keep using it if there's no visible crack",
+      "Repaint it to cover the scratches",
+      "Use it only for short journeys"
+    ],
+    "why": "A drop can crush the protective lining without visible damage. A damaged helmet may not protect you in a crash.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "sfm-006",
+    "topic": "safety-motorcycle",
+    "q": "Why should you wear bright or fluorescent clothing in daylight?",
+    "a": [
+      "To help other road users see you",
+      "To keep you warm",
+      "Because it's a legal requirement",
+      "To protect you from the sun"
+    ],
+    "why": "Motorcycles are small and easy to miss. Bright or fluorescent clothing helps in daylight; reflective material helps in the dark.",
+    "src": "The Highway Code, rule 86"
+  },
+  {
+    "id": "sfm-007",
+    "topic": "safety-motorcycle",
+    "q": "What helps others see you when riding in the dark?",
+    "a": [
+      "Reflective clothing or strips",
+      "Fluorescent clothing",
+      "Black leather",
+      "A tinted visor"
+    ],
+    "why": "Fluorescent material only works in daylight. Reflective material bounces back headlights at night.",
+    "src": "The Highway Code, rule 87"
+  },
+  {
+    "id": "sfm-008",
+    "topic": "safety-motorcycle",
+    "q": "What's the main reason to keep your visor clean?",
+    "a": [
+      "Dirt and scratches can cause dazzle and blur your view",
+      "So others can see your face",
+      "To stop it misting up",
+      "To make it last longer"
+    ],
+    "why": "Scratches and dirt scatter light, especially from oncoming headlights at night. Replace a badly scratched visor.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "sfm-009",
+    "topic": "safety-motorcycle",
+    "q": "Your motorcycle pulls to one side when you brake. What's the likely cause?",
+    "a": [
+      "A fault in the braking system",
+      "Low fuel",
+      "A slack chain",
+      "Worn handlebar grips"
+    ],
+    "why": "Uneven braking points to a brake fault or uneven tyre pressure. Have it checked before you ride.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "sfm-010",
+    "topic": "safety-motorcycle",
+    "q": "Why should you check the oil level regularly?",
+    "a": [
+      "Running low can badly damage the engine",
+      "It improves fuel economy",
+      "To keep the exhaust clean",
+      "To keep the chain lubricated"
+    ],
+    "why": "Low oil can cause overheating and engine seizure. Check it with the bike upright on level ground.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "sfm-011",
+    "topic": "safety-motorcycle",
+    "q": "What's the purpose of a catalytic converter?",
+    "a": [
+      "To reduce harmful exhaust gases",
+      "To make the engine more powerful",
+      "To reduce fuel use",
+      "To quieten the engine"
+    ],
+    "why": "A catalytic converter cuts the harmful gases in the exhaust.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "sfm-012",
+    "topic": "safety-motorcycle",
+    "q": "How can you reduce the environmental damage your riding causes?",
+    "a": [
+      "Plan journeys, ride smoothly and keep your motorcycle well maintained",
+      "Rev the engine before moving off",
+      "Ride in a low gear",
+      "Brake late and hard"
+    ],
+    "why": "Smooth riding, sensible speeds and good maintenance use less fuel and produce fewer emissions.",
+    "src": "The Highway Code, rule 123"
+  },
+  {
+    "id": "sfm-013",
+    "topic": "safety-motorcycle",
+    "q": "When should you use your hazard warning lights?",
+    "a": [
+      "When stopped and temporarily obstructing traffic",
+      "When parking on double yellow lines",
+      "When riding in fog",
+      "When towing"
+    ],
+    "why": "Hazard lights warn that you're stopped and causing an obstruction. On a motorway or unrestricted dual carriageway, you may also use them briefly to warn of a hazard ahead.",
+    "src": "The Highway Code, rule 116"
+  },
+  {
+    "id": "sfm-014",
+    "topic": "safety-motorcycle",
+    "q": "Your steering feels heavy and the bike weaves. What's the most likely cause?",
+    "a": [
+      "A tyre is under-inflated or punctured",
+      "The fuel tank is nearly empty",
+      "The chain is too tight",
+      "The headlight is out of line"
+    ],
+    "why": "Low pressure changes how a bike steers and handles. Stop safely and check your tyres.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "sfm-015",
+    "topic": "safety-motorcycle",
+    "q": "Why should you fit a motorcycle with a properly adjusted headlight?",
+    "a": [
+      "So it lights the road without dazzling other road users",
+      "So it uses less power",
+      "To make the bike look better",
+      "So you can ride faster at night"
+    ],
+    "why": "A headlight aimed too high dazzles oncoming traffic; aimed too low, it doesn't show enough of the road.",
+    "src": "The Highway Code, rule 114"
+  },
+  {
+    "id": "sfm-016",
+    "topic": "safety-motorcycle",
+    "q": "When must you use dipped headlights during the day?",
+    "a": [
+      "When visibility is seriously reduced",
+      "When riding on a motorway",
+      "In any light rain",
+      "When the road is busy"
+    ],
+    "why": "Use headlights when visibility is seriously reduced, generally when you can't see more than 100 metres.",
+    "src": "The Highway Code, rule 226"
+  },
+  {
+    "id": "sfm-017",
+    "topic": "safety-motorcycle",
+    "q": "What could happen if your motorcycle's suspension is worn?",
+    "a": [
+      "The bike may become unstable, especially in bends or when braking",
+      "It'll use more fuel",
+      "The exhaust will be noisier",
+      "The headlight will dip"
+    ],
+    "why": "Worn shock absorbers make the bike bounce and wallow, reducing grip and control.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "sfm-018",
+    "topic": "safety-motorcycle",
+    "q": "Why is it a good idea to ride with a dipped headlight in daylight?",
+    "a": [
+      "It helps others see you",
+      "It's a legal requirement in all conditions",
+      "It charges the battery",
+      "It stops the visor misting"
+    ],
+    "why": "A headlight on makes a motorcycle easier to spot, though it's no substitute for good positioning and observation.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "sfm-019",
+    "topic": "safety-motorcycle",
+    "q": "What's the purpose of the 'POWDDERSS' daily check?",
+    "a": [
+      "To check the motorcycle is safe and roadworthy before riding",
+      "To log your journey",
+      "To check your documents are in order",
+      "To test your knowledge of the Highway Code"
+    ],
+    "why": "Petrol, oil, water, damage, drive, electrics, rubber, security and suspension: a quick check that the bike is safe to ride.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "sfm-020",
+    "topic": "safety-motorcycle",
+    "q": "What's the main danger of riding with a loose or badly fitting helmet?",
+    "a": [
+      "It could come off in a crash",
+      "It'll let in rain",
+      "It'll be noisy",
+      "It'll make your neck ache"
+    ],
+    "why": "A helmet must fit snugly and be securely fastened, or it may not stay on when you need it.",
+    "src": "The Highway Code, rule 83"
+  },
+  {
+    "id": "sfm-021",
+    "topic": "safety-motorcycle",
+    "q": "What should you do before you ride a motorcycle you're not used to?",
+    "a": [
+      "Get to know where all the controls are and how they work",
+      "Ride it fast to see how it handles",
+      "Ride it without a helmet to get the feel",
+      "Take a passenger to help balance it"
+    ],
+    "why": "Controls vary between bikes. Learn them somewhere safe before you take it on the road.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "sfm-022",
+    "topic": "safety-motorcycle",
+    "q": "Your engine is ticking over and you notice a smell of petrol. What should you do?",
+    "a": [
+      "Switch off the engine and find the leak before riding",
+      "Ride to a garage quickly",
+      "Open the fuel cap to let the vapour out",
+      "Ignore it if the engine is running smoothly"
+    ],
+    "why": "A petrol leak is a fire risk. Switch off and get it fixed before you ride on.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "sfm-023",
+    "topic": "safety-motorcycle",
+    "q": "When parking your motorcycle, what helps prevent theft?",
+    "a": [
+      "Use a steering lock and a strong chain or disc lock",
+      "Leave it in gear",
+      "Leave the key in so it's not lost",
+      "Park it out of sight in a dark place"
+    ],
+    "why": "Use the steering lock, a quality lock or chain, and park somewhere well lit and busy.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "sfm-024",
+    "topic": "safety-motorcycle",
+    "q": "Why should you not use a mobile phone mount that blocks your instruments?",
+    "a": [
+      "You need to see your speedometer and warning lights",
+      "It'll scratch the screen",
+      "It'll drain the battery",
+      "It'll make the bike heavier"
+    ],
+    "why": "Anything that blocks your instruments or view makes it harder to ride safely.",
+    "src": "Riding: the essential skills"
+  }
+]

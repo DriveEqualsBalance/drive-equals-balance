@@ -1,0 +1,327 @@
+[
+  {
+    "id": "alt-001",
+    "topic": "alertness",
+    "q": "You're about to move off from the kerb. What should you do last, just before you pull away?",
+    "a": [
+      "Take a final look over your right shoulder",
+      "Check your speedometer",
+      "Sound your horn",
+      "Signal left"
+    ],
+    "why": "Mirrors don't show your blind spot. A last look over your shoulder shows whether anything is coming up beside you.",
+    "src": "The Highway Code, rule 159"
+  },
+  {
+    "id": "alt-002",
+    "topic": "alertness",
+    "q": "What is the 'lifesaver' look?",
+    "a": [
+      "A last glance over your shoulder into the blind spot before you change position",
+      "A look in both mirrors before braking",
+      "A check of your instruments at a junction",
+      "A look at the road surface before a bend"
+    ],
+    "why": "Mirrors leave a blind spot behind your shoulder. The lifesaver is a quick glance into it just before you turn or change lanes.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "alt-003",
+    "topic": "alertness",
+    "q": "You're riding and feel tired. What should you do?",
+    "a": [
+      "Stop somewhere safe and rest",
+      "Open your visor to let cold air in",
+      "Ride faster to finish the journey sooner",
+      "Ride closer to the vehicle in front to stay alert"
+    ],
+    "why": "Fresh air and loud music only mask tiredness for a short time. The only cure is to stop and rest.",
+    "src": "The Highway Code, rule 91"
+  },
+  {
+    "id": "alt-004",
+    "topic": "alertness",
+    "q": "On a long journey, how often should you take a break?",
+    "a": [
+      "At least 15 minutes every 2 hours",
+      "At least 5 minutes every 4 hours",
+      "Only when you need fuel",
+      "At least 30 minutes every 6 hours"
+    ],
+    "why": "The Highway Code recommends a break of at least 15 minutes after every 2 hours of driving or riding.",
+    "src": "The Highway Code, rule 91"
+  },
+  {
+    "id": "alt-005",
+    "topic": "alertness",
+    "q": "When may you use a hand-held mobile phone while riding?",
+    "a": [
+      "Never, unless you're calling 999 or 112 in an emergency and it's unsafe or impractical to stop",
+      "When you're riding slowly in traffic",
+      "When you're stopped at traffic lights",
+      "When the call is short"
+    ],
+    "why": "Using a hand-held phone while riding is illegal, including when stopped in traffic. The only exception is an emergency call when it isn't safe to stop.",
+    "src": "The Highway Code, rule 149"
+  },
+  {
+    "id": "alt-006",
+    "topic": "alertness",
+    "q": "You need to take a phone call while riding. What's the safest thing to do?",
+    "a": [
+      "Find a safe place to stop before you answer",
+      "Answer it using a hands-free headset while you ride",
+      "Let it ring while you slow down",
+      "Pull onto the hard shoulder to answer"
+    ],
+    "why": "Even hands-free calls distract you. Stop somewhere safe first. The hard shoulder is only for emergencies.",
+    "src": "The Highway Code, rule 149"
+  },
+  {
+    "id": "alt-007",
+    "topic": "alertness",
+    "q": "Before you turn right, why should you check your right mirror and look over your right shoulder?",
+    "a": [
+      "A vehicle may be overtaking you",
+      "To see whether the road is clear ahead",
+      "To check your indicator is working",
+      "To make sure the vehicle behind is not too close to stop"
+    ],
+    "why": "Someone may be overtaking you as you slow to turn. A shoulder check before you commit can stop you turning across them.",
+    "src": "The Highway Code, rule 179"
+  },
+  {
+    "id": "alt-008",
+    "topic": "alertness",
+    "q": "Your view ahead is blocked by a large vehicle at a junction. What should you do?",
+    "a": [
+      "Edge forward slowly until you can see clearly",
+      "Pull out quickly before anything arrives",
+      "Sound your horn and pull out",
+      "Wait for the vehicle to move, then pull out without looking"
+    ],
+    "why": "If you can't see, you can't judge a gap. Creep forward until you have a clear view, ready to stop.",
+    "src": "The Highway Code, rule 170"
+  },
+  {
+    "id": "alt-009",
+    "topic": "alertness",
+    "q": "What's the main reason for checking your mirrors before slowing down?",
+    "a": [
+      "To know what's behind you and how your braking will affect it",
+      "To check your own lights are on",
+      "To see whether you're being followed",
+      "To make sure your mirrors are clean"
+    ],
+    "why": "Following traffic needs to know you're slowing. Seeing how close it is tells you how gently to brake and whether to signal.",
+    "src": "The Highway Code, rule 161"
+  },
+  {
+    "id": "alt-010",
+    "topic": "alertness",
+    "q": "You're approaching a bend you can't see round. What should you do?",
+    "a": [
+      "Slow down so you can stop within the distance you can see to be clear",
+      "Keep to the centre line for the best view",
+      "Sound your horn and keep your speed",
+      "Change down a gear and accelerate"
+    ],
+    "why": "Ride so you can stop well within the distance you can see is clear on your side of the road.",
+    "src": "The Highway Code, rule 146"
+  },
+  {
+    "id": "alt-011",
+    "topic": "alertness",
+    "q": "What should you do when you're riding at night and are dazzled by oncoming headlights?",
+    "a": [
+      "Slow down or stop until your eyes adjust",
+      "Close your eyes for a moment",
+      "Flash your headlight at the oncoming driver",
+      "Look directly at the headlights"
+    ],
+    "why": "Being dazzled leaves you unable to see the road. Slow down or stop, and look to the left of the lights rather than at them.",
+    "src": "The Highway Code, rule 115"
+  },
+  {
+    "id": "alt-012",
+    "topic": "alertness",
+    "q": "Your tinted visor makes it hard to see at dusk. What should you do?",
+    "a": [
+      "Stop and change to a clear visor",
+      "Open the visor and keep going",
+      "Ride closer to the vehicle in front and follow its lights",
+      "Use your hazard lights"
+    ],
+    "why": "Tinted visors aren't for use in poor light or at night. Swap to a clear visor before you carry on.",
+    "src": "The Highway Code, rule 94"
+  },
+  {
+    "id": "alt-013",
+    "topic": "alertness",
+    "q": "Why should you check over your shoulder before overtaking?",
+    "a": [
+      "Your mirrors may not show a vehicle in your blind spot",
+      "To check your number plate is clean",
+      "To let the driver behind know you're overtaking",
+      "To see whether there's room to pull back in"
+    ],
+    "why": "A vehicle coming up fast or sitting in your blind spot may not show in the mirrors.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "alt-014",
+    "topic": "alertness",
+    "q": "You're on a busy road. What do you use observations for most of all?",
+    "a": [
+      "Planning ahead so you can deal with hazards early",
+      "Checking your speed against other traffic",
+      "Looking for places to overtake",
+      "Spotting road signs at the last moment"
+    ],
+    "why": "Good observation lets you see hazards early and plan what to do, rather than reacting late.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "alt-015",
+    "topic": "alertness",
+    "q": "When is it a good idea to use the rear brake on its own?",
+    "a": [
+      "When riding very slowly, for example in a queue or a U-turn",
+      "When braking hard at high speed",
+      "When braking on a dry road",
+      "Whenever you're leaning in a bend"
+    ],
+    "why": "At walking pace, gentle rear brake helps you balance and control speed without the bike pitching forward.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "alt-016",
+    "topic": "alertness",
+    "q": "You're about to turn left into a side road. What should you look out for in particular?",
+    "a": [
+      "Cyclists and pedestrians on your left",
+      "Vehicles parked on the right of the side road",
+      "Traffic waiting at the end of the side road",
+      "Overtaking traffic in the next lane on the right"
+    ],
+    "why": "Cyclists may be coming up on your left, and pedestrians crossing or waiting to cross the side road have priority.",
+    "src": "The Highway Code, rule 182"
+  },
+  {
+    "id": "alt-017",
+    "topic": "alertness",
+    "q": "A driver in front keeps braking for no clear reason. What should you do?",
+    "a": [
+      "Leave a bigger gap so you have more time to react",
+      "Overtake straight away",
+      "Sound your horn",
+      "Flash your headlight"
+    ],
+    "why": "A driver who brakes unpredictably may stop suddenly again. More space gives you time to stop safely.",
+    "src": "The Highway Code, rule 126"
+  },
+  {
+    "id": "alt-018",
+    "topic": "alertness",
+    "q": "Why should you avoid riding in a car's blind spot?",
+    "a": [
+      "The driver may not see you and may move into your path",
+      "You'll use more fuel",
+      "You won't be able to read road signs",
+      "It's illegal"
+    ],
+    "why": "Drivers often don't see a motorcycle beside their rear corner. Either drop back or pass, but don't stay there.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "alt-019",
+    "topic": "alertness",
+    "q": "What should you do if a pedestrian steps out without looking?",
+    "a": [
+      "Slow down and be ready to stop",
+      "Sound your horn and keep going",
+      "Swerve round them at the same speed",
+      "Flash your headlight to warn them"
+    ],
+    "why": "Pedestrians can be distracted or misjudge your speed. Be ready to stop; use your horn only if it helps them notice you.",
+    "src": "The Highway Code, rule 204"
+  },
+  {
+    "id": "alt-020",
+    "topic": "alertness",
+    "q": "Why should you not wear headphones playing music while riding?",
+    "a": [
+      "They can stop you hearing what's going on around you",
+      "They'll make your helmet uncomfortable",
+      "They'll drain your phone battery",
+      "They make it harder to see your mirrors"
+    ],
+    "why": "Sounds like horns and sirens warn you of hazards. Music in your ears can hide them and distract you.",
+    "src": "The Highway Code, rule 148"
+  },
+  {
+    "id": "alt-021",
+    "topic": "alertness",
+    "q": "You're approaching traffic lights that have been green for some time. What should you do?",
+    "a": [
+      "Be ready to stop because they may change",
+      "Speed up to get through before they change",
+      "Keep the same speed and go through",
+      "Sound your horn as you go through"
+    ],
+    "why": "Lights that have been green for a while are more likely to change. Be ready to stop, though don't brake sharply on a green light.",
+    "src": "The Highway Code, rule 175"
+  },
+  {
+    "id": "alt-022",
+    "topic": "alertness",
+    "q": "When should you use your mirrors?",
+    "a": [
+      "Often, and always before you signal, change direction or change speed",
+      "Only when you plan to overtake",
+      "Only when you hear a horn",
+      "Only before turning right"
+    ],
+    "why": "Mirrors keep you aware of what's behind. Use them regularly and always before any change: Mirrors, Signal, Manoeuvre.",
+    "src": "The Highway Code, rule 161"
+  },
+  {
+    "id": "alt-023",
+    "topic": "alertness",
+    "q": "You've just passed a junction and your attention was on a car waiting to pull out. What might you have missed?",
+    "a": [
+      "Something happening elsewhere on the road",
+      "Nothing, because you were concentrating",
+      "Only the road signs",
+      "Only the traffic behind you"
+    ],
+    "why": "Fixing on one hazard can stop you seeing others. Keep scanning the whole scene.",
+    "src": "Riding: the essential skills"
+  },
+  {
+    "id": "alt-024",
+    "topic": "alertness",
+    "q": "Riding through a town, you see a ball bounce into the road ahead. What should you do?",
+    "a": [
+      "Slow down and be ready to stop for a child running after it",
+      "Keep going because the ball is no danger",
+      "Sound your horn and accelerate past",
+      "Steer round the ball at the same speed"
+    ],
+    "why": "Where a ball goes, a child may follow without looking. Slow down and be ready to stop.",
+    "src": "The Highway Code, rule 206"
+  },
+  {
+    "id": "alt-025",
+    "topic": "alertness",
+    "q": "Why should you take extra care when riding past a line of parked cars?",
+    "a": [
+      "A door may open, or a pedestrian may step out from between them",
+      "The cars may have their hazard lights on",
+      "Parked cars make the road narrower for cyclists",
+      "The road surface is usually worse there"
+    ],
+    "why": "Leave room for a door opening, and watch for people or children stepping out from between vehicles.",
+    "src": "The Highway Code, rule 152"
+  }
+]
