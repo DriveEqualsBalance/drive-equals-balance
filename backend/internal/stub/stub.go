@@ -64,8 +64,10 @@ type Server struct {
 	attempts   map[string]*stubAttempt // quiz attempts by id
 	attemptSeq int
 
-	theoryCurrent *stubTheory // the unfinished theory test, if any
-	theoryLast    *stubTheory // the last finished one, if any
+	theoryCurrent *stubTheory      // the unfinished theory test, if any
+	theoryLast    *stubTheory      // the last finished one, if any
+	theoryDone    []*stubTheory    // every finished one, newest first
+	topicQuizzes  []*stubTopicQuiz // topic quizzes, newest first
 }
 
 // New returns a stub server.
@@ -86,7 +88,7 @@ func (s *Server) reset() {
 	s.passPlan = nil
 	s.planAt = time.Time{}
 	s.attempts = map[string]*stubAttempt{}
-	s.theoryCurrent, s.theoryLast = nil, nil
+	s.theoryCurrent, s.theoryLast, s.theoryDone, s.topicQuizzes = nil, nil, nil, nil
 }
 
 // Handler returns the full /api handler.

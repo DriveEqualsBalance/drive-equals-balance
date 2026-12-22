@@ -6,7 +6,18 @@ import logo from '@/assets/logo.png'
 import { coursesFor } from '@/lib/course-list'
 import { useAlpha } from '@/hooks/useAlpha'
 import { BOOK_LESSON_URL } from '@/lib/site-links'
-import { accountUrl, courseUrl, homeUrl, membersUrl, passPlanUrl, theoryTestUrl, theoryTopicUrl } from '@/lib/site-urls'
+import {
+  accountUrl,
+  courseUrl,
+  homeUrl,
+  membersUrl,
+  passPlanUrl,
+  theoryExpectUrl,
+  theoryPracticeUrl,
+  theoryTestUrl,
+  theoryTopicUrl,
+} from '@/lib/site-urls'
+import { RUNS_EVENT, rememberedRuns, theoryProgress } from '@/lib/theory-test'
 import { TOPIC_IDS, TOPIC_TITLES } from '@/lib/theory-topics'
 import { signOutHere } from './members/load-auth-client'
 import StageBadge from './StageBadge'
@@ -46,11 +57,37 @@ function saveTopicsOpen(open) {
  * @param {object} props
  * @param {string} [props.currentPage] as SiteNav's; marks the matching link with aria-current
  * @param {string} [props.currentCourse] the course page this is (its key), for aria-current
- * @param {string} [props.currentTopic] the theory test topic page this is (its id), for aria-current
+ * @param {string} [props.currentTopic] the theory test topic page this is (its id, or `what-to-expect` or `practice`), for aria-current
  * @param {{ name?: string | null, email?: string, alpha?: boolean } | null} [props.user] shown above the account
  *   links when known; its `alpha` (member pages) saves asking /api/me
  * @param {boolean} [props.on] the page knows the member is signed in, so it's always shown
  */
+/**
+ * A small doughnut beside a topic: filled a tenth for each quiz passed in a row, whole (in the
+ * success colour) once proficient. The run is also in words, for screen readers.
+ */
+const runWords = (run) => (run.proficient ? 'proficient' : `${Math.min(run.streak, run.target)} of ${run.target} in a row`)
+
+function TopicRing({ run }) {
+  const filled = run.proficient ? 1 : Math.min(run.streak, run.target) / run.target
+  return (
+    <svg
+      className={`topic-ring${run.proficient ? ' topic-ring--done' : ''}`}
+      data-run={run.proficient ? run.target : Math.min(run.streak, run.target)}
+      viewBox="0 0 20 20"
+      width="16"
+      height="16"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <circle className="topic-ring__track" cx="10" cy="10" r="7.5" pathLength="100" />
+      {filled > 0 ? (
+        <circle className="topic-ring__fill" cx="10" cy="10" r="7.5" pathLength="100" strokeDasharray={`${filled * 100} 100`} />
+      ) : null}
+    </svg>
+  )
+}
+
 export default function MemberNav({ currentPage, currentCourse, currentTopic, user, on = false }) {
   const [open, setOpen] = useState(false)
   const [pending, setPending] = useState(false)
@@ -70,6 +107,18 @@ export default function MemberNav({ currentPage, currentCourse, currentTopic, us
     // Member pages (server-rendered) have no inline script to apply it before paint.
     document.documentElement.setAttribute('data-nav-topics', saved ? 'open' : 'closed')
   }, [])
+  // Each topic's run of quizzes passed in a row, for the rings beside the topics: what this tab
+  // last saw at once, then this page's answer (and any newer one, as a quiz ends on the page).
+  const [runs, setRuns] = useState(null)
+  useEffect(() => {
+    if (alpha !== true) return
+    setRuns(rememberedRuns())
+    const onRuns = (event) => setRuns(event.detail)
+    window.addEventListener(RUNS_EVENT, onRuns)
+    theoryProgress().catch(() => {}) // the rings just stay as they are
+    return () => window.removeEventListener(RUNS_EVENT, onRuns)
+  }, [alpha])
+
   function toggleTopics() {
     setTopicsOpen(!topicsOpen)
     saveTopicsOpen(!topicsOpen)
@@ -164,7 +213,7 @@ export default function MemberNav({ currentPage, currentCourse, currentTopic, us
                   className="member-nav__expand"
                   aria-expanded={topicsOpen}
                   aria-controls="member-nav-theory-topics"
-                  aria-label="Theory test topics"
+                  aria-label="Theory test pages"
                   onClick={toggleTopics}
                 >
                   <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
@@ -172,12 +221,27 @@ export default function MemberNav({ currentPage, currentCourse, currentTopic, us
                   </svg>
                 </button>
               </div>
-              {/* The 14 topics to study. */}
-              <ul className="member-nav__sublist" id="member-nav-theory-topics" aria-label="Study by topic">
+              {/* What to expect in the real test, the practice test, then the 14 topics to study. */}
+              <ul className="member-nav__sublist" id="member-nav-theory-topics" aria-label="Theory test pages">
+                <li>
+                  <a href={theoryExpectUrl} aria-current={currentTopic === 'what-to-expect' ? 'page' : undefined}>
+                    What to expect
+                  </a>
+                </li>
+                <li>
+                  <a href={theoryPracticeUrl} aria-current={currentTopic === 'practice' ? 'page' : undefined}>
+                    Practice theory test
+                  </a>
+                </li>
                 {TOPIC_IDS.map((topic) => (
                   <li key={topic}>
-                    <a href={theoryTopicUrl(topic)} aria-current={currentTopic === topic ? 'page' : undefined}>
-                      {TOPIC_TITLES[topic]}
+                    <a
+                      href={theoryTopicUrl(topic)}
+                      aria-current={currentTopic === topic ? 'page' : undefined}
+                      aria-label={runs?.[topic] ? `${TOPIC_TITLES[topic]}, ${runWords(runs[topic])}` : undefined}
+                    >
+                      <span>{TOPIC_TITLES[topic]}</span>
+                      {runs?.[topic] ? <TopicRing run={runs[topic]} /> : null}
                     </a>
                   </li>
                 ))}

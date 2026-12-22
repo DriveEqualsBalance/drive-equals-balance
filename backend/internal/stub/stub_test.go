@@ -37,6 +37,7 @@ func TestStubServesTheWholeContract(t *testing.T) {
 		"PUT /api/pass-plan":        `{"state":{"path":"first"}}`,
 		"POST /api/quiz/attempts":   `{"scope":"m1-u-turn"}`,
 		"POST /api/theory/attempts": `{}`,
+		"POST /api/theory/quizzes":  `{"topic":"signs"}`,
 	}
 	for _, rt := range api.Routes(s) {
 		target := rt.Path
@@ -52,7 +53,15 @@ func TestStubServesTheWholeContract(t *testing.T) {
 			target = "/api/quiz/attempts/" + started.ID + "/answers"
 			bodies[rt.Key()] = `{"question":"` + started.Questions[0].ID + `","choice":0}`
 		}
-		if strings.HasPrefix(rt.Key(), "PUT /api/theory/attempts/") || strings.HasPrefix(rt.Key(), "POST /api/theory/attempts/{id}") || rt.Key() == "GET /api/theory/attempts/latest" {
+		if rt.Key() == "POST /api/theory/quizzes/{id}/answers" {
+			var started api.TheoryQuiz
+			if err := json.Unmarshal(call(h, "POST", "/api/theory/quizzes", true, nil, `{"topic":"signs"}`).Body.Bytes(), &started); err != nil || len(started.Questions) == 0 {
+				t.Fatalf("start topic quiz: %v %+v", err, started)
+			}
+			target = "/api/theory/quizzes/" + started.ID + "/answers"
+			bodies[rt.Key()] = `{"question":"` + started.Questions[0].ID + `","choice":0}`
+		}
+		if strings.HasPrefix(rt.Key(), "PUT /api/theory/attempts/") || strings.HasPrefix(rt.Key(), "POST /api/theory/attempts/{id}") || rt.Key() == "GET /api/theory/attempts/latest" || rt.Key() == "GET /api/theory/attempts/{id}" {
 			// Saving, finishing and the latest result need a real test: start one and answer it all
 			// (and finish it, for latest).
 			var started api.TheoryAttempt
@@ -71,6 +80,9 @@ func TestStubServesTheWholeContract(t *testing.T) {
 			if rt.Method == "GET" {
 				call(h, "POST", target, true, nil, "")
 				target = rt.Path
+				if rt.Key() == "GET /api/theory/attempts/{id}" {
+					target = "/api/theory/attempts/" + started.ID
+				}
 			}
 		}
 		rec := call(h, rt.Method, target, true, nil, bodies[rt.Key()])
@@ -257,5 +269,47 @@ func TestStubTheory(t *testing.T) {
 	}
 	if rec := call(h, "GET", "/api/theory/attempts/current", true, nil, ""); rec.Code != 404 {
 		t.Fatalf("current after finish = %d", rec.Code)
+	}
+}
+
+func TestStubTopicQuizAndHistory(t *testing.T) {
+	h := New().Handler("http://localhost:3000")
+	rec := call(h, "POST", "/api/theory/quizzes", true, nil, `{"topic":"loading"}`)
+	var q api.TheoryQuiz
+	if err := json.Unmarshal(rec.Body.Bytes(), &q); err != nil || rec.Code != 201 || len(q.Questions) != 10 || q.PassMark != 9 || q.Title != "Motorcycle loading" {
+		t.Fatalf("start: %d %v %+v", rec.Code, err, q)
+	}
+	if strings.Contains(rec.Body.String(), `"answer"`) {
+		t.Fatal("start leaks answers")
+	}
+	if rec := call(h, "POST", "/api/theory/quizzes", true, nil, `{"topic":"nope"}`); rec.Code != 404 {
+		t.Fatalf("unknown topic = %d", rec.Code)
+	}
+	var last api.QuizResult
+	for _, x := range q.Questions {
+		rec := call(h, "POST", "/api/theory/quizzes/"+q.ID+"/answers", true, nil, `{"question":"`+x.ID+`","choice":0}`)
+		if rec.Code != 200 {
+			t.Fatalf("answer = %d", rec.Code)
+		}
+		_ = json.Unmarshal(rec.Body.Bytes(), &last)
+	}
+	if !last.Finished || last.Total != 10 {
+		t.Fatalf("last answer: %+v", last)
+	}
+	var p api.TheoryProgress
+	_ = json.Unmarshal(call(h, "GET", "/api/theory/progress", true, nil, "").Body.Bytes(), &p)
+	if len(p.Topics) != 14 || len(p.Tests) != 0 {
+		t.Fatalf("progress: %+v", p)
+	}
+	for _, tp := range p.Topics {
+		if tp.Topic == "loading" && (tp.Taken != 1 || len(tp.Quizzes) != 1 || tp.Target != 10) {
+			t.Fatalf("loading: %+v", tp)
+		}
+	}
+	if rec := call(h, "GET", "/api/theory/attempts/ta_nope", true, nil, ""); rec.Code != 404 {
+		t.Fatalf("unknown test = %d", rec.Code)
+	}
+	if rec := call(h, "GET", "/api/quiz/attempts?scope=m1-u-turn", true, nil, ""); rec.Code != 200 || !strings.Contains(rec.Body.String(), `"attempts":[]`) {
+		t.Fatalf("quiz history = %d %s", rec.Code, rec.Body)
 	}
 }

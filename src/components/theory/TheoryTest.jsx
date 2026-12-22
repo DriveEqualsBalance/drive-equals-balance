@@ -6,7 +6,7 @@ import StageBadge from '@/components/StageBadge'
 import { useAlpha } from '@/hooks/useAlpha'
 import { ApiError, loginRedirectUrl } from '@/lib/api'
 import { hasSignedInHint } from '@/lib/pass-plan-account'
-import { hazardPerceptionUrl, membersUrl, theorySignUrl, theoryTestUrl, theoryTopicUrl } from '@/lib/site-urls'
+import { theoryExpectUrl, theoryPracticeUrl, theorySignUrl, theoryTestUrl, theoryTopicUrl } from '@/lib/site-urls'
 import {
   PRACTICE_QUESTION,
   TEST,
@@ -14,6 +14,7 @@ import {
   currentTest,
   finishTest,
   formatClock,
+  getTest,
   latestResult,
   saveAnswer,
   startTest,
@@ -77,12 +78,21 @@ function Options({ name, options, choice, onChoose }) {
   )
 }
 
+/**
+ * The member's record on the start screen: a proficiency bar for each topic (linking to its page)
+ * and every finished test, each of which can be opened again.
+ */
 function StartScreen({ current, latest, starting, onPractice, onCarryOn, onLatest }) {
   return (
     <>
       <Heading>Practice theory test</Heading>
       <p className="theory__lede">
         Set out like the real motorcycle theory test, with our own questions. <StageBadge stage="alpha" />
+      </p>
+      <p>
+        <a className="link" href={theoryExpectUrl}>
+          What to expect in the real test
+        </a>
       </p>
       <ul className="theory-rules">
         <li>
@@ -116,13 +126,6 @@ function StartScreen({ current, latest, starting, onPractice, onCarryOn, onLates
         ) : null}
       </div>
       {current ? <p className="theory__note">Starting a new test ends the one in progress without marking it.</p> : null}
-      <p className="theory-hazard-link">
-        <a className="link" href={hazardPerceptionUrl}>
-          Try the hazard perception clip
-        </a>{' '}
-        <StageBadge stage="alpha" />
-        <span className="theory__note"> One trial clip, scored like the real test.</span>
-      </p>
     </>
   )
 }
@@ -314,8 +317,8 @@ function ResultsScreen({ result, onAgain }) {
         <button type="button" className="button button--primary" onClick={onAgain}>
           Take another test
         </button>
-        <a className="button button--secondary" href={membersUrl}>
-          Back to My Ride
+        <a className="button button--secondary" href={`${theoryTestUrl}#tests`}>
+          Back to the theory test
         </a>
       </div>
       <h2 className="theory__subtitle">Your answers</h2>
@@ -436,10 +439,18 @@ export default function TheoryTest() {
   useEffect(() => {
     if (alpha !== true) return
     let live = true
-    Promise.all([currentTest(), latestResult()])
-      .then(([cur, last]) => {
+    // ?test=<id> (from the dashboard's list of tests): that finished test's result.
+    const shown = new URLSearchParams(window.location.search).get('test')
+    Promise.all([currentTest(), latestResult(), shown ? getTest(shown) : null])
+      .then(([cur, last, old]) => {
         if (!live) return
         setLatest(last)
+        if (old) {
+          setCurrent(cur)
+          setResult(old)
+          setPhase('results')
+          return
+        }
         if (cur && Date.parse(cur.now) >= Date.parse(cur.deadline)) {
           use(cur)
           setPhase('marking')
@@ -460,6 +471,7 @@ export default function TheoryTest() {
   }, [alpha, use, finish])
 
   const running = attempt && (phase === 'question' || phase === 'review')
+
   const left = attempt ? Date.parse(attempt.deadline) - (now + skew) : 0
 
   // The clock: tick, and finish when it reaches 0.
@@ -600,7 +612,7 @@ export default function TheoryTest() {
         </p>
         <div className="results-actions">
           {error === ERRORS.unauthenticated ? (
-            <a className="button button--primary" href={loginRedirectUrl(theoryTestUrl)}>
+            <a className="button button--primary" href={loginRedirectUrl(theoryPracticeUrl)}>
               Sign in
             </a>
           ) : (

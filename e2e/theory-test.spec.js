@@ -6,7 +6,8 @@ import { mockCalls, openPage, signIn } from './pages.js'
  * The practice theory test (Alpha), against the mock API (e2e/mock-api.mjs), which draws from the
  * real bank with Go's sizes, clock and pass mark, and records each start's answer key.
  */
-const PATH = '/theory-test/'
+const PATH = '/theory-test/practice/'
+const DASHBOARD = '/theory-test/'
 const tagFor = (name, testInfo) => `alpha-theory-${name}-${testInfo.project.name}-${testInfo.retry}-${testInfo.repeatEachIndex}`
 
 /** Moves the mock's clock for this session `ms` on (the browser's clock stays put). */
@@ -51,15 +52,65 @@ test.describe('Practice theory test (Alpha)', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/isn’t open yet/)
     await expect(await navTheoryLink(page)).toHaveCount(0)
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+    await openPage(page, DASHBOARD)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/isn’t open yet/)
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+  })
+
+  test('the dashboard: progress, the three ways to practise, topics and tests', async ({ page }, testInfo) => {
+    await signIn(page, tagFor('dashboard', testInfo))
+    await openPage(page, DASHBOARD)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Theory test/)
+    await expect(page.getByRole('img', { name: '0% of the way to proficient in every topic' })).toBeVisible()
+    await expect(page.locator('.theory-dash__stats')).toContainText('Topics proficient0 of 14')
+    await expect(page.locator('.theory-dash__stats')).toContainText('Best test scoreNone yet')
+    await expect(page.getByRole('link', { name: 'Start a practice test' })).toHaveAttribute('href', /\/theory-test\/practice\/$/)
+    await expect(page.getByRole('link', { name: 'Try the clip' })).toHaveAttribute('href', /\/theory-test\/hazard-perception\/$/)
+    await expect(page.getByRole('link', { name: 'Read what to expect' })).toHaveAttribute('href', /\/theory-test\/what-to-expect\/$/)
+    // Topics and tests are two tabs: topics first, tests behind the second.
+    const topicsTab = page.getByRole('tab', { name: 'Your topics' })
+    const testsTab = page.getByRole('tab', { name: /^Your tests/ })
+    await expect(topicsTab).toHaveAttribute('aria-selected', 'true')
+    await expect(testsTab).toHaveAttribute('aria-selected', 'false')
+    await expect(page.getByRole('tabpanel', { name: 'Your topics' }).locator('.proficiency')).toHaveCount(14)
+    await expect(page.getByText('No tests yet.')).toBeHidden()
+    await testsTab.click()
+    await expect(testsTab).toHaveAttribute('aria-selected', 'true')
+    await expect(page.getByRole('tabpanel', { name: /^Your tests/ })).toContainText('No tests yet.')
+    await expect(page.locator('.proficiency-list')).toBeHidden()
+    await expect(page).toHaveURL(/#tests$/)
+    // The arrow keys move between tabs, as tabs do.
+    await testsTab.press('ArrowLeft')
+    await expect(topicsTab).toBeFocused()
+    await expect(topicsTab).toHaveAttribute('aria-selected', 'true')
+    await topicsTab.press('End')
+    await expect(testsTab).toBeFocused()
+    await expect(await navTheoryLink(page)).toHaveAttribute('aria-current', 'page')
+    if (await page.locator('.member-nav__toggle').isVisible()) await page.locator('.member-nav__toggle').click()
+
+    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+    expect(results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([])
+
+    // A test in progress: the practice card offers to carry on with it.
+    await openPage(page, PATH)
+    await startTest(page)
+    await openPage(page, DASHBOARD)
+    await expect(page.locator('.theory-dash__card--main')).toContainText('You have a test in progress.')
+    await page.getByRole('link', { name: 'Carry on with your test' }).click()
+    await expect(page.getByRole('button', { name: 'Carry on' })).toBeVisible()
   })
 
   test('practice question, then 50 questions with a 57:00 clock', async ({ page }, testInfo) => {
     await signIn(page, tagFor('start', testInfo))
     await openPage(page, PATH)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Practice theory test')
+    await expect(page.getByRole('link', { name: 'What to expect in the real test' })).toHaveAttribute('href', /\/theory-test\/what-to-expect\/$/)
+    // In the sidebar, under Theory test (the dashboard), the practice test is the current page.
     const link = await navTheoryLink(page)
     await expect(link).toHaveText(/Theory test.*Alpha/)
-    await expect(link).toHaveAttribute('aria-current', 'page')
+    await expect(link).not.toHaveAttribute('aria-current', 'page')
+    const nav = page.getByRole('navigation', { name: 'Member' })
+    await expect(nav.getByRole('link', { name: 'Practice theory test' })).toHaveAttribute('aria-current', 'page')
     await openPage(page, PATH)
     await startTest(page)
     await expect(page.getByRole('timer')).toHaveText(/(56:5\d|57:00)/)
@@ -117,6 +168,31 @@ test.describe('Practice theory test (Alpha)', () => {
 
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
     expect(results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([])
+
+    // Back on the dashboard, on the tests tab: the test is counted and kept, and opens again;
+    // every topic has its proficiency bar on the topics tab.
+    await page.getByRole('link', { name: 'Back to the theory test' }).click()
+    await expect(page.getByRole('tab', { name: 'Your tests (1)' })).toHaveAttribute('aria-selected', 'true')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Theory test/)
+    const stats = page.locator('.theory-dash__stats')
+    await expect(stats).toContainText('Practice tests passed1 of 1')
+    await expect(stats).toContainText('Best test score43 of 50')
+    await expect(page.locator('.theory-dash__card--main')).toContainText('Your last test: 43 of 50, passed')
+    await expect(page.locator('.theory-dash__card--main').getByRole('link')).toHaveText('Take another test')
+    const tests = page.getByRole('tabpanel', { name: /^Your tests/ }).locator('.quiz-history__item')
+    await expect(tests).toHaveCount(1)
+    await expect(tests.first()).toContainText('43 of 50')
+    await expect(tests.first()).toContainText('Passed')
+    await page.getByRole('tab', { name: 'Your topics' }).click()
+    const bars = page.locator('.proficiency-list .proficiency')
+    await expect(bars).toHaveCount(14)
+    await expect(bars.first()).toContainText('0 of 10 in a row')
+    await expect(bars.locator('a[href*="/theory-test/topics/"]')).toHaveCount(14)
+    await page.getByRole('tab', { name: /^Your tests/ }).click()
+    await tests.first().getByRole('link', { name: /^View/ }).click()
+    await expect(page).toHaveURL(/\/theory-test\/practice\/\?test=/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Passed')
+    await expect(page.locator('.theory-answer')).toHaveCount(50)
 
     // The start screen offers the latest result.
     await openPage(page, PATH)

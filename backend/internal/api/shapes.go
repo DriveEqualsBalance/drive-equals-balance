@@ -154,3 +154,62 @@ type TheoryResult struct {
 	Topics     []theory.TopicScore `json:"topics"`
 	Questions  []TheoryReview      `json:"questions"`
 }
+
+// QuizSummary is one quiz in a member's history: a Pass Plan quiz (GET /api/quiz/attempts, finished
+// only) or a theory topic quiz (GET /api/theory/progress, where one left part-way that can no longer
+// be passed is listed too, as a fail with Finished false).
+type QuizSummary struct {
+	ID         string     `json:"id"`
+	Score      int        `json:"score"`
+	Total      int        `json:"total"`
+	Answered   int        `json:"answered"`
+	Passed     bool       `json:"passed"`
+	Finished   bool       `json:"finished"`
+	StartedAt  time.Time  `json:"startedAt"`
+	FinishedAt *time.Time `json:"finishedAt"`
+}
+
+// QuizHistory is GET /api/quiz/attempts?scope=: a scope's finished quizzes, newest first.
+type QuizHistory struct {
+	Attempts []QuizSummary `json:"attempts"`
+}
+
+// TheoryQuiz is a topic quiz just started (POST /api/theory/quizzes): no answers.
+type TheoryQuiz struct {
+	ID        string           `json:"id"`
+	Topic     string           `json:"topic"`
+	Title     string           `json:"title"`
+	PassMark  int              `json:"passMark"`
+	Questions []TheoryQuestion `json:"questions"`
+}
+
+// TheoryTopicProgress is a member's record on one topic: Streak is the quizzes passed in a row,
+// newest back; Proficient once it reaches Target. Taken and Passed count every quiz; Quizzes is
+// the newest few.
+type TheoryTopicProgress struct {
+	Topic      string        `json:"topic"`
+	Title      string        `json:"title"`
+	Streak     int           `json:"streak"`
+	Target     int           `json:"target"`
+	Proficient bool          `json:"proficient"`
+	Taken      int           `json:"taken"`
+	Passed     int           `json:"passed"`
+	Quizzes    []QuizSummary `json:"quizzes"`
+}
+
+// TheoryTestSummary is one finished practice test in a member's history.
+type TheoryTestSummary struct {
+	ID         string    `json:"id"`
+	Score      int       `json:"score"`
+	Total      int       `json:"total"`
+	Passed     bool      `json:"passed"`
+	TimedOut   bool      `json:"timedOut"`
+	FinishedAt time.Time `json:"finishedAt"`
+}
+
+// TheoryProgress is GET /api/theory/progress: every topic (in the DVSA's order) and the member's
+// finished tests, newest first.
+type TheoryProgress struct {
+	Topics []TheoryTopicProgress `json:"topics"`
+	Tests  []TheoryTestSummary   `json:"tests"`
+}

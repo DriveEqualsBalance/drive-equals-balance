@@ -40,7 +40,7 @@ test.describe('Member nav before hydration', () => {
   test('the topics stay as the member left them, from the first paint', async ({ page }, testInfo) => {
     await signIn(page, tagFor('topics', testInfo))
     await openPage(page, '/theory-test/')
-    await sidebar(page).getByRole('button', { name: 'Theory test topics' }).click()
+    await sidebar(page).getByRole('button', { name: 'Theory test pages' }).click()
     await expect(sidebar(page).getByRole('link', { name: 'Motorcycle loading' })).toBeHidden()
 
     await openUnhydrated(page, '/theory-test/topics/loading/')

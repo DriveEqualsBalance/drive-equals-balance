@@ -245,11 +245,6 @@
   }
 }
 
-.theory-hazard-link {
-  padding-block-start: var(--space-s);
-  border-block-start: 1px solid var(--line);
-}
-
 /* ——— Hazard perception (HazardPerception.jsx): the 16:9 clip, flags, and the replay timeline ——— */
 
 .hazard .theory__inner {
@@ -389,4 +384,315 @@
 .theory-grid__item--unsaved {
   border-style: dashed;
   border-color: var(--danger-on-dark);
+}
+
+/* A topic's page: proficiency, quizzes (TheoryTopic.jsx, TheoryProgress.jsx) */
+.theory-topic__panel {
+  display: grid;
+  gap: var(--space-s);
+  margin-block: var(--space-l) 0;
+  padding: var(--space-m);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface-0);
+
+  & .theory__subtitle,
+  & .theory__note,
+  & .results-actions {
+    margin: 0;
+  }
+}
+
+.proficiency {
+  display: grid;
+  gap: var(--space-3xs);
+}
+
+.proficiency__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2xs) var(--space-s);
+}
+
+.proficiency__label {
+  font-weight: 600;
+}
+
+.proficiency__label a {
+  color: inherit;
+}
+
+.proficiency__run {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.proficiency--done .proficiency__run {
+  color: var(--success-on-dark);
+  font-weight: 600;
+}
+
+.proficiency__bar {
+  inline-size: 100%;
+  block-size: 0.5rem;
+  appearance: none;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: var(--white-a12);
+  overflow: hidden;
+
+  &::-webkit-progress-bar {
+    border-radius: var(--radius-s);
+    background: var(--white-a12);
+  }
+
+  &::-webkit-progress-value {
+    border-radius: var(--radius-s);
+    background: var(--action);
+  }
+
+  &::-moz-progress-bar {
+    border-radius: var(--radius-s);
+    background: var(--action);
+  }
+}
+
+.proficiency--done .proficiency__bar {
+  &::-webkit-progress-value {
+    background: var(--success-on-dark);
+  }
+
+  &::-moz-progress-bar {
+    background: var(--success-on-dark);
+  }
+}
+
+.proficiency-list {
+  display: grid;
+  gap: var(--space-s);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quiz-history {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quiz-history__item {
+  display: grid;
+  grid-template-columns: minmax(9rem, 12rem) 4.5rem minmax(0, 1fr);
+  gap: var(--space-2xs) var(--space-s);
+  align-items: baseline;
+  padding-block: var(--space-2xs);
+  border-block-end: 1px solid var(--line);
+}
+
+.quiz-history__when,
+.quiz-history__status {
+  color: var(--text-muted);
+}
+
+.quiz-history__score {
+  font-variant-numeric: tabular-nums;
+}
+
+.quiz-history__item--passed .quiz-history__status {
+  color: var(--success-on-dark);
+}
+
+.quiz-history__empty,
+.quiz-history__more {
+  color: var(--text-muted);
+}
+
+@media (max-width: 37.5rem) {
+  .quiz-history__item {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .quiz-history__status {
+    grid-column: 1 / -1;
+  }
+}
+
+/* The start screen's list of finished tests: a View button at the end of each row */
+.quiz-history__item--test {
+  grid-template-columns: minmax(9rem, 12rem) 4.5rem minmax(0, 1fr) auto;
+}
+
+@media (max-width: 37.5rem) {
+  .quiz-history__item--test {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+.theory section + section {
+  margin-block-start: var(--space-m);
+}
+
+.theory-study__result {
+  font-size: var(--step-1);
+}
+
+/* ——— The theory test's dashboard (TheoryDashboard.jsx) ——— */
+
+.theory-dash__inner {
+  max-inline-size: 60rem;
+}
+
+/* The overall doughnut and the numbers beside it. */
+.theory-dash__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-m) var(--space-l);
+  margin-block-start: var(--space-m);
+  padding: var(--space-m);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface-1);
+}
+
+.theory-dash__ring {
+  display: block;
+  flex-shrink: 0;
+
+  & circle {
+    fill: none;
+    stroke-width: 14;
+  }
+}
+
+.theory-dash__ring-track {
+  stroke: var(--white-a12);
+}
+
+.theory-dash__ring-fill {
+  stroke: var(--action);
+  stroke-linecap: round;
+}
+
+.theory-dash__ring-fill--done {
+  stroke: var(--success-on-dark);
+}
+
+.theory-dash__ring-percent {
+  fill: var(--text);
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  font-weight: 700;
+}
+
+.theory-dash__ring-label {
+  fill: var(--text-muted);
+  font-size: var(--step--1);
+}
+
+.theory-dash__stats {
+  display: grid;
+  flex: 1 1 18rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-s) var(--space-m);
+  margin: 0;
+
+  & dt {
+    color: var(--text-muted);
+    font-size: var(--step--1);
+  }
+
+  & dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* The practice test, hazard perception and what to expect. */
+.theory-dash__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--space-s);
+  margin: var(--space-m) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The practice test leads, across the row; the other two share the row below. */
+.theory-dash__card--main {
+  grid-column: 1 / -1;
+}
+
+.theory-dash__card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2xs);
+  padding: var(--space-s) var(--space-m) var(--space-m);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface-0);
+
+  & .theory__subtitle {
+    margin: 0;
+  }
+
+  & p {
+    flex: 1;
+    margin: 0 0 var(--space-2xs);
+    color: var(--text-muted);
+  }
+}
+
+.theory-dash__card--main {
+  border-color: var(--action);
+}
+
+/* Your topics and Your tests, as tabs (TheoryDashboard's ProgressTabs). */
+.theory-tabs {
+  margin-block-start: var(--space-l);
+}
+
+.theory-tabs__list {
+  display: flex;
+  gap: var(--space-2xs);
+  border-block-end: 1px solid var(--line);
+}
+
+.theory-tabs__tab {
+  min-block-size: 2.75rem;
+  margin-block-end: -1px;
+  padding: var(--space-2xs) var(--space-s);
+  border: 0;
+  border-block-end: 3px solid transparent;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--text);
+  }
+
+  &[aria-selected='true'] {
+    border-block-end-color: var(--action);
+    color: var(--text);
+  }
+}
+
+.theory-tabs__panel {
+  padding-block-start: var(--space-s);
+
+  & > .theory__note {
+    margin-block-start: 0;
+  }
 }

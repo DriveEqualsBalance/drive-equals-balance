@@ -3,6 +3,7 @@ package server
 import (
 	"fmt"
 	"testing"
+	"time"
 
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/quiz"
 )
@@ -106,7 +107,7 @@ func TestQuizRejects(t *testing.T) {
 	h.expect(h.answer(other, q.id, q.qids[0], 0), 404, "not_found")
 	h.expect(h.do("POST", "/api/quiz/attempts", "", map[string]any{"scope": "m1-u-turn"}), 401, "unauthenticated")
 
-	// Starting again replaces the earlier attempt at that scope.
+	// Starting again replaces an unfinished attempt at that scope.
 	again := h.startQuiz(tok, map[string]any{"scope": "m1-u-turn"})
 	h.expect(h.answer(tok, q.id, q.qids[0], 0), 404, "not_found")
 	if n := h.count(`SELECT count(*) FROM quiz_attempts`); n != 1 || again.id == q.id {
@@ -156,4 +157,46 @@ func TestQuizSeedAndAccountDelete(t *testing.T) {
 		t.Fatalf("attempts after delete = %d", got)
 	}
 	_ = fmt.Sprint
+}
+
+// Finished quizzes are kept (starting again only replaces an unfinished one) and listed by scope,
+// newest first.
+func TestQuizHistory(t *testing.T) {
+	h := newHarness(t)
+	tok := h.member("rider@example.com")
+	take := func(scope string, right int) {
+		q := h.startQuiz(tok, map[string]any{"scope": scope})
+		for i, id := range q.qids {
+			choice := quiz.Shown(q.id, id)
+			if i >= right {
+				choice = (choice + 1) % quiz.Options
+			}
+			h.expect(h.answer(tok, q.id, id, choice), 200, "")
+		}
+		h.clock.Advance(time.Minute)
+	}
+	take("m1-u-turn", 5)
+	take("m1-u-turn", 10)
+	take("m1-slalom", 10)
+	h.startQuiz(tok, map[string]any{"scope": "m1-u-turn"}) // unfinished: not listed
+	r := h.do("GET", "/api/quiz/attempts?scope=m1-u-turn", tok, nil)
+	h.expect(r, 200, "")
+	list := r.body["attempts"].([]any)
+	if len(list) != 2 {
+		t.Fatalf("attempts: %s", r.Body)
+	}
+	newest, oldest := list[0].(map[string]any), list[1].(map[string]any)
+	if newest["score"] != float64(10) || newest["passed"] != true || newest["total"] != float64(10) || newest["finishedAt"] == nil {
+		t.Fatalf("newest: %v", newest)
+	}
+	if oldest["score"] != float64(5) || oldest["passed"] != false {
+		t.Fatalf("oldest: %v", oldest)
+	}
+	h.expect(h.do("GET", "/api/quiz/attempts?scope=nope", tok, nil), 400, "invalid_request")
+	h.expect(h.do("GET", "/api/quiz/attempts?scope=m1-u-turn", "", nil), 401, "unauthenticated")
+	other := h.do("GET", "/api/quiz/attempts?scope=m1-u-turn", h.member("other@example.com"), nil)
+	h.expect(other, 200, "")
+	if len(other.body["attempts"].([]any)) != 0 {
+		t.Fatalf("another member sees: %s", other.Body)
+	}
 }

@@ -340,3 +340,34 @@
     }
   }
 }
+
+/* A topic's ring (MemberNav's TopicRing): its run of quizzes passed in a row, out of 10. */
+.member-nav__sublist a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2xs);
+}
+
+.topic-ring {
+  flex: none;
+  transform: rotate(-90deg); /* fill from the top */
+
+  & circle {
+    fill: none;
+    stroke-width: 3;
+  }
+}
+
+.topic-ring__track {
+  stroke: var(--white-a12);
+}
+
+.topic-ring__fill {
+  stroke: var(--action);
+  stroke-linecap: round;
+}
+
+.topic-ring--done .topic-ring__fill {
+  stroke: var(--success-on-dark);
+}

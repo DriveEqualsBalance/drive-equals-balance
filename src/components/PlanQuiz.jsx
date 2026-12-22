@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react'
 import DoneMark from '@/components/DoneMark'
 import { ApiError } from '@/lib/api'
-import { answerQuestion, passMark, startQuiz } from '@/lib/pass-plan-quiz'
+import { QuizHistory } from '@/components/theory/TheoryProgress'
+import { answerQuestion, passMark, quizHistory, startQuiz } from '@/lib/pass-plan-quiz'
 
 const ERRORS = {
   quiz_changed: 'The questions have been updated since you started. Start again for a fresh set.',
@@ -127,6 +128,22 @@ export default function PlanQuiz({ scope, areas, size, intro, locked, best, pass
     if (phase === 'error') errorRef.current?.focus()
   }, [phase])
 
+  // The member's finished quizzes at this scope, newest first: on the intro, and again after one
+  // ends. None when signed out or the API can't be reached (the quiz itself says so).
+  const [history, setHistory] = useState(null)
+  const showHistory = !locked && (phase === 'intro' || phase === 'result')
+  useEffect(() => {
+    if (!showHistory) return
+    let live = true
+    quizHistory(scope).then(
+      (h) => live && setHistory(h.attempts),
+      () => live && setHistory(null),
+    )
+    return () => {
+      live = false
+    }
+  }, [scope, showHistory])
+
   async function start() {
     setPhase('loading')
     setError('')
@@ -222,6 +239,13 @@ export default function PlanQuiz({ scope, areas, size, intro, locked, best, pass
             {final.passed ? null : after(false)}
           </div>
         </div>
+      ) : null}
+
+      {showHistory && history?.length ? (
+        <section className="quiz__history" aria-label="Your quizzes">
+          <h3 className="quiz__history-title">Your quizzes</h3>
+          <QuizHistory quizzes={history} taken={history.length} />
+        </section>
       ) : null}
 
       {phase === 'error' ? (

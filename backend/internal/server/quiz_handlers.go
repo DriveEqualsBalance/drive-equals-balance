@@ -56,7 +56,7 @@ func toQuestion(q *ent.QuizQuestion) quiz.Question {
 }
 
 // StartQuiz is POST /api/quiz/attempts: {"scope": "<area id>"} or {"scope": "final", "areas": [...]}.
-// It draws the questions, replaces the member's earlier attempt at that scope and answers 201 with
+// It draws the questions, replaces the member's unfinished attempt at that scope and answers 201 with
 // the questions, options shuffled for this attempt and no answers.
 func (s *Server) StartQuiz(w http.ResponseWriter, r *http.Request) {
 	p, ok := api.MustUser(w, r)
@@ -107,7 +107,9 @@ func (s *Server) StartQuiz(w http.ResponseWriter, r *http.Request) {
 		out.Questions[i] = api.QuizQuestion{ID: q.ID, Prompt: q.Prompt, Options: quiz.Present(id, q)}
 	}
 	err = s.withTx(ctx, func(tx *ent.Tx) error {
-		if _, err := tx.QuizAttempt.Delete().Where(quizattempt.UserID(p.UserID), quizattempt.Scope(in.Scope)).Exec(ctx); err != nil {
+		// Finished attempts are kept as the member's history (GET /api/quiz/attempts); an
+		// unfinished one at this scope is replaced.
+		if _, err := tx.QuizAttempt.Delete().Where(quizattempt.UserID(p.UserID), quizattempt.Scope(in.Scope), quizattempt.FinishedAtIsNil()).Exec(ctx); err != nil {
 			return err
 		}
 		return tx.QuizAttempt.Create().SetID(id).SetUserID(p.UserID).SetScope(in.Scope).
