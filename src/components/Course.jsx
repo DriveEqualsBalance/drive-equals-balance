@@ -21,7 +21,7 @@ import {
   lessonVideoFor,
   nextLesson,
 } from '@/lib/course-progress'
-import { courseAreas, courseLessons, courses, findLesson } from '@/lib/courses'
+import { courseAreas, courseLessons, courses, findLesson, unitLabel } from '@/lib/courses'
 import { FINAL_QUIZ, guideKey, quizKey, videoKey } from '@/lib/pass-plan-progress'
 import { AREA_QUIZ_SIZE, finalQuizSize, passMark } from '@/lib/pass-plan-quiz'
 import { courseFinalQuizUrl, courseLessonUrl, courseQuizUrl, courseUrl, membersUrl } from '@/lib/site-urls'
@@ -123,7 +123,7 @@ function CourseUnits({ course, courseKey, done, signedIn, started }) {
       {course.units.map((unit, u) => (
         <section className="course-unit" key={unit.id} aria-labelledby={`unit-${unit.id}`}>
           <h2 className="course-unit__title" id={`unit-${unit.id}`}>
-            <span className="course-unit__num">Unit {u}</span> {unit.title}
+            <span className="course-unit__num">{unitLabel(unit, u)}</span> {unit.title}
           </h2>
           <ol className="plan-list course-list">
             {lessons
@@ -344,7 +344,8 @@ function LessonHead({ course, courseKey, lesson, done, quiz }) {
         {quiz ? lesson.title : course.title}
       </a>
       <p className="plan-step__count">
-        {course.title} · Lesson {lesson.number} · {lesson.unit.title}
+        {course.title} · Lesson {lesson.number} · {lesson.unit.element ? `Element ${lesson.unit.element}: ` : ''}
+        {lesson.unit.title}
         {quiz ? ' · Quiz' : ''}
       </p>
       <h1 id="step-title">{quiz ? `Quiz: ${lesson.title}` : lesson.title}</h1>

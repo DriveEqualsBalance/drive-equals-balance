@@ -68,7 +68,8 @@ export function appContent() {
       lessonCount: courseLessons(course).length,
       units: course.units.map((unit) => ({
         id: unit.id,
-        title: unit.title,
+        // The CBT course's units are the syllabus's elements: "Element B: On-site training".
+        title: unit.element ? `Element ${unit.element}: ${unit.title}` : unit.title,
         lessons: unit.lessons.map((entry) => lesson(course, entry)),
       })),
     })),

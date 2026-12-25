@@ -29,7 +29,7 @@ import { mod2Course } from './courses-mod2'
  * @property {string[]} [onCbt] for the CBT course's area lessons: what CBT itself asks for, in paragraphs
  * @property {TextSection[]} [body] for text lessons
  */
-/** @typedef {{ id: string, title: string, lessons: Lesson[] }} Unit */
+/** @typedef {{ id: string, title: string, element?: string, lessons: Lesson[] }} Unit element: the CBT course's units are the syllabus's elements, A to E */
 /**
  * @typedef {object} Course
  * @property {string} id also its URL segment and its final quiz's scope (`q:<id>`)
@@ -263,10 +263,13 @@ export const courses = {
 
 export const COURSE_IDS = Object.keys(courses)
 
-/** Every lesson of a course, in order, with its unit and its number ("2.1"). */
+/** What a unit is called before its title: "Unit 2", or "Element B" in the CBT course. */
+export const unitLabel = (unit, index) => (unit.element ? `Element ${unit.element}` : `Unit ${index}`)
+
+/** Every lesson of a course, in order, with its unit and its number ("2.1", or "B.1" in the CBT course). */
 export function courseLessons(course) {
   return course.units.flatMap((unit, u) =>
-    unit.lessons.map((lesson, l) => ({ ...lesson, unit, number: `${u}.${l + 1}` }))
+    unit.lessons.map((lesson, l) => ({ ...lesson, unit, number: `${unit.element ?? u}.${l + 1}` }))
   )
 }
 

@@ -1,6 +1,6 @@
 /**
  * The CBT course (/courses/cbt/): getting ready for compulsory basic training, in the order of its
- * five parts (A to E). Uses Mod 1 and Mod 2 Pass Plan areas where they match, each with a note on
+ * five elements (A to E), which are its units. Uses Mod 1 and Mod 2 Pass Plan areas where they match, each with a note on
  * what CBT asks for (`onCbt`), and reading lessons for the rest. It prepares learners for the day;
  * it can't replace CBT.
  *
@@ -25,7 +25,7 @@ const WHAT_CBT_IS = [
     ],
   },
   {
-    heading: 'The five parts',
+    heading: 'The five elements',
     list: [
       'A. Introduction: what the day involves, your kit and an eyesight check',
       'B. On-site training: the controls, basic checks, the stand, wheeling the bike and starting the engine',
@@ -37,14 +37,14 @@ const WHAT_CBT_IS = [
   {
     heading: 'How you move through it',
     paragraphs: [
-      'The parts always run in that order. You start the next one when your instructor is happy with the last. If you’ve ridden before you may move faster, but nobody skips a part, and everyone does the full two hours on the road.',
+      'CBT is split into five elements, and they always run in that order. You start the next one when your instructor is happy with the last. If you’ve ridden before you may move faster, but nobody skips one, and everyone does the full two hours on the road.',
       'Plan for a full day. Some people need longer, and that’s normal.',
     ],
   },
   {
     heading: 'This course and your CBT',
     paragraphs: [
-      'This course follows the same five parts, so you arrive knowing what to expect. It can’t replace CBT: only an approved training school can sign you off.',
+      'This course is arranged by the same five elements, so you arrive knowing what to expect. It can’t replace CBT: only an approved training school can sign you off.',
     ],
   },
 ]
@@ -525,10 +525,11 @@ export const cbtCourse = {
   lede: 'Get ready for your compulsory basic training, in the order of the day: the bike, the practice pad and your first road ride. It prepares you for CBT; it doesn’t replace it. Do the lessons in any order.',
   units: [
     {
-      id: 'about',
-      title: 'About CBT',
+      id: 'element-a',
+      element: 'A',
+      title: 'Introduction',
       lessons: [
-        text('what-cbt-is', 'What CBT is', 'The five parts, and why it isn’t a test.', WHAT_CBT_IS),
+        text('what-cbt-is', 'What CBT is', 'The five elements, and why it isn’t a test.', WHAT_CBT_IS),
         text('cbt-rules', 'The rules on a CBT', 'What you can ride, and for how long.', CBT_RULES),
         text('cbt-day', 'Booking and the day', 'What to ask, what to bring and how the day runs.', THE_DAY),
         {
@@ -539,16 +540,6 @@ export const cbtCourse = {
           summary: 'DVSA plans that could affect your CBT.',
           intro: 'Dan explains DVSA’s plans for CBT and learner licences. The public consultation closed in May 2026. Check GOV.UK for what has been decided since.',
         },
-      ],
-    },
-    {
-      id: 'getting-ready',
-      title: 'Getting ready',
-      lessons: [
-        area('m2-eyesight', 'Eyesight check', 'Reading a number plate from 20 metres.', [
-          'This is one of the first things you do on the day. If you wear glasses or contact lenses to pass it, you must wear them for the whole course and every time you ride.',
-          'Get your eyes tested at least every two years, and sooner if your sight changes.',
-        ]),
         text('what-to-wear', 'What to wear', 'Helmet, visor, gloves, boots and protective kit.', WHAT_TO_WEAR),
         {
           slug: 'first-jacket',
@@ -558,11 +549,16 @@ export const cbtCourse = {
           summary: 'What to look for in your first riding jacket.',
           intro: 'What protection a riding jacket gives and what to look for when you buy your first one.',
         },
+        area('m2-eyesight', 'Eyesight check', 'Reading a number plate from 20 metres.', [
+          'This is one of the first things you do on the day. If you wear glasses or contact lenses to pass it, you must wear them for the whole course and every time you ride.',
+          'Get your eyes tested at least every two years, and sooner if your sight changes.',
+        ]),
       ],
     },
     {
-      id: 'the-bike',
-      title: 'The bike',
+      id: 'element-b',
+      element: 'B',
+      title: 'On-site training',
       lessons: [
         {
           slug: 'cbt-controls',
@@ -585,6 +581,10 @@ export const cbtCourse = {
         area('m1-control-rear-brake', 'Rear brake', 'Steadying the bike at low speed.', [
           'On a geared bike it’s the right foot pedal. On most automatic scooters it’s the left hand lever. Find it before you move.',
         ]),
+        text('basic-checks', 'Checks before you ride', 'Tyres, electrics, fluids and chain.', BASIC_CHECKS),
+        area('m2-safety-questions', 'Practise the checks', 'Showing and explaining each check.', [
+          'You don’t get marked questions on CBT, but your instructor will ask you to show and explain checks like these. They come up again on your Module 2 test.',
+        ]),
         area('m1-stand', 'Using the stand', 'Getting the bike on and off its stand.', [
           'You’ll take the bike off its stand and put it back without losing control or hurting yourself. If it has a side stand and a centre stand, you’ll learn both.',
           'Use your body weight, not your back. Ask to be shown again if it feels heavy.',
@@ -593,16 +593,13 @@ export const cbtCourse = {
           'You’ll wheel the bike forwards, turning left and right, and stop it with the brake.',
           'Feel how the weight shifts as you turn. Brake gently and with the bars straight: braking hard mid-turn can pull the bike over.',
         ]),
-        text('basic-checks', 'Checks before you ride', 'Tyres, electrics, fluids and chain.', BASIC_CHECKS),
-        area('m2-safety-questions', 'Practise the checks', 'Showing and explaining each check.', [
-          'You don’t get marked questions on CBT, but your instructor will ask you to show and explain checks like these. They come up again on your Module 2 test.',
-        ]),
         text('start-and-stop', 'Starting and stopping the engine', 'A safe routine, every time.', START_AND_STOP),
       ],
     },
     {
-      id: 'practice-pad',
-      title: 'On the practice pad',
+      id: 'element-c',
+      element: 'C',
+      title: 'On-site riding',
       lessons: [
         area('m2-move-away-safety', 'Moving off safely', 'Mirrors and a shoulder check before you go.', [
           'This is your first time riding the bike. Your instructor may let you get steady first and add the looking a little later, or teach both together.',
@@ -643,8 +640,9 @@ export const cbtCourse = {
       ],
     },
     {
-      id: 'road-briefing',
-      title: 'Before the road ride',
+      id: 'element-d',
+      element: 'D',
+      title: 'On-road training',
       lessons: [
         text('legal-to-ride', 'Legal to ride', 'What you and the bike need to be on the road.', LEGAL_TO_RIDE),
         text('fit-to-ride', 'Fit to ride', 'Alcohol, medicines, mood and tiredness.', FIT_TO_RIDE),
@@ -670,8 +668,9 @@ export const cbtCourse = {
       ],
     },
     {
-      id: 'road-ride',
-      title: 'The road ride',
+      id: 'element-e',
+      element: 'E',
+      title: 'On-road riding',
       lessons: [
         text('road-ride', 'What to expect on the road', 'Two hours, the radio, and what to do if you’re unsure.', ROAD_RIDE),
         area('m2-junctions-approach', 'Junctions: approach', 'Slowing down early.', [

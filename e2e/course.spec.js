@@ -236,6 +236,15 @@ test.describe('Module 2 and CBT courses (Alpha)', () => {
       await expect(page.locator('.course-list .plan-row')).toHaveCount(courseLessons(courses[key]).length)
     }
     await expect(page.locator('#main')).toContainText('It prepares you for CBT; it doesn’t replace it.')
+    // The CBT course is arranged by the syllabus's elements, not numbered units.
+    await expect(page.locator('.course-unit__title')).toHaveText([
+      'Element A Introduction',
+      'Element B On-site training',
+      'Element C On-site riding',
+      'Element D On-road training',
+      'Element E On-road riding',
+      'Final quiz',
+    ])
 
     await openPage(page, '/members/')
     const block = page.getByRole('region', { name: 'Courses' })
@@ -263,7 +272,7 @@ test.describe('Module 2 and CBT courses (Alpha)', () => {
 
     // A Mod 2 area and a Mod 1 area, each with its own module's guidance.
     await openPage(page, '/courses/cbt/m2-eyesight/')
-    await expect(page.locator('.plan-step__count')).toHaveText('CBT course · Lesson 1.1 · Getting ready')
+    await expect(page.locator('.plan-step__count')).toHaveText('CBT course · Lesson A.7 · Element A: Introduction')
     // What CBT asks for comes first; the full test's advice is kept for later.
     await expect(page.getByRole('region', { name: 'On your CBT' })).toContainText('If you wear glasses or contact lenses')
     await expect(page.getByRole('heading', { name: 'Later, on your full test' })).toBeVisible()
@@ -328,7 +337,7 @@ test.describe('Module 2 and CBT courses (Alpha)', () => {
     // Starting here opens this lesson, and now it counts.
     await page.getByRole('button', { name: 'Start the course' }).click()
     await expect(page.locator('.plan-step__meta')).toContainText('Done')
-    await expect(page.getByRole('heading', { name: 'The five parts' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'The five elements' })).toBeVisible()
     await savedWith(page, 'c:what-cbt-is')
     await openPage(page, '/courses/cbt/')
     await expect(page.locator('#lesson-what-cbt-is')).toHaveAttribute('href', '/courses/cbt/what-cbt-is/')
