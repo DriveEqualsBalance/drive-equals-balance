@@ -27,6 +27,8 @@ const HINT_COOKIE = 'deb_signed_in'
 const VERIFIER_PARAM = 'neon_auth_session_verifier'
 const EMAILED_LINK_VERIFIER = 'ml-'
 const CHALLENGE_COOKIES = ['__Secure-neon-auth.session_challenge', '__Secure-neon-auth.session_challange']
+/** The way back into the phone app: it swaps the verifier itself, so this site must not use it up. */
+const APP_SIGN_IN = `${basePath}/app/sign-in/`
 const neonMiddleware = auth.middleware({ basePath: `${basePath}/auth`, loginUrl: `${basePath}/login/` })
 const neonHandler = auth.handler()
 
@@ -122,6 +124,8 @@ export async function proxy(request) {
     url.pathname = `${url.pathname}/`
     return NextResponse.redirect(url, 308)
   }
+
+  if (url.pathname === APP_SIGN_IN) return NextResponse.next()
 
   const verifier = url.searchParams.get(VERIFIER_PARAM)
   if (verifier?.startsWith(EMAILED_LINK_VERIFIER)) return exchangeEmailedLink(request, url)

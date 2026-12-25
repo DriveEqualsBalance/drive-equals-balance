@@ -22,3 +22,23 @@ export function saveState(state) {
     /* Private mode or storage full: the tool still works, it just won't remember. */
   }
 }
+
+const UNSAVED_KEY = `${STORAGE_KEY}.unsaved`
+
+/** Whether this browser's copy holds changes that haven't reached the member's account. */
+export function isUnsaved() {
+  try {
+    return localStorage.getItem(UNSAVED_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+export function setUnsaved(unsaved) {
+  try {
+    if (unsaved) localStorage.setItem(UNSAVED_KEY, '1')
+    else localStorage.removeItem(UNSAVED_KEY)
+  } catch {
+    /* As saveState. */
+  }
+}

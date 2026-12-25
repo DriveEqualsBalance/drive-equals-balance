@@ -34,7 +34,8 @@ import PlanStep from '@/components/PlanStep'
 import PlanQuiz from '@/components/PlanQuiz'
 import PlanVideoDialog from '@/components/PlanVideoDialog'
 import { GuidanceAttribution, SourceDialog, SourceLinks, refsFor } from '@/components/PlanGuidance'
-import { STORAGE_KEY, loadState, saveState } from '@/lib/plan-storage'
+import { pickLoaded } from '@/lib/pass-plan-merge'
+import { STORAGE_KEY, isUnsaved, loadState, saveState, setUnsaved } from '@/lib/plan-storage'
 import {
   LEVEL_RANK,
   LEVELS,
@@ -732,19 +733,31 @@ export default function TestPlanner({ stepId, quiz }) {
       try {
         const saved = await fetchSavedPlan(token)
         if (cancelled) return
-        const savedAt = saved.updatedAt ? Date.parse(saved.updatedAt) : 0
         // An edit made while this was loading is newer than either copy: keep it.
         const edited = latestRef.current
         if (edited) {
           current = edited
           accountRef.current = 'in'
           queueSave(edited)
-        } else if (saved.state && (savedAt > local.savedAt || !hasAnswers(local))) {
-          current = { ...normaliseSaved(saved.state), savedAt: savedAt || Date.now() }
+        } else {
+          const picked = pickLoaded(
+            local,
+            { ...saved, state: saved.state && normaliseSaved(saved.state) },
+            { unsaved: isUnsaved(), hasAnswers }
+          )
+          current = picked.state
           saveState(current)
+          stateRef.current = current
           applyLoaded(current)
-        } else if (hasAnswers(local) || local.built) {
-          savePlan(local).catch(() => setSync('error'))
+          if (picked.save) {
+            savePlan(current).then(
+              (kept) => kept && adoptSaved(current, kept),
+              () => {
+                setUnsaved(true)
+                setSync('error')
+              }
+            )
+          }
         }
       } catch (error) {
         if (cancelled) return
@@ -784,11 +797,25 @@ export default function TestPlanner({ stepId, quiz }) {
     window.history.scrollRestoration = hasPlan && !stepId ? 'manual' : 'auto'
   }, [hasPlan, stepId])
 
+  /** After saving `sent`: show what it was joined with, unless there's been a newer change here. */
+  function adoptSaved(sent, saved) {
+    if (stateRef.current !== sent) return
+    setUnsaved(false)
+    const joined = normaliseSaved(saved)
+    stateRef.current = joined
+    latestRef.current = joined
+    saveState(joined)
+    // A plan built or cleared elsewhere changes the whole page; ticks only change the state.
+    if (joined.built?.at !== sent.built?.at) applyLoaded(joined)
+    else setState(joined)
+  }
+
   /** Signed in: save this state to the account shortly after the last change. */
   function queueSave(next) {
     if (accountRef.current !== 'in') return
     clearTimeout(saveTimerRef.current)
     setSync('saving')
+    setUnsaved(true)
     saveTimerRef.current = setTimeout(async () => {
       try {
         const saved = await savePlan(next)
@@ -797,6 +824,7 @@ export default function TestPlanner({ stepId, quiz }) {
           setAccount('out')
           return
         }
+        adoptSaved(next, saved)
         setSync('saved')
       } catch {
         setSync('error')
@@ -1049,7 +1077,8 @@ export default function TestPlanner({ stepId, quiz }) {
   /** Wipe everything this page saved (both paths, both modules, the chosen path) and start over. */
   function clearSaved() {
     if (!window.confirm('Clear everything saved here? This removes your answers for both tests and both paths.')) return
-    const next = { ...emptyState(), savedAt: Date.now() }
+    const now = Date.now()
+    const next = { ...emptyState(), clearedAt: now, savedAt: now }
     latestRef.current = next
     setState(next)
     try {

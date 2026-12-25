@@ -10,8 +10,8 @@ import (
 	"time"
 )
 
-// MaxBodyBytes caps every request body. Our bodies are small JSON objects.
-const MaxBodyBytes = 16 << 10
+// MaxBodyBytes caps every request body. The largest is a saved Pass Plan (PassPlanMaxStateBytes).
+const MaxBodyBytes = 36 << 10
 
 // WriteJSON writes body as JSON with the given status. Cache-Control: no-store is already set by
 // the security middleware; it is set again here so handlers used outside the router behave the same.

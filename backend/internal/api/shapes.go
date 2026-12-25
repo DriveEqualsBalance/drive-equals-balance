@@ -58,8 +58,8 @@ type PassPlan struct {
 	UpdatedAt *string         `json:"updatedAt"`
 }
 
-// PassPlanMaxStateBytes caps a saved Pass Plan's state (the planner's own state is under 8 KB).
-const PassPlanMaxStateBytes = 12 << 10
+// PassPlanMaxStateBytes caps a saved Pass Plan's state (a full one is about 17 KB).
+const PassPlanMaxStateBytes = 32 << 10
 
 // Time formats t as RFC 3339 UTC (seconds precision).
 func Time(t time.Time) string { return t.UTC().Format(time.RFC3339) }
