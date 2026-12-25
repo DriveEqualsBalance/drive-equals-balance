@@ -71,6 +71,13 @@ test('the content file has every area, course and topic, with the keys the site 
   const keys = [...content.areas, ...lessons].flatMap((x) => x.tasks ?? []).map((t) => t.key)
   for (const key of keys) expect(key).toMatch(/^(?:[vg]:[A-Za-z0-9_-]{1,32}(?::\d{1,6})?|[qc]:[a-z0-9-]{1,40})$/)
   for (const lesson of lessons) if (lesson.kind === 'area') expect(areas.has(lesson.area), lesson.slug).toBe(true)
+
+  // Every area lesson in the CBT course says what CBT asks for; the other courses' don't.
+  for (const course of content.courses) {
+    for (const lesson of course.units.flatMap((u) => u.lessons)) {
+      if (lesson.kind === 'area') expect(Boolean(lesson.onCbt?.length), `${course.id} ${lesson.slug}`).toBe(course.id === 'course-cbt')
+    }
+  }
 })
 
 /* ——— Progress made in the app while a page here is open ——— */

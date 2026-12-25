@@ -39,11 +39,11 @@ function area(item, module) {
   }
 }
 
-/** An area lesson names its area, whose tasks are the lesson's; other lessons carry their own. */
+/** An area lesson names its area, whose tasks are the lesson's (`onCbt`: what CBT asks for); other lessons carry their own. */
 function lesson(course, entry) {
   const { slug, kind, title, summary } = entry
   const base = { slug, kind, title, summary }
-  if (kind === 'area') return { ...base, area: entry.area }
+  if (kind === 'area') return { ...base, area: entry.area, ...(entry.onCbt ? { onCbt: entry.onCbt } : {}) }
   const [task] = lessonTasks(course, entry)
   if (kind === 'video') {
     return { ...base, intro: entry.intro ?? '', tasks: [{ kind: 'video', key: task.key, title: task.title, video: appVideo(lessonVideo(entry)) }] }
