@@ -16,3 +16,6 @@ export const LEGAL_UPDATED = '19 December 2026'
  * postal address (not a PO box), so add one, such as a business address service, when there is one.
  */
 export const OPERATOR = { name: 'Dan Norford', address: null }
+
+/** The phone app's own URL scheme (drive-equals-balance-app's app.json). */
+export const APP_SCHEME = 'driveequalsbalance'

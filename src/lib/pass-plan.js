@@ -27,6 +27,7 @@ export const MAX_RIDING = 20
  * @property {Record<string, { startedAt: number }>} courses courses the member has chosen to start (course id, src/lib/courses.js)
  * @property {null | { path: 'first' | 'retest', module: 'mod1' | 'mod2', at: number }} built the last plan built (when, in ms), reopened on return
  * @property {string} testDate the rider's test date, `YYYY-MM-DD`, or '' (set in the members area)
+ * @property {number} clearedAt when the plan was last cleared (ms), so an older copy can't bring it back (src/lib/pass-plan-merge.js)
  * @property {number} savedAt when this copy last changed (ms), to pick the newer of browser and account
  */
 
@@ -50,6 +51,7 @@ export function emptyState() {
     courses: {},
     built: null,
     testDate: '',
+    clearedAt: 0,
     savedAt: 0,
   }
 }
@@ -102,6 +104,7 @@ export function normaliseSaved(saved) {
       state.built = { path: built.path, module: built.module, at: Number.isFinite(built.at) && built.at > 0 ? built.at : 0 }
     }
     if (typeof saved.testDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(saved.testDate)) state.testDate = saved.testDate
+    state.clearedAt = Number.isFinite(saved.clearedAt) && saved.clearedAt > 0 ? saved.clearedAt : 0
     state.savedAt = Number.isFinite(saved.savedAt) && saved.savedAt > 0 ? saved.savedAt : 0
     return state
   } catch {

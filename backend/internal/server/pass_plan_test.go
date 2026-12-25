@@ -52,7 +52,7 @@ func TestPassPlanRejectsBadState(t *testing.T) {
 		"null":      map[string]any{"state": nil},
 		"array":     map[string]any{"state": []int{1}},
 		"string":    map[string]any{"state": "x"},
-		"too large": map[string]any{"state": map[string]string{"notes": strings.Repeat("a", 13<<10)}},
+		"too large": map[string]any{"state": map[string]string{"notes": strings.Repeat("a", 33<<10)}},
 	} {
 		r := h.do("PUT", "/api/pass-plan", tok, body)
 		if r.Code != 400 {
@@ -62,6 +62,13 @@ func TestPassPlanRejectsBadState(t *testing.T) {
 	if n := h.count(`SELECT COUNT(*) FROM pass_plans`); n != 0 {
 		t.Fatalf("%d rows saved from bad requests", n)
 	}
+}
+
+// Every area answered, every task done and both notes full comes to about 17 KB.
+func TestPassPlanFullPlanFits(t *testing.T) {
+	h := newHarness(t)
+	tok := h.member("rider@example.com")
+	h.expect(h.do("PUT", "/api/pass-plan", tok, map[string]any{"state": map[string]string{"notes": strings.Repeat("a", 24<<10)}}), 200, "")
 }
 
 func TestPassPlanNeedsASession(t *testing.T) {

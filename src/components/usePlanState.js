@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import { emptyState, hasAnswers, normaliseSaved } from '@/lib/pass-plan'
 import { fetchSavedPlan, passPlanToken, savePlan } from '@/lib/pass-plan-account'
 import { isFinished, quizKey } from '@/lib/pass-plan-progress'
-import { loadState, saveState } from '@/lib/plan-storage'
+import { pickLoaded } from '@/lib/pass-plan-merge'
+import { isUnsaved, loadState, saveState, setUnsaved } from '@/lib/plan-storage'
 
 /**
  * The Pass Plan's saved state for pages other than the planner (the courses): this browser's copy,
@@ -41,11 +42,23 @@ export default function usePlanState() {
     setAccountState(value)
   }
 
+  /** After saving `sent`: show what it was joined with, unless there's been a newer change here. */
+  function adoptSaved(sent, saved) {
+    if (stateRef.current !== sent) return
+    setUnsaved(false)
+    const joined = normaliseSaved(saved)
+    stateRef.current = joined
+    latestRef.current = joined
+    setState(joined)
+    saveState(joined)
+  }
+
   /** Signed in: save this state to the account shortly after the last change. */
   function queueSave(next) {
     if (accountRef.current !== 'in') return
     clearTimeout(saveTimerRef.current)
     setSync('saving')
+    setUnsaved(true)
     saveTimerRef.current = setTimeout(async () => {
       try {
         const saved = await savePlan(next)
@@ -54,6 +67,7 @@ export default function usePlanState() {
           setAccount('out')
           return
         }
+        adoptSaved(next, saved)
         setSync('saved')
       } catch {
         setSync('error')
@@ -77,19 +91,29 @@ export default function usePlanState() {
       try {
         const saved = await fetchSavedPlan(token)
         if (cancelled) return
-        const savedAt = saved.updatedAt ? Date.parse(saved.updatedAt) : 0
         const edited = latestRef.current
         if (edited) {
           // A tick made while this was loading is newer than either copy: keep it.
           accountRef.current = 'in'
           queueSave(edited)
-        } else if (saved.state && (savedAt > local.savedAt || !hasAnswers(local))) {
-          const current = { ...normaliseSaved(saved.state), savedAt: savedAt || Date.now() }
+        } else {
+          const { state: current, save } = pickLoaded(
+            local,
+            { ...saved, state: saved.state && normaliseSaved(saved.state) },
+            { unsaved: isUnsaved(), hasAnswers }
+          )
           saveState(current)
           stateRef.current = current
           setState(current)
-        } else if (hasAnswers(local) || local.built) {
-          savePlan(local).catch(() => setSync('error'))
+          if (save) {
+            savePlan(current).then(
+              (kept) => kept && adoptSaved(current, kept),
+              () => {
+                setUnsaved(true)
+                setSync('error')
+              }
+            )
+          }
         }
       } catch (error) {
         if (cancelled) return
@@ -164,7 +188,9 @@ export default function usePlanState() {
     clearTimeout(saveTimerRef.current)
     if (accountRef.current !== 'in') return
     try {
-      await savePlan(stateRef.current)
+      const sent = stateRef.current
+      const saved = await savePlan(sent)
+      if (saved) adoptSaved(sent, saved)
       setSync('saved')
     } catch {
       setSync('error')

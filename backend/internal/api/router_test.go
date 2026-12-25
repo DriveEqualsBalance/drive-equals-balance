@@ -271,7 +271,7 @@ func TestWebhookOriginExemption(t *testing.T) {
 			t.Errorf("%s %s without Origin = %d, want 403", c.method, c.path, rec.Code)
 		}
 	}
-	// Other routes keep the 16 KiB cap.
+	// Other routes keep the 36 KiB cap.
 	if rec := send(h, "PUT", "/api/progress/roundabouts-101", "x", nil, big); gotBody >= len(big) && rec.Code == 200 {
 		t.Errorf("a 40 KiB progress body was read whole")
 	}

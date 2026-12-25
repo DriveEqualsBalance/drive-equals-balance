@@ -3,6 +3,7 @@
  * the session's Neon JWT. The page also keeps its own copy in localStorage; the newer one wins.
  */
 import { ApiError, api } from './api'
+import { mergeSaved } from './pass-plan-merge'
 import { loadBrowserToken } from '@/components/members/load-auth-client'
 
 const HINT_RE = /(?:^|;\s*)deb_signed_in=1(?:;|$)/
@@ -31,17 +32,22 @@ export async function fetchSavedPlan(token) {
 }
 
 /**
- * Replaces the saved plan. Resolves true when saved, false if signed out; rejects on other errors.
+ * Saves the plan, joined with whatever the account has now, so ticks made in the phone app or
+ * another tab since this page loaded are kept (src/lib/pass-plan-merge.js). Resolves with what was
+ * saved, or null if signed out; rejects on other errors.
  * @param {object} state
+ * @returns {Promise<object | null>}
  */
 export async function savePlan(state) {
   const token = await passPlanToken()
-  if (!token) return false
+  if (!token) return null
   try {
-    await api('PUT', '/api/pass-plan', { state }, { token })
-    return true
+    const { state: account } = await fetchSavedPlan(token)
+    const merged = mergeSaved(state, account)
+    await api('PUT', '/api/pass-plan', { state: merged }, { token })
+    return merged
   } catch (error) {
-    if (error instanceof ApiError && error.status === 401) return false
+    if (error instanceof ApiError && error.status === 401) return null
     throw error
   }
 }

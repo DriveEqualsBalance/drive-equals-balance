@@ -123,7 +123,7 @@ Paths have no trailing slash.
 | `GET /api/content/{slug}` | session + tier | none | as v1 | 403 `forbidden`, 404 |
 | `PUT /api/progress/{slug}` | session + tier | `{"completed": bool}` | as v1 | 403, 404 |
 | `GET /api/pass-plan` | session | none | 200 `{"state": object \| null, "updatedAt": string \| null}` (nulls until the member saves one) | 401 |
-| `PUT /api/pass-plan` | session | `{"state": object}`, the Pass Plan's own state (at most 12 KiB, stored as sent; Go doesn't look inside) | 200, same shape as GET | 400 `invalid_request` (missing, not an object, too large), 401 |
+| `PUT /api/pass-plan` | session | `{"state": object}`, the Pass Plan's own state (at most 32 KiB, stored as sent; Go doesn't look inside) | 200, same shape as GET | 400 `invalid_request` (missing, not an object, too large), 401 |
 | `POST /api/quiz/attempts` | session | `{"scope": "<area id>"}` for an area quiz (10 questions), or `{"scope": "final", "areas": ["<area id>", …]}` for the final quiz (3 per area, 10 to 40; 1 to 60 distinct areas) | 201 `{"id", "scope", "passMark", "questions": [{"id", "prompt", "options": [4 strings]}]}`: options shuffled for this attempt, no answers. Replaces the member's unfinished attempt at that scope; finished ones are kept as history | 400 `invalid_request` (unknown or repeated area), 401, 503 `quiz_unavailable` (bank not seeded) |
 | `GET /api/quiz/attempts?scope=<area id or final>` | session | — | 200 `{"attempts": [{"id", "score", "total", "answered", "passed", "finished": true, "startedAt", "finishedAt"}]}`: the member's finished quizzes at that scope, newest first (up to 50) | 400 `invalid_request` (unknown scope), 401 |
 | `POST /api/quiz/attempts/{id}/answers` | session | `{"question": "<id>", "choice": 0-3}`, the option index as shown in this attempt | 200 `{"correct", "answer" (right option's index as shown), "explain", "source", "score", "answered", "total", "finished", "passed"}`; pass mark is 80%, rounded up | 400 `invalid_request` (question not in the attempt, bad choice), 401, 404 (not the member's attempt), 409 `already_answered`, 410 `quiz_changed` (question removed by a re-seed) |
@@ -143,7 +143,7 @@ Paths have no trailing slash.
 
 **Public allowlist** (exactly): `GET /api/health`, `GET /api/me`, `POST /api/webhooks/neon`.
 
-**CSRF:** as v1 (unsafe methods need `Origin` equal to `PUBLIC_ORIGIN`), with one exception: `POST /api/webhooks/neon` may omit `Origin` because Neon calls it server to server. A foreign `Origin` is still 403 and the body must still be JSON. Its body may be up to 64 KiB (16 KiB elsewhere). Server-to-server calls from Next are not exempt: Next's `POST /account/delete/` forwards the browser's `Origin` (which it has already checked) on its `DELETE /api/account/data`.
+**CSRF:** as v1 (unsafe methods need `Origin` equal to `PUBLIC_ORIGIN`), with one exception: `POST /api/webhooks/neon` may omit `Origin` because Neon calls it server to server. A foreign `Origin` is still 403 and the body must still be JSON. Its body may be up to 64 KiB (36 KiB elsewhere). Server-to-server calls from Next are not exempt: Next's `POST /account/delete/` forwards the browser's `Origin` (which it has already checked) on its `DELETE /api/account/data`.
 
 ### Deleting an account
 
