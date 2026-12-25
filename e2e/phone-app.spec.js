@@ -36,6 +36,21 @@ test('a failed sign-in passes its error on, and anything odd becomes a plain fai
   expect(odd).toBe('driveequalsbalance://sign-in?error=link_failed')
 })
 
+test('Google sign-in from the app starts here and goes only to Neon Auth', async ({ request }) => {
+  const start = (query) => request.get(`/app/google/${query}`, { maxRedirects: 0 })
+  const token = '0b8f1c52-7a30-4d1e-9c55-3f2a6f0f1e77'
+  const response = await start(`?token=${token}`)
+  expect(response.status()).toBe(307)
+  expect(response.headers()['location']).toBe(`http://127.0.0.1:3199/neon-auth/sign-in/social/init?token=${token}`)
+  expect(response.headers()['cache-control']).toContain('no-store')
+  // Anything else goes back to the app as a failure, never on to another address.
+  for (const odd of ['', '?token=', `?token=${encodeURIComponent('x&next=https://evil.example')}`, '?token=../../x']) {
+    const refused = await start(odd)
+    expect(refused.status(), odd).toBe(307)
+    expect(new URL(refused.headers()['location'], 'http://x').pathname, odd).toBe('/app/sign-in/')
+  }
+})
+
 test('the content file has every area, course and topic, with the keys the site ticks', async ({ request }) => {
   const response = await request.get('/app-content/v1.json')
   expect(response.headers()['content-type']).toContain('application/json')
