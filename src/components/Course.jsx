@@ -434,8 +434,18 @@ function LessonPage({ course, courseKey, lesson, plan, onOpenSource }) {
           {item ? (
             <>
               <div className="plan-step__advice">
+                {lesson.onCbt ? (
+                  <section aria-labelledby="step-on-cbt">
+                    <h2 id="step-on-cbt">On your CBT</h2>
+                    {lesson.onCbt.map((paragraph) => (
+                      <p key={paragraph}>{paragraph}</p>
+                    ))}
+                  </section>
+                ) : null}
                 <section aria-labelledby="step-looking">
-                  <h2 id="step-looking">What the examiner is looking for</h2>
+                  <h2 id="step-looking">
+                    {lesson.onCbt ? 'Later, on your full test' : 'What the examiner is looking for'}
+                  </h2>
                   <p>{item.lookingFor}</p>
                 </section>
                 <section aria-labelledby="step-practise">

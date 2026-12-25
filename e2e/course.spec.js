@@ -257,17 +257,25 @@ test.describe('Module 2 and CBT courses (Alpha)', () => {
       ([key, value]) => {
         if (!localStorage.getItem(key)) localStorage.setItem(key, value)
       },
-      [STORAGE_KEY, JSON.stringify({ done, courses: { 'course-cbt': { startedAt: Date.now() } }, savedAt: Date.now() })]
+      [STORAGE_KEY, JSON.stringify({ done, courses: { 'course-cbt': { startedAt: Date.now() }, 'course-mod1': { startedAt: Date.now() } }, savedAt: Date.now() })]
     )
     await page.clock.install()
 
     // A Mod 2 area and a Mod 1 area, each with its own module's guidance.
     await openPage(page, '/courses/cbt/m2-eyesight/')
     await expect(page.locator('.plan-step__count')).toHaveText('CBT course · Lesson 1.1 · Getting ready')
+    // What CBT asks for comes first; the full test's advice is kept for later.
+    await expect(page.getByRole('region', { name: 'On your CBT' })).toContainText('If you wear glasses or contact lenses')
+    await expect(page.getByRole('heading', { name: 'Later, on your full test' })).toBeVisible()
     await expect(page.locator('.plan-step__meta')).toContainText('Done')
     await openPage(page, '/courses/cbt/m1-control-throttle/')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Throttle')
     await expect(page.locator('.plan-step__meta')).toContainText('Done')
+
+    // The same area in the Module 1 course has no CBT note.
+    await openPage(page, '/courses/mod1/m1-control-throttle/')
+    await expect(page.getByRole('heading', { name: 'What the examiner is looking for' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'On your CBT' })).toHaveCount(0)
 
     await openPage(page, '/courses/mod1/')
     await expect(page.locator('#lesson-m1-control-throttle')).toContainText('Done')

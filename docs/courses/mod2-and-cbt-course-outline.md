@@ -8,7 +8,7 @@ Status: built (Beta), on the same pattern as the Module 1 course (`docs/courses/
 - a badge on the members page for passing the final quiz
 - starting a course is the member's choice, as for Mod 1
 
-**Before these go live, Dan needs to check the reading lessons.** I wrote them from DVSA and GOV.UK rules as I know them. The facts to check are listed under each course.
+**Before these go live, Dan needs to check the reading lessons.** The facts to check are listed under each course.
 
 ## Module 2 course (`/courses/mod2/`)
 
@@ -43,27 +43,55 @@ Status: built (Beta), on the same pattern as the Module 1 course (`docs/courses/
 
 **What it can't do:** replace the CBT. CBT is done with an approved training body and signed off by its instructor. The course says this on its first page and in its disclaimer. It prepares learners for the day so they get more from it.
 
-**What it uses:** the five parts of the CBT (A to E) as units, with Mod 1 and Mod 2 Pass Plan areas where they match, and reading lessons where there are no videos (parts A and D). Thirty-five lessons in six units, then a 40-question final quiz across the 25 areas it uses (32 to pass). Areas shared with the Mod 1 and Mod 2 courses count in all of them.
+**What it uses:** the five parts of the CBT (A to E) as units, with Mod 1 and Mod 2 Pass Plan areas where they match, and reading lessons for the rest. Fifty lessons in six units, then a 40-question final quiz across the 31 areas it uses (32 to pass). Areas shared with the Mod 1 and Mod 2 courses count in all of them.
+
+Every area lesson has an "On your CBT" note, because the videos and advice were made for the full tests. It says what CBT itself asks for (no speed trap, no tight figure of 8, and so on). The examiner's advice follows under "Later, on your full test".
 
 | Unit | Lessons |
 |---|---|
-| 0. About CBT | What CBT is (reading) · The rules on a CBT (reading) · Changes coming to CBT (video) |
+| 0. About CBT | What CBT is (reading) · The rules on a CBT (reading) · Booking and the day (reading) · Changes coming to CBT (video) |
 | A. Getting ready | Eyesight check · What to wear (reading) · Your first jacket (video) |
-| B. The bike | The controls (video) · Throttle · Clutch · Front brake · Rear brake · Using the stand · Wheeling the bike · Basic checks (safety questions) |
-| C. On the practice pad | Moving off safely · Balance at walking pace · Slow riding · Figure of 8 · Gears (video) · Stopping · Emergency stop · U-turn · Lifesavers |
-| D. Before the road ride | Being seen and riding defensively (reading) · Speed · Following distance · What drivers get wrong (video) |
-| E. The road ride | Junctions: approach · Junctions: looking properly · Turning left · Turning right · Road position · Signals · Bends · Getting signed off (reading) |
+| B. The bike | The controls (video) · Geared or automatic (reading) · Throttle · Clutch · Front brake · Rear brake · Using the stand · Wheeling the bike · Checks before you ride (reading) · Practise the checks · Starting and stopping the engine (reading) |
+| C. On the practice pad | Moving off safely · Balance at walking pace · Slow riding · Figure of 8 · Gears (video) · Stopping · Emergency stop · U-turn · Lifesavers · The OSM-PSL routine (reading) |
+| D. Before the road ride | Legal to ride (reading) · Fit to ride (reading) · Being seen and riding defensively (reading) · Reading the road (reading) · Spotting hazards · Speed · Following distance · What drivers get wrong (video) |
+| E. The road ride | What to expect on the road (reading) · Junctions: approach · Junctions: looking properly · Turning left · Turning right · Roundabouts and lanes · Traffic lights · Pedestrian crossings · Hills · Parked cars and obstructions · Road position · Signals · Bends · Getting signed off (reading) |
 
-**Facts for Dan to check:**
-- CBT is from 16 for a moped and 17 for a motorcycle
-- after CBT, learners ride up to 125cc and 11kW, on L plates (D plates in Wales), with no pillion and no motorways
-- the certificate (DL196) lasts two years
-- you need a provisional licence, and no theory test, for CBT
-- the road ride is at least two hours
-- there's no pass or fail: the instructor signs you off when you're safe
-- you need insurance, tax and an MOT to ride on the road afterwards
+### Where each part of the DVSA syllabus is covered
 
-**Video gaps, as found in the review:** nothing on CBT day itself, the legal side, being seen, or a first road ride on a 125. Those are reading lessons for now. Three to five short new videos from Dan would fill them.
+Sources: DVSA's CBT syllabus and guidance notes (December 2016) and the ATB manual (March 2023), both in the project's files.
+
+| Syllabus | Lessons |
+|---|---|
+| A1 Aims of CBT | What CBT is · The rules on a CBT · Booking and the day |
+| A2 Equipment and clothing | What to wear · Your first jacket |
+| A3 Eyesight | Eyesight check |
+| B1 How the vehicle works | The controls · Geared or automatic · Throttle · Clutch · Front brake · Rear brake |
+| B2 Basic checks | Checks before you ride · Practise the checks |
+| B3 Stands | Using the stand |
+| B4 Wheeling | Wheeling the bike |
+| B5 Starting and stopping the engine | Starting and stopping the engine |
+| C1 Manoeuvres | Moving off safely to U-turn |
+| C2 Observation | Lifesavers · The OSM-PSL routine |
+| D1 Legal, responsibility, riding safely | All of unit D |
+| E1 On-road riding | All of unit E, including each situation the route must cover: traffic lights, roundabouts, junctions, crossings, gradients, bends and obstructions |
+
+### Checked on GOV.UK (December 2026)
+
+- CBT is from 16 for a moped and 17 for a motorcycle; then up to 125cc and 11kW on L plates (L, D or both in Wales), for two years
+- car licence holders: the 1 February 2001 rule for mopeds up to 50cc
+- up to four learners per instructor on the pad and two on the road, with at least two hours on the road
+- what to bring and wear, helmet and visor standards, and tyre tread (1mm across three-quarters for motorcycles, visible tread for mopeds)
+- DVSA's consultation on changing CBT closed on 11 May 2026; no decision found
+
+The syllabus is from 2016. If DVSA changes CBT, check this course against the new one.
+
+### For Dan to check
+
+- the reading lessons and "On your CBT" notes, above all: the starting routine, hill starts, position on bends and lanes at roundabouts
+- whether the U-turn and emergency stop on the road match how he runs CBT
+- whether to mention heavy denim, which GOV.UK accepts for CBT
+
+**Video gaps:** nothing on CBT day itself, the legal side, being seen, scooter controls, starting the engine, or a first road ride on a 125. Those are reading lessons for now. Three to five short new videos from Dan would fill them.
 
 ## How it's built
 

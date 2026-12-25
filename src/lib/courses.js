@@ -26,6 +26,7 @@ import { mod2Course } from './courses-mod2'
  * @property {string} title
  * @property {string} summary one line, for the course page
  * @property {string} [intro] for video lessons: what to watch for
+ * @property {string[]} [onCbt] for the CBT course's area lessons: what CBT itself asks for, in paragraphs
  * @property {TextSection[]} [body] for text lessons
  */
 /** @typedef {{ id: string, title: string, lessons: Lesson[] }} Unit */
