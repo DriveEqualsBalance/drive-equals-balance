@@ -43,18 +43,17 @@ Status: built (Beta), on the same pattern as the Module 1 course (`docs/courses/
 
 **What it can't do:** replace the CBT. CBT is done with an approved training body and signed off by its instructor. The course says this on its first page and in its disclaimer. It prepares learners for the day so they get more from it.
 
-**What it uses:** the five parts of the CBT (A to E) as units, with Mod 1 and Mod 2 Pass Plan areas where they match, and reading lessons for the rest. Fifty lessons in six units, then a 40-question final quiz across the 31 areas it uses (32 to pass). Areas shared with the Mod 1 and Mod 2 courses count in all of them.
+**What it uses:** the syllabus's five elements (A to E) in place of numbered units, with lessons in syllabus order, with Mod 1 and Mod 2 Pass Plan areas where they match, and reading lessons for the rest. Fifty lessons in five elements, then a 40-question final quiz across the 31 areas it uses (32 to pass). Areas shared with the Mod 1 and Mod 2 courses count in all of them.
 
 Every area lesson has an "On your CBT" note, because the videos and advice were made for the full tests. It says what CBT itself asks for (no speed trap, no tight figure of 8, and so on). The examiner's advice follows under "Later, on your full test".
 
-| Unit | Lessons |
+| Element | Lessons |
 |---|---|
-| 0. About CBT | What CBT is (reading) · The rules on a CBT (reading) · Booking and the day (reading) · Changes coming to CBT (video) |
-| A. Getting ready | Eyesight check · What to wear (reading) · Your first jacket (video) |
-| B. The bike | The controls (video) · Geared or automatic (reading) · Throttle · Clutch · Front brake · Rear brake · Using the stand · Wheeling the bike · Checks before you ride (reading) · Practise the checks · Starting and stopping the engine (reading) |
-| C. On the practice pad | Moving off safely · Balance at walking pace · Slow riding · Figure of 8 · Gears (video) · Stopping · Emergency stop · U-turn · Lifesavers · The OSM-PSL routine (reading) |
-| D. Before the road ride | Legal to ride (reading) · Fit to ride (reading) · Being seen and riding defensively (reading) · Reading the road (reading) · Spotting hazards · Speed · Following distance · What drivers get wrong (video) |
-| E. The road ride | What to expect on the road (reading) · Junctions: approach · Junctions: looking properly · Turning left · Turning right · Roundabouts and lanes · Traffic lights · Pedestrian crossings · Hills · Parked cars and obstructions · Road position · Signals · Bends · Getting signed off (reading) |
+| A. Introduction | What CBT is (reading) · The rules on a CBT (reading) · Booking and the day (reading) · Changes coming to CBT (video) · What to wear (reading) · Your first jacket (video) · Eyesight check |
+| B. On-site training | The controls (video) · Geared or automatic (reading) · Throttle · Clutch · Front brake · Rear brake · Checks before you ride (reading) · Practise the checks · Using the stand · Wheeling the bike · Starting and stopping the engine (reading) |
+| C. On-site riding | Moving off safely · Balance at walking pace · Slow riding · Figure of 8 · Gears (video) · Stopping · Emergency stop · U-turn · Lifesavers · The OSM-PSL routine (reading) |
+| D. On-road training | Legal to ride (reading) · Fit to ride (reading) · Being seen and riding defensively (reading) · Reading the road (reading) · Spotting hazards · Speed · Following distance · What drivers get wrong (video) |
+| E. On-road riding | What to expect on the road (reading) · Junctions: approach · Junctions: looking properly · Turning left · Turning right · Roundabouts and lanes · Traffic lights · Pedestrian crossings · Hills · Parked cars and obstructions · Road position · Signals · Bends · Getting signed off (reading) |
 
 ### Where each part of the DVSA syllabus is covered
 
@@ -72,8 +71,8 @@ Sources: DVSA's CBT syllabus and guidance notes (December 2016) and the ATB manu
 | B5 Starting and stopping the engine | Starting and stopping the engine |
 | C1 Manoeuvres | Moving off safely to U-turn |
 | C2 Observation | Lifesavers · The OSM-PSL routine |
-| D1 Legal, responsibility, riding safely | All of unit D |
-| E1 On-road riding | All of unit E, including each situation the route must cover: traffic lights, roundabouts, junctions, crossings, gradients, bends and obstructions |
+| D1 Legal, responsibility, riding safely | All of element D |
+| E1 On-road riding | All of element E, including each situation the route must cover: traffic lights, roundabouts, junctions, crossings, gradients, bends and obstructions |
 
 ### Checked on GOV.UK (December 2026)
 
