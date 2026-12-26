@@ -29,12 +29,13 @@ func (s *Server) StartQuiz(w http.ResponseWriter, r *http.Request) {
 	var in struct {
 		Scope string   `json:"scope"`
 		Areas []string `json:"areas"`
+		Set   string   `json:"set"`
 	}
 	if !api.DecodeJSON(w, r, &in) {
 		return
 	}
 	areas, n, ok := quiz.Scope(in.Scope, in.Areas)
-	if !ok {
+	if !ok || !quiz.IsSet(in.Set) {
 		api.InvalidRequest(w)
 		return
 	}
@@ -43,13 +44,7 @@ func (s *Server) StartQuiz(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	pool := map[string][]quiz.Question{}
-	for _, q := range bank {
-		for _, a := range q.Areas {
-			pool[a] = append(pool[a], q)
-		}
-	}
-	drawn := quiz.Draw(pool, areas, n, rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64())))
+	drawn := quiz.Draw(quiz.Pool(bank, in.Set), areas, n, rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64())))
 	s.mu.Lock()
 	s.attemptSeq++
 	id := "qa_stub" + strconv.Itoa(s.attemptSeq)

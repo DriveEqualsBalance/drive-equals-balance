@@ -20,8 +20,13 @@
  * under the Open Government Licence v3.0.
  */
 
-/** @typedef {'report' | 'dt1' | 'result' | 'hc' | 'ns'} SourceKey */
-/** @typedef {{ source: SourceKey, label: string, url: string }} SourceRef */
+import { cbtAreaGuidance, cbtRefsId } from './cbt-guidance'
+
+/** @typedef {'report' | 'dt1' | 'result' | 'hc' | 'ns' | 'cbt' | 'atb'} SourceKey */
+/**
+ * `forYou`: what the page means for a learner, shown instead of an excerpt (src/lib/cbt-guidance.js).
+ * @typedef {{ source: SourceKey, label: string, url: string, forYou?: string[] }} SourceRef
+ */
 
 const DT1 = 'https://www.gov.uk/guidance/guidance-for-driving-examiners-carrying-out-driving-tests-dt1'
 const DT1_MC = `${DT1}/2-motorcycle-test`
@@ -50,6 +55,8 @@ export const sources = {
   result: { name: 'Understanding your driving test result', shortName: 'DVSA test result guide', url: RESULT },
   hc: { name: 'The Highway Code', shortName: 'The Highway Code', url: HC },
   ns: { name: 'National standard for riding mopeds and motorcycles', shortName: 'National riding standard', url: NS },
+  cbt: { name: 'CBT syllabus and guidance notes', shortName: 'CBT syllabus', url: 'https://www.gov.uk/guidance/compulsory-basic-training-cbt-syllabus-and-guidance-notes' },
+  atb: { name: 'ATB manual (for motorcycle training schools)', shortName: 'ATB manual', url: 'https://www.gov.uk/guidance/running-a-motorcycle-approved-training-body-atb' },
 }
 
 /** @type {Record<string, SourceRef[]>} item id → refs, most relevant first */
@@ -474,3 +481,13 @@ export const itemRefs = {
     { source: 'ns', label: 'Element 3.1.2: negotiate bends', url: `${NS}#page=26` },
   ],
 }
+
+// The CBT course's areas have their own guidance, under "cbt-<area>": the CBT syllabus and ATB
+// manual, then the area's Highway Code and National standard links. Nothing about the tests.
+for (const [area, { refs, dropHighwayCode }] of Object.entries(cbtAreaGuidance)) {
+  const keep = dropHighwayCode ? ['ns'] : ['hc', 'ns']
+  itemRefs[cbtRefsId(area)] = [...refs, ...itemRefs[area].filter((ref) => keep.includes(ref.source))]
+}
+
+/** An item's guidance: its own, or the set `refsId` names (the CBT course's lessons). */
+export const refsOf = (item) => itemRefs[item.refsId ?? item.id] ?? []

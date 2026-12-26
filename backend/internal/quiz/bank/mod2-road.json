@@ -617,7 +617,7 @@
    "It helps others predict what you'll do",
    "It's not important",
    "It's faster",
-   "For the examiner only"
+   "It uses less fuel"
   ],
   "why": "Be clear and consistent.",
   "src": "The Highway Code"
@@ -802,7 +802,7 @@
    "As progress"
   ],
   "why": "Keep a steady position unless there's a reason to move.",
-  "src": "National riding standard"
+  "src": "DT1 examiner guidance"
  },
  {
   "id": "m2r-054",
@@ -1532,7 +1532,7 @@
   "q": "What is a \"commentary\" ride?",
   "a": [
    "Speaking aloud what you see and plan, to improve your awareness",
-   "Talking to the examiner",
+   "Talking to other riders",
    "Singing while riding",
    "Using a radio"
   ],

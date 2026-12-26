@@ -103,6 +103,7 @@ export function QuizQuestion({ question, index, count, result, pending, onAnswer
  * @param {object} props
  * @param {string} props.scope area id, or "final"
  * @param {string[]} [props.areas] for the final quiz: the plan's area ids
+ * @param {'cbt'} [props.set] the CBT course's questions, instead of the tests'
  * @param {number} props.size how many questions it asks
  * @param {string} props.intro one line on what it covers
  * @param {import('react').ReactNode} [props.locked] shown instead of the quiz while it's locked
@@ -112,7 +113,7 @@ export function QuizQuestion({ question, index, count, result, pending, onAnswer
  * @param {(primary: boolean) => import('react').ReactNode} props.after the link shown with the result (next area,
  *   back to the plan): the main button after a pass, a secondary one beside Try again after a fail
  */
-export default function PlanQuiz({ scope, areas, size, intro, locked, best, passed, onResult, after }) {
+export default function PlanQuiz({ scope, areas, set, size, intro, locked, best, passed, onResult, after }) {
   const [phase, setPhase] = useState('intro') // intro | loading | question | result | error
   const [attempt, setAttempt] = useState(null)
   const [index, setIndex] = useState(0)
@@ -148,7 +149,7 @@ export default function PlanQuiz({ scope, areas, size, intro, locked, best, pass
     setPhase('loading')
     setError('')
     try {
-      const next = await startQuiz(scope, areas)
+      const next = await startQuiz(scope, areas, set)
       setAttempt(next)
       setIndex(0)
       setResults({})

@@ -109,7 +109,7 @@
    "Correct hazard perception"
   ],
   "why": "Over-revving or jerky starts are control faults.",
-  "src": "National riding standard"
+  "src": "DT1 examiner guidance"
  },
  {
   "id": "ctl-008",
@@ -309,12 +309,12 @@
    "m1-control-clutch",
    "m2-control-clutch"
   ],
-  "q": "Why is coasting a fault?",
+  "q": "Why is coasting a bad idea?",
   "a": [
    "You lose engine braking and some control",
    "It saves fuel",
    "It makes the bike faster",
-   "It's only a fault on motorways"
+   "It's only a problem on motorways"
   ],
   "why": "With no drive, the bike is less stable and harder to control.",
   "src": "National riding standard"
@@ -645,7 +645,7 @@
    "m1-control-rear-brake",
    "m2-control-rear-brake"
   ],
-  "q": "Where is the rear brake?",
+  "q": "Where is the rear brake on most geared bikes?",
   "a": [
    "The pedal by your right foot",
    "The lever on the left handlebar",

@@ -6,7 +6,7 @@
  * which signed-in members save to their account (GET/PUT /api/pass-plan).
  */
 import { videoFor } from './test-feedback-data'
-import { itemRefs, sources } from './test-feedback-sources'
+import { refsOf, sources } from './test-feedback-sources'
 
 /** Most keys kept; a full plan has well under 200. `c:<lesson>` keys are course text lessons read (src/lib/courses.js). */
 export const MAX_DONE = 400
@@ -102,7 +102,7 @@ export function clock(seconds) {
 }
 
 /** The guidance refs shown for an item (unknown sources skipped). */
-export const guideRefsFor = (item) => (itemRefs[item.id] ?? []).filter((ref) => ref && sources[ref.source])
+export const guideRefsFor = (item) => refsOf(item).filter((ref) => ref && sources[ref.source])
 
 /**
  * The distinct videos, guidance pages and quizzes in a plan (each area's quiz and the final quiz),
@@ -133,7 +133,7 @@ function learnTasks(item, module) {
   const video = videoFor(item, module)
   return [
     { item, kind: 'video', key: videoKey(video), title: video.title, url: video.url, videoId: video.id },
-    ...(itemRefs[item.id] ?? []).flatMap((ref, index) =>
+    ...refsOf(item).flatMap((ref, index) =>
       ref && sources[ref.source] ? [{ ref, index }] : []
     ).map(({ ref, index }) => ({
       item,
@@ -143,6 +143,7 @@ function learnTasks(item, module) {
       title: ref.label,
       from: sources[ref.source].shortName,
       url: ref.url,
+      forYou: ref.forYou,
     })),
   ]
 }

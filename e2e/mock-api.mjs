@@ -191,8 +191,13 @@ const shuffled = (list) => {
 const attempts = new Map()
 let attemptSeq = 0
 
+/** Go's quiz.InSet: the CBT course's questions, or everyone else's. */
+const CBT_ONLY = ['CBT syllabus', 'ATB manual']
+const inSet = (q, set) => (set === 'cbt' ? ['The Highway Code', 'National riding standard', ...CBT_ONLY].includes(q.src) : !CBT_ONLY.includes(q.src))
+
 /** Go's quiz.Scope, quiz.Draw (round-robin over the areas, no repeats) and sizes. */
-function drawQuiz(scope, areas) {
+function drawQuiz(scope, areas, set = '') {
+  if (set !== '' && set !== 'cbt') return null
   let draw
   let n
   if (scope === 'final') {
@@ -205,7 +210,7 @@ function drawQuiz(scope, areas) {
     draw = [scope]
     n = 10
   }
-  const decks = new Map(shuffled(draw).map((a) => [a, shuffled(BANK.filter((q) => q.areas.includes(a)))]))
+  const decks = new Map(shuffled(draw).map((a) => [a, shuffled(BANK.filter((q) => inSet(q, set) && q.areas.includes(a)))]))
   const used = new Set()
   const out = []
   while (out.length < n) {
@@ -446,14 +451,14 @@ const server = http.createServer(async (request, response) => {
   }
   if (request.method === 'POST' && pathname === '/api/quiz/attempts') {
     const body = await readBody(request)
-    const drawn = drawQuiz(body?.scope, body?.areas)
+    const drawn = drawQuiz(body?.scope, body?.areas, body?.set)
     if (!drawn) return send(response, 400, { error: 'invalid_request' })
     const id = `qa_e2e${++attemptSeq}`
     const questions = drawn.map((q) => ({ q, order: shuffled([0, 1, 2, 3]) }))
     for (const [old, a] of attempts) if (a.member === member && a.scope === body.scope && !a.finishedAt) attempts.delete(old)
     attempts.set(id, { member, scope: body.scope, questions, answers: {}, score: 0, startedAt: Date.now(), finishedAt: null })
     const answers = Object.fromEntries(questions.map(({ q, order }) => [q.id, order.indexOf(0)]))
-    record(member, 'quiz', { id, scope: body.scope, answers })
+    record(member, 'quiz', { id, scope: body.scope, set: body.set, sources: [...new Set(drawn.map((q) => q.src))], answers })
     const passMark = Math.ceil((drawn.length * 4) / 5)
     return send(response, 201, {
       id,

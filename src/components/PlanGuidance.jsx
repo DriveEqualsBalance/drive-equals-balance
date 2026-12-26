@@ -6,7 +6,7 @@ import TextLink from '@/components/TextLink'
 import Dialog from '@/components/members/Dialog'
 import { guideKey } from '@/lib/pass-plan-progress'
 import { passPlanUrl } from '@/lib/site-urls'
-import { itemRefs, sources } from '@/lib/test-feedback-sources'
+import { itemRefs, refsOf, sources } from '@/lib/test-feedback-sources'
 
 /**
  * The official guidance of a Pass Plan area: its links, the overlay that shows a gov.uk excerpt
@@ -17,12 +17,12 @@ import { itemRefs, sources } from '@/lib/test-feedback-sources'
 const OGL_URL = 'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/'
 
 /** The guidance refs shown for an item (unknown sources skipped). */
-export const refsFor = (item) => (itemRefs[item.id] ?? []).filter((ref) => ref && sources[ref.source])
+export const refsFor = (item) => refsOf(item).filter((ref) => ref && sources[ref.source])
 
 /** Official guidance links, each labelled with the document it comes from (right column).
  *  Each opens the overlay (SourceDialog); the overlay has the button to the full page. */
 export function SourceLinks({ item, onOpen, done }) {
-  const refs = (itemRefs[item.id] ?? []).map((ref, index) => ({ ref, index })).filter(({ ref }) => ref && sources[ref.source])
+  const refs = refsOf(item).map((ref, index) => ({ ref, index })).filter(({ ref }) => ref && sources[ref.source])
   if (!refs.length) return null
   const headingId = `src-${item.id}`
   return (
@@ -41,7 +41,7 @@ export function SourceLinks({ item, onOpen, done }) {
               className="link plan-source__link"
               aria-haspopup="dialog"
               data-href={ref.url}
-              onClick={() => onOpen({ itemId: item.id, index })}
+              onClick={() => onOpen({ itemId: item.refsId ?? item.id, index })}
             >
               <span className="visually-hidden">{sources[ref.source].shortName}: </span>
               {ref.label}
@@ -75,7 +75,7 @@ export function SourceDialog({ target, onClose }) {
   const [loaded, setLoaded] = useState({ key: '', excerpt: null, failed: false })
 
   useEffect(() => {
-    if (!ref || isPdf(ref.url) || excerptCache.has(key)) return undefined
+    if (!ref || ref.forYou || isPdf(ref.url) || excerptCache.has(key)) return undefined
     const controller = new AbortController()
     const url = `${passPlanUrl}excerpt/?item=${encodeURIComponent(target.itemId)}&ref=${target.index}`
     fetch(url, { signal: controller.signal })
@@ -94,7 +94,7 @@ export function SourceDialog({ target, onClose }) {
   const pdf = ref ? isPdf(ref.url) : false
   const excerpt = excerptCache.get(key) ?? (loaded.key === key ? loaded.excerpt : null)
   const failed = loaded.key === key && loaded.failed
-  const loading = Boolean(ref) && !pdf && !excerpt && !failed
+  const loading = Boolean(ref) && !ref.forYou && !pdf && !excerpt && !failed
 
   return (
     <Dialog
@@ -121,6 +121,16 @@ export function SourceDialog({ target, onClose }) {
 
           <div className="source-dialog__body" tabIndex={0} aria-busy={loading} aria-label={`${ref.label}, excerpt`}>
             {pdf ? <p>{pdfNote(ref)}</p> : null}
+            {ref.forYou ? (
+              <div className="source-excerpt">
+                <p>{ref.source === 'hc' ? 'The main points for your bike:' : 'This is written for instructors. Here’s what it means for you:'}</p>
+                <ul>
+                  {ref.forYou.map((point) => (
+                    <li key={point}>{point}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
             {loading ? <p className="source-dialog__status">Loading this section from gov.uk…</p> : null}
             {failed ? (
               <p className="source-dialog__status">
@@ -148,7 +158,7 @@ export function SourceDialog({ target, onClose }) {
               </TextLink>
             </div>
             <p className="source-dialog__licence">
-              {pdf ? '' : 'Excerpt from gov.uk, which has the latest version. '}Contains public sector information
+              {ref.forYou ? 'Our summary. The latest version is on gov.uk. ' : pdf ? '' : 'Excerpt from gov.uk, which has the latest version. '}Contains public sector information
               licensed under the{' '}
               <TextLink href={OGL_URL} external>
                 Open Government Licence v3.0

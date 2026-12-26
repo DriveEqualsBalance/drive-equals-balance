@@ -7,8 +7,8 @@
  * and anything done in one place counts in the other. Published apps read this file: only add to
  * it, and start a v2 for anything that would break them.
  */
-import { courseAreas, courseLessons, courses } from './courses'
-import { courseFinalKey, lessonTasks, lessonVideo } from './course-progress'
+import { areaModule, courseAreas, courseLessons, courses } from './courses'
+import { courseFinalKey, lessonItem, lessonTasks, lessonVideo } from './course-progress'
 import { FINAL_QUIZ, itemTasks, quizKey } from './pass-plan-progress'
 import { fullLabel, marksFor, moduleNames, passRules, reportItems, videoFor } from './test-feedback-data'
 import { EXPECT_LEDE, EXPECT_SECTIONS, EXPECT_SOURCE } from './theory-expect'
@@ -20,7 +20,7 @@ const appVideo = ({ id, start = 0, end = null, url }) => ({ id, start, end, url 
 function areaTasks(item, module) {
   return itemTasks(item, module).map((task) => {
     if (task.kind === 'video') return { kind: 'video', key: task.key, title: task.title, video: appVideo(videoFor(item, module)) }
-    if (task.kind === 'guide') return { kind: 'guide', key: task.key, title: task.title, from: task.from, url: task.url }
+    if (task.kind === 'guide') return { kind: 'guide', key: task.key, title: task.title, from: task.from, url: task.url, ...(task.forYou ? { forYou: task.forYou } : {}) }
     return { kind: 'quiz', key: task.key, title: task.title, scope: item.id }
   })
 }
@@ -39,11 +39,15 @@ function area(item, module) {
   }
 }
 
-/** An area lesson names its area, whose tasks are the lesson's (`onCbt`: what CBT asks for); other lessons carry their own. */
+/** An area lesson names its area, whose tasks are the lesson's; other lessons carry their own.
+ *  A CBT area lesson has its own advice (`cbt`) and tasks, to show instead of the area's, which are about the tests. */
 function lesson(course, entry) {
   const { slug, kind, title, summary } = entry
   const base = { slug, kind, title, summary }
-  if (kind === 'area') return { ...base, area: entry.area, ...(entry.onCbt ? { onCbt: entry.onCbt } : {}) }
+  if (kind === 'area') {
+    if (!entry.cbt) return { ...base, area: entry.area }
+    return { ...base, area: entry.area, cbt: entry.cbt, tasks: areaTasks(lessonItem(course, entry), areaModule(entry.area)) }
+  }
   const [task] = lessonTasks(course, entry)
   if (kind === 'video') {
     return { ...base, intro: entry.intro ?? '', tasks: [{ kind: 'video', key: task.key, title: task.title, video: appVideo(lessonVideo(entry)) }] }
@@ -64,6 +68,8 @@ export function appContent() {
       lede: course.lede,
       blurb: course.blurb,
       finalKey: courseFinalKey(course),
+      // Sent as `set` when starting one of this course's quizzes.
+      ...(course.quizSet ? { quizSet: course.quizSet } : {}),
       areas: courseAreas(course),
       lessonCount: courseLessons(course).length,
       units: course.units.map((unit) => ({

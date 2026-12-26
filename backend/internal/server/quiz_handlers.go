@@ -56,6 +56,7 @@ func toQuestion(q *ent.QuizQuestion) quiz.Question {
 }
 
 // StartQuiz is POST /api/quiz/attempts: {"scope": "<area id>"} or {"scope": "final", "areas": [...]}.
+// "set": "cbt" asks only the CBT course's questions.
 // It draws the questions, replaces the member's unfinished attempt at that scope and answers 201 with
 // the questions, options shuffled for this attempt and no answers.
 func (s *Server) StartQuiz(w http.ResponseWriter, r *http.Request) {
@@ -66,12 +67,13 @@ func (s *Server) StartQuiz(w http.ResponseWriter, r *http.Request) {
 	var in struct {
 		Scope string   `json:"scope"`
 		Areas []string `json:"areas"`
+		Set   string   `json:"set"`
 	}
 	if !api.DecodeJSON(w, r, &in) {
 		return
 	}
 	areas, n, ok := quiz.Scope(in.Scope, in.Areas)
-	if !ok {
+	if !ok || !quiz.IsSet(in.Set) {
 		api.InvalidRequest(w)
 		return
 	}
@@ -87,14 +89,11 @@ func (s *Server) StartQuiz(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	pool := map[string][]quiz.Question{}
-	for _, row := range rows {
-		q := toQuestion(row)
-		for _, a := range q.Areas {
-			pool[a] = append(pool[a], q)
-		}
+	bank := make([]quiz.Question, len(rows))
+	for i, row := range rows {
+		bank[i] = toQuestion(row)
 	}
-	drawn := quiz.Draw(pool, areas, n, rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64())))
+	drawn := quiz.Draw(quiz.Pool(bank, in.Set), areas, n, rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64())))
 	if len(drawn) < n {
 		api.WriteError(w, http.StatusServiceUnavailable, "quiz_unavailable", nil)
 		return

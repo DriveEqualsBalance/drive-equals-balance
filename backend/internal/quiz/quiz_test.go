@@ -142,3 +142,44 @@ func TestDrawRoundRobinNoRepeats(t *testing.T) {
 		t.Fatalf("pool of 20 gave %d", len(got))
 	}
 }
+
+// Every area the CBT course teaches has enough questions in its set, none from the tests' sources,
+// and none of the questions written for CBT reach the other quizzes.
+func TestCBTSet(t *testing.T) {
+	src, err := os.ReadFile("../../../src/lib/courses-cbt.js")
+	if err != nil {
+		t.Skip("site source not available:", err)
+	}
+	qs, err := Bank()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cbt, rest := Pool(qs, SetCBT), Pool(qs, "")
+	areas := regexp.MustCompile(`area\(\s*'(m[12]-[a-z0-9-]+)'`).FindAllStringSubmatch(string(src), -1)
+	if len(areas) != 31 {
+		t.Fatalf("found %d area lessons in the CBT course, want 31", len(areas))
+	}
+	test := regexp.MustCompile(`(?i)\b(DT1|DL25|examiners?|module [12]|mod [12]|riding faults?|serious fault|test report)\b`)
+	for _, m := range areas {
+		if n := len(cbt[m[1]]); n < MinPerCBTArea {
+			t.Errorf("%s has %d CBT questions, want at least %d", m[1], n, MinPerCBTArea)
+		}
+		for _, q := range cbt[m[1]] {
+			for _, text := range append([]string{q.Prompt, q.Explain, q.Source}, q.Options...) {
+				if test.MatchString(text) {
+					t.Errorf("%s (%s) mentions the tests: %q", q.ID, m[1], text)
+				}
+			}
+		}
+	}
+	for area, list := range rest {
+		for _, q := range list {
+			if q.Source == sourceCBTSyllabus || q.Source == sourceATBManual {
+				t.Errorf("%s: CBT question %s is in the ordinary set", area, q.ID)
+			}
+		}
+	}
+	if IsSet("nope") || !IsSet("") || !IsSet(SetCBT) {
+		t.Error("IsSet")
+	}
+}
