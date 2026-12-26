@@ -17,10 +17,11 @@ async function token() {
  * plan's area ids). Rejects with ApiError.
  * @param {string} scope
  * @param {string[]} [areas]
+ * @param {'cbt'} [set] ask only the CBT course's questions
  * @returns {Promise<{ id: string, scope: string, passMark: number, questions: Array<{ id: string, prompt: string, options: string[] }> }>}
  */
-export async function startQuiz(scope, areas) {
-  return api('POST', '/api/quiz/attempts', areas ? { scope, areas } : { scope }, { token: await token() })
+export async function startQuiz(scope, areas, set) {
+  return api('POST', '/api/quiz/attempts', { scope, ...(areas ? { areas } : {}), ...(set ? { set } : {}) }, { token: await token() })
 }
 
 /**

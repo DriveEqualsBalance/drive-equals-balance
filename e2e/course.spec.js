@@ -273,9 +273,14 @@ test.describe('Module 2 and CBT courses (Alpha)', () => {
     // A Mod 2 area and a Mod 1 area, each with its own module's guidance.
     await openPage(page, '/courses/cbt/m2-eyesight/')
     await expect(page.locator('.plan-step__count')).toHaveText('CBT course · Lesson A.7 · Element A: Introduction')
-    // What CBT asks for comes first; the full test's advice is kept for later.
+    // Only CBT's own advice and sources: nothing from the examiners' guidance or the test reports.
     await expect(page.getByRole('region', { name: 'On your CBT' })).toContainText('If you wear glasses or contact lenses')
-    await expect(page.getByRole('heading', { name: 'Later, on your full test' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'What you’ll learn to do' })).toBeVisible()
+    await expect(page.locator('#main')).not.toContainText(/examiner|DT1|DL25|test report|full test/i)
+    // The syllabus is written for instructors, so its window says what it means for the learner.
+    await page.locator('.plan-source__link').first().click()
+    await expect(page.getByRole('dialog')).toContainText('Here’s what it means for you')
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
     await expect(page.locator('.plan-step__meta')).toContainText('Done')
     await openPage(page, '/courses/cbt/m1-control-throttle/')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Throttle')
@@ -287,7 +292,8 @@ test.describe('Module 2 and CBT courses (Alpha)', () => {
     await expect(page.getByRole('heading', { name: 'On your CBT' })).toHaveCount(0)
 
     await openPage(page, '/courses/mod1/')
-    await expect(page.locator('#lesson-m1-control-throttle')).toContainText('Done')
+    // The video, quiz and Highway Code links count there too; its examiner guidance is still to open.
+    await expect(page.locator('#lesson-m1-control-throttle')).toContainText(/[1-9] of \d done/)
 
     // The final quiz draws from both modules' areas.
     await openPage(page, '/courses/cbt/')
@@ -296,18 +302,24 @@ test.describe('Module 2 and CBT courses (Alpha)', () => {
     await page.getByRole('button', { name: 'Start the quiz' }).click()
     const body = (await start).postDataJSON()
     expect(body.scope).toBe('final')
+    expect(body.set).toBe('cbt')
     expect(body.areas).toEqual(expect.arrayContaining(['m1-control-throttle', 'm2-eyesight']))
     expect(body.areas).toHaveLength(new Set(courseAreas(cbt)).size)
     await expect(page.getByRole('heading', { name: 'Question 1 of 40' })).toBeVisible()
-    expect((await mockCalls(request, token)).quiz.at(-1).scope).toBe('final')
+    const quiz = (await mockCalls(request, token)).quiz.at(-1)
+    expect(quiz.scope).toBe('final')
+    const allowed = ['The Highway Code', 'National riding standard', 'CBT syllabus', 'ATB manual']
+    expect(quiz.sources.filter((source) => !allowed.includes(source))).toEqual([])
   })
 
   test('lessons stay locked until the course is started, but progress from elsewhere still counts', async ({ page }, testInfo) => {
     await signIn(page, tagFor('alpha-locked', testInfo))
-    // The throttle area, done in the Module 1 course; the CBT course isn't started.
+    // The throttle area, done in the Module 1 course with CBT's own links opened too; the CBT course
+    // isn't started.
     const mod1 = courses.mod1
     const throttle = courseLessons(mod1).find((lesson) => lesson.slug === 'm1-control-throttle')
-    const done = lessonTasks(mod1, throttle).map((task) => task.key)
+    const cbtThrottle = courseLessons(courses.cbt).find((lesson) => lesson.slug === 'm1-control-throttle')
+    const done = [...new Set([...lessonTasks(mod1, throttle), ...lessonTasks(courses.cbt, cbtThrottle)].map((task) => task.key))]
     await page.addInitScript(
       ([key, value]) => {
         if (!localStorage.getItem(key)) localStorage.setItem(key, value)

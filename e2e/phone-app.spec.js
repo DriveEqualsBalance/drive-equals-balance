@@ -72,10 +72,18 @@ test('the content file has every area, course and topic, with the keys the site 
   for (const key of keys) expect(key).toMatch(/^(?:[vg]:[A-Za-z0-9_-]{1,32}(?::\d{1,6})?|[qc]:[a-z0-9-]{1,40})$/)
   for (const lesson of lessons) if (lesson.kind === 'area') expect(areas.has(lesson.area), lesson.slug).toBe(true)
 
-  // Every area lesson in the CBT course says what CBT asks for; the other courses' don't.
+  // Every area lesson in the CBT course has its own advice, tasks and quiz questions, from CBT's own
+  // sources and never the tests'; the other courses use their areas'.
   for (const course of content.courses) {
+    const isCbt = course.id === 'course-cbt'
+    expect(course.quizSet, course.id).toBe(isCbt ? 'cbt' : undefined)
     for (const lesson of course.units.flatMap((u) => u.lessons)) {
-      if (lesson.kind === 'area') expect(Boolean(lesson.onCbt?.length), `${course.id} ${lesson.slug}`).toBe(course.id === 'course-cbt')
+      if (lesson.kind !== 'area') continue
+      expect(Boolean(lesson.cbt?.onTheDay.length), `${course.id} ${lesson.slug}`).toBe(isCbt)
+      if (!isCbt) continue
+      const guides = lesson.tasks.filter((task) => task.kind === 'guide')
+      expect(guides.length, lesson.slug).toBeGreaterThan(0)
+      expect(JSON.stringify([lesson.cbt, guides]), lesson.slug).not.toMatch(/examiner|DT1|DL25|test report/i)
     }
   }
 })

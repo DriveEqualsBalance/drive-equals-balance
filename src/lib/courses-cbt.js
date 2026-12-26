@@ -1,17 +1,20 @@
 /**
  * The CBT course (/courses/cbt/): getting ready for compulsory basic training, in the order of its
- * five elements (A to E), which are its units. Uses Mod 1 and Mod 2 Pass Plan areas where they match, each with a note on
- * what CBT asks for (`onCbt`), and reading lessons for the rest. It prepares learners for the day;
- * it can't replace CBT.
+ * five elements (A to E), which are its units. Uses Mod 1 and Mod 2 Pass Plan areas where they
+ * match, each with its own advice (`cbt`), guidance (src/lib/cbt-guidance.js) and quiz questions
+ * (`quizSet`), and reading lessons for the rest. It prepares learners for the day; it can't replace
+ * CBT.
  *
- * Checked against DVSA's CBT syllabus and guidance notes (December 2016), the ATB manual (March
- * 2023) and GOV.UK (December 2026). What covers what: docs/courses/mod2-and-cbt-course-outline.md.
- * Dan still needs to check the reading lessons and the notes.
+ * It refers only to the Highway Code, the National riding standard, DVSA's CBT syllabus and the ATB
+ * manual, never to the test reports or examiners' guidance. The syllabus and manual are written for
+ * instructors: say what they mean for the learner. Checked against DVSA's CBT syllabus and guidance
+ * notes (December 2016), the ATB manual (March 2023) and GOV.UK (December 2026). What covers what:
+ * docs/courses/mod2-and-cbt-course-outline.md. Dan still needs to check the lessons and questions.
  */
 import { courseMeta } from './course-list'
 
-/** An area lesson: the Pass Plan area's video, guidance and quiz, and what CBT asks for (`onCbt`). */
-const area = (id, title, summary, onCbt) => ({ slug: id, kind: 'area', area: id, title, summary, onCbt })
+/** An area lesson: the Pass Plan area's video and quiz, with CBT's own advice (`cbt`) and guidance. */
+const area = (id, title, summary, cbt) => ({ slug: id, kind: 'area', area: id, title, summary, cbt })
 
 /** A reading lesson. */
 const text = (slug, title, summary, body) => ({ slug, kind: 'text', title, summary, body })
@@ -109,7 +112,7 @@ const THE_DAY = [
   {
     heading: 'Get the most from it',
     list: [
-      'Say if you don’t understand. Your instructor has to know that you’ve got it, not just that the group has.',
+      'Say if you don’t understand something, even if everyone else seems to. This is your day to learn it.',
       'Ask to see something again, or for more time on it.',
       'Ask for a break when you need one. You learn badly when you’re cold, tired or hungry.',
     ],
@@ -226,7 +229,7 @@ const BASIC_CHECKS = [
   {
     heading: 'What you’ll do on CBT',
     paragraphs: [
-      'Everyone needs to say what they’re looking for on the tyres and check that the electrics work. Your instructor also shows you the other checks.',
+      'You’ll say what you’re looking for on the tyres and check that the electrics work. You’ll be shown the other checks too.',
     ],
   },
 ]
@@ -297,7 +300,7 @@ const OSM_PSL = [
   {
     heading: 'On the practice pad',
     paragraphs: [
-      'You’ll ride pretend left and right turns using the routine. It doesn’t need to be perfect yet. Your instructor wants to see you trying to look every time, and checks it properly on the road.',
+      'You’ll ride pretend left and right turns using the routine. It doesn’t need to be perfect yet. Try to look every time. It comes together on the road.',
     ],
   },
 ]
@@ -454,7 +457,7 @@ const ROAD_RIDE = [
     ],
   },
   {
-    heading: 'What your instructor looks for',
+    heading: 'What you’re aiming for',
     list: [
       'You’re in control of the bike all the time.',
       'You look properly before you do anything.',
@@ -519,6 +522,7 @@ const SIGN_OFF = [
 export const cbtCourse = {
   id: 'course-cbt',
   module: 'cbt',
+  quizSet: 'cbt',
   title: courseMeta('cbt').title,
   stage: courseMeta('cbt').stage,
   blurb: 'Get ready for your CBT: the controls, the practice pad and your first road ride.',
@@ -549,10 +553,14 @@ export const cbtCourse = {
           summary: 'What to look for in your first riding jacket.',
           intro: 'What protection a riding jacket gives and what to look for when you buy your first one.',
         },
-        area('m2-eyesight', 'Eyesight check', 'Reading a number plate from 20 metres.', [
-          'This is one of the first things you do on the day. If you wear glasses or contact lenses to pass it, you must wear them for the whole course and every time you ride.',
-          'Get your eyes tested at least every two years, and sooner if your sight changes.',
-        ]),
+        area('m2-eyesight', 'Eyesight check', 'Reading a number plate from 20 metres.', {
+          onTheDay: [
+            'This is one of the first things you do. You read a number plate from 20 metres away, in good daylight.',
+            'If you wear glasses or contact lenses to do it, you must wear them for the whole course and every time you ride.',
+          ],
+          goals: ['Read a number plate from 20 metres.', 'Know when to get your eyes tested: at least every two years, and sooner if your sight changes.'],
+          before: 'Pace out 20 metres, about five car lengths, and read a parked car’s number plate. If you struggle, see an optician before your course.',
+        }),
       ],
     },
     {
@@ -569,30 +577,59 @@ export const cbtCourse = {
           intro: 'Every control you’ll use on your CBT, on a 125cc bike. Learn where each one is before the day: you’ll be asked to point them out and show how you’d use them.',
         },
         text('geared-or-automatic', 'Geared or automatic', 'How a scooter’s controls differ, and which to train on.', GEARED_OR_AUTOMATIC),
-        area('m1-control-throttle', 'Throttle', 'Smooth, steady throttle.', [
-          'Your instructor explains what the throttle does before you ride. Be ready to show how you’d open it gently and close it fully.',
-        ]),
-        area('m1-control-clutch', 'Clutch and the friction point', 'Controlling speed with the clutch.', [
-          'If you’re training on a geared bike, finding the friction point is one of the first things you’ll practise. Automatics don’t have a clutch, so on one of those this lesson is just for interest.',
-        ]),
-        area('m1-control-front-brake', 'Front brake', 'Squeezing it on gently.', [
-          'You need to know which control works which brake on your bike, and to use both brakes together for normal stops.',
-        ]),
-        area('m1-control-rear-brake', 'Rear brake', 'Steadying the bike at low speed.', [
-          'On a geared bike it’s the right foot pedal. On most automatic scooters it’s the left hand lever. Find it before you move.',
-        ]),
+        area('m1-control-throttle', 'Throttle', 'Smooth, steady throttle.', {
+          onTheDay: [
+            'You’ll be shown what the throttle does before you ride. Then you’ll show how you’d open it gently and close it fully.',
+          ],
+          goals: ['Open the throttle smoothly, a little at a time.', 'Close it quickly when you need to slow down.'],
+          before: 'Watch the video and copy the wrist movement: a small roll towards you to open, and away from you to close.',
+        }),
+        area('m1-control-clutch', 'Clutch and the friction point', 'Controlling speed with the clutch.', {
+          onTheDay: [
+            'On a geared bike, finding the friction point is one of the first things you practise. It’s where the bike just starts to pull.',
+            'Automatics don’t have a clutch, so if you’re riding one you can treat this lesson as background.',
+          ],
+          goals: ['Say what the clutch does.', 'Find the friction point and hold it.', 'Pull the clutch in before you stop, so you don’t stall.'],
+          before: 'Learn where it is: the lever by your left hand on a geared bike.',
+        }),
+        area('m1-control-front-brake', 'Front brake', 'Squeezing it on gently.', {
+          onTheDay: [
+            'You’ll find out which control works which brake on your bike. For normal stops you use both brakes together.',
+          ],
+          goals: ['Squeeze the front brake gently, then harder as the bike slows.', 'Avoid grabbing it, above all when the handlebars are turned.'],
+          before: 'Practise the squeeze with a sponge or soft ball: start light and build up smoothly.',
+        }),
+        area('m1-control-rear-brake', 'Rear brake', 'Steadying the bike at low speed.', {
+          onTheDay: [
+            'On a geared bike it’s the pedal by your right foot. On most automatic scooters it’s the lever by your left hand. Find it before you move.',
+          ],
+          goals: ['Use the rear brake with the front one for normal stops.', 'Use a little of it to keep the bike steady when you’re riding slowly.'],
+          before: 'Find out which kind of bike you’ll be riding, so you know where its rear brake is.',
+        }),
         text('basic-checks', 'Checks before you ride', 'Tyres, electrics, fluids and chain.', BASIC_CHECKS),
-        area('m2-safety-questions', 'Practise the checks', 'Showing and explaining each check.', [
-          'You don’t get marked questions on CBT, but your instructor will ask you to show and explain checks like these. They come up again on your Module 2 test.',
-        ]),
-        area('m1-stand', 'Using the stand', 'Getting the bike on and off its stand.', [
-          'You’ll take the bike off its stand and put it back without losing control or hurting yourself. If it has a side stand and a centre stand, you’ll learn both.',
-          'Use your body weight, not your back. Ask to be shown again if it feels heavy.',
-        ]),
-        area('m1-manual-handling', 'Wheeling the bike', 'Moving the bike without the engine.', [
-          'You’ll wheel the bike forwards, turning left and right, and stop it with the brake.',
-          'Feel how the weight shifts as you turn. Brake gently and with the bars straight: braking hard mid-turn can pull the bike over.',
-        ]),
+        area('m2-safety-questions', 'Practise the checks', 'Showing and explaining each check.', {
+          onTheDay: [
+            'You’ll be shown the checks, then show and explain them yourself. It’s a chance to learn, so say if you’re not sure.',
+          ],
+          goals: ['Say what you’re looking for on the tyres.', 'Check that the lights, indicators, brake light and horn work.', 'Point out where you’d check the oil, coolant and brake fluid.'],
+          before: 'Read “Checks before you ride”, then explain each check out loud to someone else.',
+        }),
+        area('m1-stand', 'Using the stand', 'Getting the bike on and off its stand.', {
+          onTheDay: [
+            'You’ll take the bike off its stand and put it back until it feels easy. If it has a side stand and a centre stand, you’ll learn both.',
+            'Use your body weight, not your back. Ask to be shown again if it feels heavy.',
+          ],
+          goals: ['Stand in the right place, holding the front brake when you need it.', 'Take the bike off its stand and put it back without losing control.'],
+          before: 'Wear sturdy boots with a good grip. They make this much easier.',
+        }),
+        area('m1-manual-handling', 'Wheeling the bike', 'Moving the bike without the engine.', {
+          onTheDay: [
+            'You’ll wheel the bike forwards, turn it left and right, and stop it with the brake. The engine stays off.',
+            'Feel how the weight shifts as you turn. Brake gently: braking hard with the bars turned can pull the bike over.',
+          ],
+          goals: ['Hold the bike close to you and keep it balanced.', 'Turn it both ways and stop it where you want to.'],
+          before: 'If you have a bicycle, wheel it round in both directions, holding both handlebars and using the front brake to stop.',
+        }),
         text('start-and-stop', 'Starting and stopping the engine', 'A safe routine, every time.', START_AND_STOP),
       ],
     },
@@ -601,19 +638,35 @@ export const cbtCourse = {
       element: 'C',
       title: 'On-site riding',
       lessons: [
-        area('m2-move-away-safety', 'Moving off safely', 'Mirrors and a shoulder check before you go.', [
-          'This is your first time riding the bike. Your instructor may let you get steady first and add the looking a little later, or teach both together.',
-          'If you stall, don’t panic: brake on, clutch in, restart, look round again, then go.',
-        ]),
-        area('m1-control-balance', 'Balance at walking pace', 'Keeping your balance when you’re barely moving.', [
-          'Look where you want to go, not at the front wheel. Put a foot down if you need to: you’re here to learn it.',
-        ]),
-        area('m1-slow-ride', 'Slow riding', 'Riding slowly in a straight line.', [
-          'You need to ride slowly under full control. It’s what gets you through queues and junctions later in the day.',
-        ]),
-        area('m1-figure-eight', 'Figure of 8', 'Turning both ways under control.', [
-          'You’ll ride a figure of 8 on the pad. It doesn’t have to be as tight as in the video, which is for Module 1.',
-        ]),
+        area('m2-move-away-safety', 'Moving off safely', 'Mirrors and a shoulder check before you go.', {
+          onTheDay: [
+            'This is your first time riding the bike. Your instructor may let you get steady before adding the looking, or teach both together.',
+            'If you stall, don’t panic: brake on, clutch in, restart, look round again, then go.',
+          ],
+          goals: ['Check your mirrors and look over your shoulder before you go.', 'Move off smoothly and under control.', 'Restart calmly if you stall.'],
+          before: 'Say the order out loud until you know it: mirrors, signal if it helps, shoulder check, go.',
+        }),
+        area('m1-control-balance', 'Balance at walking pace', 'Keeping your balance when you’re barely moving.', {
+          onTheDay: [
+            'Look where you want to go, not down at the front wheel. If you need to put a foot down, do. You’re here to learn.',
+          ],
+          goals: ['Stay balanced when you’re barely moving.', 'Keep your arms loose and your head up.'],
+          before: 'Ride a bicycle as slowly as you can without putting a foot down. The balance is similar.',
+        }),
+        area('m1-slow-ride', 'Slow riding', 'Riding slowly in a straight line.', {
+          onTheDay: [
+            'You’ll ride slowly in a straight line, under full control. You’ll use this in queues and at junctions later in the day.',
+          ],
+          goals: ['Hold a steady walking pace.', 'Control your speed with the friction point and a little rear brake, or with the throttle and rear brake on an automatic.'],
+          before: 'Watch how little the rider in the video moves the throttle, and where they look.',
+        }),
+        area('m1-figure-eight', 'Figure of 8', 'Turning both ways under control.', {
+          onTheDay: [
+            'You’ll ride a figure of 8 on the practice pad. It doesn’t have to be as tight as the one in the video.',
+          ],
+          goals: ['Turn smoothly to the left and to the right.', 'Turn your head to look round the turn before you steer.'],
+          before: 'Walk a figure of 8 and look ahead to where you’re going next, not at your feet. You do the same on the bike.',
+        }),
         {
           slug: 'cbt-gears',
           kind: 'video',
@@ -622,20 +675,35 @@ export const cbtCourse = {
           summary: 'Changing up and down, and which gear to be in.',
           intro: 'On CBT you’ll change up and down the gears on the pad before you ride on the road. This explains when to change. On an automatic you won’t change gear, but it’s worth knowing.',
         },
-        area('m1-controlled-stop', 'Stopping', 'Stopping smoothly where you mean to.', [
-          'You’ll ride in a straight line and stop at a planned point, using both brakes smoothly. There’s no set speed.',
-          'Think about how you’d change it in the wet: start earlier and squeeze more gently.',
-        ]),
-        area('m1-emergency-stop', 'Emergency stop', 'Stopping quickly and safely.', [
-          'You’ll do this on the pad, then again on the road. There’s no speed trap: the 50 km/h in the video is for Module 1.',
-          'Use both brakes, squeeze progressively and keep the bike upright. Look all round before you move off again.',
-        ]),
-        area('m1-u-turn', 'U-turn', 'Turning in the road.', [
-          'You’ll do this on the pad, then again on the road. What matters is control and looking all round before you turn.',
-        ]),
-        area('m1-rear-observation', 'Lifesavers', 'Looking behind before you move.', [
-          'You need to know why you look behind before every manoeuvre and where your blind spots are, then do it as you ride.',
-        ]),
+        area('m1-controlled-stop', 'Stopping', 'Stopping smoothly where you mean to.', {
+          onTheDay: [
+            'You’ll ride in a straight line and stop at a planned point, using both brakes smoothly. There’s no set speed.',
+            'You’ll also talk about how the road and the weather change your braking.',
+          ],
+          goals: ['Stop smoothly where you mean to.', 'Brake earlier and more gently when it’s wet.'],
+          before: 'As a passenger, notice how early a smooth driver starts to slow down.',
+        }),
+        area('m1-emergency-stop', 'Emergency stop', 'Stopping quickly and safely.', {
+          onTheDay: [
+            'You’ll do this on the practice pad, then again on the road. You start gently and build up. There’s no speed to hit, whatever the video says.',
+          ],
+          goals: ['Stop quickly using both brakes, squeezing harder as the bike slows.', 'Keep the bike upright and in a straight line.', 'Look all round before you move off again.'],
+          before: 'Learn what to do if a wheel locks: let go of that brake, then put it on again more gently.',
+        }),
+        area('m1-u-turn', 'U-turn', 'Turning in the road.', {
+          onTheDay: [
+            'You’ll do this on the practice pad, then again on the road. What matters is staying in control and looking all round first.',
+          ],
+          goals: ['Look all round before you turn.', 'Turn the bike in the road slowly and smoothly.'],
+          before: 'Watch the video for where the rider looks: round to where they want to finish, not at the kerb.',
+        }),
+        area('m1-rear-observation', 'Lifesavers', 'Looking behind before you move.', {
+          onTheDay: [
+            'You’ll learn why you look behind before every manoeuvre and where your blind spots are. Then you’ll do it as you ride.',
+          ],
+          goals: ['Set your mirrors when you’re sitting on the bike.', 'Look over the correct shoulder just before you move or turn, without wobbling.'],
+          before: 'Sit on a chair as if you were riding and look over each shoulder, keeping your hands still.',
+        }),
         text('osm-psl', 'The OSM-PSL routine', 'The order to do things in before every turn.', OSM_PSL),
       ],
     },
@@ -648,15 +716,27 @@ export const cbtCourse = {
         text('fit-to-ride', 'Fit to ride', 'Alcohol, medicines, mood and tiredness.', FIT_TO_RIDE),
         text('being-seen', 'Being seen and riding defensively', 'Why drivers miss riders, and what you can do.', BEING_SEEN),
         text('reading-the-road', 'Reading the road', 'Clues, surfaces, weather and space.', READING_THE_ROAD),
-        area('m2-awareness-planning', 'Spotting hazards', 'Looking ahead and planning for what might happen.', [
-          'Your instructor will ask what clues you’d look for and what they’d make you do. Practise as a passenger in a car or on a bus: name each hazard and your plan.',
-        ]),
-        area('m2-use-of-speed', 'Speed', 'Riding at a safe speed for the road.', [
-          'Be ready to explain how you’d change your speed for the type of road, the traffic and the weather.',
-        ]),
-        area('m2-following-distance', 'Following distance', 'At least two seconds behind.', [
-          'Be ready to explain how you’d measure a safe gap, and how it changes when it’s wet.',
-        ]),
+        area('m2-awareness-planning', 'Spotting hazards', 'Looking ahead and planning for what might happen.', {
+          onTheDay: [
+            'You’ll talk about the clues that warn you of a hazard. Then you’ll use them on the road.',
+          ],
+          goals: ['Spot hazards early.', 'Say what might happen, and what you’d do about it.'],
+          before: 'As a passenger in a car or on a bus, name each hazard you see and what you’d do.',
+        }),
+        area('m2-use-of-speed', 'Speed', 'Riding at a safe speed for the road.', {
+          onTheDay: [
+            'You’ll talk about choosing a safe speed before you go out, then do it on the road.',
+          ],
+          goals: ['Keep to the speed limit.', 'Go slower than the limit when the road, traffic or weather needs it.'],
+          before: 'Learn the speed limits, and how to tell when you’re in a 20 or a 30.',
+        }),
+        area('m2-following-distance', 'Following distance', 'At least two seconds behind.', {
+          onTheDay: [
+            'You’ll be asked how you’d measure a safe gap, and what changes it. Then you’ll keep one on the road.',
+          ],
+          goals: ['Measure a two-second gap.', 'Leave at least twice as much when it’s wet.'],
+          before: 'As a passenger, count from when the car in front passes a lamp post to when you do.',
+        }),
         {
           slug: 'what-drivers-get-wrong',
           kind: 'video',
@@ -673,45 +753,93 @@ export const cbtCourse = {
       title: 'On-road riding',
       lessons: [
         text('road-ride', 'What to expect on the road', 'Two hours, the radio, and what to do if you’re unsure.', ROAD_RIDE),
-        area('m2-junctions-approach', 'Junctions: approach', 'Slowing down early.', [
-          'Your first real junctions. Start OSM-PSL early so you’re never rushed.',
-        ]),
-        area('m2-junctions-observation', 'Junctions: looking properly', 'Right, left and right again.', [
-          'Keep looking until you’re sure. Your instructor would rather you waited than took a gap you weren’t happy with.',
-        ]),
-        area('m2-junctions-left', 'Turning left', 'Keeping left and checking for cyclists.', [
-          'Take a last look over your left shoulder for cyclists, and give way to people crossing the road you’re turning into.',
-        ]),
-        area('m2-junctions-right', 'Turning right', 'Position and a safe gap.', [
-          'Get into position just left of the centre line, and take a lifesaver look over your right shoulder just before you turn.',
-        ]),
-        area('m2-positioning-lanes', 'Roundabouts and lanes', 'Choosing your lane early.', [
-          'Your route should include roundabouts. Picture a clock, with you coming in at 6. Unless signs or markings say otherwise, use the left lane for exits up to 12 o’clock and the right lane for exits after it.',
-          'Give way to traffic from your right. Signal left once you’ve passed the exit before yours, and check your left shoulder before you leave.',
-        ]),
-        area('m2-signs-traffic-lights', 'Traffic lights', 'Ready to stop, and safe to go.', [
-          'Your route should include traffic lights. On green, check the junction is clear before you go.',
-        ]),
-        area('m2-pedestrian-crossings', 'Pedestrian crossings', 'Spotting them early and giving way.', [
-          'Your route should include crossings. Look for people walking towards one, not just those already on it.',
-        ]),
-        area('m2-move-away-control', 'Hills', 'Moving off uphill without rolling back.', [
-          'Your route should include hills. To move off uphill on a geared bike, hold the rear brake, find the friction point, then release the brake as the bike starts to pull.',
-          'Going downhill, use a lower gear and brake earlier.',
-        ]),
-        area('m2-clearance', 'Parked cars and obstructions', 'Leaving room and moving out early.', [
-          'Look behind, then move out early and smoothly. Leave at least a door’s width. If something is coming the other way and there isn’t room, wait.',
-        ]),
-        area('m2-positioning-normal', 'Road position', 'Riding where you can see and be seen.', [
-          'Start from the middle of your lane, then move for hazards and to see better. Don’t ride in the gutter.',
-        ]),
-        area('m2-signals-correctly', 'Signals', 'The right signal, then cancelling it.', [
-          'Forgetting to cancel is very common on CBT. A signal left on can make a driver pull out on you.',
-        ]),
-        area('m2-bends', 'Bends', 'Slow in, look through, roll on.', [
-          'Slow down before the bend, not in it, and look where you want to go.',
-          'On a right-hand bend, keep to the left of your lane: you see further and stay clear of oncoming traffic. On a left-hand bend, stay around the middle of your lane.',
-        ]),
+        area('m2-junctions-approach', 'Junctions: approach', 'Slowing down early.', {
+          onTheDay: [
+            'These are your first real junctions. Start the OSM-PSL routine early, so you’re never rushed.',
+          ],
+          goals: ['Slow down in good time.', 'Get into the right position and gear before you arrive.'],
+          before: 'Learn OSM-PSL by heart. Then you can think about the road, not the letters.',
+        }),
+        area('m2-junctions-observation', 'Junctions: looking properly', 'Right, left and right again.', {
+          onTheDay: [
+            'Keep looking until you’re sure. It’s better to wait than to take a gap you’re not happy with.',
+          ],
+          goals: ['Look right, left and right again before you pull out.', 'Creep forward to see when something blocks your view.'],
+          before: 'When you’re walking, look at junctions near you. Notice what a parked car or hedge hides.',
+        }),
+        area('m2-junctions-left', 'Turning left', 'Keeping left and checking for cyclists.', {
+          onTheDay: [
+            'Your route includes left turns. Take a last look over your left shoulder for cyclists, and give way to people crossing the road you’re turning into.',
+          ],
+          goals: ['Turn without swinging wide.', 'Check for cyclists and pedestrians every time.'],
+          before: 'Read the Highway Code rules on this page. They cover who goes first.',
+        }),
+        area('m2-junctions-right', 'Turning right', 'Position and a safe gap.', {
+          onTheDay: [
+            'Your route includes right turns. Position yourself just left of the centre line, and take a lifesaver look over your right shoulder just before you turn.',
+          ],
+          goals: ['Wait in the right place for a safe gap.', 'Turn without cutting the corner.'],
+          before: 'Read “The OSM-PSL routine” again. It goes through a right turn step by step.',
+        }),
+        area('m2-positioning-lanes', 'Roundabouts and lanes', 'Choosing your lane early.', {
+          onTheDay: [
+            'Your route includes roundabouts. Picture a clock, with you coming in at 6. Unless signs or markings say otherwise, use the left lane for exits up to 12 o’clock and the right lane for exits after it.',
+            'Give way to traffic from your right. Signal left once you’ve passed the exit before yours, and check your left shoulder before you leave.',
+          ],
+          goals: ['Choose your lane early.', 'Stay in it all the way round.'],
+          before: 'Look at a few local roundabouts on a map and work out which lane you’d use for each exit.',
+        }),
+        area('m2-signs-traffic-lights', 'Traffic lights', 'Ready to stop, and safe to go.', {
+          onTheDay: [
+            'Your route includes traffic lights. On green, check the junction is clear before you go.',
+          ],
+          goals: ['Expect the lights to change, and be ready to stop.', 'Stop behind the line.'],
+          before: 'Learn the order of the lights and what each one means.',
+        }),
+        area('m2-pedestrian-crossings', 'Pedestrian crossings', 'Spotting them early and giving way.', {
+          onTheDay: [
+            'Your route includes crossings. Look for people walking towards one, not just people already on it.',
+          ],
+          goals: ['Spot crossings early.', 'Stop for people crossing or waiting to cross at a zebra.'],
+          before: 'Learn the different kinds of crossing in the Highway Code.',
+        }),
+        area('m2-move-away-control', 'Hills', 'Moving off uphill without rolling back.', {
+          onTheDay: [
+            'Your route includes hills. To move off uphill on a geared bike, hold the rear brake, find the friction point, then let the brake go as the bike starts to pull.',
+            'On an automatic, hold the brake and open the throttle gently as you let it go. Going downhill, slow down earlier.',
+          ],
+          goals: ['Move off uphill without rolling back.', 'Keep your speed down when you’re going downhill.'],
+          before: 'Go through the steps in your head until the order feels natural.',
+        }),
+        area('m2-clearance', 'Parked cars and obstructions', 'Leaving room and moving out early.', {
+          onTheDay: [
+            'You’ll pass parked cars and other things in your way. Look behind, then move out early and smoothly. If something is coming and there isn’t room, wait.',
+          ],
+          goals: ['Leave at least a door’s width when you pass a parked car.', 'Decide early whether to go or wait.'],
+          before: 'As a passenger, look for clues that a parked car’s door is about to open.',
+        }),
+        area('m2-positioning-normal', 'Road position', 'Riding where you can see and be seen.', {
+          onTheDay: [
+            'Start from the middle of your lane, then move for hazards or to see better. Don’t ride in the gutter.',
+          ],
+          goals: ['Ride where you can see and be seen.', 'Move early to keep space around you.'],
+          before: 'When you’re out, notice where riders are easy to see and where they’re hidden.',
+        }),
+        area('m2-signals-correctly', 'Signals', 'The right signal, then cancelling it.', {
+          onTheDay: [
+            'Your signals don’t cancel themselves on most bikes, so you’ll practise switching them off after every turn. One left on can make a driver pull out on you.',
+          ],
+          goals: ['Signal in good time, when it helps someone.', 'Cancel it as soon as you’ve turned.'],
+          before: 'Watch the video for how to cancel, and find out where the switch is on the bike you’ll be riding.',
+        }),
+        area('m2-bends', 'Bends', 'Slow in, look through, roll on.', {
+          onTheDay: [
+            'Slow down before the bend, not in it, and look where you want to go.',
+            'On a right-hand bend, keep to the left of your lane: you see further and stay clear of oncoming traffic. On a left-hand bend, stay around the middle of your lane.',
+          ],
+          goals: ['Choose a safe speed before the bend.', 'Look through the bend to where the road goes.'],
+          before: 'As a passenger, look for clues to how sharp a bend is: signs, hedges and lamp posts.',
+        }),
         text('cbt-sign-off', 'Getting signed off', 'Check you’re ready, and what comes next.', SIGN_OFF),
       ],
     },

@@ -394,6 +394,32 @@ function LessonNav({ course, courseKey, lesson, done }) {
   )
 }
 
+/** A CBT lesson's advice: what happens on the day, what to be able to do and how to get ready. */
+function CbtAdvice({ onTheDay, goals, before }) {
+  return (
+    <>
+      <section aria-labelledby="step-on-cbt">
+        <h2 id="step-on-cbt">On your CBT</h2>
+        {onTheDay.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
+      </section>
+      <section aria-labelledby="step-goals">
+        <h2 id="step-goals">What you’ll learn to do</h2>
+        <ul>
+          {goals.map((goal) => (
+            <li key={goal}>{goal}</li>
+          ))}
+        </ul>
+      </section>
+      <section aria-labelledby="step-before">
+        <h2 id="step-before">Before the day</h2>
+        <p>{before}</p>
+      </section>
+    </>
+  )
+}
+
 /** One lesson: an area's video, advice, guidance and quiz; a video; or reading. */
 function LessonPage({ course, courseKey, lesson, plan, onOpenSource }) {
   const { state, done, setWatch } = plan
@@ -435,28 +461,24 @@ function LessonPage({ course, courseKey, lesson, plan, onOpenSource }) {
           {item ? (
             <>
               <div className="plan-step__advice">
-                {lesson.onCbt ? (
-                  <section aria-labelledby="step-on-cbt">
-                    <h2 id="step-on-cbt">On your CBT</h2>
-                    {lesson.onCbt.map((paragraph) => (
-                      <p key={paragraph}>{paragraph}</p>
-                    ))}
-                  </section>
-                ) : null}
-                <section aria-labelledby="step-looking">
-                  <h2 id="step-looking">
-                    {lesson.onCbt ? 'Later, on your full test' : 'What the examiner is looking for'}
-                  </h2>
-                  <p>{item.lookingFor}</p>
-                </section>
-                <section aria-labelledby="step-practise">
-                  <h2 id="step-practise">How to practise</h2>
-                  <ul>
-                    {item.drills.map((drill) => (
-                      <li key={drill}>{drill}</li>
-                    ))}
-                  </ul>
-                </section>
+                {lesson.cbt ? (
+                  <CbtAdvice {...lesson.cbt} />
+                ) : (
+                  <>
+                    <section aria-labelledby="step-looking">
+                      <h2 id="step-looking">What the examiner is looking for</h2>
+                      <p>{item.lookingFor}</p>
+                    </section>
+                    <section aria-labelledby="step-practise">
+                      <h2 id="step-practise">How to practise</h2>
+                      <ul>
+                        {item.drills.map((drill) => (
+                          <li key={drill}>{drill}</li>
+                        ))}
+                      </ul>
+                    </section>
+                  </>
+                )}
               </div>
               <div className="plan-step__guidance">
                 <SourceLinks item={item} onOpen={onOpenSource} done={done} />
@@ -507,6 +529,7 @@ function LessonQuizPage({ course, courseKey, lesson, plan }) {
       <LessonHead course={course} courseKey={courseKey} lesson={lesson} done={done} quiz />
       <PlanQuiz
         scope={lesson.area}
+        set={course.quizSet}
         size={AREA_QUIZ_SIZE}
         intro="Questions on this lesson, from its video, practice tips and official guidance."
         locked={
@@ -550,6 +573,7 @@ function FinalQuizPage({ course, courseKey, plan }) {
       </header>
       <PlanQuiz
         scope={FINAL_QUIZ}
+        set={course.quizSet}
         areas={areas}
         size={finalQuizSize(areas.length)}
         intro="Questions across every lesson in the course. Pass it to finish the course and get your badge."

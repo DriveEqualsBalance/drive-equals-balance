@@ -259,7 +259,7 @@
   "a": [
    "When it would help or warn other road users, including pedestrians",
    "Always, whether anyone is there or not",
-   "Never on the test",
+   "Never in town",
    "Only on motorways"
   ],
   "why": "Signal to let others know what you intend to do.",
@@ -951,6 +951,6 @@
    "It wastes fuel"
   ],
   "why": "Adequate clearance is a safety margin.",
-  "src": "The Highway Code"
+  "src": "DT1 examiner guidance"
  }
 ]

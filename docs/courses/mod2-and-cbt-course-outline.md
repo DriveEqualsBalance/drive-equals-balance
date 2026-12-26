@@ -43,9 +43,14 @@ Status: built (Beta), on the same pattern as the Module 1 course (`docs/courses/
 
 **What it can't do:** replace the CBT. CBT is done with an approved training body and signed off by its instructor. The course says this on its first page and in its disclaimer. It prepares learners for the day so they get more from it.
 
-**What it uses:** the syllabus's five elements (A to E) in place of numbered units, with lessons in syllabus order, with Mod 1 and Mod 2 Pass Plan areas where they match, and reading lessons for the rest. Fifty lessons in five elements, then a 40-question final quiz across the 31 areas it uses (32 to pass). Areas shared with the Mod 1 and Mod 2 courses count in all of them.
+**What it uses:** the syllabus's five elements (A to E) in place of numbered units, with lessons in syllabus order, with Mod 1 and Mod 2 Pass Plan areas where they match, and reading lessons for the rest. Fifty lessons in five elements, then a 40-question final quiz across the 31 areas it uses (32 to pass). The videos, quizzes and any links shared with the Mod 1 and Mod 2 courses count in all of them; each course's own links still need opening.
 
-Every area lesson has an "On your CBT" note, because the videos and advice were made for the full tests. It says what CBT itself asks for (no speed trap, no tight figure of 8, and so on). The examiner's advice follows under "Later, on your full test".
+**What it refers to (Craig, 26 December 2026):** only the Highway Code, the National riding standard, DVSA's CBT syllabus and the ATB manual. It never uses the examiners' guidance (DT1) or the test reports (DL25). The syllabus and manual are written for instructors, so the course says what they mean for the learner.
+
+- Every area lesson has its own advice: "On your CBT", "What you'll learn to do" and "Before the day". These replace the Pass Plan's examiner advice and drills, which are about the full tests.
+- Its guidance links are the CBT syllabus, the ATB manual, and the area's Highway Code and riding standard sections (`src/lib/cbt-guidance.js`). The syllabus windows show learner wording, not the text for instructors.
+- Its quizzes ask for the CBT set (`"set": "cbt"`): questions sourced to those four documents only, with at least 12 for each area. The ones written for CBT are in `backend/internal/quiz/bank/cbt.json`, and no other quiz asks them.
+- A passed quiz still counts in the Pass Plan and the other courses, although CBT's leaves out the test's own rules.
 
 | Element | Lessons |
 |---|---|
@@ -86,7 +91,7 @@ The syllabus is from 2016. If DVSA changes CBT, check this course against the ne
 
 ### For Dan to check
 
-- the reading lessons and "On your CBT" notes, above all: the starting routine, hill starts, position on bends and lanes at roundabouts
+- the reading lessons, the advice in the area lessons and the questions in `cbt.json`, above all: the starting routine, hill starts, position on bends and lanes at roundabouts
 - whether the U-turn and emergency stop on the road match how he runs CBT
 - whether to mention heavy denim, which GOV.UK accepts for CBT
 

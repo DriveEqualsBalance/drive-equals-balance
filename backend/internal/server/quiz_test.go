@@ -93,6 +93,7 @@ func TestQuizRejects(t *testing.T) {
 		"area with areas":     {"scope": "m1-u-turn", "areas": []string{"m1-slalom"}},
 		"final without areas": {"scope": "final"},
 		"final unknown area":  {"scope": "final", "areas": []string{"m1-u-turn", "x"}},
+		"unknown set":         {"scope": "m1-u-turn", "set": "nope"},
 		"final repeated":      {"scope": "final", "areas": []string{"m1-u-turn", "m1-u-turn"}},
 	} {
 		if r := h.do("POST", "/api/quiz/attempts", tok, body); r.Code != 400 {
@@ -117,6 +118,26 @@ func TestQuizRejects(t *testing.T) {
 	// A question removed from the bank mid-attempt: 410, not 500.
 	h.exec(`DELETE FROM quiz_questions WHERE id = $1`, again.qids[0])
 	h.expect(h.answer(tok, again.id, again.qids[0], 0), 410, "quiz_changed")
+}
+
+// "set": "cbt" asks only the CBT course's questions; without it none of the CBT-only ones appear.
+func TestQuizCBTSet(t *testing.T) {
+	h := newHarness(t)
+	tok := h.member("rider@example.com")
+	sources := func(q startedQuiz) int {
+		n := 0
+		for _, id := range q.qids {
+			n += h.count(`SELECT count(*) FROM quiz_questions WHERE id = $1 AND source IN ('CBT syllabus', 'ATB manual')`, id)
+		}
+		return n
+	}
+	// The U-turn's CBT questions were all written for the course.
+	if q := h.startQuiz(tok, map[string]any{"scope": "m1-u-turn", "set": "cbt"}); len(q.qids) != 10 || sources(q) != 10 {
+		t.Errorf("cbt set: %d questions, %d of them CBT's", len(q.qids), sources(q))
+	}
+	if q := h.startQuiz(tok, map[string]any{"scope": "m1-u-turn"}); len(q.qids) != 10 || sources(q) != 0 {
+		t.Errorf("ordinary set: %d questions, %d of them CBT's", len(q.qids), sources(q))
+	}
 }
 
 // The final quiz asks 3 per area, at least 10 and at most 40, with no repeats.

@@ -32,6 +32,47 @@ const (
 	MaxPerArea = 50
 )
 
+// SetCBT names the CBT course's own questions: only ones from cbtSources, never from the tests'
+// report or the examiners' guidance. An empty set is the ordinary bank (Pass Plan, Module 1 and 2),
+// which leaves out the questions written for CBT.
+const SetCBT = "cbt"
+
+// MinPerCBTArea is the fewest questions the CBT set may have for an area its course teaches.
+const MinPerCBTArea = 12
+
+// Sources of questions written for the CBT course alone.
+const (
+	sourceCBTSyllabus = "CBT syllabus"
+	sourceATBManual   = "ATB manual"
+)
+
+var cbtSources = []string{"The Highway Code", "National riding standard", sourceCBTSyllabus, sourceATBManual}
+
+// IsSet reports whether a start request may name this set.
+func IsSet(set string) bool { return set == "" || set == SetCBT }
+
+// InSet reports whether q may be asked in a quiz from this set.
+func InSet(q Question, set string) bool {
+	if set == SetCBT {
+		return slices.Contains(cbtSources, q.Source)
+	}
+	return q.Source != sourceCBTSyllabus && q.Source != sourceATBManual
+}
+
+// Pool sorts a set's questions by area, for Draw.
+func Pool(qs []Question, set string) map[string][]Question {
+	pool := map[string][]Question{}
+	for _, q := range qs {
+		if !InSet(q, set) {
+			continue
+		}
+		for _, a := range q.Areas {
+			pool[a] = append(pool[a], q)
+		}
+	}
+	return pool
+}
+
 // Final is the scope of the quiz across a whole plan.
 const Final = "final"
 
@@ -94,7 +135,8 @@ func Bank() ([]Question, error) {
 	return all, nil
 }
 
-// Validate checks every question's shape and that every area has MinPerArea to MaxPerArea questions.
+// Validate checks every question's shape and that every area has MinPerArea to MaxPerArea
+// questions, not counting the ones only the CBT course asks.
 func Validate(qs []Question, areas []string) error {
 	known := map[string]int{}
 	for _, a := range areas {
@@ -137,7 +179,10 @@ func Validate(qs []Question, areas []string) error {
 				return fmt.Errorf("question %q: area %q listed twice", q.ID, a)
 			}
 			inQ[a] = true
-			known[a] = n + 1
+			if InSet(q, "") {
+				n++
+			}
+			known[a] = n
 		}
 	}
 	for _, a := range areas {

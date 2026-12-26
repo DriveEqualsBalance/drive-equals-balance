@@ -26,7 +26,9 @@ import { mod2Course } from './courses-mod2'
  * @property {string} title
  * @property {string} summary one line, for the course page
  * @property {string} [intro] for video lessons: what to watch for
- * @property {string[]} [onCbt] for the CBT course's area lessons: what CBT itself asks for, in paragraphs
+ * @property {{ onTheDay: string[], goals: string[], before: string }} [cbt] for the CBT course's area lessons, in place
+ *   of the area's own advice, which is about the tests: what happens on the day, what the learner will be able to
+ *   do and how to get ready
  * @property {TextSection[]} [body] for text lessons
  */
 /** @typedef {{ id: string, title: string, element?: string, lessons: Lesson[] }} Unit element: the CBT course's units are the syllabus's elements, A to E */
@@ -38,6 +40,7 @@ import { mod2Course } from './courses-mod2'
  * @property {'alpha' | 'beta'} stage Beta (every member, tagged) or Alpha (the alpha group only): src/lib/course-list.js
  * @property {string} lede
  * @property {string} blurb one or two sentences for the members page card
+ * @property {'cbt'} [quizSet] which quiz questions it asks: 'cbt' leaves out the ones about the tests
  * @property {Unit[]} units
  */
 

@@ -5,14 +5,19 @@
  */
 import { itemTasks, quizBlockers, quizKey, videoKey } from './pass-plan-progress'
 import { areaModule, courseAreas, courseLessons } from './courses'
+import { cbtRefsId } from './cbt-guidance'
 import { reportItems, videoFor, videos } from './test-feedback-data'
 
 /** A text lesson's key: `c:<slug>`, ticked when the lesson is opened. */
 export const lessonReadKey = (lesson) => `c:${lesson.slug}`
 
-/** The report item behind an area lesson. */
-export const lessonItem = (course, lesson) =>
-  lesson.kind === 'area' ? reportItems[areaModule(lesson.area)].find((item) => item.id === lesson.area) ?? null : null
+/** The report item behind an area lesson. In the CBT course it has CBT's guidance, not the test's. */
+export function lessonItem(course, lesson) {
+  if (lesson.kind !== 'area') return null
+  const item = reportItems[areaModule(lesson.area)].find((entry) => entry.id === lesson.area)
+  if (!item) return null
+  return course.module === 'cbt' ? { ...item, refsId: cbtRefsId(item.id) } : item
+}
 
 /** A video lesson's video, shaped like videoFor's. */
 export function lessonVideo(lesson) {

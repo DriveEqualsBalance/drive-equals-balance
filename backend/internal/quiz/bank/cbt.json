@@ -1,0 +1,1831 @@
+[
+ {
+  "id": "cbt-001",
+  "areas": [
+   "m2-eyesight"
+  ],
+  "q": "From how far away do you read a number plate in the CBT eyesight check?",
+  "a": [
+   "20 metres",
+   "5 metres",
+   "10 metres",
+   "50 metres"
+  ],
+  "why": "It's 20 metres, or 20.5 metres for an older style plate.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-002",
+  "areas": [
+   "m2-eyesight"
+  ],
+  "q": "What light should the eyesight check be done in?",
+  "a": [
+   "Good daylight",
+   "Street lighting",
+   "A dark garage",
+   "Dusk"
+  ],
+  "why": "The rule is that you can read the plate in good daylight.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-003",
+  "areas": [
+   "m2-eyesight"
+  ],
+  "q": "You need glasses to read the number plate. What must you do?",
+  "a": [
+   "Wear them for all your training and whenever you ride",
+   "Wear them only for the check",
+   "Wear them only at night",
+   "Stop riding for good"
+  ],
+  "why": "If you need them to meet the eyesight rule, you need them every time you ride.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-004",
+  "areas": [
+   "m2-eyesight"
+  ],
+  "q": "How often should you get your eyes tested, as a minimum?",
+  "a": [
+   "Every two years",
+   "Every ten years",
+   "Only when you turn 70",
+   "Once, before CBT"
+  ],
+  "why": "Go sooner if you notice your sight changing.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-005",
+  "areas": [
+   "m2-eyesight"
+  ],
+  "q": "Your eyesight seems worse than it was. What should you do?",
+  "a": [
+   "Get your eyes tested and wear new lenses if you need them",
+   "Ride more slowly and carry on",
+   "Only ride on roads you know",
+   "Wait until your next routine test"
+  ],
+  "why": "You must be able to meet the eyesight rule every time you ride.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-006",
+  "areas": [
+   "m2-eyesight"
+  ],
+  "q": "When does the eyesight check happen on CBT?",
+  "a": [
+   "At the start, before you ride",
+   "After the road ride",
+   "Only if you ask for it",
+   "At your theory test"
+  ],
+  "why": "It's part of Element A, the introduction.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-007",
+  "areas": [
+   "m2-eyesight"
+  ],
+  "q": "Can you wear contact lenses for the eyesight check?",
+  "a": [
+   "Yes, as long as you also wear them whenever you ride",
+   "No, only glasses",
+   "Only if they're tinted",
+   "Only on a moped"
+  ],
+  "why": "Glasses and contact lenses are both fine.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-008",
+  "areas": [
+   "m2-eyesight"
+  ],
+  "q": "Why should you be careful with light-sensitive lenses?",
+  "a": [
+   "They can react differently in some conditions and affect how well you see",
+   "They're illegal on a motorcycle",
+   "They only work in rain",
+   "They stop your visor closing"
+  ],
+  "why": "Think about how they behave when the light changes quickly.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-009",
+  "areas": [
+   "m2-eyesight"
+  ],
+  "q": "You're riding home after dark. Which visor is right?",
+  "a": [
+   "A clear one",
+   "A dark tinted one",
+   "A mirrored one",
+   "A lightly tinted one"
+  ],
+  "why": "Don't use tinted lenses or visors in the dark or when it's hard to see.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-010",
+  "areas": [
+   "m2-eyesight"
+  ],
+  "q": "What's a safe way to clean a visor?",
+  "a": [
+   "Warm soapy water",
+   "Petrol",
+   "Paint thinner",
+   "A dry scouring pad"
+  ],
+  "why": "Solvents and petrol damage visors and goggles.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-011",
+  "areas": [
+   "m2-eyesight"
+  ],
+  "q": "Your visor is badly scratched. Why does it matter?",
+  "a": [
+   "It makes it harder to see, above all in low sun or at night",
+   "It only matters for looks",
+   "It makes the helmet too light",
+   "It lets in more air"
+  ],
+  "why": "You need a clear view, so replace a scratched visor.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-012",
+  "areas": [
+   "m2-eyesight"
+  ],
+  "q": "About how far is 20 metres?",
+  "a": [
+   "Five car lengths",
+   "One car length",
+   "Two car lengths",
+   "Twenty car lengths"
+  ],
+  "why": "A car is roughly four metres long.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-013",
+  "areas": [
+   "m2-safety-questions"
+  ],
+  "q": "Why do you check your bike before you ride?",
+  "a": [
+   "A fault could cause a crash or make the bike illegal to ride",
+   "It warms the engine up",
+   "It saves you wearing a helmet",
+   "It resets the speedometer"
+  ],
+  "why": "Checks help you find problems before they matter.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-014",
+  "areas": [
+   "m2-safety-questions"
+  ],
+  "q": "What's the least tread a motorcycle tyre can have?",
+  "a": [
+   "1mm across three-quarters of the width, all the way round",
+   "3mm across the whole width",
+   "0.5mm in the middle",
+   "There's no minimum"
+  ],
+  "why": "That's the law for motorcycles. A moped's tread must be visible.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "cbt-015",
+  "areas": [
+   "m2-safety-questions"
+  ],
+  "q": "What's the tread rule for a moped's tyres?",
+  "a": [
+   "The tread must be visible",
+   "At least 5mm all over",
+   "They can be completely smooth",
+   "Only the front needs tread"
+  ],
+  "why": "Bald tyres are illegal and grip badly in the wet.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "cbt-016",
+  "areas": [
+   "m2-safety-questions"
+  ],
+  "q": "When should you check tyre pressures?",
+  "a": [
+   "When the tyres are cold",
+   "Straight after a long ride",
+   "Only when it's raining",
+   "Only at the MOT"
+  ],
+  "why": "Warm tyres can give a misleading reading.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "cbt-017",
+  "areas": [
+   "m2-safety-questions"
+  ],
+  "q": "What else do you look for on a tyre, as well as tread?",
+  "a": [
+   "Cuts, bulges and anything stuck in it",
+   "The colour of the rubber",
+   "The price",
+   "Whether both are the same make"
+  ],
+  "why": "Any of these could make the tyre fail.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-018",
+  "areas": [
+   "m2-safety-questions"
+  ],
+  "q": "How do you check the brake light?",
+  "a": [
+   "Use each brake on its own and see that the light comes on",
+   "Turn on the indicators",
+   "Rev the engine",
+   "Use only the front brake"
+  ],
+  "why": "Either brake should light it.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-019",
+  "areas": [
+   "m2-safety-questions"
+  ],
+  "q": "Which of these is part of checking the electrics?",
+  "a": [
+   "Lights, indicators and horn",
+   "Tyre pressure",
+   "Chain tension",
+   "Oil level"
+  ],
+  "why": "Check they all work before you set off.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-020",
+  "areas": [
+   "m2-safety-questions"
+  ],
+  "q": "You have a disability that stops you doing some checks. What should you do?",
+  "a": [
+   "Make sure someone who knows how does them regularly",
+   "Ignore those checks",
+   "Only ride in daylight",
+   "Wait for the MOT"
+  ],
+  "why": "The checks still need doing, but you can have help.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-021",
+  "areas": [
+   "m2-safety-questions"
+  ],
+  "q": "Where do you find the right tyre pressures and oil grade for your bike?",
+  "a": [
+   "In the owner's handbook",
+   "On your driving licence",
+   "On your CBT certificate",
+   "On the L plate"
+  ],
+  "why": "They're different for each bike.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-022",
+  "areas": [
+   "m2-safety-questions"
+  ],
+  "q": "Your brake fluid is low. Why is that serious?",
+  "a": [
+   "Your brakes could fail",
+   "The horn will stop working",
+   "The tyres will wear faster",
+   "The lights will dim"
+  ],
+  "why": "Get it looked at before you ride.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "cbt-023",
+  "areas": [
+   "m2-safety-questions"
+  ],
+  "q": "What could happen if you ride with illegal tyres?",
+  "a": [
+   "You could crash, or be prosecuted",
+   "Nothing, if you ride slowly",
+   "Your insurance gets cheaper",
+   "You'd only be told off at the MOT"
+  ],
+  "why": "You're responsible for the bike being roadworthy.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-024",
+  "areas": [
+   "m2-safety-questions"
+  ],
+  "q": "What fluids might you need to check on a bike?",
+  "a": [
+   "Engine oil, brake fluid and, on some bikes, coolant",
+   "Only fuel",
+   "Only screen wash",
+   "Only battery water"
+  ],
+  "why": "Only liquid-cooled bikes have coolant.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-025",
+  "areas": [
+   "m1-stand"
+  ],
+  "q": "What should you use to lift a bike onto its centre stand?",
+  "a": [
+   "Your body weight, pushing down on the stand",
+   "The strength in your back",
+   "The throttle",
+   "A friend pulling the front wheel"
+  ],
+  "why": "Good technique matters more than strength.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-026",
+  "areas": [
+   "m1-stand"
+  ],
+  "q": "What's the most important thing when you take a bike off its stand?",
+  "a": [
+   "Keeping control of it all the time",
+   "Doing it quickly",
+   "Having the engine running",
+   "Using one hand"
+  ],
+  "why": "A bike that starts to fall is very hard to stop.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-027",
+  "areas": [
+   "m1-stand"
+  ],
+  "q": "Once the bike is off its stand, what stops it rolling?",
+  "a": [
+   "Holding the front brake",
+   "Turning the lights on",
+   "Sounding the horn",
+   "Opening the fuel tap"
+  ],
+  "why": "Keep the brake covered while you're standing next to it.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-028",
+  "areas": [
+   "m1-stand"
+  ],
+  "q": "What sort of ground is best for parking on a stand?",
+  "a": [
+   "Firm and level",
+   "Soft grass",
+   "Loose gravel",
+   "A steep slope"
+  ],
+  "why": "On soft ground a stand can sink and the bike can fall.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-029",
+  "areas": [
+   "m1-stand"
+  ],
+  "q": "Tarmac is soft on a very hot day. What's the danger?",
+  "a": [
+   "The stand can sink in and the bike can fall over",
+   "The tyres will go flat",
+   "The engine won't start",
+   "The brakes will lock"
+  ],
+  "why": "Find firmer ground, or put something flat and strong under the stand.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-030",
+  "areas": [
+   "m1-stand"
+  ],
+  "q": "What should you check before you ride off?",
+  "a": [
+   "The side stand is fully up",
+   "The side stand is halfway up",
+   "The centre stand is down",
+   "The steering lock is on"
+  ],
+  "why": "A stand left down can dig in when you turn left.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-031",
+  "areas": [
+   "m1-stand"
+  ],
+  "q": "What's the difference between a side stand and a centre stand?",
+  "a": [
+   "A side stand leans the bike over; a centre stand holds it upright",
+   "A side stand is only for scooters",
+   "A centre stand is only for riding",
+   "There isn't one"
+  ],
+  "why": "If your bike has both, you learn to use both.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-032",
+  "areas": [
+   "m1-stand"
+  ],
+  "q": "Which footwear helps when you use the stand?",
+  "a": [
+   "Sturdy boots with good grip",
+   "Sandals",
+   "Smooth-soled shoes",
+   "Bare feet"
+  ],
+  "why": "You push down hard with your foot, so it mustn't slip.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-033",
+  "areas": [
+   "m1-stand"
+  ],
+  "q": "The bike feels too heavy to put on its stand. What should you do on CBT?",
+  "a": [
+   "Ask to be shown the technique again",
+   "Lift harder with your back",
+   "Leave it leaning on a wall",
+   "Skip it"
+  ],
+  "why": "It's usually about where you stand and push, not strength.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-034",
+  "areas": [
+   "m1-stand"
+  ],
+  "q": "You're parking facing downhill on a side stand. What could happen?",
+  "a": [
+   "The bike could roll forward off the stand",
+   "The fuel could leak into the tyres",
+   "The horn could sound",
+   "The stand could lock"
+  ],
+  "why": "Park where the bike can't roll, and leave it in first gear if it has gears.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-035",
+  "areas": [
+   "m1-stand"
+  ],
+  "q": "Where should you look and stand before moving the bike off its stand?",
+  "a": [
+   "Close to the bike, holding both handlebars",
+   "In front of the front wheel",
+   "Behind the back wheel",
+   "At arm's length, holding the seat"
+  ],
+  "why": "Being close gives you the best control of the weight.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-036",
+  "areas": [
+   "m1-stand"
+  ],
+  "q": "Has the bike settled safely on its stand? How do you know?",
+  "a": [
+   "It's stable before you let go",
+   "The engine has stopped",
+   "The lights are off",
+   "The key is out"
+  ],
+  "why": "Check it's steady first, then let go.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-037",
+  "areas": [
+   "m1-manual-handling"
+  ],
+  "q": "How should you hold the bike when you wheel it?",
+  "a": [
+   "Close to you, with both hands on the handlebars",
+   "At arm's length by the seat",
+   "By one mirror",
+   "By the back wheel"
+  ],
+  "why": "Keeping it close makes the weight easier to control.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-038",
+  "areas": [
+   "m1-manual-handling"
+  ],
+  "q": "What happens to the bike's weight as you turn it?",
+  "a": [
+   "It shifts, so the bike feels heavier to one side",
+   "It disappears",
+   "It moves to the exhaust",
+   "Nothing changes"
+  ],
+  "why": "Feeling that change is one reason you practise wheeling it.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-039",
+  "areas": [
+   "m1-manual-handling"
+  ],
+  "q": "What can braking hard with the handlebars turned do?",
+  "a": [
+   "Pull the bike over",
+   "Start the engine",
+   "Straighten the wheel safely",
+   "Charge the battery"
+  ],
+  "why": "Brake gently, and with the bars straight if you can.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-040",
+  "areas": [
+   "m1-manual-handling"
+  ],
+  "q": "How do you stop the bike when you're wheeling it?",
+  "a": [
+   "Gently, with the front brake",
+   "By putting your foot under the wheel",
+   "By letting go",
+   "With the kill switch"
+  ],
+  "why": "Squeeze it gently so the bike stays balanced.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-041",
+  "areas": [
+   "m1-manual-handling"
+  ],
+  "q": "Which way do you wheel the bike on CBT?",
+  "a": [
+   "Forwards, turning left and right",
+   "Only backwards",
+   "Only in a straight line",
+   "Round a slalom course"
+  ],
+  "why": "Then you bring it to a controlled stop.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-042",
+  "areas": [
+   "m1-manual-handling"
+  ],
+  "q": "Is the engine running when you practise wheeling the bike?",
+  "a": [
+   "No, it's off",
+   "Yes, in first gear",
+   "Yes, at high revs",
+   "Only on a scooter"
+  ],
+  "why": "You're learning its weight and balance first.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-043",
+  "areas": [
+   "m1-manual-handling"
+  ],
+  "q": "The bike starts to lean away from you. What helps most?",
+  "a": [
+   "Having it leaning slightly towards you from the start",
+   "Letting go",
+   "Turning the bars quickly",
+   "Pulling the clutch in"
+  ],
+  "why": "It's much easier to hold if it leans slightly into your hip.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-044",
+  "areas": [
+   "m1-manual-handling"
+  ],
+  "q": "Where should you look when you wheel the bike round?",
+  "a": [
+   "Where you're going",
+   "At the front tyre",
+   "At the speedometer",
+   "At your feet"
+  ],
+  "why": "The same habit helps when you ride.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-045",
+  "areas": [
+   "m1-manual-handling"
+  ],
+  "q": "Which side of the bike do most riders wheel it from?",
+  "a": [
+   "The left",
+   "The right",
+   "The front",
+   "The back"
+  ],
+  "why": "The side stand is usually on the left too.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-046",
+  "areas": [
+   "m1-manual-handling"
+  ],
+  "q": "Before you start wheeling the bike, what gear should it be in?",
+  "a": [
+   "Neutral",
+   "First",
+   "Top",
+   "Second"
+  ],
+  "why": "In gear with the engine off, the back wheel won't turn freely.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-047",
+  "areas": [
+   "m1-manual-handling"
+  ],
+  "q": "Why do you wheel the bike before you ride it?",
+  "a": [
+   "To feel its weight and balance",
+   "To charge the battery",
+   "To warm up the tyres",
+   "To save fuel"
+  ],
+  "why": "It makes your first ride easier.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-048",
+  "areas": [
+   "m1-manual-handling"
+  ],
+  "q": "You're wheeling the bike down a slope. What should you do?",
+  "a": [
+   "Keep the front brake covered and go slowly",
+   "Let it roll and walk behind it",
+   "Hold only the seat",
+   "Jog to keep up"
+  ],
+  "why": "A rolling bike quickly gets away from you.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-049",
+  "areas": [
+   "m1-slow-ride",
+   "m1-figure-eight",
+   "m1-u-turn"
+  ],
+  "q": "Where should you look when you're riding slowly?",
+  "a": [
+   "Ahead, to where you want to go",
+   "At the front wheel",
+   "At your hands",
+   "At the ground beside you"
+  ],
+  "why": "The bike tends to follow your eyes.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-050",
+  "areas": [
+   "m1-slow-ride",
+   "m1-figure-eight",
+   "m1-u-turn"
+  ],
+  "q": "On a geared bike, what controls your speed best when you're riding very slowly?",
+  "a": [
+   "The clutch at the friction point, with a little rear brake",
+   "The front brake on its own",
+   "Changing up a gear",
+   "The kill switch"
+  ],
+  "why": "Small clutch movements give you fine control.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-051",
+  "areas": [
+   "m1-slow-ride",
+   "m1-figure-eight",
+   "m1-u-turn"
+  ],
+  "q": "On an automatic, how do you control your speed when you're riding slowly?",
+  "a": [
+   "A little steady throttle and the rear brake",
+   "The clutch",
+   "The gear lever",
+   "The front brake, squeezed hard"
+  ],
+  "why": "Automatics don't have a clutch to slip.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-052",
+  "areas": [
+   "m1-slow-ride",
+   "m1-figure-eight",
+   "m1-u-turn"
+  ],
+  "q": "Why should you be careful with the front brake in a slow turn?",
+  "a": [
+   "It can make the bike drop to one side",
+   "It doesn't work at low speed",
+   "It turns the engine off",
+   "It opens the throttle"
+  ],
+  "why": "Use the rear brake to steady a slow turn.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-053",
+  "areas": [
+   "m1-slow-ride",
+   "m1-figure-eight",
+   "m1-u-turn"
+  ],
+  "q": "How should your arms be when you ride slowly?",
+  "a": [
+   "Relaxed",
+   "Locked straight",
+   "Pushing down hard",
+   "Crossed"
+  ],
+  "why": "Stiff arms make the bike wobble.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-054",
+  "areas": [
+   "m1-slow-ride",
+   "m1-figure-eight",
+   "m1-u-turn"
+  ],
+  "q": "The bike is about to fall in a slow turn. What often helps?",
+  "a": [
+   "A little more drive to bring it upright",
+   "Closing the throttle suddenly",
+   "Grabbing the front brake",
+   "Looking down"
+  ],
+  "why": "Gentle drive steadies the bike.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-055",
+  "areas": [
+   "m1-slow-ride",
+   "m1-figure-eight",
+   "m1-u-turn"
+  ],
+  "q": "You put a foot down while practising slow control on CBT. What does it mean?",
+  "a": [
+   "You need a bit more practice, and that's fine",
+   "You've failed CBT",
+   "You must start the day again",
+   "You can't ride a geared bike"
+  ],
+  "why": "CBT is training. You practise until you're in control.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-056",
+  "areas": [
+   "m1-slow-ride",
+   "m1-figure-eight",
+   "m1-u-turn"
+  ],
+  "q": "Where do you practise slow control before you use it on the road?",
+  "a": [
+   "On the off-road practice area",
+   "On a dual carriageway",
+   "In your street, on your own",
+   "In heavy traffic"
+  ],
+  "why": "Element C is done away from traffic.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-057",
+  "areas": [
+   "m1-slow-ride"
+  ],
+  "q": "When will you use slow riding on the road?",
+  "a": [
+   "In queues and at junctions",
+   "Only when parking",
+   "Only on motorways",
+   "Only in fog"
+  ],
+  "why": "You use it on nearly every ride.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-058",
+  "areas": [
+   "m1-slow-ride"
+  ],
+  "q": "What does slow riding on CBT show?",
+  "a": [
+   "You can keep full control at low speed",
+   "You can ride faster than others",
+   "You can ride with no hands",
+   "You know the speed limits"
+  ],
+  "why": "Good low-speed control makes everything else easier.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-059",
+  "areas": [
+   "m1-slow-ride"
+  ],
+  "q": "You're wobbling while riding slowly in a straight line. What should you try?",
+  "a": [
+   "Look up and ahead, and relax your arms",
+   "Stare at the wobble",
+   "Close the throttle suddenly",
+   "Lean back"
+  ],
+  "why": "Looking down makes wobbling worse.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-060",
+  "areas": [
+   "m1-slow-ride"
+  ],
+  "q": "What speed is slow riding?",
+  "a": [
+   "About walking pace",
+   "About 20 mph",
+   "About 30 mph",
+   "As fast as feels steady"
+  ],
+  "why": "The slower you go, the more your control matters.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-061",
+  "areas": [
+   "m1-figure-eight"
+  ],
+  "q": "What does the figure of 8 teach you?",
+  "a": [
+   "To turn both left and right under control",
+   "To brake hard",
+   "To change up through the gears",
+   "To ride at speed"
+  ],
+  "why": "Most people find one side easier, so practise both.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-062",
+  "areas": [
+   "m1-figure-eight"
+  ],
+  "q": "Going round a figure of 8, when should you turn your head?",
+  "a": [
+   "Before the bike turns, looking round to where you're going next",
+   "After you've finished the turn",
+   "Not at all",
+   "Only when you stop"
+  ],
+  "why": "Look first, and the bike follows.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-063",
+  "areas": [
+   "m1-figure-eight"
+  ],
+  "q": "Halfway round a figure of 8, the turn changes direction. What helps?",
+  "a": [
+   "Smooth steering and steady drive",
+   "Stopping in the middle",
+   "Braking hard",
+   "Opening the throttle fully"
+  ],
+  "why": "Keep the bike moving smoothly from one side to the other.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-064",
+  "areas": [
+   "m1-figure-eight"
+  ],
+  "q": "You keep running wide on the figure of 8. What's the most likely reason?",
+  "a": [
+   "You're looking at the outside edge, not round the turn",
+   "The tyres are too new",
+   "You're wearing gloves",
+   "The lights are on"
+  ],
+  "why": "Look at where you want to go, not where you don't.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-065",
+  "areas": [
+   "m1-u-turn"
+  ],
+  "q": "What must you do just before a U-turn?",
+  "a": [
+   "Look all round, including over your shoulder",
+   "Sound your horn",
+   "Close your eyes to relax",
+   "Rev the engine"
+  ],
+  "why": "Only turn if it's clear in both directions.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-066",
+  "areas": [
+   "m1-u-turn"
+  ],
+  "q": "Where do you do a U-turn on CBT?",
+  "a": [
+   "On the practice area, then again on the road",
+   "Only on the practice area",
+   "Only on a motorway slip road",
+   "You don't"
+  ],
+  "why": "You repeat it on the road during Element E.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-067",
+  "areas": [
+   "m1-u-turn"
+  ],
+  "q": "Where should you look during a U-turn?",
+  "a": [
+   "Round to where you want to finish",
+   "At the kerb you might hit",
+   "At the front wheel",
+   "At your mirrors only"
+  ],
+  "why": "Turn your head early and keep it up.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-068",
+  "areas": [
+   "m1-u-turn"
+  ],
+  "q": "A car comes into view as you're about to start a U-turn. What should you do?",
+  "a": [
+   "Wait until it has gone and look all round again",
+   "Go quickly before it arrives",
+   "Start and hope it stops",
+   "Wave it down"
+  ],
+  "why": "Never rely on other people stopping for you.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-069",
+  "areas": [
+   "m1-controlled-stop",
+   "m1-emergency-stop"
+  ],
+  "q": "Which brakes do you use for a normal stop?",
+  "a": [
+   "Both, together",
+   "Only the front",
+   "Only the rear",
+   "Neither, just the engine"
+  ],
+  "why": "Using both gives you the most control.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-070",
+  "areas": [
+   "m1-controlled-stop",
+   "m1-emergency-stop"
+  ],
+  "q": "How should you squeeze the brakes?",
+  "a": [
+   "Gently at first, then harder",
+   "As hard as possible at once",
+   "On and off quickly",
+   "Only at the last second"
+  ],
+  "why": "It lets the weight move forward and the tyres grip.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-071",
+  "areas": [
+   "m1-controlled-stop",
+   "m1-emergency-stop"
+  ],
+  "q": "How do you change your braking on a wet road?",
+  "a": [
+   "Start earlier and brake more gently",
+   "Brake later and harder",
+   "Use only the front brake",
+   "Don't change it"
+  ],
+  "why": "Wet tyres have less grip.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-072",
+  "areas": [
+   "m1-controlled-stop",
+   "m1-emergency-stop"
+  ],
+  "q": "On a geared bike, when should you pull the clutch in as you stop?",
+  "a": [
+   "Just before you stop",
+   "As soon as you see a hazard",
+   "After you've stopped",
+   "Never"
+  ],
+  "why": "Any later and you'll stall; much earlier and you lose engine braking.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-073",
+  "areas": [
+   "m1-controlled-stop",
+   "m1-emergency-stop"
+  ],
+  "q": "Which of these surfaces needs the most care when you're braking?",
+  "a": [
+   "Wet leaves",
+   "Dry clean tarmac",
+   "Dry concrete",
+   "New dry tarmac"
+  ],
+  "why": "Brake before you reach a slippery patch, not on it.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-074",
+  "areas": [
+   "m1-controlled-stop",
+   "m1-emergency-stop"
+  ],
+  "q": "Which position is best when you brake firmly?",
+  "a": [
+   "Bike upright and going straight",
+   "Leaning into a turn",
+   "Handlebars turned",
+   "Standing on one footrest"
+  ],
+  "why": "The tyres can use all their grip for stopping.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-075",
+  "areas": [
+   "m1-controlled-stop"
+  ],
+  "q": "What's a controlled stop?",
+  "a": [
+   "Stopping smoothly at a point you planned",
+   "Stopping as fast as you can",
+   "Letting the bike roll to a halt",
+   "Stalling on purpose"
+  ],
+  "why": "You decide where to stop, then do it smoothly.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-076",
+  "areas": [
+   "m1-controlled-stop"
+  ],
+  "q": "How do you make a planned stop smoother?",
+  "a": [
+   "Start slowing down in good time",
+   "Leave it as late as you can",
+   "Use the kill switch",
+   "Put both feet down early"
+  ],
+  "why": "Time makes braking gentle.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-077",
+  "areas": [
+   "m1-controlled-stop"
+  ],
+  "q": "You keep stopping past the point you aimed for. What should you change?",
+  "a": [
+   "Start braking earlier",
+   "Brake only with the rear",
+   "Look at your front wheel",
+   "Go faster on the approach"
+  ],
+  "why": "Pick your braking point sooner.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-078",
+  "areas": [
+   "m1-controlled-stop"
+  ],
+  "q": "When should your feet come off the footrests as you stop?",
+  "a": [
+   "As the bike comes to a stop",
+   "As soon as you start braking",
+   "Ten metres before",
+   "Only after you've switched off"
+  ],
+  "why": "Dragging your feet takes away your control of the rear brake and gears.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-079",
+  "areas": [
+   "m1-controlled-stop"
+  ],
+  "q": "What should you do before you slow down for a planned stop?",
+  "a": [
+   "Check your mirrors",
+   "Turn your lights off",
+   "Close your visor",
+   "Change up a gear"
+  ],
+  "why": "You need to know who is behind you.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-080",
+  "areas": [
+   "m1-controlled-stop"
+  ],
+  "q": "You've stopped. What keeps the bike still?",
+  "a": [
+   "Holding a brake on",
+   "Leaning it over",
+   "Opening the throttle",
+   "Letting the clutch out"
+  ],
+  "why": "Keep a brake on until you're ready to go.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-081",
+  "areas": [
+   "m1-emergency-stop"
+  ],
+  "q": "How many times do you practise an emergency stop on CBT, at least?",
+  "a": [
+   "On the practice area and again on the road",
+   "Never",
+   "Only in the classroom",
+   "Only if you ask"
+  ],
+  "why": "It's part of Element C and Element E.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-082",
+  "areas": [
+   "m1-emergency-stop"
+  ],
+  "q": "The front wheel locks when you brake hard. What should you do?",
+  "a": [
+   "Let the brake off, then squeeze again more gently",
+   "Squeeze harder",
+   "Turn the handlebars",
+   "Open the throttle"
+  ],
+  "why": "The wheel has to turn for you to steer and balance.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-083",
+  "areas": [
+   "m1-emergency-stop"
+  ],
+  "q": "The rear wheel starts to skid in an emergency stop. What should you do?",
+  "a": [
+   "Ease off the rear brake, then use it again more gently",
+   "Press it harder",
+   "Jump off",
+   "Pull in the clutch and steer round"
+  ],
+  "why": "Ease off so the wheel grips again.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-084",
+  "areas": [
+   "m1-emergency-stop"
+  ],
+  "q": "You've stopped in an emergency. What do you do before you move off?",
+  "a": [
+   "Look all round, including over your shoulders",
+   "Go straight away",
+   "Turn the engine off and on",
+   "Look only ahead"
+  ],
+  "why": "Traffic may have come up beside or behind you.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-085",
+  "areas": [
+   "m1-emergency-stop"
+  ],
+  "q": "What's the best way to avoid needing an emergency stop?",
+  "a": [
+   "Look well ahead and keep a safe gap",
+   "Ride with the front brake on",
+   "Ride close to the car in front",
+   "Use your horn a lot"
+  ],
+  "why": "If you spot a hazard early, you can slow down gently.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-086",
+  "areas": [
+   "m1-emergency-stop"
+  ],
+  "q": "Should you signal or check your mirrors for a long time before an emergency stop?",
+  "a": [
+   "No, stop as quickly as you safely can",
+   "Yes, always signal first",
+   "Yes, wait for the car behind",
+   "Yes, wave to other drivers"
+  ],
+  "why": "In a real emergency, stopping comes first.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-087",
+  "areas": [
+   "m2-move-away-safety",
+   "m1-rear-observation"
+  ],
+  "q": "What is a blind spot?",
+  "a": [
+   "An area around you that your mirrors don't show",
+   "A dark patch on the road",
+   "A dirty visor",
+   "A place with no street lights"
+  ],
+  "why": "A car, bike or cyclist can be hidden there.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-088",
+  "areas": [
+   "m2-move-away-safety",
+   "m1-rear-observation"
+  ],
+  "q": "When should you set your mirrors?",
+  "a": [
+   "When you're sitting on the bike, before you ride",
+   "While you're moving",
+   "From beside the bike",
+   "Only once a year"
+  ],
+  "why": "The view changes with your position.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-089",
+  "areas": [
+   "m2-move-away-safety",
+   "m1-rear-observation"
+  ],
+  "q": "What can make your view behind worse?",
+  "a": [
+   "Your helmet, the way you sit and small mirrors",
+   "Your L plates",
+   "Your gloves",
+   "The colour of your bike"
+  ],
+  "why": "That's why you look over your shoulder as well.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-090",
+  "areas": [
+   "m2-move-away-safety",
+   "m1-rear-observation"
+  ],
+  "q": "Who can riders fail to see, just as drivers do?",
+  "a": [
+   "Cyclists and pedestrians",
+   "Only lorries",
+   "Only buses",
+   "Nobody, as riders see everything"
+  ],
+  "why": "Look out for others as you'd want them to look for you.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-091",
+  "areas": [
+   "m2-move-away-safety"
+  ],
+  "q": "What's the right order for moving off from the side of the road?",
+  "a": [
+   "Mirrors, signal if it helps, shoulder check, go",
+   "Go, then check your mirrors",
+   "Signal, go, then look",
+   "Shoulder check, wait a minute, go"
+  ],
+  "why": "The shoulder check comes last, just before you go.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-092",
+  "areas": [
+   "m2-move-away-safety"
+  ],
+  "q": "You stall as you move off. What do you do first?",
+  "a": [
+   "Hold the bike on the brake and pull the clutch in",
+   "Get off the bike",
+   "Push it to the kerb with your feet",
+   "Open the throttle fully"
+  ],
+  "why": "Then restart, look all round again and go.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-093",
+  "areas": [
+   "m2-move-away-safety"
+  ],
+  "q": "You looked behind, then stalled and restarted. Do you need to look again?",
+  "a": [
+   "Yes, things may have changed",
+   "No, once is enough",
+   "Only at night",
+   "Only if someone hoots"
+  ],
+  "why": "Always look just before you move.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-094",
+  "areas": [
+   "m2-move-away-safety"
+  ],
+  "q": "When you're about to move off, a cyclist is coming up beside you. What should you do?",
+  "a": [
+   "Wait for them to pass",
+   "Go first, as you're faster",
+   "Hoot and go",
+   "Move off and swerve round them"
+  ],
+  "why": "Only go when it's clear.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-095",
+  "areas": [
+   "m1-rear-observation"
+  ],
+  "q": "What does OSM stand for?",
+  "a": [
+   "Observation, Signal, Manoeuvre",
+   "Observe, Stop, Move",
+   "Overtake, Signal, Mirror",
+   "Obey Signs and Markings"
+  ],
+  "why": "It's the routine for every change of speed or direction.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-096",
+  "areas": [
+   "m1-rear-observation"
+  ],
+  "q": "What does PSL stand for?",
+  "a": [
+   "Position, Speed, Look",
+   "Pass, Stop, Leave",
+   "Park, Signal, Lock",
+   "Prepare, Stop, Listen"
+  ],
+  "why": "It's how you carry out the manoeuvre part of OSM.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-097",
+  "areas": [
+   "m1-rear-observation"
+  ],
+  "q": "You're turning left. Which shoulder do you look over just before you turn?",
+  "a": [
+   "The left",
+   "The right",
+   "Neither",
+   "It doesn't matter"
+  ],
+  "why": "A cyclist could be coming up on your left.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-098",
+  "areas": [
+   "m1-rear-observation"
+  ],
+  "q": "Do your OSM and PSL routines need to be perfect on the practice area?",
+  "a": [
+   "No, but try to use them on every turn",
+   "Yes, or you go home",
+   "No, you don't use them there",
+   "Yes, before you start the engine"
+  ],
+  "why": "They come together on the road ride.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-099",
+  "areas": [
+   "m2-move-away-control"
+  ],
+  "q": "What should you use to stop the bike rolling back on a hill?",
+  "a": [
+   "A brake",
+   "Your feet only",
+   "The horn",
+   "The side stand"
+  ],
+  "why": "Hold it on the brake until the bike starts to pull.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-100",
+  "areas": [
+   "m2-move-away-control"
+  ],
+  "q": "On a geared bike, when do you let the brake go in a hill start?",
+  "a": [
+   "When you feel the clutch start to pull",
+   "Before you find the friction point",
+   "As soon as the lights change",
+   "After you've moved off"
+  ],
+  "why": "Too early and you roll back; too late and you stall.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-101",
+  "areas": [
+   "m2-move-away-control"
+  ],
+  "q": "Why use the rear brake for a hill start on a geared bike?",
+  "a": [
+   "It leaves your right hand free for the throttle",
+   "It's the only brake that works on hills",
+   "It stops you needing the clutch",
+   "It turns the brake light off"
+  ],
+  "why": "You can hold the bike and add throttle at the same time.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-102",
+  "areas": [
+   "m2-move-away-control"
+  ],
+  "q": "Compared with a flat road, what does an uphill start need?",
+  "a": [
+   "A little more throttle",
+   "No throttle",
+   "The kill switch",
+   "A higher gear"
+  ],
+  "why": "The engine has to work harder to pull you up.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-103",
+  "areas": [
+   "m2-move-away-control"
+  ],
+  "q": "You're on an automatic, stopped facing uphill. How do you move off?",
+  "a": [
+   "Hold the brake, open the throttle gently and ease the brake off",
+   "Let the brake go, then open the throttle",
+   "Pull in the clutch",
+   "Push with your feet"
+  ],
+  "why": "The brake stops you rolling back until the bike pulls.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-104",
+  "areas": [
+   "m2-move-away-control"
+  ],
+  "q": "What do you do just before you move off on a hill?",
+  "a": [
+   "Look over your shoulder, as you always do",
+   "Look only at the hill",
+   "Look down at the pedal",
+   "Nothing different, so no need to look"
+  ],
+  "why": "The hill doesn't change the need to check.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-105",
+  "areas": [
+   "m2-move-away-control"
+  ],
+  "q": "How should you go down a steep hill on a geared bike?",
+  "a": [
+   "In a lower gear, so the engine helps slow you",
+   "In neutral, to save fuel",
+   "With the clutch pulled in",
+   "In top gear"
+  ],
+  "why": "Engine braking helps, so you don't rely only on the brakes.",
+  "src": "The Highway Code"
+ },
+ {
+  "id": "cbt-106",
+  "areas": [
+   "m2-move-away-control"
+  ],
+  "q": "What happens to your stopping distance going downhill?",
+  "a": [
+   "It gets longer",
+   "It gets shorter",
+   "It stays the same",
+   "It halves"
+  ],
+  "why": "Slow down earlier and leave more space.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-107",
+  "areas": [
+   "m2-move-away-control"
+  ],
+  "q": "You roll back a little in a hill start. What should you do?",
+  "a": [
+   "Brake, stop and start again calmly",
+   "Let the clutch out suddenly",
+   "Put it in neutral",
+   "Open the throttle fully"
+  ],
+  "why": "Stopping safely matters more than rushing.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-108",
+  "areas": [
+   "m2-move-away-control"
+  ],
+  "q": "Will hills be part of your CBT road ride?",
+  "a": [
+   "Yes, usually: the route should include gradients",
+   "No, they're left out",
+   "Only in Wales",
+   "Only for automatics"
+  ],
+  "why": "Gradients are one of the things your road ride should cover.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-109",
+  "areas": [
+   "m2-move-away-control"
+  ],
+  "q": "You're stopped behind a car on a hill. Why leave a bigger gap?",
+  "a": [
+   "It might roll back",
+   "It lets others push in",
+   "It helps your engine cool",
+   "It makes your lights brighter"
+  ],
+  "why": "You also need room to go round it if it breaks down.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-110",
+  "areas": [
+   "m2-move-away-control"
+  ],
+  "q": "What should you do before you try a hill start for the first time?",
+  "a": [
+   "Get used to the friction point on level ground",
+   "Try it in heavy traffic",
+   "Turn off your lights",
+   "Take off your gloves"
+  ],
+  "why": "If you can feel the clutch bite, the hill is much easier.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-111",
+  "areas": [
+   "m2-junctions-approach"
+  ],
+  "q": "When should you start OSM-PSL for a junction?",
+  "a": [
+   "Early, so you have time for each step",
+   "When you reach the line",
+   "After you've turned",
+   "Only if you see a car"
+  ],
+  "why": "Starting early stops you being rushed.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-112",
+  "areas": [
+   "m2-junctions-approach"
+  ],
+  "q": "What do you do first when you see a junction where you want to turn?",
+  "a": [
+   "Check behind you",
+   "Change gear",
+   "Move position",
+   "Brake hard"
+  ],
+  "why": "Observation comes first, before you signal.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-113",
+  "areas": [
+   "m2-junctions-approach"
+  ],
+  "q": "In PSL, what comes after position?",
+  "a": [
+   "Speed",
+   "Signal",
+   "Stop",
+   "Steering"
+  ],
+  "why": "Position, speed, look.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-114",
+  "areas": [
+   "m2-junctions-approach"
+  ],
+  "q": "You're coming up to a junction you can't see into. How should you approach?",
+  "a": [
+   "Slowly, ready to stop",
+   "At the speed limit",
+   "Faster, to clear it",
+   "In neutral"
+  ],
+  "why": "The less you can see, the slower you go.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-115",
+  "areas": [
+   "m2-junctions-approach"
+  ],
+  "q": "You realise you're in the wrong lane at a junction. What should you do?",
+  "a": [
+   "Go where your lane goes, and turn round later",
+   "Cut across to the other lane",
+   "Stop in the junction",
+   "Reverse"
+  ],
+  "why": "It's only a longer route. Changing late is dangerous.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-116",
+  "areas": [
+   "m2-junctions-approach"
+  ],
+  "q": "How long is the road ride on CBT, at least?",
+  "a": [
+   "Two hours",
+   "Half an hour",
+   "One hour",
+   "Four hours"
+  ],
+  "why": "Everyone does two hours, however much they've ridden before.",
+  "src": "ATB manual"
+ },
+ {
+  "id": "cbt-117",
+  "areas": [
+   "m2-junctions-approach"
+  ],
+  "q": "How many learners can one instructor take on the road?",
+  "a": [
+   "Two at most",
+   "Four at most",
+   "Six at most",
+   "As many as they like"
+  ],
+  "why": "On the practice area it's four at most.",
+  "src": "ATB manual"
+ },
+ {
+  "id": "cbt-118",
+  "areas": [
+   "m1-control-front-brake",
+   "m1-control-rear-brake"
+  ],
+  "q": "Your bike is an automatic scooter. Where are the brakes, on most?",
+  "a": [
+   "Both are levers on the handlebars",
+   "Both are foot pedals",
+   "One is a button",
+   "It has only one brake"
+  ],
+  "why": "Usually the left lever works the rear brake and the right lever the front.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-119",
+  "areas": [
+   "m1-control-front-brake",
+   "m1-control-rear-brake"
+  ],
+  "q": "You're about to ride a bike you haven't ridden before. What should you do about the brakes?",
+  "a": [
+   "Find both and try them before you set off",
+   "Find them as you go",
+   "Use only the front until you know",
+   "Ask at the first junction"
+  ],
+  "why": "Controls differ from bike to bike.",
+  "src": "CBT syllabus"
+ },
+ {
+  "id": "cbt-120",
+  "areas": [
+   "m1-control-front-brake",
+   "m1-control-rear-brake"
+  ],
+  "q": "Why do you learn to use both brakes together?",
+  "a": [
+   "You stop in less distance, with more control",
+   "It uses less fuel",
+   "It makes the bike lighter",
+   "It's quieter"
+  ],
+  "why": "Each brake does part of the work.",
+  "src": "CBT syllabus"
+ }
+]
