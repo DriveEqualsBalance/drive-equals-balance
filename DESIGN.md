@@ -171,8 +171,9 @@ Line heights: `--leading-body` 1.55, `--leading-ui` 1.3, `--leading-display` 1.1
 - **Mobile crop**: `object-position` per hero at ≤768px. The video's rider is centred; the R1 photo uses `30% center` to keep Dan in the slice.
 - **YouTube videos**: `<YouTubeEmbed>` facades (§3). The thumbnail loads lazily from `i.ytimg.com`; the `youtube-nocookie.com` player loads only when someone presses play.
 - **Icons**: SVG sprite `public/icons.svg` with `youtube-icon`, `instagram-icon`, `subscribe-icon`, `email-icon`, used via `<Icon name="…">` (`src/components/Icon.jsx`). On orange fills icons are made dark with `filter: brightness(0)`; on dark backgrounds, white with `brightness(0) invert(1)`.
-- **Logo**: `src/assets/logo.png` (nav only), through `next/image` with `sizes="48px"`: about 2 KB AVIF instead of the 95 KB, 400px master. Favicon `public/favicon-32.png`, home-screen icon `public/apple-touch-icon.png`, both set in `src/lib/page-metadata.js`. Manifest icons `public/icon-192.png` and `icon-512.png` (logo on tarmac, inside the maskable safe zone).
-- **Share cards**: `public/og/home.jpg` (from the video poster) and `public/og/r1-series.jpg` (from the R1 cover), 1200×630. `node scripts/make-meta-images.mjs` rebuilds them and the manifest icons from their sources (sharp, which also drops EXIF).
+- **Logo**: `src/assets/logo.png` (nav only), through `next/image` with `sizes="48px"`: about 2 KB AVIF instead of the 95 KB, 400px master.
+- **App tile**: `src/assets/app-tile.svg`, the letters D=B in tarmac and chalk on signal orange (a brand mark, so rule 2 in §2.1 doesn't apply to it). `node scripts/make-meta-images.mjs` draws every icon from it: favicon `public/favicon-32.png` and home-screen icon `public/apple-touch-icon.png` (also the logo in emails), both set in `src/lib/page-metadata.js`; manifest icons `public/icon-192.png` and `icon-512.png`; and `icon-maskable-512.png`, with smaller letters so Android's circle doesn't clip them.
+- **Share cards**: `public/og/home.jpg` (from the video poster) and `public/og/r1-series.jpg` (from the R1 cover), 1200×630. `node scripts/make-meta-images.mjs` rebuilds them and the icons from their sources (sharp, which also drops EXIF).
 - **Sponsor logos**: `src/assets/PassmastersMC.webp`, `rnc-logo.png`, `macna-logo.svg`, `chigee-logo.webp`, max 72px tall.
 
 ### 2.8 Focus and motion
