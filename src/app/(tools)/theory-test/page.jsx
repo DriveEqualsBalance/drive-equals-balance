@@ -7,11 +7,11 @@ export const metadata = pageMetadata({
   title: 'Theory test — Drive Equals Balance',
   description: 'Your motorcycle theory test practice: tests taken, topics you’re proficient in, and what to do next.',
   path: 'theory-test/',
-  // Alpha: for the alpha group only, so kept out of search.
+  // Beta, for members: kept out of search until it launches, like the Pass Plan.
   robots: { index: false, follow: false },
 })
 
-/** /theory-test/: the theory test dashboard (Alpha). Signed in and the alpha group are checked in the browser. */
+/** /theory-test/: the theory test dashboard. Signed in is checked in the browser. */
 export default function TheoryTestPage() {
   return (
     <>

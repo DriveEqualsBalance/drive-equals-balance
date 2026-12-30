@@ -1,11 +1,10 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { NotOpen } from '@/components/Course'
 import StageBadge from '@/components/StageBadge'
-import { useAlpha } from '@/hooks/useAlpha'
+import { useStageAccess } from '@/hooks/useStageAccess'
 import { ApiError, loginRedirectUrl } from '@/lib/api'
-import { hasSignedInHint } from '@/lib/pass-plan-account'
+import { THEORY_STAGE } from '@/lib/course-list'
 import { theoryExpectUrl, theoryPracticeUrl, theorySignUrl, theoryTestUrl, theoryTopicUrl } from '@/lib/site-urls'
 import {
   PRACTICE_QUESTION,
@@ -19,6 +18,7 @@ import {
   saveAnswer,
   startTest,
 } from '@/lib/theory-test'
+import TheoryClosed from './TheoryClosed'
 
 const ERRORS = {
   network: 'We couldn’t reach the server. Check your connection and try again.',
@@ -87,7 +87,7 @@ function StartScreen({ current, latest, starting, onPractice, onCarryOn, onLates
     <>
       <Heading>Practice theory test</Heading>
       <p className="theory__lede">
-        Set out like the real motorcycle theory test, with our own questions. <StageBadge stage="alpha" />
+        Set out like the real motorcycle theory test, with our own questions. <StageBadge stage={THEORY_STAGE} />
       </p>
       <p>
         <a className="link" href={theoryExpectUrl}>
@@ -351,12 +351,12 @@ function ResultsScreen({ result, onAgain }) {
 }
 
 /**
- * The practice theory test (Alpha): start screen, practice question, 50 questions against the
+ * The practice theory test: start screen, practice question, 50 questions against the
  * clock with flags and review, then the result. The server keeps the test, its answers and the
  * clock; this page shows the time left from the server's clock, not the device's.
  */
 export default function TheoryTest() {
-  const alpha = useAlpha()
+  const open = useStageAccess(THEORY_STAGE)
   const [phase, setPhase] = useState('loading') // loading | start | practice | question | review | marking | results | replaced | error
   const [current, setCurrent] = useState(null)
   const [latest, setLatest] = useState(null)
@@ -437,7 +437,7 @@ export default function TheoryTest() {
 
   // Load: an unfinished test and the latest result. A test whose time ran out while away is marked now.
   useEffect(() => {
-    if (alpha !== true) return
+    if (open !== true) return
     let live = true
     // ?test=<id> (from the dashboard's list of tests): that finished test's result.
     const shown = new URLSearchParams(window.location.search).get('test')
@@ -468,7 +468,7 @@ export default function TheoryTest() {
     return () => {
       live = false
     }
-  }, [alpha, use, finish])
+  }, [open, use, finish])
 
   const running = attempt && (phase === 'question' || phase === 'review')
 
@@ -596,8 +596,8 @@ export default function TheoryTest() {
   }
 
   let body
-  if (alpha === false) return <NotOpen signedIn={hasSignedInHint()} title="The theory test isn’t open yet" />
-  if (alpha === null || phase === 'loading') {
+  if (open === false) return <TheoryClosed title="Practice theory test" next={theoryPracticeUrl} />
+  if (open === null || phase === 'loading') {
     body = (
       <p className="plan-step__loading" role="status">
         Opening the theory test…

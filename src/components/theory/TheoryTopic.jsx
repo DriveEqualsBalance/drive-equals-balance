@@ -1,26 +1,26 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { NotOpen } from '@/components/Course'
 import StageBadge from '@/components/StageBadge'
-import { useAlpha } from '@/hooks/useAlpha'
-import { hasSignedInHint } from '@/lib/pass-plan-account'
-import { theoryTestUrl } from '@/lib/site-urls'
+import { useStageAccess } from '@/hooks/useStageAccess'
+import { THEORY_STAGE } from '@/lib/course-list'
+import { theoryTestUrl, theoryTopicUrl } from '@/lib/site-urls'
 import { theoryProgress } from '@/lib/theory-test'
 import { TOPIC_INTROS, TOPIC_TITLES } from '@/lib/theory-topics'
+import TheoryClosed from './TheoryClosed'
 import { ProficiencyBar, QUIZ_RULES, QuizHistory } from './TheoryProgress'
 import TheoryStudy, { errorText } from './TheoryStudy'
 import TopicQuiz from './TopicQuiz'
 
 /**
- * One theory test topic's page (Alpha): what the topic covers, the member's proficiency (topic
+ * One theory test topic's page: what the topic covers, the member's proficiency (topic
  * quizzes passed in a row, 10 to be proficient), Start quiz, studying every question, and the
  * member's quizzes on it.
  * @param {object} props
  * @param {string} props.topic a topic id (src/lib/theory-topics.js)
  */
 export default function TheoryTopic({ topic }) {
-  const alpha = useAlpha()
+  const open = useStageAccess(THEORY_STAGE)
   const [mode, setMode] = useState('overview') // overview | quiz | study
   const [progress, setProgress] = useState(null) // this topic's TopicProgress
   const [progressError, setProgressError] = useState('')
@@ -41,8 +41,8 @@ export default function TheoryTopic({ topic }) {
   }, [topic])
 
   useEffect(() => {
-    if (alpha === true) loadProgress()
-  }, [alpha, loadProgress])
+    if (open === true) loadProgress()
+  }, [open, loadProgress])
 
   // Moving between the overview, a quiz and studying: put focus at the top, as a new page would.
   useEffect(() => {
@@ -55,7 +55,7 @@ export default function TheoryTopic({ topic }) {
     setMode(next)
   }
 
-  if (alpha === false) return <NotOpen signedIn={hasSignedInHint()} title="The theory test isn’t open yet" />
+  if (open === false) return <TheoryClosed title={TOPIC_TITLES[topic]} next={theoryTopicUrl(topic)} />
   const intro = TOPIC_INTROS[topic]
 
   return (
@@ -65,7 +65,7 @@ export default function TheoryTopic({ topic }) {
           <a className="link" href={theoryTestUrl}>
             Theory test
           </a>{' '}
-          <StageBadge stage="alpha" /> · Study by topic
+          <StageBadge stage={THEORY_STAGE} /> · Study by topic
         </p>
         <h1 className="theory__title" tabIndex={-1} ref={headingRef}>
           {TOPIC_TITLES[topic]}
@@ -73,13 +73,13 @@ export default function TheoryTopic({ topic }) {
           {mode === 'study' ? <span className="visually-hidden">: every question</span> : null}
         </h1>
 
-        {alpha === null ? (
+        {open === null ? (
           <p className="plan-step__loading" role="status">
             Loading…
           </p>
         ) : null}
 
-        {alpha && mode === 'overview' ? (
+        {open && mode === 'overview' ? (
           <>
             <p className="theory__lede">{intro.summary}</p>
             <h2 className="theory__subtitle">What this topic covers</h2>
@@ -121,8 +121,8 @@ export default function TheoryTopic({ topic }) {
           </>
         ) : null}
 
-        {alpha && mode === 'quiz' ? <TopicQuiz topic={topic} onFinished={loadProgress} onBack={() => go('overview')} /> : null}
-        {alpha && mode === 'study' ? <TheoryStudy topic={topic} onBack={() => go('overview')} /> : null}
+        {open && mode === 'quiz' ? <TopicQuiz topic={topic} onFinished={loadProgress} onBack={() => go('overview')} /> : null}
+        {open && mode === 'study' ? <TheoryStudy topic={topic} onBack={() => go('overview')} /> : null}
       </div>
     </main>
   )

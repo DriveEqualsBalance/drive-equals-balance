@@ -3,11 +3,11 @@ import { expect, test } from '@playwright/test'
 import { mockCalls, openPage, signIn } from './pages.js'
 
 /*
- * A theory test topic's page (Alpha): what it covers, 10-question quizzes with proficiency (10
+ * A theory test topic's page: what it covers, 10-question quizzes with proficiency (10
  * passed in a row) and history, and studying every question with the answer and why after each,
  * against the mock API (the real bank).
  */
-const tagFor = (name, testInfo) => `alpha-study-${name}-${testInfo.project.name}-${testInfo.retry}-${testInfo.repeatEachIndex}`
+const tagFor = (name, testInfo) => `study-${name}-${testInfo.project.name}-${testInfo.retry}-${testInfo.repeatEachIndex}`
 
 /** The member nav, with the Menu opened first on narrow screens. */
 async function memberNav(page) {
@@ -30,11 +30,12 @@ async function takeQuiz(page, request, token, wrong) {
   }
 }
 
-test.describe('A theory test topic (Alpha)', () => {
-  test('isn’t open to members outside the alpha group', async ({ page }) => {
-    await signIn(page)
+test.describe('A theory test topic', () => {
+  test('signed out: a way to sign in that comes back here, and out of search', async ({ page }) => {
     await openPage(page, '/theory-test/topics/loading/')
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/isn’t open yet/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Motorcycle loading')
+    await expect(page.locator('#main')).toContainText('free for members')
+    await expect(page.locator('#main').getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', /theory-test(%2F|\/)topics(%2F|\/)loading/)
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
   })
 

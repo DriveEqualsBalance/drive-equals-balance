@@ -202,37 +202,24 @@ async function navCourseLinks(page) {
   return page.getByRole('navigation', { name: 'Member' }).getByRole('list', { name: 'Courses' }).getByRole('link')
 }
 
-test.describe('Module 2 and CBT courses (Alpha)', () => {
-  test('are out of sight for everyone outside the alpha group', async ({ page }) => {
-    // Signed out: a link to one just says it isn't open yet.
-    for (const path of ['/courses/cbt/', '/courses/mod2/', '/courses/cbt/what-cbt-is/', '/courses/mod2/final-quiz/']) {
-      await openPage(page, path)
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('This course isn’t open yet')
-      await expect(page.locator('.course-list, .plan-video, .quiz')).toHaveCount(0)
+test.describe('Module 2 and CBT courses', () => {
+  test('signed out: each course page shows what’s in it and how to join', async ({ page }) => {
+    for (const [key, title] of [['cbt', 'CBT course'], ['mod2', 'Module 2 course']]) {
+      await openPage(page, `/courses/${key}/`)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
+      await expect(page.locator('.course-gate')).toContainText('Free for members')
+      await openPage(page, `/courses/${key}/final-quiz/`)
+      await expect(page.locator('.course-gate')).toContainText('Sign up free or sign in to carry on.')
+      await expect(page.locator('.quiz')).toHaveCount(0)
     }
-    await expect(page.getByRole('link', { name: 'See the Module 1 course' })).toHaveAttribute('href', '/courses/mod1/')
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
-
-    // A member outside the group: the same, and only Module 1 in the nav and on the members page.
-    await signIn(page)
-    await openPage(page, '/courses/mod2/')
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('This course isn’t open yet')
-    await expect(page.getByRole('link', { name: 'Go to My Ride' })).toHaveAttribute('href', '/members/')
-    await expect(await navCourseLinks(page)).toHaveText([/Module 1 course/])
-    await openPage(page, '/members/')
-    await expect(page.getByRole('region', { name: 'Courses' }).locator('.course-card')).toHaveCount(1)
-    await expect(cardFor(page, 'Module 1 course')).toBeVisible()
-    await expect(await navCourseLinks(page)).toHaveText([/Module 1 course/])
-    await openPage(page, '/courses/mod1/')
-    await expect(page.locator('.feedback-hero .badge--beta')).toHaveText('Beta')
   })
 
-  test('the alpha group sees each outline, tagged Alpha, and the nav and members page list all three', async ({ page }) => {
-    await signIn(page, 'alpha-outlines')
+  test('every member sees each outline, tagged Beta, and the nav and members page list all three', async ({ page }) => {
+    await signIn(page, 'outlines')
     for (const [key, title] of [['mod2', 'Module 2 course'], ['cbt', 'CBT course']]) {
       await openPage(page, `/courses/${key}/`)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
-      await expect(page.locator('.feedback-hero .badge--alpha')).toHaveText('Alpha')
+      await expect(page.locator('.feedback-hero .badge--beta')).toHaveText('Beta')
       await expect(page.locator('.course-list .plan-row')).toHaveCount(courseLessons(courses[key]).length)
     }
     await expect(page.locator('#main')).toContainText('It prepares you for CBT; it doesn’t replace it.')
@@ -252,13 +239,13 @@ test.describe('Module 2 and CBT courses (Alpha)', () => {
     for (const title of ['CBT course', 'Module 1 course', 'Module 2 course']) {
       await expect(cardFor(page, title).getByRole('link', { name: 'Start the course' })).toBeVisible()
     }
-    await expect(cardFor(page, 'CBT course').locator('.badge--alpha')).toHaveText('Alpha')
+    await expect(cardFor(page, 'CBT course').locator('.badge--beta')).toHaveText('Beta')
     const courseLinks = await navCourseLinks(page)
-    await expect(courseLinks).toHaveText([/CBT course.*Alpha/, /Module 1 course.*Beta/, /Module 2 course.*Alpha/])
+    await expect(courseLinks).toHaveText([/CBT course.*Beta/, /Module 1 course.*Beta/, /Module 2 course.*Beta/])
   })
 
   test('the CBT course mixes Mod 1 and Mod 2 areas, shared with the other courses', async ({ page, request }, testInfo) => {
-    const token = await signIn(page, tagFor('alpha-cbt', testInfo))
+    const token = await signIn(page, tagFor('cbt', testInfo))
     const cbt = courses.cbt
     // Every CBT lesson done: some of it (the throttle area) counts in the Module 1 course too.
     const done = [...new Set(courseLessons(cbt).flatMap((lesson) => lessonTasks(cbt, lesson).map((task) => task.key)))]
@@ -313,7 +300,7 @@ test.describe('Module 2 and CBT courses (Alpha)', () => {
   })
 
   test('lessons stay locked until the course is started, but progress from elsewhere still counts', async ({ page }, testInfo) => {
-    await signIn(page, tagFor('alpha-locked', testInfo))
+    await signIn(page, tagFor('locked', testInfo))
     // The throttle area, done in the Module 1 course with CBT's own links opened too; the CBT course
     // isn't started.
     const mod1 = courses.mod1
