@@ -66,6 +66,12 @@ export default function PrivacyPage() {
             plan on any device and carry on where you left off.
           </li>
           <li>
+            <strong>Your theory test practice</strong>: each practice test and topic quiz you take, with the questions
+            you were asked, the answers you chose, any questions you flagged, your score, and when you started and
+            finished. We save it so you can carry on with a test, look back at your results and see how you’re doing in
+            each topic.
+          </li>
+          <li>
             <strong>What you can access</strong>: a record that you’re a member, and when that started.
           </li>
         </ul>
@@ -156,6 +162,11 @@ export default function PrivacyPage() {
             <strong>Pass Plan</strong> (local storage): your answers and your progress through the plan, until you clear them.
           </li>
           <li>
+            <strong>Theory test</strong>: your progress in each topic, so the menu can show it straight away (session
+            storage, until you close the tab), and whether you left the menu’s list of topics open (local storage, until
+            you clear it).
+          </li>
+          <li>
             <strong>Analytics cookies</strong> (<code>_ga</code>, <code>_gid</code>, <code>_cs_</code>…): set by Google
             Analytics and Contentsquare, only after you choose “Allow”.
           </li>
@@ -168,8 +179,8 @@ export default function PrivacyPage() {
         </p>
         <ul>
           <li>
-            <strong>Neon</strong>: our database and sign-in service. It holds your account, sessions, progress, Pass Plan and the
-            security log, on servers in London.
+            <strong>Neon</strong>: our database and sign-in service. It holds your account, sessions, progress, Pass Plan,
+            theory test practice and the security log, on servers in London.
           </li>
           <li>
             <strong>Vercel</strong>: hosts the website and keeps the server logs.
@@ -193,7 +204,7 @@ export default function PrivacyPage() {
 
         <h2>How long we keep it</h2>
         <ul>
-          <li>Your account, name, progress and Pass Plan: until you delete your account.</li>
+          <li>Your account, name, progress, Pass Plan and theory test practice: until you delete your account.</li>
           <li>
             Security log: 12 months. If you delete your account sooner, we remove your user ID and browser details from
             your entries, so the entries that remain no longer identify you.
@@ -217,9 +228,9 @@ export default function PrivacyPage() {
         </ul>
         <p>
           You can delete your account yourself at any time from your <TextLink href={accountUrl}>account page</TextLink>
-          , which deletes your account, sessions, progress and Pass Plan straight away. For anything else, email {mail}. We’ll
-          reply within one month (or tell you within that month if we need longer, as the law allows) and won’t charge
-          you.
+          , which deletes your account, sessions, progress, Pass Plan and theory test practice straight away. For anything
+          else, email {mail}. We’ll reply within one month (or tell you within that month if we need longer, as the law
+          allows) and won’t charge you.
         </p>
         <p>
           If you’re unhappy with how we’ve handled your data, please tell us first. You can also complain to the
