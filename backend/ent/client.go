@@ -16,6 +16,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/auditlog"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/cbtexplored"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/cbtround"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/content"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/emailsend"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/entitlement"
@@ -40,6 +42,10 @@ type Client struct {
 	Schema *migrate.Schema
 	// AuditLog is the client for interacting with the AuditLog builders.
 	AuditLog *AuditLogClient
+	// CbtExplored is the client for interacting with the CbtExplored builders.
+	CbtExplored *CbtExploredClient
+	// CbtRound is the client for interacting with the CbtRound builders.
+	CbtRound *CbtRoundClient
 	// Content is the client for interacting with the Content builders.
 	Content *ContentClient
 	// EmailSend is the client for interacting with the EmailSend builders.
@@ -78,6 +84,8 @@ func NewClient(opts ...Option) *Client {
 func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.AuditLog = NewAuditLogClient(c.config)
+	c.CbtExplored = NewCbtExploredClient(c.config)
+	c.CbtRound = NewCbtRoundClient(c.config)
 	c.Content = NewContentClient(c.config)
 	c.EmailSend = NewEmailSendClient(c.config)
 	c.Entitlement = NewEntitlementClient(c.config)
@@ -184,6 +192,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		ctx:            ctx,
 		config:         cfg,
 		AuditLog:       NewAuditLogClient(cfg),
+		CbtExplored:    NewCbtExploredClient(cfg),
+		CbtRound:       NewCbtRoundClient(cfg),
 		Content:        NewContentClient(cfg),
 		EmailSend:      NewEmailSendClient(cfg),
 		Entitlement:    NewEntitlementClient(cfg),
@@ -217,6 +227,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		ctx:            ctx,
 		config:         cfg,
 		AuditLog:       NewAuditLogClient(cfg),
+		CbtExplored:    NewCbtExploredClient(cfg),
+		CbtRound:       NewCbtRoundClient(cfg),
 		Content:        NewContentClient(cfg),
 		EmailSend:      NewEmailSendClient(cfg),
 		Entitlement:    NewEntitlementClient(cfg),
@@ -259,9 +271,9 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.AuditLog, c.Content, c.EmailSend, c.Entitlement, c.Invite, c.Member,
-		c.PassPlan, c.Progress, c.QuizAttempt, c.QuizQuestion, c.TheoryAttempt,
-		c.TheoryQuestion, c.TheoryQuiz, c.WebhookEvent,
+		c.AuditLog, c.CbtExplored, c.CbtRound, c.Content, c.EmailSend, c.Entitlement,
+		c.Invite, c.Member, c.PassPlan, c.Progress, c.QuizAttempt, c.QuizQuestion,
+		c.TheoryAttempt, c.TheoryQuestion, c.TheoryQuiz, c.WebhookEvent,
 	} {
 		n.Use(hooks...)
 	}
@@ -271,9 +283,9 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.AuditLog, c.Content, c.EmailSend, c.Entitlement, c.Invite, c.Member,
-		c.PassPlan, c.Progress, c.QuizAttempt, c.QuizQuestion, c.TheoryAttempt,
-		c.TheoryQuestion, c.TheoryQuiz, c.WebhookEvent,
+		c.AuditLog, c.CbtExplored, c.CbtRound, c.Content, c.EmailSend, c.Entitlement,
+		c.Invite, c.Member, c.PassPlan, c.Progress, c.QuizAttempt, c.QuizQuestion,
+		c.TheoryAttempt, c.TheoryQuestion, c.TheoryQuiz, c.WebhookEvent,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -284,6 +296,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	switch m := m.(type) {
 	case *AuditLogMutation:
 		return c.AuditLog.mutate(ctx, m)
+	case *CbtExploredMutation:
+		return c.CbtExplored.mutate(ctx, m)
+	case *CbtRoundMutation:
+		return c.CbtRound.mutate(ctx, m)
 	case *ContentMutation:
 		return c.Content.mutate(ctx, m)
 	case *EmailSendMutation:
@@ -445,6 +461,272 @@ func (c *AuditLogClient) mutate(ctx context.Context, m *AuditLogMutation) (Value
 		return (&AuditLogDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown AuditLog mutation op: %q", m.Op())
+	}
+}
+
+// CbtExploredClient is a client for the CbtExplored schema.
+type CbtExploredClient struct {
+	config
+}
+
+// NewCbtExploredClient returns a client for the CbtExplored from the given config.
+func NewCbtExploredClient(c config) *CbtExploredClient {
+	return &CbtExploredClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `cbtexplored.Hooks(f(g(h())))`.
+func (c *CbtExploredClient) Use(hooks ...Hook) {
+	c.hooks.CbtExplored = append(c.hooks.CbtExplored, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `cbtexplored.Intercept(f(g(h())))`.
+func (c *CbtExploredClient) Intercept(interceptors ...Interceptor) {
+	c.inters.CbtExplored = append(c.inters.CbtExplored, interceptors...)
+}
+
+// Create returns a builder for creating a CbtExplored entity.
+func (c *CbtExploredClient) Create() *CbtExploredCreate {
+	mutation := newCbtExploredMutation(c.config, OpCreate)
+	return &CbtExploredCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of CbtExplored entities.
+func (c *CbtExploredClient) CreateBulk(builders ...*CbtExploredCreate) *CbtExploredCreateBulk {
+	return &CbtExploredCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *CbtExploredClient) MapCreateBulk(slice any, setFunc func(*CbtExploredCreate, int)) *CbtExploredCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &CbtExploredCreateBulk{err: fmt.Errorf("calling to CbtExploredClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*CbtExploredCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &CbtExploredCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for CbtExplored.
+func (c *CbtExploredClient) Update() *CbtExploredUpdate {
+	mutation := newCbtExploredMutation(c.config, OpUpdate)
+	return &CbtExploredUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *CbtExploredClient) UpdateOne(_m *CbtExplored) *CbtExploredUpdateOne {
+	mutation := newCbtExploredMutation(c.config, OpUpdateOne, withCbtExplored(_m))
+	return &CbtExploredUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *CbtExploredClient) UpdateOneID(id int64) *CbtExploredUpdateOne {
+	mutation := newCbtExploredMutation(c.config, OpUpdateOne, withCbtExploredID(id))
+	return &CbtExploredUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for CbtExplored.
+func (c *CbtExploredClient) Delete() *CbtExploredDelete {
+	mutation := newCbtExploredMutation(c.config, OpDelete)
+	return &CbtExploredDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *CbtExploredClient) DeleteOne(_m *CbtExplored) *CbtExploredDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *CbtExploredClient) DeleteOneID(id int64) *CbtExploredDeleteOne {
+	builder := c.Delete().Where(cbtexplored.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &CbtExploredDeleteOne{builder}
+}
+
+// Query returns a query builder for CbtExplored.
+func (c *CbtExploredClient) Query() *CbtExploredQuery {
+	return &CbtExploredQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeCbtExplored},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a CbtExplored entity by its id.
+func (c *CbtExploredClient) Get(ctx context.Context, id int64) (*CbtExplored, error) {
+	return c.Query().Where(cbtexplored.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *CbtExploredClient) GetX(ctx context.Context, id int64) *CbtExplored {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *CbtExploredClient) Hooks() []Hook {
+	return c.hooks.CbtExplored
+}
+
+// Interceptors returns the client interceptors.
+func (c *CbtExploredClient) Interceptors() []Interceptor {
+	return c.inters.CbtExplored
+}
+
+func (c *CbtExploredClient) mutate(ctx context.Context, m *CbtExploredMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&CbtExploredCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&CbtExploredUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&CbtExploredUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&CbtExploredDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown CbtExplored mutation op: %q", m.Op())
+	}
+}
+
+// CbtRoundClient is a client for the CbtRound schema.
+type CbtRoundClient struct {
+	config
+}
+
+// NewCbtRoundClient returns a client for the CbtRound from the given config.
+func NewCbtRoundClient(c config) *CbtRoundClient {
+	return &CbtRoundClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `cbtround.Hooks(f(g(h())))`.
+func (c *CbtRoundClient) Use(hooks ...Hook) {
+	c.hooks.CbtRound = append(c.hooks.CbtRound, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `cbtround.Intercept(f(g(h())))`.
+func (c *CbtRoundClient) Intercept(interceptors ...Interceptor) {
+	c.inters.CbtRound = append(c.inters.CbtRound, interceptors...)
+}
+
+// Create returns a builder for creating a CbtRound entity.
+func (c *CbtRoundClient) Create() *CbtRoundCreate {
+	mutation := newCbtRoundMutation(c.config, OpCreate)
+	return &CbtRoundCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of CbtRound entities.
+func (c *CbtRoundClient) CreateBulk(builders ...*CbtRoundCreate) *CbtRoundCreateBulk {
+	return &CbtRoundCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *CbtRoundClient) MapCreateBulk(slice any, setFunc func(*CbtRoundCreate, int)) *CbtRoundCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &CbtRoundCreateBulk{err: fmt.Errorf("calling to CbtRoundClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*CbtRoundCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &CbtRoundCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for CbtRound.
+func (c *CbtRoundClient) Update() *CbtRoundUpdate {
+	mutation := newCbtRoundMutation(c.config, OpUpdate)
+	return &CbtRoundUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *CbtRoundClient) UpdateOne(_m *CbtRound) *CbtRoundUpdateOne {
+	mutation := newCbtRoundMutation(c.config, OpUpdateOne, withCbtRound(_m))
+	return &CbtRoundUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *CbtRoundClient) UpdateOneID(id string) *CbtRoundUpdateOne {
+	mutation := newCbtRoundMutation(c.config, OpUpdateOne, withCbtRoundID(id))
+	return &CbtRoundUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for CbtRound.
+func (c *CbtRoundClient) Delete() *CbtRoundDelete {
+	mutation := newCbtRoundMutation(c.config, OpDelete)
+	return &CbtRoundDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *CbtRoundClient) DeleteOne(_m *CbtRound) *CbtRoundDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *CbtRoundClient) DeleteOneID(id string) *CbtRoundDeleteOne {
+	builder := c.Delete().Where(cbtround.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &CbtRoundDeleteOne{builder}
+}
+
+// Query returns a query builder for CbtRound.
+func (c *CbtRoundClient) Query() *CbtRoundQuery {
+	return &CbtRoundQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeCbtRound},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a CbtRound entity by its id.
+func (c *CbtRoundClient) Get(ctx context.Context, id string) (*CbtRound, error) {
+	return c.Query().Where(cbtround.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *CbtRoundClient) GetX(ctx context.Context, id string) *CbtRound {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *CbtRoundClient) Hooks() []Hook {
+	return c.hooks.CbtRound
+}
+
+// Interceptors returns the client interceptors.
+func (c *CbtRoundClient) Interceptors() []Interceptor {
+	return c.inters.CbtRound
+}
+
+func (c *CbtRoundClient) mutate(ctx context.Context, m *CbtRoundMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&CbtRoundCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&CbtRoundUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&CbtRoundUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&CbtRoundDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown CbtRound mutation op: %q", m.Op())
 	}
 }
 
@@ -2212,14 +2494,14 @@ func (c *WebhookEventClient) mutate(ctx context.Context, m *WebhookEventMutation
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		AuditLog, Content, EmailSend, Entitlement, Invite, Member, PassPlan, Progress,
-		QuizAttempt, QuizQuestion, TheoryAttempt, TheoryQuestion, TheoryQuiz,
-		WebhookEvent []ent.Hook
+		AuditLog, CbtExplored, CbtRound, Content, EmailSend, Entitlement, Invite,
+		Member, PassPlan, Progress, QuizAttempt, QuizQuestion, TheoryAttempt,
+		TheoryQuestion, TheoryQuiz, WebhookEvent []ent.Hook
 	}
 	inters struct {
-		AuditLog, Content, EmailSend, Entitlement, Invite, Member, PassPlan, Progress,
-		QuizAttempt, QuizQuestion, TheoryAttempt, TheoryQuestion, TheoryQuiz,
-		WebhookEvent []ent.Interceptor
+		AuditLog, CbtExplored, CbtRound, Content, EmailSend, Entitlement, Invite,
+		Member, PassPlan, Progress, QuizAttempt, QuizQuestion, TheoryAttempt,
+		TheoryQuestion, TheoryQuiz, WebhookEvent []ent.Interceptor
 	}
 )
 

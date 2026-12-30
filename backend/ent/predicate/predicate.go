@@ -9,6 +9,12 @@ import (
 // AuditLog is the predicate function for auditlog builders.
 type AuditLog func(*sql.Selector)
 
+// CbtExplored is the predicate function for cbtexplored builders.
+type CbtExplored func(*sql.Selector)
+
+// CbtRound is the predicate function for cbtround builders.
+type CbtRound func(*sql.Selector)
+
 // Content is the predicate function for content builders.
 type Content func(*sql.Selector)
 

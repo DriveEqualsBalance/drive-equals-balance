@@ -21,6 +21,30 @@ func (f AuditLogFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, er
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AuditLogMutation", m)
 }
 
+// The CbtExploredFunc type is an adapter to allow the use of ordinary
+// function as CbtExplored mutator.
+type CbtExploredFunc func(context.Context, *ent.CbtExploredMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f CbtExploredFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.CbtExploredMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.CbtExploredMutation", m)
+}
+
+// The CbtRoundFunc type is an adapter to allow the use of ordinary
+// function as CbtRound mutator.
+type CbtRoundFunc func(context.Context, *ent.CbtRoundMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f CbtRoundFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.CbtRoundMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.CbtRoundMutation", m)
+}
+
 // The ContentFunc type is an adapter to allow the use of ordinary
 // function as Content mutator.
 type ContentFunc func(context.Context, *ent.ContentMutation) (ent.Value, error)

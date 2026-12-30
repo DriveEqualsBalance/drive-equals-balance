@@ -575,6 +575,11 @@ export const cbtCourse = {
           title: 'The controls',
           summary: 'Every control on a motorcycle.',
           intro: 'Every control you’ll use on your CBT, on a 125cc bike. Learn where each one is before the day: you’ll be asked to point them out and show how you’d use them.',
+          explore: {
+            section: 'B1',
+            title: 'Explore the controls',
+            summary: 'Tap each control on the bike, see how the clutch works, then check what you remember.',
+          },
         },
         text('geared-or-automatic', 'Geared or automatic', 'How a scooter’s controls differ, and which to train on.', GEARED_OR_AUTOMATIC),
         area('m1-control-throttle', 'Throttle', 'Smooth, steady throttle.', {

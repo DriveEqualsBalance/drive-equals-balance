@@ -4,6 +4,8 @@ package ent
 
 import (
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/auditlog"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/cbtexplored"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/cbtround"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/content"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/emailsend"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/entitlement"
@@ -30,6 +32,42 @@ func init() {
 	auditlogDescID := auditlogFields[0].Descriptor()
 	// auditlog.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	auditlog.IDValidator = auditlogDescID.Validators[0].(func(string) error)
+	cbtexploredFields := schema.CbtExplored{}.Fields()
+	_ = cbtexploredFields
+	// cbtexploredDescUserID is the schema descriptor for user_id field.
+	cbtexploredDescUserID := cbtexploredFields[1].Descriptor()
+	// cbtexplored.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	cbtexplored.UserIDValidator = cbtexploredDescUserID.Validators[0].(func(string) error)
+	// cbtexploredDescObjective is the schema descriptor for objective field.
+	cbtexploredDescObjective := cbtexploredFields[2].Descriptor()
+	// cbtexplored.ObjectiveValidator is a validator for the "objective" field. It is called by the builders before save.
+	cbtexplored.ObjectiveValidator = cbtexploredDescObjective.Validators[0].(func(string) error)
+	cbtroundFields := schema.CbtRound{}.Fields()
+	_ = cbtroundFields
+	// cbtroundDescUserID is the schema descriptor for user_id field.
+	cbtroundDescUserID := cbtroundFields[1].Descriptor()
+	// cbtround.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	cbtround.UserIDValidator = cbtroundDescUserID.Validators[0].(func(string) error)
+	// cbtroundDescFramework is the schema descriptor for framework field.
+	cbtroundDescFramework := cbtroundFields[2].Descriptor()
+	// cbtround.FrameworkValidator is a validator for the "framework" field. It is called by the builders before save.
+	cbtround.FrameworkValidator = cbtroundDescFramework.Validators[0].(func(string) error)
+	// cbtroundDescCurriculumVersion is the schema descriptor for curriculum_version field.
+	cbtroundDescCurriculumVersion := cbtroundFields[3].Descriptor()
+	// cbtround.CurriculumVersionValidator is a validator for the "curriculum_version" field. It is called by the builders before save.
+	cbtround.CurriculumVersionValidator = cbtroundDescCurriculumVersion.Validators[0].(func(string) error)
+	// cbtroundDescSection is the schema descriptor for section field.
+	cbtroundDescSection := cbtroundFields[4].Descriptor()
+	// cbtround.SectionValidator is a validator for the "section" field. It is called by the builders before save.
+	cbtround.SectionValidator = cbtroundDescSection.Validators[0].(func(string) error)
+	// cbtroundDescKind is the schema descriptor for kind field.
+	cbtroundDescKind := cbtroundFields[5].Descriptor()
+	// cbtround.KindValidator is a validator for the "kind" field. It is called by the builders before save.
+	cbtround.KindValidator = cbtroundDescKind.Validators[0].(func(string) error)
+	// cbtroundDescID is the schema descriptor for id field.
+	cbtroundDescID := cbtroundFields[0].Descriptor()
+	// cbtround.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	cbtround.IDValidator = cbtroundDescID.Validators[0].(func(string) error)
 	contentFields := schema.Content{}.Fields()
 	_ = contentFields
 	// contentDescSlug is the schema descriptor for slug field.

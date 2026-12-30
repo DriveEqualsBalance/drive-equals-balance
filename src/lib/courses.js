@@ -30,6 +30,8 @@ import { mod2Course } from './courses-mod2'
  *   of the area's own advice, which is about the tests: what happens on the day, what the learner will be able to
  *   do and how to get ready
  * @property {TextSection[]} [body] for text lessons
+ * @property {{ section: string, title: string, summary: string }} [explore] its interactive part, at …/<slug>/explore/, on
+ *   one section of the CBT syllabus (src/components/cbt/ControlsLesson.jsx). Optional: it doesn't count towards the lesson
  */
 /** @typedef {{ id: string, title: string, element?: string, lessons: Lesson[] }} Unit element: the CBT course's units are the syllabus's elements, A to E */
 /**

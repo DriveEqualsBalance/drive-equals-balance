@@ -46,12 +46,15 @@
  *   /api/theory/attempts/<id> (one finished test).
  * - GET /api/theory/topics/<topic>: every question in a topic, with answers, in a random order
  *   (Go's StudyTheory). Each is recorded as `theoryStudy` with its answer key, as for a test.
+ * - /api/cbt/…: the CBT course's interactive lessons (mock-cbt.mjs). Each round started is recorded as `cbt`
+ *   with its answer key, and each control opened as `cbtExplored`.
  * - Anything else answers 404, so a page that calls an unexpected endpoint fails visibly.
  *
  * Fixed dates and names keep screenshots stable.
  */
 import { readFileSync, readdirSync } from 'node:fs'
 import http from 'node:http'
+import { cbtRoute } from './mock-cbt.mjs'
 
 const PORT = Number(process.env.MOCK_API_PORT || 3199)
 export const SESSION = 'e2e-member'
@@ -448,6 +451,14 @@ const server = http.createServer(async (request, response) => {
     const saved = { state: body.state, updatedAt: new Date().toISOString().replace(/\.\d+Z$/, 'Z') }
     passPlans.set(member, saved)
     return send(response, 200, saved)
+  }
+  const cbt = await cbtRoute({
+    method: request.method, pathname, member, body: () => readBody(request), record: (kind, body) => record(member, kind, body),
+  })
+  if (cbt) {
+    if (cbt[0] !== 204) return send(response, ...cbt)
+    response.writeHead(204)
+    return response.end()
   }
   if (request.method === 'POST' && pathname === '/api/quiz/attempts') {
     const body = await readBody(request)

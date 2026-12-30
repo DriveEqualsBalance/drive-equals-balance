@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import dynamic from 'next/dynamic'
 import DoneMark from '@/components/DoneMark'
 import { GuidanceAttribution, SourceDialog, SourceLinks, refsFor } from '@/components/PlanGuidance'
 import PlanQuiz from '@/components/PlanQuiz'
@@ -24,8 +25,11 @@ import {
 import { courseAreas, courseLessons, courses, findLesson, unitLabel } from '@/lib/courses'
 import { FINAL_QUIZ, guideKey, quizKey, videoKey } from '@/lib/pass-plan-progress'
 import { AREA_QUIZ_SIZE, finalQuizSize, passMark } from '@/lib/pass-plan-quiz'
-import { courseFinalQuizUrl, courseLessonUrl, courseQuizUrl, courseUrl, membersUrl } from '@/lib/site-urls'
+import { courseExploreUrl, courseFinalQuizUrl, courseLessonUrl, courseQuizUrl, courseUrl, membersUrl } from '@/lib/site-urls'
 import { itemRefs, sources } from '@/lib/test-feedback-sources'
+
+// Only the pages that show it load it, with its drawings and teaching text.
+const ControlsLesson = dynamic(() => import('@/components/cbt/ControlsLesson'))
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
@@ -420,6 +424,40 @@ function CbtAdvice({ onTheDay, goals, before }) {
   )
 }
 
+/** The way into a lesson's interactive part. It has its own progress and isn't needed to finish the lesson. */
+function ExploreBand({ courseKey, lesson }) {
+  return (
+    <section className="plan-step__quiz" aria-labelledby="step-explore">
+      <div className="plan-step__quiz-text">
+        <h2 id="step-explore">{lesson.explore.title}</h2>
+        <p>{lesson.explore.summary}</p>
+      </div>
+      <a className="button button--primary" href={courseExploreUrl(courseKey, lesson.slug)}>
+        Try it
+      </a>
+    </section>
+  )
+}
+
+/** A lesson's interactive part, on its own page. */
+function ExplorePage({ course, courseKey, lesson }) {
+  return (
+    <>
+      <header className="plan-step__head">
+        <a className="link plan-step__back" href={courseLessonUrl(courseKey, lesson.slug)}>
+          <span aria-hidden="true">← </span>
+          {lesson.title}
+        </a>
+        <p className="plan-step__count">
+          {course.title} · Lesson {lesson.number} · Element {lesson.unit.element}, section {lesson.explore.section}
+        </p>
+        <h1 id="step-title">{lesson.explore.title}</h1>
+      </header>
+      <ControlsLesson />
+    </>
+  )
+}
+
 /** One lesson: an area's video, advice, guidance and quiz; a video; or reading. */
 function LessonPage({ course, courseKey, lesson, plan, onOpenSource }) {
   const { state, done, setWatch } = plan
@@ -494,6 +532,7 @@ function LessonPage({ course, courseKey, lesson, plan, onOpenSource }) {
           )}
         </div>
       )}
+      {lesson.explore ? <ExploreBand courseKey={courseKey} lesson={lesson} /> : null}
       {item ? (
         <LessonQuizBand course={course} courseKey={courseKey} lesson={lesson} done={done} result={state.quiz[lesson.area]} />
       ) : null}
@@ -616,7 +655,7 @@ function FinalQuizPage({ course, courseKey, plan }) {
 /**
  * A members' course (src/lib/courses.js). Progress is the Pass Plan's saved state (usePlanState),
  * so anything done here counts there too.
- * @param {{ courseKey: string, view: 'overview' | 'lesson' | 'quiz' | 'final', slug?: string }} props
+ * @param {{ courseKey: string, view: 'overview' | 'lesson' | 'explore' | 'quiz' | 'final', slug?: string }} props
  */
 export default function Course({ courseKey, view, slug }) {
   const course = courses[courseKey]
@@ -733,7 +772,7 @@ export default function Course({ courseKey, view, slug }) {
   }
 
   const here =
-    view === 'final' ? courseFinalQuizUrl(courseKey) : view === 'quiz' ? courseQuizUrl(courseKey, slug) : courseLessonUrl(courseKey, slug)
+    view === 'final' ? courseFinalQuizUrl(courseKey) : view === 'quiz' ? courseQuizUrl(courseKey, slug) : view === 'explore' ? courseExploreUrl(courseKey, slug) : courseLessonUrl(courseKey, slug)
   return (
     <main className="feedback-page plan-step" id="main" tabIndex={-1} aria-labelledby={ready ? 'step-title' : undefined}>
       <div className="plan-step__inner">
@@ -761,6 +800,8 @@ export default function Course({ courseKey, view, slug }) {
           <FinalQuizPage course={course} courseKey={courseKey} plan={plan} />
         ) : view === 'quiz' ? (
           <LessonQuizPage course={course} courseKey={courseKey} lesson={lesson} plan={plan} />
+        ) : view === 'explore' ? (
+          <ExplorePage course={course} courseKey={courseKey} lesson={lesson} />
         ) : (
           <>
             <LessonPage course={course} courseKey={courseKey} lesson={lesson} plan={plan} onOpenSource={setOpenSource} />

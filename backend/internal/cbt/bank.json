@@ -1,0 +1,666 @@
+[
+ {
+  "id": "b1-clutch-01",
+  "objective": "CBT-B1-CLUTCH-001",
+  "kind": "tap",
+  "q": "You’re about to change gear. Tap the control you pull in first.",
+  "control": "clutch",
+  "why": "You pull the clutch in before you move the gear lever, so the gears aren’t under load."
+ },
+ {
+  "id": "b1-clutch-02",
+  "objective": "CBT-B1-CLUTCH-001",
+  "kind": "choice",
+  "q": "The engine is running and the bike is in first gear. You hold the clutch lever fully in. What does the back wheel get from the engine?",
+  "a": [
+   {
+    "t": "No drive"
+   },
+   {
+    "t": "Full drive",
+    "why": "You get full drive with the lever fully out, not in."
+   },
+   {
+    "t": "Drive only if the front brake is on",
+    "why": "The front brake slows the front wheel. It doesn’t connect the engine."
+   },
+   {
+    "t": "Reverse drive",
+    "why": "The clutch only connects or disconnects drive. It can’t reverse it."
+   }
+  ],
+  "why": "With the lever fully in, the engine is disconnected from the back wheel. It keeps running without pushing the bike."
+ },
+ {
+  "id": "b1-clutch-03",
+  "objective": "CBT-B1-CLUTCH-001",
+  "kind": "choice",
+  "q": "What is the biting point?",
+  "a": [
+   {
+    "t": "Where the clutch starts to pass drive to the back wheel"
+   },
+   {
+    "t": "Where the front brake starts to slow the bike",
+    "why": "That’s a brake. The biting point belongs to the clutch."
+   },
+   {
+    "t": "Where the engine reaches its top speed",
+    "why": "Engine speed comes from the throttle. The biting point is about connecting the drive."
+   },
+   {
+    "t": "Where the gear lever clicks into neutral",
+    "why": "Neutral is a gear lever position. The biting point is felt at the clutch lever."
+   }
+  ],
+  "why": "As you let the lever out, there’s a point where the engine starts to pull the bike. Riders call it the biting point or friction point."
+ },
+ {
+  "id": "b1-clutch-04",
+  "objective": "CBT-B1-CLUTCH-001",
+  "kind": "choice",
+  "q": "You’re moving off and you let the clutch out all at once. What’s likely to happen?",
+  "a": [
+   {
+    "t": "The bike jumps forward or the engine stalls"
+   },
+   {
+    "t": "The bike moves off more smoothly",
+    "why": "It’s the other way round: a slow release is what makes it smooth."
+   },
+   {
+    "t": "The gearbox goes into neutral",
+    "why": "Only the gear lever selects neutral."
+   },
+   {
+    "t": "The rear brake comes on",
+    "why": "On a geared bike like this one, the rear brake is a separate pedal by your right foot."
+   }
+  ],
+  "why": "Letting the clutch out suddenly connects the drive all at once. Letting it out smoothly brings the drive in bit by bit."
+ },
+ {
+  "id": "b1-clutch-05",
+  "objective": "CBT-B1-CLUTCH-001",
+  "kind": "choice",
+  "q": "You’re slowing to a stop in first gear. Why do you pull the clutch in just before you stop?",
+  "a": [
+   {
+    "t": "So the engine can keep running while the wheel stops"
+   },
+   {
+    "t": "To make the front brake stronger",
+    "why": "The clutch doesn’t change the brakes. It disconnects the engine."
+   },
+   {
+    "t": "To switch the engine off",
+    "why": "The engine keeps running with the clutch in. The cut-off switch or ignition stops it."
+   },
+   {
+    "t": "To turn the brake light on",
+    "why": "The brake controls work the brake light."
+   }
+  ],
+  "why": "If the engine is still connected when the wheel stops, the wheel stops the engine too. That’s a stall."
+ },
+ {
+  "id": "b1-throttle-01",
+  "objective": "CBT-B1-THROTTLE-001",
+  "kind": "tap",
+  "q": "You want the engine to make a little more power. Tap the control you’d use.",
+  "control": "throttle",
+  "why": "The throttle is the right-hand grip. Rolling it gently towards you gives more power."
+ },
+ {
+  "id": "b1-throttle-02",
+  "objective": "CBT-B1-THROTTLE-001",
+  "kind": "choice",
+  "q": "How do you close the throttle?",
+  "a": [
+   {
+    "t": "Roll the right grip away from you"
+   },
+   {
+    "t": "Roll the right grip towards you",
+    "why": "That opens the throttle and gives more power."
+   },
+   {
+    "t": "Pull the left lever in",
+    "why": "That’s the clutch. It disconnects the drive but doesn’t close the throttle."
+   },
+   {
+    "t": "Press the right pedal down",
+    "why": "That’s the rear brake."
+   }
+  ],
+  "why": "Rolling the grip away from you closes it, and the engine slows down."
+ },
+ {
+  "id": "b1-throttle-03",
+  "objective": "CBT-B1-THROTTLE-001",
+  "kind": "choice",
+  "q": "Why should you keep a relaxed grip on the throttle?",
+  "a": [
+   {
+    "t": "A tight grip or dropped wrist can open it by accident"
+   },
+   {
+    "t": "A tight grip switches the engine off",
+    "why": "Gripping tightly doesn’t stop the engine. It can make it speed up."
+   },
+   {
+    "t": "A tight grip puts the front brake on",
+    "why": "The front brake is a separate lever in front of the grip."
+   },
+   {
+    "t": "It keeps the indicators flashing",
+    "why": "The indicators have their own switch on the left."
+   }
+  ],
+  "why": "The throttle is part of the grip you’re holding, so a tense hand can turn it without you meaning to."
+ },
+ {
+  "id": "b1-frontbrake-01",
+  "objective": "CBT-B1-FRONTBRAKE-001",
+  "kind": "tap",
+  "q": "Tap the control that works the front brake.",
+  "control": "front-brake",
+  "why": "On a motorcycle the front brake is the lever in front of the right grip."
+ },
+ {
+  "id": "b1-frontbrake-02",
+  "objective": "CBT-B1-FRONTBRAKE-001",
+  "kind": "choice",
+  "q": "How should you put the front brake on for a normal stop?",
+  "a": [
+   {
+    "t": "Squeeze gently, then more firmly"
+   },
+   {
+    "t": "Grab it as quickly as you can",
+    "why": "Grabbing it can make the front wheel lock and slide."
+   },
+   {
+    "t": "Tap it on and off quickly",
+    "why": "Tapping makes the stop jerky. A steady squeeze gives you control."
+   },
+   {
+    "t": "Only use it once you’ve stopped",
+    "why": "It’s one of the main controls for slowing down, so you need it before you stop."
+   }
+  ],
+  "why": "A gentle start lets the weight move onto the front tyre, which helps it to grip. Then you can squeeze harder."
+ },
+ {
+  "id": "b1-frontbrake-03",
+  "objective": "CBT-B1-FRONTBRAKE-001",
+  "kind": "choice",
+  "q": "When is it most risky to squeeze the front brake hard?",
+  "a": [
+   {
+    "t": "With the handlebars turned or on a slippery surface"
+   },
+   {
+    "t": "Riding upright in a straight line on a dry road",
+    "why": "That’s when the front tyre has the most grip for braking."
+   },
+   {
+    "t": "When the rear brake is on too",
+    "why": "Using both brakes together is normal for most stops."
+   },
+   {
+    "t": "When the clutch is pulled in",
+    "why": "The clutch being in doesn’t make the front tyre slide."
+   }
+  ],
+  "why": "The front tyre has less grip to spare when it’s turned or the surface is slippery, so the wheel can slide."
+ },
+ {
+  "id": "b1-rearbrake-01",
+  "objective": "CBT-B1-REARBRAKE-001",
+  "kind": "tap",
+  "q": "Tap the control that works the rear brake on this geared bike.",
+  "control": "rear-brake",
+  "why": "On a geared motorcycle the rear brake is usually the pedal in front of the right footrest."
+ },
+ {
+  "id": "b1-rearbrake-02",
+  "objective": "CBT-B1-REARBRAKE-001",
+  "kind": "choice",
+  "q": "What does the rear brake pedal do?",
+  "a": [
+   {
+    "t": "Slows the back wheel"
+   },
+   {
+    "t": "Slows the front wheel",
+    "why": "The lever in front of the right grip does that."
+   },
+   {
+    "t": "Selects a lower gear",
+    "why": "The gear lever does that, with your left foot."
+   },
+   {
+    "t": "Disconnects the engine",
+    "why": "The clutch does that, with your left hand."
+   }
+  ],
+  "why": "The pedal works the back brake. For most stops you use it together with the front brake."
+ },
+ {
+  "id": "b1-rearbrake-03",
+  "objective": "CBT-B1-REARBRAKE-001",
+  "kind": "choice",
+  "q": "Why shouldn’t you rest your foot on the rear brake pedal as you ride?",
+  "a": [
+   {
+    "t": "It can put the brake on without you noticing"
+   },
+   {
+    "t": "It can change gear",
+    "why": "The gear lever is on the other side, by your left foot."
+   },
+   {
+    "t": "It can open the throttle",
+    "why": "The throttle is the right-hand grip."
+   },
+   {
+    "t": "It can turn the engine off",
+    "why": "The pedal only works the brake and the brake light."
+   }
+  ],
+  "why": "Even light pressure can drag the brake and keep the brake light on, which confuses people behind you."
+ },
+ {
+  "id": "b1-gears-01",
+  "objective": "CBT-B1-GEARS-001",
+  "kind": "tap",
+  "q": "Tap the control you use to select first gear.",
+  "control": "gear-lever",
+  "why": "The gear lever is in front of the left footrest. You move it with your left foot, with the clutch in."
+ },
+ {
+  "id": "b1-gears-02",
+  "objective": "CBT-B1-GEARS-001",
+  "kind": "choice",
+  "q": "What does “neutral” mean?",
+  "a": [
+   {
+    "t": "No gear is selected"
+   },
+   {
+    "t": "The bike is in its lowest gear",
+    "why": "The lowest gear is first. Neutral isn’t a gear."
+   },
+   {
+    "t": "The engine is switched off",
+    "why": "The engine can run in neutral. That’s where you’ll often be when you start it."
+   },
+   {
+    "t": "The brakes are on",
+    "why": "Neutral has nothing to do with the brakes. The bike can roll freely."
+   }
+  ],
+  "why": "In neutral the engine can run without driving the back wheel, even with the clutch lever out."
+ },
+ {
+  "id": "b1-gears-03",
+  "objective": "CBT-B1-GEARS-001",
+  "kind": "choice",
+  "q": "What should you do before you move the gear lever?",
+  "a": [
+   {
+    "t": "Pull the clutch lever in"
+   },
+   {
+    "t": "Turn the engine cut-off switch to “off”",
+    "why": "That would stop the engine. You change gear with it running."
+   },
+   {
+    "t": "Press the starter button",
+    "why": "The starter only gets the engine going."
+   },
+   {
+    "t": "Squeeze the front brake",
+    "why": "You may brake as you slow down, but it’s the clutch that lets you change gear."
+   }
+  ],
+  "why": "Pulling the clutch in takes the load off the gears, so they change smoothly."
+ },
+ {
+  "id": "b1-indicators-01",
+  "objective": "CBT-B1-INDICATORS-001",
+  "kind": "tap",
+  "q": "You’re going to turn left soon. Tap the control you’d use to signal.",
+  "control": "indicators",
+  "why": "The indicator switch is on the left switch block, where your thumb can reach it."
+ },
+ {
+  "id": "b1-indicators-02",
+  "objective": "CBT-B1-INDICATORS-001",
+  "kind": "choice",
+  "q": "You’ve finished a turn on a typical motorcycle. What should you do about your indicator?",
+  "a": [
+   {
+    "t": "Cancel it yourself"
+   },
+   {
+    "t": "Nothing, it always cancels itself",
+    "why": "Cars usually do that. Most motorcycles don’t."
+   },
+   {
+    "t": "Turn the ignition off and on",
+    "why": "You’d never do that while riding. The switch itself cancels the signal."
+   },
+   {
+    "t": "Leave it on until you stop",
+    "why": "That would mislead everyone around you."
+   }
+  ],
+  "why": "Most motorcycles don’t cancel the signal for you. If it’s left on, someone may pull out because they think you’re turning."
+ },
+ {
+  "id": "b1-indicators-03",
+  "objective": "CBT-B1-INDICATORS-001",
+  "kind": "choice",
+  "q": "How can you tell from the instrument panel that your indicator is on?",
+  "a": [
+   {
+    "t": "A warning light flashes"
+   },
+   {
+    "t": "The neutral light goes out",
+    "why": "The neutral light only tells you about the gears."
+   },
+   {
+    "t": "The blue light comes on",
+    "why": "Blue means main beam is on."
+   },
+   {
+    "t": "The speed reading flashes",
+    "why": "Your speed keeps showing as normal."
+   }
+  ],
+  "why": "The light flashes in time with the indicators, so a quick glance tells you if you’ve forgotten to cancel."
+ },
+ {
+  "id": "b1-lights-01",
+  "objective": "CBT-B1-LIGHTS-001",
+  "kind": "tap",
+  "q": "Someone is coming towards you at night and your main beam is on. Tap the control you’d use.",
+  "control": "lights",
+  "why": "The lighting switch changes main beam to dipped beam, so you don’t dazzle them."
+ },
+ {
+  "id": "b1-lights-02",
+  "objective": "CBT-B1-LIGHTS-001",
+  "kind": "choice",
+  "q": "What’s the main difference between dipped and main beam?",
+  "a": [
+   {
+    "t": "Main beam reaches further and can dazzle people"
+   },
+   {
+    "t": "Dipped beam is only for parking",
+    "why": "Dipped beam is for riding. It’s what you use most of the time."
+   },
+   {
+    "t": "Main beam only lights the back of the bike",
+    "why": "Main beam is part of the headlight at the front."
+   },
+   {
+    "t": "There’s no difference",
+    "why": "There is: how far the light reaches, and who it dazzles."
+   }
+  ],
+  "why": "Dipped beam points lower, so it lights your way without shining in other people’s eyes."
+ },
+ {
+  "id": "b1-lights-03",
+  "objective": "CBT-B1-LIGHTS-001",
+  "kind": "choice",
+  "q": "A blue light is showing on the instrument panel. What does it usually mean?",
+  "a": [
+   {
+    "t": "Main beam is on"
+   },
+   {
+    "t": "The bike is in neutral",
+    "why": "Neutral is usually shown by a green N."
+   },
+   {
+    "t": "An indicator is on",
+    "why": "The indicator light is usually green or orange, and it flashes."
+   },
+   {
+    "t": "The fuel is low",
+    "why": "Low fuel usually has its own gauge or an orange light."
+   }
+  ],
+  "why": "The blue light reminds you to dip your headlight when other people are ahead."
+ },
+ {
+  "id": "b1-horn-01",
+  "objective": "CBT-B1-HORN-001",
+  "kind": "tap",
+  "q": "A driver starts to reverse towards you and hasn’t seen you. Tap the control that would warn them.",
+  "control": "horn",
+  "why": "The horn tells them you’re there. It’s the round button on the left switch block."
+ },
+ {
+  "id": "b1-horn-02",
+  "objective": "CBT-B1-HORN-001",
+  "kind": "choice",
+  "q": "What is the horn for?",
+  "a": [
+   {
+    "t": "Warning people that you’re there"
+   },
+   {
+    "t": "Telling people off for bad driving",
+    "why": "The horn isn’t for showing you’re annoyed. It’s a warning."
+   },
+   {
+    "t": "Saying hello to other riders",
+    "why": "Using it as a greeting can confuse people who think it’s a warning."
+   },
+   {
+    "t": "Telling people you’re about to turn",
+    "why": "Your indicators do that."
+   }
+  ],
+  "why": "Use it when someone may not have seen you. It doesn’t give you the right to go first."
+ },
+ {
+  "id": "b1-horn-03",
+  "objective": "CBT-B1-HORN-001",
+  "kind": "choice",
+  "q": "Why should you learn to find the horn without looking?",
+  "a": [
+   {
+    "t": "You may need it quickly, with your eyes on the road"
+   },
+   {
+    "t": "It only works if you’re looking ahead",
+    "why": "It works whenever you press it with the electrics on."
+   },
+   {
+    "t": "It’s in the same place on every bike",
+    "why": "The position varies between bikes, which is why you check before you ride."
+   },
+   {
+    "t": "Looking at it cancels the indicators",
+    "why": "Nothing on the bike depends on where you look."
+   }
+  ],
+  "why": "In the moment you need the horn, you also need to watch what’s happening in front of you."
+ },
+ {
+  "id": "b1-enginestop-01",
+  "objective": "CBT-B1-ENGINESTOP-001",
+  "kind": "tap",
+  "q": "You need to stop the engine at once without letting go of the handlebar. Tap the control you’d use.",
+  "control": "engine-stop",
+  "why": "The red cut-off switch stops the engine with a flick of your right thumb."
+ },
+ {
+  "id": "b1-enginestop-02",
+  "objective": "CBT-B1-ENGINESTOP-001",
+  "kind": "choice",
+  "q": "The ignition is on but the engine won’t start. The cut-off switch is at “off”. What should you do?",
+  "a": [
+   {
+    "t": "Move it to “run”, then try again"
+   },
+   {
+    "t": "Hold the starter button down for longer",
+    "why": "The engine still can’t run with the switch at “off”, and you’ll drain the battery."
+   },
+   {
+    "t": "Open the throttle fully",
+    "why": "The throttle can’t get around the cut-off switch."
+   },
+   {
+    "t": "Shift into first gear",
+    "why": "Being in gear won’t help, and you normally start in neutral."
+   }
+  ],
+  "why": "With the switch at “off” the engine can’t run. It’s an easy one to miss."
+ },
+ {
+  "id": "b1-enginestop-03",
+  "objective": "CBT-B1-ENGINESTOP-001",
+  "kind": "choice",
+  "q": "What does the engine cut-off switch do?",
+  "a": [
+   {
+    "t": "Stops the engine"
+   },
+   {
+    "t": "Stops the bike by putting both brakes on",
+    "why": "It has no effect on the brakes. The bike can keep rolling."
+   },
+   {
+    "t": "Locks the steering",
+    "why": "The steering lock is usually part of the ignition switch."
+   },
+   {
+    "t": "Cancels the indicators",
+    "why": "You cancel those with the indicator switch."
+   }
+  ],
+  "why": "It stops the engine without you having to reach for the key. It doesn’t work the brakes."
+ },
+ {
+  "id": "b1-starter-01",
+  "objective": "CBT-B1-STARTER-001",
+  "kind": "tap",
+  "q": "You’ve done your checks and you’re ready to get the engine running. Tap the control you’d press.",
+  "control": "starter",
+  "why": "The starter button is at the bottom of the right switch block on this bike."
+ },
+ {
+  "id": "b1-starter-02",
+  "objective": "CBT-B1-STARTER-001",
+  "kind": "choice",
+  "q": "The engine has just started. What do you do with the starter button?",
+  "a": [
+   {
+    "t": "Let go of it straight away"
+   },
+   {
+    "t": "Keep holding it until you move off",
+    "why": "The engine runs by itself now. Holding the button can damage the starter."
+   },
+   {
+    "t": "Press it again to check",
+    "why": "Pressing it with the engine running can damage it."
+   },
+   {
+    "t": "Hold it while you open the throttle",
+    "why": "You don’t need the starter once the engine is running."
+   }
+  ],
+  "why": "Its job is done once the engine is running. Holding it can damage the starter."
+ },
+ {
+  "id": "b1-starter-03",
+  "objective": "CBT-B1-STARTER-001",
+  "kind": "choice",
+  "q": "What does the electric starter do?",
+  "a": [
+   {
+    "t": "Turns the engine over until it runs"
+   },
+   {
+    "t": "Turns on the instrument panel",
+    "why": "The ignition switch does that."
+   },
+   {
+    "t": "Moves the bike off",
+    "why": "You move off with the clutch and throttle, in first gear."
+   },
+   {
+    "t": "Selects neutral",
+    "why": "You find neutral with the gear lever."
+   }
+  ],
+  "why": "A small electric motor turns the engine to get it going. After that the engine keeps itself running."
+ },
+ {
+  "id": "b1-instruments-01",
+  "objective": "CBT-B1-INSTRUMENTS-001",
+  "kind": "tap",
+  "q": "You want to check your speed. Tap the place you’d glance at.",
+  "control": "instruments",
+  "why": "The instrument panel shows your speed, along with the warning lights."
+ },
+ {
+  "id": "b1-instruments-02",
+  "objective": "CBT-B1-INSTRUMENTS-001",
+  "kind": "choice",
+  "q": "What does a green N on the instrument panel usually mean?",
+  "a": [
+   {
+    "t": "The bike is in neutral"
+   },
+   {
+    "t": "The headlight is on",
+    "why": "Main beam is usually shown by a blue light."
+   },
+   {
+    "t": "The engine is at normal temperature",
+    "why": "If a bike shows its temperature, it has a separate gauge or light."
+   },
+   {
+    "t": "You need to turn",
+    "why": "The panel tells you about the bike, not the route."
+   }
+  ],
+  "why": "N is for neutral. Check it before you start the engine, and still let the clutch out gently in case."
+ },
+ {
+  "id": "b1-instruments-03",
+  "objective": "CBT-B1-INSTRUMENTS-001",
+  "kind": "choice",
+  "q": "A warning light stays on and you don’t know what it means. What should you do?",
+  "a": [
+   {
+    "t": "Stop somewhere safe and find out before riding on"
+   },
+   {
+    "t": "Ignore it if the bike feels normal",
+    "why": "A fault can get worse before you feel anything."
+   },
+   {
+    "t": "Turn the headlight off to clear it",
+    "why": "The headlight switch doesn’t clear warnings, and you’d be harder to see."
+   },
+   {
+    "t": "Ride faster to see if it goes out",
+    "why": "If something’s wrong, that could make it worse."
+   }
+  ],
+  "why": "It may be something serious, such as low oil pressure. The handbook says what each light means."
+ }
+]

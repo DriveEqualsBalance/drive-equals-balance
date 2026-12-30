@@ -38,6 +38,7 @@ func TestStubServesTheWholeContract(t *testing.T) {
 		"POST /api/quiz/attempts":   `{"scope":"m1-u-turn"}`,
 		"POST /api/theory/attempts": `{}`,
 		"POST /api/theory/quizzes":  `{"topic":"signs"}`,
+		"POST /api/cbt/rounds":      `{"section":"B1","kind":"practice"}`,
 	}
 	for _, rt := range api.Routes(s) {
 		target := rt.Path
@@ -52,6 +53,14 @@ func TestStubServesTheWholeContract(t *testing.T) {
 			}
 			target = "/api/quiz/attempts/" + started.ID + "/answers"
 			bodies[rt.Key()] = `{"question":"` + started.Questions[0].ID + `","choice":0}`
+		}
+		if rt.Key() == "POST /api/cbt/rounds/{id}/answers" {
+			var started api.CbtRound
+			if err := json.Unmarshal(call(h, "POST", "/api/cbt/rounds", true, nil, bodies["POST /api/cbt/rounds"]).Body.Bytes(), &started); err != nil || len(started.Questions) == 0 {
+				t.Fatalf("start CBT round: %v %+v", err, started)
+			}
+			target = "/api/cbt/rounds/" + started.ID + "/answers"
+			bodies[rt.Key()] = `{"question":"` + started.Questions[0].ID + `","choice":null}`
 		}
 		if rt.Key() == "POST /api/theory/quizzes/{id}/answers" {
 			var started api.TheoryQuiz

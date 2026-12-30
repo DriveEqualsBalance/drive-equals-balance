@@ -66,6 +66,10 @@ export default function PrivacyPage() {
             plan on any device and carry on where you left off.
           </li>
           <li>
+            <strong>Your CBT practice</strong>: which controls you’ve explored in the CBT course’s interactive lesson, the
+            questions you were asked, your answers and when you gave them. We use them to choose what to show you next.
+          </li>
+          <li>
             <strong>What you can access</strong>: a record that you’re a member, and when that started.
           </li>
         </ul>

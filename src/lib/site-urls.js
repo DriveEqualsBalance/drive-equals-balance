@@ -35,6 +35,8 @@ export const courseUrl = (course) => `${assetBase}courses/${course}/`
 export const courseLessonUrl = (course, slug) => `${courseUrl(course)}${slug}/`
 /** An area lesson's quiz. */
 export const courseQuizUrl = (course, slug) => `${courseLessonUrl(course, slug)}quiz/`
+/** A lesson's interactive part (a lesson with `explore`). */
+export const courseExploreUrl = (course, slug) => `${courseLessonUrl(course, slug)}explore/`
 /** A course's final quiz. */
 export const courseFinalQuizUrl = (course) => `${courseUrl(course)}final-quiz/`
 
