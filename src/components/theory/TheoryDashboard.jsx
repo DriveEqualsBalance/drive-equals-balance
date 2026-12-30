@@ -1,13 +1,13 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { NotOpen } from '@/components/Course'
 import StageBadge from '@/components/StageBadge'
-import { useAlpha } from '@/hooks/useAlpha'
+import { useStageAccess } from '@/hooks/useStageAccess'
 import { loginRedirectUrl } from '@/lib/api'
-import { hasSignedInHint } from '@/lib/pass-plan-account'
+import { THEORY_STAGE } from '@/lib/course-list'
 import { hazardPerceptionUrl, theoryExpectUrl, theoryPracticeUrl, theoryResultUrl, theoryTestUrl, theoryTopicUrl } from '@/lib/site-urls'
 import { TEST, currentTest, theoryProgress } from '@/lib/theory-test'
+import TheoryClosed from './TheoryClosed'
 import { ProficiencyBar, formatWhen } from './TheoryProgress'
 import { ERRORS, errorText } from './TheoryStudy'
 
@@ -220,18 +220,18 @@ function ProgressTabs({ topics, tests }) {
 }
 
 /**
- * The theory test's dashboard (Alpha, /theory-test/): how far the member is towards proficient in
+ * The theory test's dashboard (/theory-test/): how far the member is towards proficient in
  * every topic, their numbers, the practice test (carry on or start), the hazard perception clip
  * and what to expect, then each topic's run and every practice test taken.
  */
 export default function TheoryDashboard() {
-  const alpha = useAlpha()
+  const open = useStageAccess(THEORY_STAGE)
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [tries, setTries] = useState(0)
 
   useEffect(() => {
-    if (alpha !== true) return
+    if (open !== true) return
     let live = true
     setError('')
     Promise.all([theoryProgress(), currentTest()])
@@ -240,15 +240,15 @@ export default function TheoryDashboard() {
     return () => {
       live = false
     }
-  }, [alpha, tries])
+  }, [open, tries])
 
-  if (alpha === false) return <NotOpen signedIn={hasSignedInHint()} title="The theory test isn’t open yet" />
+  if (open === false) return <TheoryClosed title="Theory test" next={theoryTestUrl} />
 
   return (
     <main className="feedback-page plan-step theory theory-dash" id="main" tabIndex={-1}>
       <div className="plan-step__inner theory__inner theory-dash__inner">
         <h1 className="theory__title">
-          Theory test <StageBadge stage="alpha" />
+          Theory test <StageBadge stage={THEORY_STAGE} />
         </h1>
         <p className="theory__lede">
           Practise for the motorcycle theory test: full tests set out like the real one, a hazard perception clip, and quizzes on each of
@@ -290,7 +290,7 @@ export default function TheoryDashboard() {
               <PracticeCard current={data.current} last={data.tests[0]} />
               <li className="theory-dash__card">
                 <h2 className="theory__subtitle">
-                  Hazard perception <StageBadge stage="alpha" />
+                  Hazard perception <StageBadge stage={THEORY_STAGE} />
                 </h2>
                 <p>One trial clip, scored like the real test: spot the developing hazard as early as you can.</p>
                 <a className="button button--secondary" href={hazardPerceptionUrl}>

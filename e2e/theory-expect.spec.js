@@ -2,15 +2,16 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { openPage, signIn } from './pages.js'
 
-/* What to expect in the real theory test (Alpha): a page of facts from GOV.UK, in our words. */
-const tagFor = (name, testInfo) => `alpha-expect-${name}-${testInfo.project.name}-${testInfo.retry}-${testInfo.repeatEachIndex}`
+/* What to expect in the real theory test: a page of facts from GOV.UK, in our words. */
+const tagFor = (name, testInfo) => `expect-${name}-${testInfo.project.name}-${testInfo.retry}-${testInfo.repeatEachIndex}`
 const PATH = '/theory-test/what-to-expect/'
 
-test.describe('What to expect in the theory test (Alpha)', () => {
-  test('isn’t open to members outside the alpha group', async ({ page }) => {
-    await signIn(page)
+test.describe('What to expect in the theory test', () => {
+  test('signed out: a way to sign in that comes back here, and out of search', async ({ page }) => {
     await openPage(page, PATH)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/isn’t open yet/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('What to expect in the theory test')
+    await expect(page.locator('#main')).toContainText('free for members')
+    await expect(page.locator('#main').getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', /theory-test(%2F|\/)what-to-expect/)
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
   })
 

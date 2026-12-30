@@ -577,6 +577,7 @@ export const cbtCourse = {
           intro: 'Every control you’ll use on your CBT, on a 125cc bike. Learn where each one is before the day: you’ll be asked to point them out and show how you’d use them.',
           explore: {
             section: 'B1',
+            stage: 'alpha', // until Dan and Craig have reviewed it
             title: 'Explore the controls',
             summary: 'Tap each control on the bike, see how the clutch works, then check what you remember.',
           },

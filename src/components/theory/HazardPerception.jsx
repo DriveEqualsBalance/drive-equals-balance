@@ -1,12 +1,12 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { NotOpen } from '@/components/Course'
 import StageBadge from '@/components/StageBadge'
-import { useAlpha } from '@/hooks/useAlpha'
+import { useStageAccess } from '@/hooks/useStageAccess'
+import { THEORY_STAGE } from '@/lib/course-list'
 import { scoreClip } from '@/lib/hazard-score'
-import { hasSignedInHint } from '@/lib/pass-plan-account'
-import { theoryTestUrl } from '@/lib/site-urls'
+import { hazardPerceptionUrl, theoryTestUrl } from '@/lib/site-urls'
+import TheoryClosed from './TheoryClosed'
 import { clipSideRoad as clip } from './hazard/clip-side-road'
 
 /**
@@ -64,7 +64,7 @@ function Timeline({ clicks, at }) {
  * score out of 5 and a replay with the scoring window. Not saved.
  */
 export default function HazardPerception() {
-  const alpha = useAlpha()
+  const open = useStageAccess(THEORY_STAGE)
   const [phase, setPhase] = useState('instructions') // instructions | playing | result | void | unsupported
   const [flags, setFlags] = useState([])
   const [result, setResult] = useState(null)
@@ -77,7 +77,7 @@ export default function HazardPerception() {
 
   // The scene: built once the canvas is on the page, kept for the replay, thrown away on leaving.
   useEffect(() => {
-    if (alpha !== true || !canvasRef.current) return
+    if (open !== true || !canvasRef.current) return
     let scene
     let observer
     let live = true
@@ -104,7 +104,7 @@ export default function HazardPerception() {
       sceneRef.current = null
       setReady(false)
     }
-  }, [alpha])
+  }, [open])
 
   // Playing: clip time from the wall clock, responses from anywhere, void if the page is hidden.
   useEffect(() => {
@@ -184,24 +184,24 @@ export default function HazardPerception() {
     setPhase('playing')
   }
 
-  if (alpha === false) return <NotOpen signedIn={hasSignedInHint()} title="The theory test isn’t open yet" />
+  if (open === false) return <TheoryClosed title="Hazard perception" next={hazardPerceptionUrl} />
 
   const playing = phase === 'playing'
   const hazard = clip.hazards[0]
   return (
     <main className={`feedback-page plan-step theory hazard${playing ? ' hazard--playing' : ''}`} id="main" tabIndex={-1}>
       <div className="plan-step__inner theory__inner">
-        {alpha === null ? (
+        {open === null ? (
           <p className="plan-step__loading" role="status">
             Opening the hazard perception clip…
           </p>
         ) : null}
 
-        {alpha && phase === 'instructions' ? (
+        {open && phase === 'instructions' ? (
           <div className="hazard-instructions">
             <Heading>Hazard perception</Heading>
             <p className="theory__lede">
-              A trial clip, made on the computer. <StageBadge stage="alpha" />
+              A trial clip, made on the computer. <StageBadge stage={THEORY_STAGE} />
             </p>
             <ul className="theory-rules">
               <li>The clip shows about a minute of riding through a town, from the rider’s seat.</li>
@@ -225,7 +225,7 @@ export default function HazardPerception() {
           </div>
         ) : null}
 
-        {alpha && phase === 'void' ? (
+        {open && phase === 'void' ? (
           <>
             <Heading>This attempt doesn’t count</Heading>
             <p>You left the page while the clip was playing. In the real test the clip can’t be paused.</p>
@@ -237,14 +237,14 @@ export default function HazardPerception() {
           </>
         ) : null}
 
-        {alpha && phase === 'unsupported' ? (
+        {open && phase === 'unsupported' ? (
           <>
             <Heading>The clip can’t play here</Heading>
             <p>This browser can’t show 3D graphics (WebGL). Try another browser, or turn on hardware acceleration.</p>
           </>
         ) : null}
 
-        {alpha && phase === 'result' && result ? (
+        {open && phase === 'result' && result ? (
           <>
             <Heading>{result.tooMany ? 'Clicked too often' : `You scored ${result.score} out of 5`}</Heading>
             {result.tooMany ? (
@@ -257,7 +257,7 @@ export default function HazardPerception() {
         ) : null}
 
         <div
-          className={`hazard-stage${alpha && phase !== 'unsupported' && phase !== 'void' ? '' : ' hazard-stage--hidden'}`}
+          className={`hazard-stage${open && phase !== 'unsupported' && phase !== 'void' ? '' : ' hazard-stage--hidden'}`}
           data-playing={playing}
         >
           <canvas ref={canvasRef} className="hazard-canvas" aria-label="Hazard perception clip" role="img" />
@@ -272,7 +272,7 @@ export default function HazardPerception() {
           ) : null}
         </div>
 
-        {alpha && phase === 'result' && result ? (
+        {open && phase === 'result' && result ? (
           <section className="hazard-replay" aria-labelledby="replay-title">
             <h2 className="theory__subtitle" id="replay-title">
               Replay

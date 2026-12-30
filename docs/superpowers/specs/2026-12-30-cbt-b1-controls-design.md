@@ -14,6 +14,7 @@ Someone who has never ridden can find each control on a geared 125cc motorcycle,
 - **Content and marking share one file.** The page and the API both read `curriculum.json`. Answers are in `bank.json`, on the server only.
 - **Inline SVG and CSS, no animation library.** Sharp at any size, easy to make accessible, nothing extra to download.
 - **A separate page** at `/courses/cbt/cbt-controls/explore/`, so lesson B.1, its video and its saved progress don't change.
+- **Alpha only**, though the CBT course is Beta: `explore.stage` in `courses-cbt.js`. Everyone else sees the lesson as it was.
 
 ## Rules
 

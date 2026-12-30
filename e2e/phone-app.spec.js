@@ -56,7 +56,7 @@ test('the content file has every area, course and topic, with the keys the site 
   expect(response.headers()['content-type']).toContain('application/json')
   const content = await response.json()
   expect(content.version).toBe(1)
-  expect(content.courses.map((c) => [c.id, c.stage])).toEqual([['course-mod1', 'beta'], ['course-mod2', 'alpha'], ['course-cbt', 'alpha']])
+  expect(content.courses.map((c) => [c.id, c.stage])).toEqual([['course-mod1', 'beta'], ['course-mod2', 'beta'], ['course-cbt', 'beta']])
   expect(content.theory.topics).toHaveLength(14)
   expect(content.theory.expect.sections.length).toBeGreaterThan(5)
 

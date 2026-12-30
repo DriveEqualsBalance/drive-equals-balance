@@ -459,7 +459,7 @@ function ExplorePage({ course, courseKey, lesson }) {
 }
 
 /** One lesson: an area's video, advice, guidance and quiz; a video; or reading. */
-function LessonPage({ course, courseKey, lesson, plan, onOpenSource }) {
+function LessonPage({ course, courseKey, lesson, plan, alpha, onOpenSource }) {
   const { state, done, setWatch } = plan
   const item = lessonItem(course, lesson)
   const video = lessonVideoFor(course, lesson)
@@ -532,7 +532,7 @@ function LessonPage({ course, courseKey, lesson, plan, onOpenSource }) {
           )}
         </div>
       )}
-      {lesson.explore ? <ExploreBand courseKey={courseKey} lesson={lesson} /> : null}
+      {lesson.explore && stageOpen(lesson.explore.stage, alpha) ? <ExploreBand courseKey={courseKey} lesson={lesson} /> : null}
       {item ? (
         <LessonQuizBand course={course} courseKey={courseKey} lesson={lesson} done={done} result={state.quiz[lesson.area]} />
       ) : null}
@@ -670,8 +670,10 @@ export default function Course({ courseKey, view, slug }) {
   const started = Boolean(plan.state.courses[course.id])
   // An Alpha course is only for the alpha group: null while that's being checked.
   const alpha = useAlpha()
-  const isAlpha = course.stage === 'alpha'
-  const open = stageOpen(course.stage, alpha)
+  // A lesson's interactive part has a stage of its own.
+  const stage = view === 'explore' ? lesson.explore.stage : course.stage
+  const isAlpha = stage === 'alpha'
+  const open = stageOpen(stage, alpha)
   useEffect(() => {
     if (open && signedIn && started && view === 'lesson' && lesson?.kind === 'text') markDone(lessonReadKey(lesson))
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -710,7 +712,9 @@ export default function Course({ courseKey, view, slug }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signedIn, open])
 
-  if (isAlpha && alpha === false) return <NotOpen signedIn={signedIn} />
+  if (isAlpha && alpha === false) {
+    return <NotOpen signedIn={signedIn} title={view === 'explore' ? 'This part of the lesson isn’t open yet' : undefined} />
+  }
   if (isAlpha && alpha === null) {
     return (
       <main className="feedback-page plan-step" id="main" tabIndex={-1}>
@@ -804,7 +808,7 @@ export default function Course({ courseKey, view, slug }) {
           <ExplorePage course={course} courseKey={courseKey} lesson={lesson} />
         ) : (
           <>
-            <LessonPage course={course} courseKey={courseKey} lesson={lesson} plan={plan} onOpenSource={setOpenSource} />
+            <LessonPage course={course} courseKey={courseKey} lesson={lesson} plan={plan} alpha={alpha} onOpenSource={setOpenSource} />
             {sync === 'error' ? (
               <p className="plan-progress__sync plan-progress__sync--error" role="status">
                 {SYNC_ERROR}

@@ -45,14 +45,22 @@ const next = (page) => page.getByRole('button', { name: /^(Next question|See how
 
 test('only the alpha group can open it, and the lesson itself is as it was', async ({ page }, testInfo) => {
   await openPage(page, PAGE)
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('This course isn’t open yet')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('This part of the lesson isn’t open yet')
   await expect(page.locator('.moto')).toHaveCount(0)
   await signIn(page, `b1-outsider-${testInfo.project.name}`)
   await openPage(page, PAGE)
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('This course isn’t open yet')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('This part of the lesson isn’t open yet')
   expect((await page.request.get('/courses/cbt/what-cbt-is/explore/')).status()).toBe(404)
 
-  await member(page, 'way-in', testInfo)
+  // Any member can have the course, but not this: no way in from the lesson either.
+  await openPage(page, '/courses/cbt/')
+  await page.getByRole('button', { name: 'Start the course' }).first().click()
+  await page.waitForURL('**/courses/cbt/*/')
+  await openPage(page, LESSON)
+  await expect(page.locator('.plan-video')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Try it' })).toHaveCount(0)
+
+  await signIn(page, tagFor('way-in', testInfo)) // this browser has the course started already
   await openPage(page, LESSON)
   await expect(page.locator('.plan-video')).toBeVisible()
   await page.locator('#main').getByRole('link', { name: 'Try it' }).click()

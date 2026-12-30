@@ -133,6 +133,9 @@ test.describe('deleting an account', () => {
     await signIn(page, tag('fresh'))
     await openPage(page, '/account/?delete=1')
     await expect(page.getByRole('dialog')).toContainText('Delete your account?')
+    // Everything Go's DeleteAccountData removes is named, on the page and in the dialog.
+    await expect(page.locator('.panel--danger .panel__lede')).toContainText('your progress, your Pass Plan and your theory test results')
+    await expect(page.getByRole('dialog')).toContainText('your progress, your Pass Plan and your theory test results')
   })
 
   test('signed in just now: Go deletes once, every Neon cookie is cleared, "Your account has been deleted."', async ({ page, request }) => {
@@ -177,7 +180,7 @@ test.describe('deleting an account', () => {
     const token = await signIn(page, tag('fresh-retry'))
     await openPage(page, '/account/')
     const dialog = await startDelete(page)
-    await expect(dialog).toContainText('We couldn’t finish deleting your account.')
+    await expect(dialog).toContainText('We couldn’t finish deleting your account. Your progress, Pass Plan and theory test results are already gone')
     expect(await sessionCookie(page)).toBeDefined()
     await dialog.getByRole('button', { name: 'Try again' }).click()
     await page.waitForURL((url) => url.pathname === '/login/' && url.searchParams.get('deleted') === '1')

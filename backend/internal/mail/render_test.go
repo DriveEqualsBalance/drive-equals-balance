@@ -133,3 +133,10 @@ func TestLogoFromAssetOrigin(t *testing.T) {
 		t.Error("empty asset origin: logo not from the link origin")
 	}
 }
+
+func TestAccountDeletedNamesWhatWasDeleted(t *testing.T) {
+	const want = "including your progress, Pass Plan and theory test results, have been deleted."
+	if got := AccountDeleted("rider@example.com").Paras[0]; !strings.Contains(got, want) {
+		t.Errorf("got %q, want it to contain %q", got, want)
+	}
+}

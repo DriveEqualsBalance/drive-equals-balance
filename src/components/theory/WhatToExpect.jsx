@@ -1,11 +1,11 @@
 'use client'
 
-import { NotOpen } from '@/components/Course'
 import StageBadge from '@/components/StageBadge'
-import { useAlpha } from '@/hooks/useAlpha'
-import { hasSignedInHint } from '@/lib/pass-plan-account'
-import { theoryTestUrl } from '@/lib/site-urls'
+import { useStageAccess } from '@/hooks/useStageAccess'
+import { THEORY_STAGE } from '@/lib/course-list'
+import { theoryExpectUrl, theoryTestUrl } from '@/lib/site-urls'
 import { EXPECT_LEDE, EXPECT_SECTIONS, EXPECT_SOURCE, textParts } from '@/lib/theory-expect'
+import TheoryClosed from './TheoryClosed'
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || ''
 
@@ -23,12 +23,12 @@ function Rich({ text }) {
 }
 
 /**
- * What happens in the real motorcycle theory test (Alpha), from booking to the result, in our own
+ * What happens in the real motorcycle theory test, from booking to the result, in our own
  * words from GOV.UK's guide (checked 22 December 2026), and how our practice differs.
  */
 export default function WhatToExpect() {
-  const alpha = useAlpha()
-  if (alpha === false) return <NotOpen signedIn={hasSignedInHint()} title="The theory test isn’t open yet" />
+  const open = useStageAccess(THEORY_STAGE)
+  if (open === false) return <TheoryClosed title="What to expect in the theory test" next={theoryExpectUrl} />
 
   return (
     <main className="feedback-page plan-step theory theory-expect" id="main" tabIndex={-1}>
@@ -37,12 +37,12 @@ export default function WhatToExpect() {
           <a className="link" href={theoryTestUrl}>
             Theory test
           </a>{' '}
-          <StageBadge stage="alpha" />
+          <StageBadge stage={THEORY_STAGE} />
         </p>
         <h1 className="theory__title">What to expect in the theory test</h1>
         <p className="theory__lede">{EXPECT_LEDE}</p>
 
-        {alpha === null ? (
+        {open === null ? (
           <p className="plan-step__loading" role="status">
             Loading…
           </p>

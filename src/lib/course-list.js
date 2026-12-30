@@ -11,10 +11,13 @@
 
 /** @type {Array<{ key: string, title: string, stage: Stage }>} key: its URL segment (/courses/<key>/) */
 export const courseList = [
-  { key: 'cbt', title: 'CBT course', stage: 'alpha' },
+  { key: 'cbt', title: 'CBT course', stage: 'beta' },
   { key: 'mod1', title: 'Module 1 course', stage: 'beta' },
-  { key: 'mod2', title: 'Module 2 course', stage: 'alpha' },
+  { key: 'mod2', title: 'Module 2 course', stage: 'beta' },
 ]
+
+/** The theory test's stage: its dashboard, practice test, topics, hazard perception clip and what to expect. @type {Stage} */
+export const THEORY_STAGE = 'beta'
 
 /** One course's entry, by key. */
 export const courseMeta = (key) => courseList.find((course) => course.key === key)
