@@ -66,6 +66,10 @@ export default function PrivacyPage() {
             plan on any device and carry on where you left off.
           </li>
           <li>
+            <strong>Your CBT practice</strong>: which controls you’ve explored in the CBT course’s interactive lesson, the
+            questions you were asked, your answers and when you gave them. We use them to choose what to show you next.
+          </li>
+          <li>
             <strong>Your theory test practice</strong>: each practice test and topic quiz you take, with the questions
             you were asked, the answers you chose, any questions you flagged, your score, and when you started and
             finished. We save it so you can carry on with a test, look back at your results and see how you’re doing in
@@ -180,7 +184,7 @@ export default function PrivacyPage() {
         <ul>
           <li>
             <strong>Neon</strong>: our database and sign-in service. It holds your account, sessions, progress, Pass Plan,
-            theory test practice and the security log, on servers in London.
+            CBT and theory test practice and the security log, on servers in London.
           </li>
           <li>
             <strong>Vercel</strong>: hosts the website and keeps the server logs.
@@ -204,7 +208,7 @@ export default function PrivacyPage() {
 
         <h2>How long we keep it</h2>
         <ul>
-          <li>Your account, name, progress, Pass Plan and theory test practice: until you delete your account.</li>
+          <li>Your account, name, progress, Pass Plan, and CBT and theory test practice: until you delete your account.</li>
           <li>
             Security log: 12 months. If you delete your account sooner, we remove your user ID and browser details from
             your entries, so the entries that remain no longer identify you.
@@ -228,7 +232,7 @@ export default function PrivacyPage() {
         </ul>
         <p>
           You can delete your account yourself at any time from your <TextLink href={accountUrl}>account page</TextLink>
-          , which deletes your account, sessions, progress, Pass Plan and theory test practice straight away. For anything
+          , which deletes your account, sessions, progress, Pass Plan, and CBT and theory test practice straight away. For anything
           else, email {mail}. We’ll reply within one month (or tell you within that month if we need longer, as the law
           allows) and won’t charge you.
         </p>

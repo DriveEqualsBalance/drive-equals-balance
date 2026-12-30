@@ -16,6 +16,10 @@ type Tx struct {
 	config
 	// AuditLog is the client for interacting with the AuditLog builders.
 	AuditLog *AuditLogClient
+	// CbtExplored is the client for interacting with the CbtExplored builders.
+	CbtExplored *CbtExploredClient
+	// CbtRound is the client for interacting with the CbtRound builders.
+	CbtRound *CbtRoundClient
 	// Content is the client for interacting with the Content builders.
 	Content *ContentClient
 	// EmailSend is the client for interacting with the EmailSend builders.
@@ -174,6 +178,8 @@ func (tx *Tx) Client() *Client {
 
 func (tx *Tx) init() {
 	tx.AuditLog = NewAuditLogClient(tx.config)
+	tx.CbtExplored = NewCbtExploredClient(tx.config)
+	tx.CbtRound = NewCbtRoundClient(tx.config)
 	tx.Content = NewContentClient(tx.config)
 	tx.EmailSend = NewEmailSendClient(tx.config)
 	tx.Entitlement = NewEntitlementClient(tx.config)

@@ -11,6 +11,8 @@ import (
 
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/auditlog"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/cbtexplored"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/cbtround"
 	entcontent "github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/content"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/emailsend"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/entitlement"
@@ -194,6 +196,12 @@ func (s *Server) deleteOrphans(ctx context.Context, now time.Time) (int, error) 
 			return err
 		}
 		if _, err := tx.TheoryQuiz.Delete().Where(theoryquiz.UserIDIn(ids...)).Exec(ctx); err != nil {
+			return err
+		}
+		if _, err := tx.CbtRound.Delete().Where(cbtround.UserIDIn(ids...)).Exec(ctx); err != nil {
+			return err
+		}
+		if _, err := tx.CbtExplored.Delete().Where(cbtexplored.UserIDIn(ids...)).Exec(ctx); err != nil {
 			return err
 		}
 		if _, err := tx.Entitlement.Delete().Where(entitlement.UserIDIn(ids...)).Exec(ctx); err != nil {

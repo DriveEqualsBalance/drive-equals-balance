@@ -13,6 +13,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/auditlog"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/cbtexplored"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/cbtround"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/content"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/emailsend"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/entitlement"
@@ -87,6 +89,8 @@ func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
 			auditlog.Table:       auditlog.ValidColumn,
+			cbtexplored.Table:    cbtexplored.ValidColumn,
+			cbtround.Table:       cbtround.ValidColumn,
 			content.Table:        content.ValidColumn,
 			emailsend.Table:      emailsend.ValidColumn,
 			entitlement.Table:    entitlement.ValidColumn,

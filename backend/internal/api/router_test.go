@@ -44,6 +44,10 @@ func (okEndpoints) QuizHistory(w http.ResponseWriter, r *http.Request)       { o
 func (okEndpoints) StartTopicQuiz(w http.ResponseWriter, r *http.Request)    { ok(w, r) }
 func (okEndpoints) AnswerTopicQuiz(w http.ResponseWriter, r *http.Request)   { ok(w, r) }
 func (okEndpoints) TheoryProgress(w http.ResponseWriter, r *http.Request)    { ok(w, r) }
+func (okEndpoints) CbtProgress(w http.ResponseWriter, r *http.Request)       { ok(w, r) }
+func (okEndpoints) ExploreCbt(w http.ResponseWriter, r *http.Request)        { ok(w, r) }
+func (okEndpoints) StartCbtRound(w http.ResponseWriter, r *http.Request)     { ok(w, r) }
+func (okEndpoints) AnswerCbt(w http.ResponseWriter, r *http.Request)         { ok(w, r) }
 func (okEndpoints) GetTheory(w http.ResponseWriter, r *http.Request)         { ok(w, r) }
 
 // cookieResolver signs in when the test cookie "s" is present. (The real resolver reads a Bearer
@@ -311,6 +315,10 @@ func (e bodyLenEndpoints) QuizHistory(w http.ResponseWriter, r *http.Request)   
 func (e bodyLenEndpoints) StartTopicQuiz(w http.ResponseWriter, r *http.Request)    { e.read(w, r) }
 func (e bodyLenEndpoints) AnswerTopicQuiz(w http.ResponseWriter, r *http.Request)   { e.read(w, r) }
 func (e bodyLenEndpoints) TheoryProgress(w http.ResponseWriter, r *http.Request)    { e.read(w, r) }
+func (e bodyLenEndpoints) CbtProgress(w http.ResponseWriter, r *http.Request)       { e.read(w, r) }
+func (e bodyLenEndpoints) ExploreCbt(w http.ResponseWriter, r *http.Request)        { e.read(w, r) }
+func (e bodyLenEndpoints) StartCbtRound(w http.ResponseWriter, r *http.Request)     { e.read(w, r) }
+func (e bodyLenEndpoints) AnswerCbt(w http.ResponseWriter, r *http.Request)         { e.read(w, r) }
 func (e bodyLenEndpoints) GetTheory(w http.ResponseWriter, r *http.Request)         { e.read(w, r) }
 
 func TestSecurityHeadersOnEveryResponse(t *testing.T) {

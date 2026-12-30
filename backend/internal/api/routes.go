@@ -69,6 +69,10 @@ type Endpoints interface {
 	AnswerTopicQuiz(http.ResponseWriter, *http.Request)
 	TheoryProgress(http.ResponseWriter, *http.Request)
 	GetTheory(http.ResponseWriter, *http.Request)
+	CbtProgress(http.ResponseWriter, *http.Request)
+	ExploreCbt(http.ResponseWriter, *http.Request)
+	StartCbtRound(http.ResponseWriter, *http.Request)
+	AnswerCbt(http.ResponseWriter, *http.Request)
 	ScheduledCleanup(http.ResponseWriter, *http.Request)
 }
 
@@ -109,6 +113,13 @@ func Routes(e Endpoints) []Route {
 		{Method: "POST", Path: "/api/theory/quizzes", Access: Session, Handler: e.StartTopicQuiz},
 		{Method: "POST", Path: "/api/theory/quizzes/{id}/answers", Access: Session, Example: "/api/theory/quizzes/tq_example/answers", Handler: e.AnswerTopicQuiz},
 		{Method: "GET", Path: "/api/theory/progress", Access: Session, Handler: e.TheoryProgress},
+
+		// The CBT course's interactive lessons: a framework of its own (internal/cbt), sharing no
+		// records with the Pass Plan's quizzes or the theory test.
+		{Method: "GET", Path: "/api/cbt/progress", Access: Session, Handler: e.CbtProgress},
+		{Method: "PUT", Path: "/api/cbt/explored/{objective}", Access: Session, Example: "/api/cbt/explored/CBT-B1-CLUTCH-001", Handler: e.ExploreCbt},
+		{Method: "POST", Path: "/api/cbt/rounds", Access: Session, Handler: e.StartCbtRound},
+		{Method: "POST", Path: "/api/cbt/rounds/{id}/answers", Access: Session, Example: "/api/cbt/rounds/cr_example/answers", Handler: e.AnswerCbt},
 
 		// GET because that's what the scheduler sends without an Origin header; the bearer token,
 		// not the method, is what protects it.

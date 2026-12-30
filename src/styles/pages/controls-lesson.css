@@ -1,0 +1,572 @@
+/* ——— The CBT course's interactive controls lesson (src/components/cbt/): the motorcycle, the clutch and progress.
+   Questions reuse the Pass Plan quiz's styles (plan-quiz.css). ——— */
+
+.cbt-lesson {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-l);
+  justify-items: start;
+
+  & > * {
+    max-inline-size: 100%;
+  }
+
+  & > section,
+  & > nav,
+  & > .cbt-explore,
+  & > .cbt-offer,
+  & > .quiz {
+    inline-size: 100%;
+  }
+
+  & h2 {
+    margin: 0 0 var(--space-2xs);
+    font-size: var(--step-2);
+  }
+
+  & h3 {
+    margin: 0;
+    font-size: var(--step-0);
+  }
+
+  & p,
+  & h4,
+  & details {
+    margin: 0;
+  }
+}
+
+.cbt-draft,
+.cbt-offer,
+.cbt-plan,
+.cbt-objective,
+.clutch,
+.look-again {
+  box-sizing: border-box;
+}
+
+.cbt-prose {
+  max-inline-size: var(--measure);
+}
+
+.cbt-note,
+.cbt-count,
+.clutch__note {
+  color: var(--text-muted);
+  font-size: var(--step--1);
+}
+
+.cbt-draft {
+  padding: var(--space-2xs) var(--space-s);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-s);
+  color: var(--text-muted);
+  font-size: var(--step--1);
+}
+
+.cbt-steps {
+  scroll-margin-block-start: calc(var(--site-nav-offset) + var(--space-s));
+
+  &:focus {
+    outline: none;
+  }
+
+  & ol {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-3xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.cbt-steps__step {
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: var(--target-l);
+  padding: var(--space-2xs) var(--space-xs);
+  border: 0;
+  border-block-end: 3px solid var(--line);
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--text);
+  }
+
+  &[aria-current] {
+    border-block-end-color: var(--action);
+    color: var(--text);
+  }
+}
+
+@media (max-width: 40rem) {
+  .cbt-steps ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.cbt-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  padding: var(--space-s) var(--space-m);
+  border-radius: var(--radius-m);
+  background: var(--surface-0);
+
+  & p {
+    flex: 1 1 18rem;
+  }
+}
+
+.cbt-explore {
+  display: grid;
+  gap: var(--space-m) var(--space-l);
+}
+
+.cbt-explore__panel {
+  display: grid;
+  gap: var(--space-s);
+  align-content: start;
+  justify-items: start;
+}
+
+@media (min-width: 68rem) {
+  .cbt-explore {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+.control-facts {
+  display: grid;
+  gap: var(--space-xs);
+  max-inline-size: var(--measure);
+  margin: 0;
+
+  & dt {
+    font-weight: 600;
+  }
+
+  & dd {
+    margin: 0;
+    color: var(--text-muted);
+  }
+}
+
+.cbt-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cbt-list__item,
+.moto__view {
+  min-block-size: var(--target-m);
+  padding: var(--space-2xs) var(--space-xs);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface-0);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--text-muted);
+  }
+
+  &[aria-pressed='true'] {
+    border-color: var(--explore);
+  }
+}
+
+.cbt-list__item {
+  inline-size: 100%;
+  text-align: start;
+}
+
+.cbt-list__tick {
+  color: var(--success-on-dark);
+}
+
+/* ——— The motorcycle ——— */
+.moto {
+  display: grid;
+  gap: var(--space-2xs);
+  container: moto / inline-size;
+}
+
+.moto__views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3xs);
+}
+
+.moto__view {
+  font-size: var(--step--1);
+}
+
+.moto__frames {
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+.moto__frames--split {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.moto__frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-m);
+  background: var(--surface-1);
+  outline: 1px solid var(--line);
+}
+
+.moto__svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* Rings fit the gaps between switches: 24px on the narrowest phone, 44px and up on a tablet or close up. */
+.moto__spot {
+  --spot: clamp(24px, 6.4cqi, 52px);
+  position: absolute;
+  inline-size: var(--spot);
+  block-size: var(--spot);
+  margin: calc(var(--spot) / -2) 0 0 calc(var(--spot) / -2);
+  padding: 0;
+  border: 3px solid var(--explore);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  &:hover:enabled {
+    background: var(--white-a16);
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.moto__frames--close .moto__spot {
+  --spot: clamp(44px, 9cqi, 64px);
+}
+
+.moto__spot--explored {
+  border-color: var(--success-border);
+}
+
+.moto__spot--selected {
+  border-color: var(--text);
+  background: var(--white-a20);
+}
+
+.moto__spot--right {
+  border-color: var(--success-border);
+  background: var(--green-400-a20);
+  box-shadow: 0 0 0 4px var(--success-border);
+}
+
+.moto__spot--wrong {
+  border-style: dashed;
+  border-color: var(--danger-border-on-dark);
+}
+
+/* A picture that can't be tapped shows only the rings that say something. */
+.moto__spot:disabled:not(.moto__spot--right, .moto__spot--wrong, .moto__spot--selected) {
+  visibility: hidden;
+}
+
+.moto-part {
+  cursor: pointer;
+}
+
+.moto-dark { fill: var(--black); }
+.moto-seat { fill: var(--surface-0); }
+.moto-tank { fill: var(--signal); }
+.moto-tank-shine { fill: var(--white-a25); }
+.moto-steel { fill: var(--kerb); }
+.moto-engine { fill: color-mix(in oklch, var(--kerb), var(--tarmac) 45%); }
+.moto-glass { fill: color-mix(in oklch, var(--explore), var(--chalk) 60%); }
+.moto-block { fill: color-mix(in oklch, var(--asphalt), var(--kerb) 22%); }
+.moto-grip { fill: var(--black); stroke: var(--white-a25); stroke-width: 2; }
+.moto-pad { fill: var(--black); stroke: var(--kerb); stroke-width: 4; }
+.moto-switch { fill: var(--tarmac); stroke: var(--white-a25); stroke-width: 2; }
+.moto-screen { fill: var(--black); }
+.moto-slider, .moto-key { fill: var(--chalk); }
+.moto-stop { fill: var(--lplate); }
+.moto-throttle-mark { fill: var(--signal); }
+.moto-ribs, .moto-stalk, .moto-bar, .moto-steel-line, .moto-hit, .moto-switch-mark, .moto-sound { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.moto-ribs { stroke: var(--white-a16); stroke-width: 5; }
+.moto-stalk { stroke: var(--kerb); stroke-width: 12; }
+.moto-bar { stroke: var(--kerb); stroke-width: 26; }
+.moto-steel-line { stroke: var(--chalk); stroke-width: 17; }
+.moto-hit { stroke: transparent; stroke-width: 54; pointer-events: stroke; }
+.moto-switch-mark { stroke: var(--chalk); stroke-width: 3.5; }
+.moto-sound { stroke: var(--explore); stroke-width: 6; opacity: 0; }
+.moto-caption, .clutch-label { fill: var(--kerb); font: 600 1.4rem var(--font-body); }
+.moto-speed { fill: var(--chalk); font: 700 4rem var(--font-body); }
+.moto-unit { fill: var(--kerb); font: 600 1.1rem var(--font-body); }
+.moto-neutral { fill: var(--green-400); font: 700 1.9rem var(--font-body); }
+.moto-gear { fill: var(--chalk); font: 700 1.9rem var(--font-body); opacity: 0; }
+.moto-tell { fill: var(--white-a12); stroke: var(--white-a12); stroke-width: 3; }
+.moto-rev-track { fill: var(--white-a12); }
+.moto-rev { fill: var(--signal); }
+
+/* Showing a control working (Drawing's moto--<control>), then easing back. */
+.moto-part--clutch, .moto-part--front-brake, .moto-part--gear-lever, .moto-part--rear-brake,
+.moto-slider, .moto-stop, .moto-key, .moto-throttle-mark, .moto-rev, .moto-sound, .moto-dash {
+  transition: transform var(--dur-slow) var(--ease-out), opacity var(--dur-slow) var(--ease-out);
+}
+.moto-part--clutch { transform-origin: 262px 196px; }
+.moto-part--front-brake { transform-origin: 738px 196px; }
+.moto-part--gear-lever { transform-origin: 276px 566px; }
+.moto-part--rear-brake { transform-origin: 724px 566px; }
+.moto-key { transform-origin: 500px 296px; }
+.moto-rev { transform-origin: 412px 209px; transform: scaleX(0.22); }
+
+.moto--clutch .moto-part--clutch { transform: rotate(-12deg); }
+.moto--front-brake .moto-part--front-brake { transform: rotate(12deg); }
+.moto--gear-lever .moto-part--gear-lever { transform: rotate(-9deg); }
+.moto--rear-brake .moto-part--rear-brake { transform: rotate(9deg); }
+.moto--gear-lever .moto-neutral { opacity: 0; }
+.moto--gear-lever .moto-gear { opacity: 1; }
+.moto--indicators .moto-slider { transform: translateX(-16px); }
+.moto--lights .moto-tell--beam { fill: var(--explore); stroke: var(--explore); }
+.moto--horn .moto-sound { opacity: 1; }
+.moto--engine-stop .moto-stop { transform: translateX(28px); }
+.moto--engine-stop .moto-rev { transform: scaleX(0); }
+.moto--throttle .moto-throttle-mark { transform: translateY(26px); }
+.moto--throttle .moto-rev { transform: scaleX(0.75); }
+.moto--indicators .moto-tell--signal { fill: var(--green-400); stroke: var(--green-400); animation: moto-flash 0.8s steps(1) infinite; }
+.moto--ignition .moto-key { transform: rotate(60deg); }
+.moto--ignition .moto-dash { animation: moto-wake 1.4s steps(1); }
+.moto--starter .moto-rev { animation: moto-start 1.8s var(--ease-out); }
+.moto--starter .moto-part--starter .moto-switch { fill: var(--action); }
+.moto--instruments .moto-tell { fill: var(--signal); stroke: var(--signal); }
+.moto--mirrors .moto-glass { fill: var(--chalk); }
+
+@keyframes moto-flash { 50% { fill: var(--white-a12); stroke: var(--white-a12); } }
+@keyframes moto-wake { 0%, 50% { opacity: 0; } }
+@keyframes moto-start { 0%, 35% { transform: scaleX(0); } 60% { transform: scaleX(0.4); } }
+
+/* ——— The clutch ——— */
+.clutch {
+  display: grid;
+  gap: var(--space-s);
+  max-inline-size: 48rem;
+  padding: var(--space-m);
+  border-radius: var(--radius-m);
+  background: var(--surface-0);
+  outline: 1px solid var(--line);
+}
+
+.cbt-lesson .clutch__title {
+  font-size: var(--step-1);
+}
+
+.clutch__picture {
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.clutch-engine { fill: color-mix(in oklch, var(--kerb), var(--tarmac) 45%); }
+.clutch-tyre { fill: var(--black); stroke: var(--white-a25); stroke-width: 3; }
+.clutch-rim { fill: var(--asphalt); stroke: var(--signal); stroke-width: 6; }
+.clutch-spokes { fill: none; stroke: var(--kerb); stroke-width: 8; stroke-linecap: round; }
+.clutch-mark { fill: var(--explore); }
+.clutch-grip { fill: var(--black); stroke: var(--white-a25); stroke-width: 2; }
+.clutch-lever { fill: none; stroke: var(--chalk); stroke-width: 11; stroke-linecap: round; transition: transform var(--dur-fast) var(--ease-out); }
+.clutch-hub, .clutch-shaft { fill: var(--chalk); }
+.clutch-plate { fill: var(--kerb); }
+.clutch-plate--touching { fill: var(--signal); }
+
+.clutch__control {
+  display: grid;
+  gap: var(--space-3xs);
+
+  & label {
+    font-weight: 600;
+  }
+}
+
+/* The thumb's centre lines up with the numbers: it travels from half a thumb in, and so do they. */
+.clutch__range {
+  inline-size: 100%;
+  block-size: var(--target-l);
+  margin: 0;
+  accent-color: var(--action);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.clutch__scale {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: var(--space-3xs);
+}
+
+.clutch__step {
+  padding-block: var(--space-3xs);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  font-weight: 600;
+  text-align: center;
+}
+
+.clutch__step--bite {
+  border-color: var(--explore);
+}
+
+.clutch__step--now {
+  background: var(--text);
+  color: var(--surface-0);
+}
+
+.clutch__ends {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-size: var(--step--1);
+}
+
+/* Room for the longest message, so the buttons below don't move as the lever does. */
+.clutch__state {
+  min-block-size: 6.5rem;
+}
+
+.clutch__label {
+  font-size: var(--step-1);
+  font-weight: 700;
+}
+
+.clutch__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+}
+
+/* ——— Questions, help and progress ——— */
+.cbt-quiz {
+  max-inline-size: 56rem;
+}
+
+.quiz__prompt + .moto {
+  margin-block-start: var(--space-s);
+}
+
+.quiz__picked {
+  margin-block-start: var(--space-2xs);
+  color: var(--text-muted);
+}
+
+.look-again {
+  display: grid;
+  gap: var(--space-s);
+  justify-items: start;
+  padding: var(--space-m);
+  border-radius: var(--radius-m);
+  background: var(--surface-1);
+
+  & > * {
+    max-inline-size: 100%;
+  }
+
+  & > .moto,
+  & > .clutch {
+    inline-size: 100%;
+  }
+}
+
+.look-again__links {
+  margin: 0;
+  padding-inline-start: 1.2rem;
+}
+
+.cbt-plan {
+  display: grid;
+  gap: var(--space-s);
+  justify-items: start;
+  padding: var(--space-m);
+  border-inline-start: 3px solid var(--action);
+  border-radius: 0 var(--radius-m) var(--radius-m) 0;
+  background: var(--surface-0);
+
+  & ul {
+    margin: 0;
+    padding-inline-start: 1.2rem;
+  }
+}
+
+.cbt-objectives {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: var(--space-s);
+  margin: var(--space-s) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cbt-objective {
+  padding: var(--space-s);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+
+  & summary {
+    min-block-size: var(--target-m);
+    padding-block: var(--space-2xs);
+    cursor: pointer;
+  }
+
+  & details p + p {
+    margin-block-start: var(--space-2xs);
+  }
+}
+
+.cbt-objective__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2xs);
+}
+
+.cbt-objective__meta {
+  color: var(--text-muted);
+  font-size: var(--step--1);
+}
+
+.cbt-status {
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.cbt-status--needs_revision { color: var(--danger-on-dark); }
+.cbt-status--review_due { color: var(--explore); }
+.cbt-status--understanding_demonstrated,
+.cbt-status--retained { color: var(--success-on-dark); }
+
+@media (prefers-reduced-motion: reduce) {
+  .moto__svg * {
+    animation: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .moto__spot--selected,
+  .moto__spot--right {
+    border-width: 6px;
+  }
+}

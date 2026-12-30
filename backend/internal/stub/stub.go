@@ -68,6 +68,7 @@ type Server struct {
 	theoryLast    *stubTheory      // the last finished one, if any
 	theoryDone    []*stubTheory    // every finished one, newest first
 	topicQuizzes  []*stubTopicQuiz // topic quizzes, newest first
+	cbt           stubCbt
 }
 
 // New returns a stub server.
@@ -89,6 +90,7 @@ func (s *Server) reset() {
 	s.planAt = time.Time{}
 	s.attempts = map[string]*stubAttempt{}
 	s.theoryCurrent, s.theoryLast, s.theoryDone, s.topicQuizzes = nil, nil, nil, nil
+	s.cbt = stubCbt{}
 }
 
 // Handler returns the full /api handler.

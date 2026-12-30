@@ -1,0 +1,406 @@
+{
+  "framework": "DVSA_CBT_GB",
+  "version": "2026-12-30",
+  "element": "B",
+  "section": "B1",
+  "sectionTitle": "Understand how the vehicle works",
+  "source": {
+    "title": "DVSA CBT syllabus, Element B, B1",
+    "url": "https://www.gov.uk/guidance/compulsory-basic-training-cbt-syllabus-and-guidance-notes/element-b-practical-on-site-training",
+    "published": "2016-12-01",
+    "checked": "2026-12-30"
+  },
+  "practicalAssessor": "certified_instructor",
+  "notInThisSlice": [
+    "B1-K15"
+  ],
+  "objectives": [
+    {
+      "id": "CBT-B1-CLUTCH-001",
+      "requirement": "B1-K03",
+      "section": "B1",
+      "category": "know_and_understand",
+      "officialItem": "clutch",
+      "control": "clutch",
+      "title": "Clutch",
+      "outcome": "Find the clutch and explain how it connects and disconnects the engine’s drive.",
+      "vehicleType": "manual",
+      "evidence": [
+        "online_independent_knowledge",
+        "instructor_discussion",
+        "instructor_observed"
+      ],
+      "lesson": "m1-control-clutch",
+      "video": "clutch",
+      "instructorApproved": false
+    },
+    {
+      "id": "CBT-B1-THROTTLE-001",
+      "requirement": "B1-K01",
+      "section": "B1",
+      "category": "know_and_understand",
+      "officialItem": "throttle",
+      "control": "throttle",
+      "title": "Throttle",
+      "outcome": "Find the throttle and explain how it controls the engine’s power.",
+      "vehicleType": "manual",
+      "evidence": [
+        "online_independent_knowledge",
+        "instructor_discussion",
+        "instructor_observed"
+      ],
+      "lesson": "m1-control-throttle",
+      "video": "throttle",
+      "instructorApproved": false
+    },
+    {
+      "id": "CBT-B1-FRONTBRAKE-001",
+      "requirement": "B1-K02",
+      "section": "B1",
+      "category": "know_and_understand",
+      "officialItem": "front brake",
+      "control": "front-brake",
+      "title": "Front brake",
+      "outcome": "Find the front brake lever and explain what it does.",
+      "vehicleType": "manual",
+      "evidence": [
+        "online_independent_knowledge",
+        "instructor_discussion",
+        "instructor_observed"
+      ],
+      "lesson": "m1-control-front-brake",
+      "video": null,
+      "instructorApproved": false
+    },
+    {
+      "id": "CBT-B1-REARBRAKE-001",
+      "requirement": "B1-K11",
+      "section": "B1",
+      "category": "know_and_understand",
+      "officialItem": "rear brake",
+      "control": "rear-brake",
+      "title": "Rear brake",
+      "outcome": "Find the rear brake pedal and explain what it does.",
+      "vehicleType": "manual",
+      "evidence": [
+        "online_independent_knowledge",
+        "instructor_discussion",
+        "instructor_observed"
+      ],
+      "lesson": "m1-control-rear-brake",
+      "video": null,
+      "instructorApproved": false
+    },
+    {
+      "id": "CBT-B1-GEARS-001",
+      "requirement": "B1-K13",
+      "section": "B1",
+      "category": "know_and_understand",
+      "officialItem": "gear change lever",
+      "control": "gear-lever",
+      "title": "Gear lever",
+      "outcome": "Find the gear lever and explain how it selects gears and neutral.",
+      "vehicleType": "manual",
+      "evidence": [
+        "online_independent_knowledge",
+        "instructor_discussion",
+        "instructor_observed"
+      ],
+      "lesson": "cbt-gears",
+      "video": "gears",
+      "instructorApproved": false
+    },
+    {
+      "id": "CBT-B1-INDICATORS-001",
+      "requirement": "B1-K04",
+      "section": "B1",
+      "category": "know_and_understand",
+      "officialItem": "indicators",
+      "control": "indicators",
+      "title": "Indicators",
+      "outcome": "Find the indicator switch and explain how to signal and cancel.",
+      "vehicleType": "manual",
+      "evidence": [
+        "online_independent_knowledge",
+        "instructor_discussion",
+        "instructor_observed"
+      ],
+      "lesson": "cbt-controls",
+      "video": null,
+      "instructorApproved": false
+    },
+    {
+      "id": "CBT-B1-LIGHTS-001",
+      "requirement": "B1-K08",
+      "section": "B1",
+      "category": "know_and_understand",
+      "officialItem": "lighting switches",
+      "control": "lights",
+      "title": "Lighting switch",
+      "outcome": "Find the lighting switch and explain dipped and main beam.",
+      "vehicleType": "manual",
+      "evidence": [
+        "online_independent_knowledge",
+        "instructor_discussion",
+        "instructor_observed"
+      ],
+      "lesson": "cbt-controls",
+      "video": null,
+      "instructorApproved": false
+    },
+    {
+      "id": "CBT-B1-HORN-001",
+      "requirement": "B1-K09",
+      "section": "B1",
+      "category": "know_and_understand",
+      "officialItem": "horn",
+      "control": "horn",
+      "title": "Horn",
+      "outcome": "Find the horn and explain what it’s for.",
+      "vehicleType": "manual",
+      "evidence": [
+        "online_independent_knowledge",
+        "instructor_discussion",
+        "instructor_observed"
+      ],
+      "lesson": "cbt-controls",
+      "video": null,
+      "instructorApproved": false
+    },
+    {
+      "id": "CBT-B1-ENGINESTOP-001",
+      "requirement": "B1-K07",
+      "section": "B1",
+      "category": "know_and_understand",
+      "officialItem": "engine cut off (kill switch)",
+      "control": "engine-stop",
+      "title": "Engine cut-off switch",
+      "outcome": "Find the engine cut-off switch and explain what each position does.",
+      "vehicleType": "manual",
+      "evidence": [
+        "online_independent_knowledge",
+        "instructor_discussion",
+        "instructor_observed"
+      ],
+      "lesson": "start-and-stop",
+      "video": null,
+      "instructorApproved": false
+    },
+    {
+      "id": "CBT-B1-STARTER-001",
+      "requirement": "B1-K06",
+      "section": "B1",
+      "category": "know_and_understand",
+      "officialItem": "electric starter",
+      "control": "starter",
+      "title": "Electric starter",
+      "outcome": "Find the starter button and explain what it does.",
+      "vehicleType": "manual",
+      "evidence": [
+        "online_independent_knowledge",
+        "instructor_discussion",
+        "instructor_observed"
+      ],
+      "lesson": "start-and-stop",
+      "video": null,
+      "instructorApproved": false
+    },
+    {
+      "id": "CBT-B1-INSTRUMENTS-001",
+      "requirement": "B1-K14",
+      "section": "B1",
+      "category": "know_and_understand",
+      "officialItem": "instrument panel",
+      "control": "instruments",
+      "title": "Instrument panel",
+      "outcome": "Find the instrument panel and explain the basic information it shows.",
+      "vehicleType": "manual",
+      "evidence": [
+        "online_independent_knowledge",
+        "instructor_discussion",
+        "instructor_observed"
+      ],
+      "lesson": "cbt-controls",
+      "video": null,
+      "instructorApproved": false
+    }
+  ],
+  "controls": [
+    {
+      "id": "mirrors",
+      "name": "Mirrors",
+      "objective": null,
+      "where": "Above the handlebars, one on each side",
+      "what": "A pair of mirrors on stalks.",
+      "does": "They show you part of what’s behind and beside you. They can’t show everything, so there are always blind spots.",
+      "how": "Set them before you ride, sitting in your normal position. You want to see the road behind, not your own elbows.",
+      "when": "Before you signal, change speed or change direction.",
+      "mistakes": "Relying on mirrors alone. You still need to look over your shoulder into the blind spot.",
+      "happens": "Nothing on the bike changes. What changes is what you know about the traffic around you."
+    },
+    {
+      "id": "clutch",
+      "name": "Clutch lever",
+      "objective": "CBT-B1-CLUTCH-001",
+      "where": "The long lever in front of the left grip",
+      "what": "A lever you squeeze with the fingers of your left hand.",
+      "does": "It connects and disconnects the engine’s drive to the back wheel.",
+      "how": "Pull it in fully and smoothly. Let it out slowly, feeling for the point where the bike starts to pull.",
+      "when": "When you move off, change gear, stop, or need fine control at walking pace.",
+      "mistakes": "Letting it out too fast. The bike can jump forward or the engine can stall.",
+      "happens": "Pulled in, the engine still runs but doesn’t drive the wheel. As you let it out, the drive comes in gradually."
+    },
+    {
+      "id": "indicators",
+      "name": "Indicator switch",
+      "objective": "CBT-B1-INDICATORS-001",
+      "where": "The sliding switch on the left switch block, by your thumb",
+      "what": "A switch you slide left or right with your left thumb.",
+      "does": "It flashes the orange lights at the front and back on the side you choose.",
+      "how": "Slide it towards the side you’re turning. On many bikes you press it straight in to cancel.",
+      "when": "When other people need to know you’re about to turn or change position.",
+      "mistakes": "Forgetting to cancel. On most motorcycles the indicators don’t switch themselves off after a turn.",
+      "happens": "The indicator lights flash and a warning light flashes on the instrument panel."
+    },
+    {
+      "id": "lights",
+      "name": "Lighting switch",
+      "objective": "CBT-B1-LIGHTS-001",
+      "where": "The rocker switch at the top of the left switch block",
+      "what": "A switch for the headlight, usually for dipped and main beam.",
+      "does": "Dipped beam lights the road without dazzling people. Main beam reaches further.",
+      "how": "Use your left thumb, and learn to do it by feel. Some bikes also have a button to flash the headlight.",
+      "when": "Dipped beam helps other people see you, day or night. Main beam is for dark roads with nobody ahead to dazzle.",
+      "mistakes": "Leaving main beam on when someone is coming towards you, or when you’re following someone.",
+      "happens": "The headlight changes, and a blue light on the instrument panel shows that main beam is on."
+    },
+    {
+      "id": "horn",
+      "name": "Horn",
+      "objective": "CBT-B1-HORN-001",
+      "where": "The round button at the bottom of the left switch block",
+      "what": "A button you press with your left thumb.",
+      "does": "It makes a sound to warn other people that you’re there.",
+      "how": "Give a short press. Know where it is, so you don’t have to look for it.",
+      "when": "When someone may not have seen you and needs a warning.",
+      "mistakes": "Using it because you’re annoyed, or mixing it up with the indicator switch.",
+      "happens": "The horn sounds for as long as you press it."
+    },
+    {
+      "id": "instruments",
+      "name": "Instrument panel",
+      "objective": "CBT-B1-INSTRUMENTS-001",
+      "where": "In the middle, in front of you",
+      "what": "The display with your speed, your mileage and the warning lights.",
+      "does": "It tells you how fast you’re going and what the bike is doing, such as when it’s in neutral.",
+      "how": "Check it with quick glances. Learn what each light means from the bike’s handbook.",
+      "when": "Before you start the engine, and regularly while you ride.",
+      "mistakes": "Staring at it, or ignoring a warning light that stays on.",
+      "happens": "When you turn the ignition on, the warning lights come on. A green N usually means neutral."
+    },
+    {
+      "id": "ignition",
+      "name": "Ignition switch",
+      "objective": null,
+      "where": "Just below the instrument panel, where the key goes",
+      "what": "The switch you turn with the key.",
+      "does": "It turns the bike’s electrics on. On many bikes it also works the steering lock.",
+      "how": "Put the key in and turn it to “on”. Turn it off and take the key out when you park.",
+      "when": "Before you start the engine, and after you stop it.",
+      "mistakes": "Leaving the key in or the ignition on when you walk away.",
+      "happens": "The instrument panel lights up, and the bike is ready for the next steps before starting."
+    },
+    {
+      "id": "engine-stop",
+      "name": "Engine cut-off switch",
+      "objective": "CBT-B1-ENGINESTOP-001",
+      "where": "The red switch at the top of the right switch block",
+      "what": "A red switch, often called the kill switch.",
+      "does": "It stops the engine quickly without you taking your hand off the handlebar.",
+      "how": "Set it to “run” before you start. Flick it to “off” with your right thumb to stop the engine.",
+      "when": "When you need the engine to stop at once. Your instructor will show you the normal way to stop your bike’s engine.",
+      "mistakes": "Leaving it at “off”, then wondering why the bike won’t start.",
+      "happens": "At “off”, the engine stops and won’t run again until you switch back to “run”."
+    },
+    {
+      "id": "starter",
+      "name": "Electric starter",
+      "objective": "CBT-B1-STARTER-001",
+      "where": "The button at the bottom of the right switch block",
+      "what": "A button you press with your right thumb.",
+      "does": "It turns the engine over until it starts.",
+      "how": "Follow your bike’s starting routine first. Press the button, then let go as soon as the engine is running.",
+      "when": "When you’re sitting in position, the bike is in neutral and you’re ready to start.",
+      "mistakes": "Pressing it when the engine is already running, or holding it down for a long time.",
+      "happens": "You hear the starter motor turn the engine, then the engine runs by itself."
+    },
+    {
+      "id": "front-brake",
+      "name": "Front brake lever",
+      "objective": "CBT-B1-FRONTBRAKE-001",
+      "where": "The long lever in front of the right grip",
+      "what": "A lever you squeeze with the fingers of your right hand.",
+      "does": "It slows the front wheel.",
+      "how": "Squeeze it gently at first, then more firmly as the bike slows. Don’t snatch at it.",
+      "when": "For most stops, together with the rear brake.",
+      "mistakes": "Grabbing it, above all with the handlebars turned or on a slippery surface. The front wheel can slide.",
+      "happens": "The brake slows the front wheel, the bike’s weight moves forward and the brake light comes on."
+    },
+    {
+      "id": "throttle",
+      "name": "Throttle",
+      "objective": "CBT-B1-THROTTLE-001",
+      "where": "The right-hand grip itself, which twists",
+      "what": "The right grip. It turns, and the left one doesn’t.",
+      "does": "It controls how much power the engine makes.",
+      "how": "Roll it gently towards you to open it. Roll it away from you to close it.",
+      "when": "To set off, speed up, hold a steady speed or slow down.",
+      "mistakes": "Gripping too tightly. If your wrist drops, you can open the throttle without meaning to.",
+      "happens": "Open it and the engine speeds up. Close it and the engine slows, which helps to slow the bike when it’s in gear."
+    },
+    {
+      "id": "gear-lever",
+      "name": "Gear lever",
+      "objective": "CBT-B1-GEARS-001",
+      "where": "In front of the left footrest",
+      "what": "A small lever you move with your left foot.",
+      "does": "It selects the gears, and neutral, which is no gear at all.",
+      "how": "Pull the clutch in, then press the lever down or lift it once. It springs back to the middle after each change.",
+      "when": "As you speed up and slow down, and to find neutral before you start the engine.",
+      "mistakes": "Assuming every bike is the same. Most have first gear down and the rest up, but some don’t, so check yours.",
+      "happens": "Each press or lift moves one gear. On most bikes neutral is a half-step between first and second."
+    },
+    {
+      "id": "rear-brake",
+      "name": "Rear brake pedal",
+      "objective": "CBT-B1-REARBRAKE-001",
+      "where": "In front of the right footrest",
+      "what": "A pedal you press with your right foot.",
+      "does": "It slows the back wheel.",
+      "how": "Press down smoothly with the front of your foot. Keep your foot on the footrest while you do it.",
+      "when": "For most stops, together with the front brake. It also helps to steady the bike at walking pace.",
+      "mistakes": "Resting your foot on it while you ride, or stamping on it so that the back wheel locks.",
+      "happens": "The brake slows the back wheel and the brake light comes on."
+    }
+  ],
+  "whereFitted": [
+    {
+      "requirement": "B1-K05",
+      "officialItem": "choke",
+      "name": "Choke",
+      "text": "Helps some older bikes start from cold. Turn it off once the engine has warmed up. Most newer bikes do this for you."
+    },
+    {
+      "requirement": "B1-K10",
+      "officialItem": "fuel tap",
+      "name": "Fuel tap",
+      "text": "Turns the fuel on and off on some older bikes. Some also have a “reserve” setting for when you’re running low."
+    },
+    {
+      "requirement": "B1-K12",
+      "officialItem": "kick starter",
+      "name": "Kick starter",
+      "text": "A lever you push down with your foot to start the engine. Some bikes have one as well as, or instead of, a starter button."
+    }
+  ]
+}

@@ -13,6 +13,8 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/auditlog"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/cbtexplored"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/cbtround"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/content"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/emailsend"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/entitlement"
@@ -27,6 +29,7 @@ import (
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/theoryquestion"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/theoryquiz"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/ent/webhookevent"
+	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/cbt"
 	"github.com/DriveEqualsBalance/drive-equals-balance/backend/internal/theory"
 )
 
@@ -40,6 +43,8 @@ const (
 
 	// Node types.
 	TypeAuditLog       = "AuditLog"
+	TypeCbtExplored    = "CbtExplored"
+	TypeCbtRound       = "CbtRound"
 	TypeContent        = "Content"
 	TypeEmailSend      = "EmailSend"
 	TypeEntitlement    = "Entitlement"
@@ -661,6 +666,1248 @@ func (m *AuditLogMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *AuditLogMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown AuditLog edge %s", name)
+}
+
+// CbtExploredMutation represents an operation that mutates the CbtExplored nodes in the graph.
+type CbtExploredMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *int64
+	user_id       *string
+	objective     *string
+	explored_at   *time.Time
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*CbtExplored, error)
+	predicates    []predicate.CbtExplored
+}
+
+var _ ent.Mutation = (*CbtExploredMutation)(nil)
+
+// cbtexploredOption allows management of the mutation configuration using functional options.
+type cbtexploredOption func(*CbtExploredMutation)
+
+// newCbtExploredMutation creates new mutation for the CbtExplored entity.
+func newCbtExploredMutation(c config, op Op, opts ...cbtexploredOption) *CbtExploredMutation {
+	m := &CbtExploredMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeCbtExplored,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withCbtExploredID sets the ID field of the mutation.
+func withCbtExploredID(id int64) cbtexploredOption {
+	return func(m *CbtExploredMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *CbtExplored
+		)
+		m.oldValue = func(ctx context.Context) (*CbtExplored, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().CbtExplored.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withCbtExplored sets the old CbtExplored of the mutation.
+func withCbtExplored(node *CbtExplored) cbtexploredOption {
+	return func(m *CbtExploredMutation) {
+		m.oldValue = func(context.Context) (*CbtExplored, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m CbtExploredMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m CbtExploredMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of CbtExplored entities.
+func (m *CbtExploredMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *CbtExploredMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *CbtExploredMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().CbtExplored.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetUserID sets the "user_id" field.
+func (m *CbtExploredMutation) SetUserID(s string) {
+	m.user_id = &s
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *CbtExploredMutation) UserID() (r string, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the CbtExplored entity.
+// If the CbtExplored object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CbtExploredMutation) OldUserID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *CbtExploredMutation) ResetUserID() {
+	m.user_id = nil
+}
+
+// SetObjective sets the "objective" field.
+func (m *CbtExploredMutation) SetObjective(s string) {
+	m.objective = &s
+}
+
+// Objective returns the value of the "objective" field in the mutation.
+func (m *CbtExploredMutation) Objective() (r string, exists bool) {
+	v := m.objective
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldObjective returns the old "objective" field's value of the CbtExplored entity.
+// If the CbtExplored object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CbtExploredMutation) OldObjective(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldObjective is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldObjective requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldObjective: %w", err)
+	}
+	return oldValue.Objective, nil
+}
+
+// ResetObjective resets all changes to the "objective" field.
+func (m *CbtExploredMutation) ResetObjective() {
+	m.objective = nil
+}
+
+// SetExploredAt sets the "explored_at" field.
+func (m *CbtExploredMutation) SetExploredAt(t time.Time) {
+	m.explored_at = &t
+}
+
+// ExploredAt returns the value of the "explored_at" field in the mutation.
+func (m *CbtExploredMutation) ExploredAt() (r time.Time, exists bool) {
+	v := m.explored_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExploredAt returns the old "explored_at" field's value of the CbtExplored entity.
+// If the CbtExplored object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CbtExploredMutation) OldExploredAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExploredAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExploredAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExploredAt: %w", err)
+	}
+	return oldValue.ExploredAt, nil
+}
+
+// ResetExploredAt resets all changes to the "explored_at" field.
+func (m *CbtExploredMutation) ResetExploredAt() {
+	m.explored_at = nil
+}
+
+// Where appends a list predicates to the CbtExploredMutation builder.
+func (m *CbtExploredMutation) Where(ps ...predicate.CbtExplored) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the CbtExploredMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *CbtExploredMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.CbtExplored, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *CbtExploredMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *CbtExploredMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (CbtExplored).
+func (m *CbtExploredMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *CbtExploredMutation) Fields() []string {
+	fields := make([]string, 0, 3)
+	if m.user_id != nil {
+		fields = append(fields, cbtexplored.FieldUserID)
+	}
+	if m.objective != nil {
+		fields = append(fields, cbtexplored.FieldObjective)
+	}
+	if m.explored_at != nil {
+		fields = append(fields, cbtexplored.FieldExploredAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *CbtExploredMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case cbtexplored.FieldUserID:
+		return m.UserID()
+	case cbtexplored.FieldObjective:
+		return m.Objective()
+	case cbtexplored.FieldExploredAt:
+		return m.ExploredAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *CbtExploredMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case cbtexplored.FieldUserID:
+		return m.OldUserID(ctx)
+	case cbtexplored.FieldObjective:
+		return m.OldObjective(ctx)
+	case cbtexplored.FieldExploredAt:
+		return m.OldExploredAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown CbtExplored field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *CbtExploredMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case cbtexplored.FieldUserID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case cbtexplored.FieldObjective:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetObjective(v)
+		return nil
+	case cbtexplored.FieldExploredAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExploredAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown CbtExplored field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *CbtExploredMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *CbtExploredMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *CbtExploredMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown CbtExplored numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *CbtExploredMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *CbtExploredMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *CbtExploredMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown CbtExplored nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *CbtExploredMutation) ResetField(name string) error {
+	switch name {
+	case cbtexplored.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case cbtexplored.FieldObjective:
+		m.ResetObjective()
+		return nil
+	case cbtexplored.FieldExploredAt:
+		m.ResetExploredAt()
+		return nil
+	}
+	return fmt.Errorf("unknown CbtExplored field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *CbtExploredMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *CbtExploredMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *CbtExploredMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *CbtExploredMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *CbtExploredMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *CbtExploredMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *CbtExploredMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown CbtExplored unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *CbtExploredMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown CbtExplored edge %s", name)
+}
+
+// CbtRoundMutation represents an operation that mutates the CbtRound nodes in the graph.
+type CbtRoundMutation struct {
+	config
+	op                 Op
+	typ                string
+	id                 *string
+	user_id            *string
+	framework          *string
+	curriculum_version *string
+	section            *string
+	kind               *string
+	questions          *[]cbt.Shown
+	appendquestions    []cbt.Shown
+	answers            *map[string]cbt.Given
+	started_at         *time.Time
+	finished_at        *time.Time
+	clearedFields      map[string]struct{}
+	done               bool
+	oldValue           func(context.Context) (*CbtRound, error)
+	predicates         []predicate.CbtRound
+}
+
+var _ ent.Mutation = (*CbtRoundMutation)(nil)
+
+// cbtroundOption allows management of the mutation configuration using functional options.
+type cbtroundOption func(*CbtRoundMutation)
+
+// newCbtRoundMutation creates new mutation for the CbtRound entity.
+func newCbtRoundMutation(c config, op Op, opts ...cbtroundOption) *CbtRoundMutation {
+	m := &CbtRoundMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeCbtRound,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withCbtRoundID sets the ID field of the mutation.
+func withCbtRoundID(id string) cbtroundOption {
+	return func(m *CbtRoundMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *CbtRound
+		)
+		m.oldValue = func(ctx context.Context) (*CbtRound, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().CbtRound.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withCbtRound sets the old CbtRound of the mutation.
+func withCbtRound(node *CbtRound) cbtroundOption {
+	return func(m *CbtRoundMutation) {
+		m.oldValue = func(context.Context) (*CbtRound, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m CbtRoundMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m CbtRoundMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of CbtRound entities.
+func (m *CbtRoundMutation) SetID(id string) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *CbtRoundMutation) ID() (id string, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *CbtRoundMutation) IDs(ctx context.Context) ([]string, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []string{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().CbtRound.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetUserID sets the "user_id" field.
+func (m *CbtRoundMutation) SetUserID(s string) {
+	m.user_id = &s
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *CbtRoundMutation) UserID() (r string, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the CbtRound entity.
+// If the CbtRound object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CbtRoundMutation) OldUserID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *CbtRoundMutation) ResetUserID() {
+	m.user_id = nil
+}
+
+// SetFramework sets the "framework" field.
+func (m *CbtRoundMutation) SetFramework(s string) {
+	m.framework = &s
+}
+
+// Framework returns the value of the "framework" field in the mutation.
+func (m *CbtRoundMutation) Framework() (r string, exists bool) {
+	v := m.framework
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFramework returns the old "framework" field's value of the CbtRound entity.
+// If the CbtRound object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CbtRoundMutation) OldFramework(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFramework is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFramework requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFramework: %w", err)
+	}
+	return oldValue.Framework, nil
+}
+
+// ResetFramework resets all changes to the "framework" field.
+func (m *CbtRoundMutation) ResetFramework() {
+	m.framework = nil
+}
+
+// SetCurriculumVersion sets the "curriculum_version" field.
+func (m *CbtRoundMutation) SetCurriculumVersion(s string) {
+	m.curriculum_version = &s
+}
+
+// CurriculumVersion returns the value of the "curriculum_version" field in the mutation.
+func (m *CbtRoundMutation) CurriculumVersion() (r string, exists bool) {
+	v := m.curriculum_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCurriculumVersion returns the old "curriculum_version" field's value of the CbtRound entity.
+// If the CbtRound object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CbtRoundMutation) OldCurriculumVersion(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCurriculumVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCurriculumVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCurriculumVersion: %w", err)
+	}
+	return oldValue.CurriculumVersion, nil
+}
+
+// ResetCurriculumVersion resets all changes to the "curriculum_version" field.
+func (m *CbtRoundMutation) ResetCurriculumVersion() {
+	m.curriculum_version = nil
+}
+
+// SetSection sets the "section" field.
+func (m *CbtRoundMutation) SetSection(s string) {
+	m.section = &s
+}
+
+// Section returns the value of the "section" field in the mutation.
+func (m *CbtRoundMutation) Section() (r string, exists bool) {
+	v := m.section
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSection returns the old "section" field's value of the CbtRound entity.
+// If the CbtRound object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CbtRoundMutation) OldSection(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSection is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSection requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSection: %w", err)
+	}
+	return oldValue.Section, nil
+}
+
+// ResetSection resets all changes to the "section" field.
+func (m *CbtRoundMutation) ResetSection() {
+	m.section = nil
+}
+
+// SetKind sets the "kind" field.
+func (m *CbtRoundMutation) SetKind(s string) {
+	m.kind = &s
+}
+
+// Kind returns the value of the "kind" field in the mutation.
+func (m *CbtRoundMutation) Kind() (r string, exists bool) {
+	v := m.kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKind returns the old "kind" field's value of the CbtRound entity.
+// If the CbtRound object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CbtRoundMutation) OldKind(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// ResetKind resets all changes to the "kind" field.
+func (m *CbtRoundMutation) ResetKind() {
+	m.kind = nil
+}
+
+// SetQuestions sets the "questions" field.
+func (m *CbtRoundMutation) SetQuestions(c []cbt.Shown) {
+	m.questions = &c
+	m.appendquestions = nil
+}
+
+// Questions returns the value of the "questions" field in the mutation.
+func (m *CbtRoundMutation) Questions() (r []cbt.Shown, exists bool) {
+	v := m.questions
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldQuestions returns the old "questions" field's value of the CbtRound entity.
+// If the CbtRound object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CbtRoundMutation) OldQuestions(ctx context.Context) (v []cbt.Shown, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldQuestions is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldQuestions requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldQuestions: %w", err)
+	}
+	return oldValue.Questions, nil
+}
+
+// AppendQuestions adds c to the "questions" field.
+func (m *CbtRoundMutation) AppendQuestions(c []cbt.Shown) {
+	m.appendquestions = append(m.appendquestions, c...)
+}
+
+// AppendedQuestions returns the list of values that were appended to the "questions" field in this mutation.
+func (m *CbtRoundMutation) AppendedQuestions() ([]cbt.Shown, bool) {
+	if len(m.appendquestions) == 0 {
+		return nil, false
+	}
+	return m.appendquestions, true
+}
+
+// ResetQuestions resets all changes to the "questions" field.
+func (m *CbtRoundMutation) ResetQuestions() {
+	m.questions = nil
+	m.appendquestions = nil
+}
+
+// SetAnswers sets the "answers" field.
+func (m *CbtRoundMutation) SetAnswers(value map[string]cbt.Given) {
+	m.answers = &value
+}
+
+// Answers returns the value of the "answers" field in the mutation.
+func (m *CbtRoundMutation) Answers() (r map[string]cbt.Given, exists bool) {
+	v := m.answers
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAnswers returns the old "answers" field's value of the CbtRound entity.
+// If the CbtRound object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CbtRoundMutation) OldAnswers(ctx context.Context) (v map[string]cbt.Given, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAnswers is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAnswers requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAnswers: %w", err)
+	}
+	return oldValue.Answers, nil
+}
+
+// ResetAnswers resets all changes to the "answers" field.
+func (m *CbtRoundMutation) ResetAnswers() {
+	m.answers = nil
+}
+
+// SetStartedAt sets the "started_at" field.
+func (m *CbtRoundMutation) SetStartedAt(t time.Time) {
+	m.started_at = &t
+}
+
+// StartedAt returns the value of the "started_at" field in the mutation.
+func (m *CbtRoundMutation) StartedAt() (r time.Time, exists bool) {
+	v := m.started_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStartedAt returns the old "started_at" field's value of the CbtRound entity.
+// If the CbtRound object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CbtRoundMutation) OldStartedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStartedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStartedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStartedAt: %w", err)
+	}
+	return oldValue.StartedAt, nil
+}
+
+// ResetStartedAt resets all changes to the "started_at" field.
+func (m *CbtRoundMutation) ResetStartedAt() {
+	m.started_at = nil
+}
+
+// SetFinishedAt sets the "finished_at" field.
+func (m *CbtRoundMutation) SetFinishedAt(t time.Time) {
+	m.finished_at = &t
+}
+
+// FinishedAt returns the value of the "finished_at" field in the mutation.
+func (m *CbtRoundMutation) FinishedAt() (r time.Time, exists bool) {
+	v := m.finished_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFinishedAt returns the old "finished_at" field's value of the CbtRound entity.
+// If the CbtRound object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CbtRoundMutation) OldFinishedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFinishedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFinishedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFinishedAt: %w", err)
+	}
+	return oldValue.FinishedAt, nil
+}
+
+// ClearFinishedAt clears the value of the "finished_at" field.
+func (m *CbtRoundMutation) ClearFinishedAt() {
+	m.finished_at = nil
+	m.clearedFields[cbtround.FieldFinishedAt] = struct{}{}
+}
+
+// FinishedAtCleared returns if the "finished_at" field was cleared in this mutation.
+func (m *CbtRoundMutation) FinishedAtCleared() bool {
+	_, ok := m.clearedFields[cbtround.FieldFinishedAt]
+	return ok
+}
+
+// ResetFinishedAt resets all changes to the "finished_at" field.
+func (m *CbtRoundMutation) ResetFinishedAt() {
+	m.finished_at = nil
+	delete(m.clearedFields, cbtround.FieldFinishedAt)
+}
+
+// Where appends a list predicates to the CbtRoundMutation builder.
+func (m *CbtRoundMutation) Where(ps ...predicate.CbtRound) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the CbtRoundMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *CbtRoundMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.CbtRound, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *CbtRoundMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *CbtRoundMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (CbtRound).
+func (m *CbtRoundMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *CbtRoundMutation) Fields() []string {
+	fields := make([]string, 0, 9)
+	if m.user_id != nil {
+		fields = append(fields, cbtround.FieldUserID)
+	}
+	if m.framework != nil {
+		fields = append(fields, cbtround.FieldFramework)
+	}
+	if m.curriculum_version != nil {
+		fields = append(fields, cbtround.FieldCurriculumVersion)
+	}
+	if m.section != nil {
+		fields = append(fields, cbtround.FieldSection)
+	}
+	if m.kind != nil {
+		fields = append(fields, cbtround.FieldKind)
+	}
+	if m.questions != nil {
+		fields = append(fields, cbtround.FieldQuestions)
+	}
+	if m.answers != nil {
+		fields = append(fields, cbtround.FieldAnswers)
+	}
+	if m.started_at != nil {
+		fields = append(fields, cbtround.FieldStartedAt)
+	}
+	if m.finished_at != nil {
+		fields = append(fields, cbtround.FieldFinishedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *CbtRoundMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case cbtround.FieldUserID:
+		return m.UserID()
+	case cbtround.FieldFramework:
+		return m.Framework()
+	case cbtround.FieldCurriculumVersion:
+		return m.CurriculumVersion()
+	case cbtround.FieldSection:
+		return m.Section()
+	case cbtround.FieldKind:
+		return m.Kind()
+	case cbtround.FieldQuestions:
+		return m.Questions()
+	case cbtround.FieldAnswers:
+		return m.Answers()
+	case cbtround.FieldStartedAt:
+		return m.StartedAt()
+	case cbtround.FieldFinishedAt:
+		return m.FinishedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *CbtRoundMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case cbtround.FieldUserID:
+		return m.OldUserID(ctx)
+	case cbtround.FieldFramework:
+		return m.OldFramework(ctx)
+	case cbtround.FieldCurriculumVersion:
+		return m.OldCurriculumVersion(ctx)
+	case cbtround.FieldSection:
+		return m.OldSection(ctx)
+	case cbtround.FieldKind:
+		return m.OldKind(ctx)
+	case cbtround.FieldQuestions:
+		return m.OldQuestions(ctx)
+	case cbtround.FieldAnswers:
+		return m.OldAnswers(ctx)
+	case cbtround.FieldStartedAt:
+		return m.OldStartedAt(ctx)
+	case cbtround.FieldFinishedAt:
+		return m.OldFinishedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown CbtRound field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *CbtRoundMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case cbtround.FieldUserID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case cbtround.FieldFramework:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFramework(v)
+		return nil
+	case cbtround.FieldCurriculumVersion:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCurriculumVersion(v)
+		return nil
+	case cbtround.FieldSection:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSection(v)
+		return nil
+	case cbtround.FieldKind:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKind(v)
+		return nil
+	case cbtround.FieldQuestions:
+		v, ok := value.([]cbt.Shown)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetQuestions(v)
+		return nil
+	case cbtround.FieldAnswers:
+		v, ok := value.(map[string]cbt.Given)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAnswers(v)
+		return nil
+	case cbtround.FieldStartedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStartedAt(v)
+		return nil
+	case cbtround.FieldFinishedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFinishedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown CbtRound field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *CbtRoundMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *CbtRoundMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *CbtRoundMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown CbtRound numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *CbtRoundMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(cbtround.FieldFinishedAt) {
+		fields = append(fields, cbtround.FieldFinishedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *CbtRoundMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *CbtRoundMutation) ClearField(name string) error {
+	switch name {
+	case cbtround.FieldFinishedAt:
+		m.ClearFinishedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown CbtRound nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *CbtRoundMutation) ResetField(name string) error {
+	switch name {
+	case cbtround.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case cbtround.FieldFramework:
+		m.ResetFramework()
+		return nil
+	case cbtround.FieldCurriculumVersion:
+		m.ResetCurriculumVersion()
+		return nil
+	case cbtround.FieldSection:
+		m.ResetSection()
+		return nil
+	case cbtround.FieldKind:
+		m.ResetKind()
+		return nil
+	case cbtround.FieldQuestions:
+		m.ResetQuestions()
+		return nil
+	case cbtround.FieldAnswers:
+		m.ResetAnswers()
+		return nil
+	case cbtround.FieldStartedAt:
+		m.ResetStartedAt()
+		return nil
+	case cbtround.FieldFinishedAt:
+		m.ResetFinishedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown CbtRound field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *CbtRoundMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *CbtRoundMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *CbtRoundMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *CbtRoundMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *CbtRoundMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *CbtRoundMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *CbtRoundMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown CbtRound unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *CbtRoundMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown CbtRound edge %s", name)
 }
 
 // ContentMutation represents an operation that mutates the Content nodes in the graph.

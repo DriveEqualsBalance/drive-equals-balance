@@ -36,6 +36,52 @@ var (
 			},
 		},
 	}
+	// CbtExploredColumns holds the columns for the "cbt_explored" table.
+	CbtExploredColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "user_id", Type: field.TypeString, Size: 2147483647},
+		{Name: "objective", Type: field.TypeString, Size: 2147483647},
+		{Name: "explored_at", Type: field.TypeTime},
+	}
+	// CbtExploredTable holds the schema information for the "cbt_explored" table.
+	CbtExploredTable = &schema.Table{
+		Name:       "cbt_explored",
+		Columns:    CbtExploredColumns,
+		PrimaryKey: []*schema.Column{CbtExploredColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "cbt_explored_user_objective",
+				Unique:  true,
+				Columns: []*schema.Column{CbtExploredColumns[1], CbtExploredColumns[2]},
+			},
+		},
+	}
+	// CbtRoundsColumns holds the columns for the "cbt_rounds" table.
+	CbtRoundsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 2147483647},
+		{Name: "user_id", Type: field.TypeString, Size: 2147483647},
+		{Name: "framework", Type: field.TypeString, Size: 2147483647},
+		{Name: "curriculum_version", Type: field.TypeString, Size: 2147483647},
+		{Name: "section", Type: field.TypeString, Size: 2147483647},
+		{Name: "kind", Type: field.TypeString, Size: 2147483647},
+		{Name: "questions", Type: field.TypeJSON, SchemaType: map[string]string{"postgres": "jsonb"}},
+		{Name: "answers", Type: field.TypeJSON, SchemaType: map[string]string{"postgres": "jsonb"}},
+		{Name: "started_at", Type: field.TypeTime},
+		{Name: "finished_at", Type: field.TypeTime, Nullable: true},
+	}
+	// CbtRoundsTable holds the schema information for the "cbt_rounds" table.
+	CbtRoundsTable = &schema.Table{
+		Name:       "cbt_rounds",
+		Columns:    CbtRoundsColumns,
+		PrimaryKey: []*schema.Column{CbtRoundsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "cbtround_user_id_started_at",
+				Unique:  false,
+				Columns: []*schema.Column{CbtRoundsColumns[1], CbtRoundsColumns[8]},
+			},
+		},
+	}
 	// ContentColumns holds the columns for the "content" table.
 	ContentColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString, Size: 2147483647},
@@ -292,6 +338,8 @@ var (
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		AuditLogTable,
+		CbtExploredTable,
+		CbtRoundsTable,
 		ContentTable,
 		EmailSendsTable,
 		EntitlementsTable,
@@ -311,6 +359,12 @@ var (
 func init() {
 	AuditLogTable.Annotation = &entsql.Annotation{
 		Table: "audit_log",
+	}
+	CbtExploredTable.Annotation = &entsql.Annotation{
+		Table: "cbt_explored",
+	}
+	CbtRoundsTable.Annotation = &entsql.Annotation{
+		Table: "cbt_rounds",
 	}
 	ContentTable.Annotation = &entsql.Annotation{
 		Table: "content",
