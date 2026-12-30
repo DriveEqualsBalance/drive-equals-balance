@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import logo from '@/assets/logo.png'
-import { coursesFor } from '@/lib/course-list'
+import { THEORY_STAGE, coursesFor, stageOpen } from '@/lib/course-list'
 import { useAlpha } from '@/hooks/useAlpha'
+import { hasSignedInHint } from '@/lib/pass-plan-account'
 import { BOOK_LESSON_URL } from '@/lib/site-links'
 import {
   accountUrl,
@@ -48,7 +49,7 @@ function saveTopicsOpen(open) {
 /**
  * The signed-in member's navigation, in place of the top bar (SiteNav): a sidebar down the left
  * from 1024px wide, and on narrower screens a bar with a Menu button that opens the same links.
- * Sections: My Ride, the Pass Plan and (Alpha) the theory test, Courses, Book a lesson, then the account. The public site's
+ * Sections: My Ride, the Pass Plan, the theory test, Courses, Book a lesson, then the account. The public site's
  * links (Mission, Lessons, Project R1) aren't here: they're for visitors, not members.
  * Alpha courses are listed only for the alpha group (useAlpha); until that's known they're left out.
  * Static pages render it for everyone and CSS shows it only when signed in (`<html data-auth="in">`);
@@ -111,7 +112,7 @@ export default function MemberNav({ currentPage, currentCourse, currentTopic, us
   // last saw at once, then this page's answer (and any newer one, as a quiz ends on the page).
   const [runs, setRuns] = useState(null)
   useEffect(() => {
-    if (alpha !== true) return
+    if (!stageOpen(THEORY_STAGE, alpha) || !hasSignedInHint()) return
     setRuns(rememberedRuns())
     const onRuns = (event) => setRuns(event.detail)
     window.addEventListener(RUNS_EVENT, onRuns)
@@ -198,15 +199,15 @@ export default function MemberNav({ currentPage, currentCourse, currentTopic, us
               <span className="badge badge--small badge--beta">Beta</span>
             </a>
           </li>
-          {/* Alpha items: shown for the alpha group. Until this page knows (null), rendered but shown
+          {/* While it's Alpha, shown for the alpha group only. Until this page knows (null), rendered but shown
               only if the tab already knew (<html data-alpha="1">), so they don't pop in and push the
               sidebar down. */}
-          {alpha !== false ? (
-            <li data-alpha-pending={alpha === null ? '' : undefined}>
+          {THEORY_STAGE !== 'alpha' || alpha !== false ? (
+            <li data-alpha-pending={THEORY_STAGE === 'alpha' && alpha === null ? '' : undefined}>
               <div className="member-nav__row" data-default-open={topicsByDefault ? '' : undefined}>
                 <a href={theoryTestUrl} aria-current={currentPage === 'theory-test' && !currentTopic ? 'page' : undefined}>
                   <span>Theory test</span>
-                  <StageBadge stage="alpha" />
+                  <StageBadge stage={THEORY_STAGE} />
                 </a>
                 <button
                   type="button"

@@ -3,12 +3,12 @@ import { expect, test } from '@playwright/test'
 import { mockCalls, openPage, signIn } from './pages.js'
 
 /*
- * The practice theory test (Alpha), against the mock API (e2e/mock-api.mjs), which draws from the
+ * The practice theory test, against the mock API (e2e/mock-api.mjs), which draws from the
  * real bank with Go's sizes, clock and pass mark, and records each start's answer key.
  */
 const PATH = '/theory-test/practice/'
 const DASHBOARD = '/theory-test/'
-const tagFor = (name, testInfo) => `alpha-theory-${name}-${testInfo.project.name}-${testInfo.retry}-${testInfo.repeatEachIndex}`
+const tagFor = (name, testInfo) => `theory-${name}-${testInfo.project.name}-${testInfo.retry}-${testInfo.repeatEachIndex}`
 
 /** Moves the mock's clock for this session `ms` on (the browser's clock stays put). */
 const moveClock = (request, token, ms) =>
@@ -45,15 +45,14 @@ async function choose(page, i) {
   await expect(page.getByRole('status').filter({ hasText: /^Saved$/ })).toBeVisible()
 }
 
-test.describe('Practice theory test (Alpha)', () => {
-  test('isn’t open to members outside the alpha group', async ({ page }) => {
-    await signIn(page)
+test.describe('Practice theory test', () => {
+  test('signed out: a way to sign in that comes back here, and out of search', async ({ page }) => {
     await openPage(page, PATH)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/isn’t open yet/)
-    await expect(await navTheoryLink(page)).toHaveCount(0)
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Practice theory test')
+    await expect(page.locator('#main')).toContainText('free for members')
+    await expect(page.locator('#main').getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', /theory-test(%2F|\/)practice/)
     await openPage(page, DASHBOARD)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/isn’t open yet/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Theory test')
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
   })
 
@@ -107,7 +106,7 @@ test.describe('Practice theory test (Alpha)', () => {
     await expect(page.getByRole('link', { name: 'What to expect in the real test' })).toHaveAttribute('href', /\/theory-test\/what-to-expect\/$/)
     // In the sidebar, under Theory test (the dashboard), the practice test is the current page.
     const link = await navTheoryLink(page)
-    await expect(link).toHaveText(/Theory test.*Alpha/)
+    await expect(link).toHaveText(/Theory test.*Beta/)
     await expect(link).not.toHaveAttribute('aria-current', 'page')
     const nav = page.getByRole('navigation', { name: 'Member' })
     await expect(nav.getByRole('link', { name: 'Practice theory test' })).toHaveAttribute('aria-current', 'page')

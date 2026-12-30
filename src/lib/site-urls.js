@@ -38,15 +38,15 @@ export const courseQuizUrl = (course, slug) => `${courseLessonUrl(course, slug)}
 /** A course's final quiz. */
 export const courseFinalQuizUrl = (course) => `${courseUrl(course)}final-quiz/`
 
-/** The practice theory test (Alpha). */
+/** The practice theory test. */
 export const theoryTestUrl = `${assetBase}theory-test/`
-/** The hazard perception trial clip (Alpha). */
+/** The hazard perception trial clip. */
 export const hazardPerceptionUrl = `${theoryTestUrl}hazard-perception/`
-/** Studying one theory test topic (Alpha), by its id (TOPIC_TITLES in src/lib/theory-test.js). */
+/** Studying one theory test topic, by its id (TOPIC_TITLES in src/lib/theory-test.js). */
 export const theoryTopicUrl = (topic) => `${theoryTestUrl}topics/${topic}/`
-/** What happens in the real theory test (Alpha). */
+/** What happens in the real theory test. */
 export const theoryExpectUrl = `${theoryTestUrl}what-to-expect/`
-/** The practice theory test (Alpha); the dashboard is theoryTestUrl. */
+/** The practice theory test; the dashboard is theoryTestUrl. */
 export const theoryPracticeUrl = `${theoryTestUrl}practice/`
 /** One finished practice test's result, opened on the practice page. */
 export const theoryResultUrl = (id) => `${theoryPracticeUrl}?test=${encodeURIComponent(id)}`

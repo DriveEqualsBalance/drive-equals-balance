@@ -2,12 +2,12 @@ import { expect, test } from '@playwright/test'
 import { openPage, signIn } from './pages.js'
 
 /*
- * The hazard perception trial clip (Alpha). The e2e build lets a test start the clip part-way and
+ * The hazard perception trial clip. The e2e build lets a test start the clip part-way and
  * speed it up (?t0=<seconds>&speed=<n>), so a run takes seconds, not a minute. The clip's scoring
  * window is 33 to 38 seconds (src/components/theory/hazard/clip-side-road.js).
  */
 const PATH = '/theory-test/hazard-perception/'
-const tagFor = (name, testInfo) => `alpha-hazard-${name}-${testInfo.project.name}-${testInfo.retry}-${testInfo.repeatEachIndex}`
+const tagFor = (name, testInfo) => `hazard-${name}-${testInfo.project.name}-${testInfo.retry}-${testInfo.repeatEachIndex}`
 
 /**
  * Stops the page's clock (Playwright's fake clock, installed before load), so responses land at
@@ -23,7 +23,7 @@ async function respond(page) {
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
 }
 
-test.describe('Hazard perception trial clip (Alpha)', () => {
+test.describe('Hazard perception trial clip', () => {
   test('Start clip waits until the clip has loaded', async ({ page }, testInfo) => {
     // Hold back the three.js scene's script, as on a slow connection.
     let release
@@ -44,10 +44,11 @@ test.describe('Hazard perception trial clip (Alpha)', () => {
     await expect(start).toHaveText('Start clip')
   })
 
-  test('isn’t open to members outside the alpha group', async ({ page }) => {
-    await signIn(page)
+  test('signed out: a way to sign in that comes back here, and out of search', async ({ page }) => {
     await openPage(page, PATH)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/isn’t open yet/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hazard perception')
+    await expect(page.locator('#main')).toContainText('free for members')
+    await expect(page.locator('#main').getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', /theory-test(%2F|\/)hazard-perception/)
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
   })
 
